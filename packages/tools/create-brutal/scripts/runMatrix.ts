@@ -90,9 +90,8 @@ async function check(matrixRun: Run): Promise<string | undefined> {
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
   const failure = (await prepare(matrixRun, dir)) ?? (await runCommands(matrixRun.answers, dir));
-  if (failure !== undefined) return failure;
   if (values.keep !== true) rmSync(dir, { recursive: true, force: true });
-  return undefined;
+  return failure;
 }
 
 const runs: Run[] = stacks
@@ -113,6 +112,7 @@ async function worker(): Promise<void> {
     );
     if (failure !== undefined) {
       failures.push(`${current.name} ${matrixLabel(current.answers)}\n${failure}`);
+      process.stderr.write(`\n${current.name}\n${failure}\n`);
     }
   }
 }

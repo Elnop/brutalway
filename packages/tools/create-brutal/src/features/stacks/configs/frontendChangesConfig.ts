@@ -393,8 +393,14 @@ export const FRONTEND_SKELETON: StackChange[] = [
       },
       {
         file: 'docs/guides/translations.md',
-        replace: 'each feature has its own namespace (`app`, `todoList`, `todoStats`)',
-        with: 'each feature gets its own namespace, `app` for now',
+        replace:
+          'owns them: `src/features/todo-list/locales/en/todoList.json`, and `src/app/locales/en/app.json`',
+        with: 'owns them, and `src/app/locales/en/app.json`',
+      },
+      {
+        file: 'docs/guides/translations.md',
+        replace: '(`todoList` for `todo-list`)',
+        with: '(`userProfile` for `user-profile`)',
       },
       {
         file: 'docs/guides/start-your-own-app.md',
