@@ -16,7 +16,13 @@ const ALINT = join(
 
 const EXTENDS_BASE = 'version: 1\nextends:\n  - ./node_modules/@brutalway/alint-config/base.yml\n';
 
-const README_EXAMPLE = `${EXTENDS_BASE}rules:\n  - id: doc-paths-resolve\n    kind: markdown_paths_resolve\n    paths: ['README.md', 'docs/**/*.md']\n    prefixes: ['src/', 'docs/']\n    level: error\n`;
+const README_EXAMPLE = `${EXTENDS_BASE}rules:
+  - id: doc-paths-resolve
+    kind: markdown_paths_resolve
+    paths: ['README.md', 'docs/**/*.md']
+    prefixes: ['src/', 'docs/']
+    level: error
+`;
 
 function repository(files: Record<string, string>): string {
   const root = mkdtempSync(join(tmpdir(), 'alint-'));
@@ -92,7 +98,7 @@ describe('base.yml', () => {
     assert.match(result.stdout, /alint-config#pin-the-dependencies/u);
   });
 
-  it('runs the .alint.yml of the README, base rules and the local markdown_paths_resolve rule together', () => {
+  it('runs the README .alint.yml, the base rules and the local markdown rule together', () => {
     const root = repository({
       '.alint.yml': README_EXAMPLE,
       'package.json': JSON.stringify({ dependencies: { react: '19.3.1' } }),
