@@ -21,7 +21,7 @@ function sync(issue: IssueNode, project: StatusProject, trigger: Trigger): void 
 
 if ((process.env['PROJECT_TOKEN'] ?? '') === '') {
   throw new Error(
-    'PROJECT_TOKEN is empty: add a token that can write to the project as a secret of the repository.',
+    'PROJECT_TOKEN is empty: add a token that can write to the project as a repository secret.',
   );
 }
 const project = loadProject();

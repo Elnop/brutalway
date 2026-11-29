@@ -6,7 +6,8 @@ export function repositoryPath(source: DocSource, path: string): string {
 }
 
 export function rawFileUrl(source: DocSource, path: string): string {
-  return `https://raw.githubusercontent.com/${source.repo}/${DOCS_BRANCH}/${repositoryPath(source, path)}`;
+  const location = `${DOCS_BRANCH}/${repositoryPath(source, path)}`;
+  return `https://raw.githubusercontent.com/${source.repo}/${location}`;
 }
 
 export function githubFileUrl(source: DocSource, path: string): string {

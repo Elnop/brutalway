@@ -1,4 +1,5 @@
 import '@/features/landing/features/error-showcase/error-showcase.css';
+import { ERROR_MESSAGE } from '@/features/landing/features/error-showcase/ErrorShowcaseConfig.ts';
 
 export function ErrorShowcase() {
   return (
@@ -13,9 +14,7 @@ export function ErrorShowcase() {
       <pre className="terminal error-showcase-terminal reveal reveal-from-right">
         {'$ npm run check\n\n'}
         <span className="terminal-error">error</span>
-        {
-          ' no-cross-feature\n  src/features/todo-stats/TodoStats.tsx\n  → src/features/todo-list/components/presenters/TodoItem.tsx\n\n  A feature never imports another feature: move what they share\n  down to a shared feature in src/shared/, named after its concept.'
-        }
+        {ERROR_MESSAGE}
       </pre>
     </section>
   );

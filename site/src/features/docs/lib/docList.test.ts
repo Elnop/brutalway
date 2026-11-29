@@ -38,7 +38,7 @@ describe('docList', () => {
     ]);
   });
 
-  it('adds the Markdown files the repository holds under each docs folder, and only those, in the order the source sets', async () => {
+  it('adds only the Markdown files of each docs folder, in the source order', async () => {
     const fetchMock = vi.fn<() => Promise<Response>>(async () => treeAnswer());
     vi.stubGlobal('fetch', fetchMock);
     const entries = await loadDocList(new AbortController().signal);

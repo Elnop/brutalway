@@ -19,8 +19,7 @@ const steps = [
   {
     number: '02',
     title: 'The checks run',
-    detail:
-      'After each edit for an agent, through the Claude Code hook. Before each commit and in CI for everyone.',
+    detail: 'After each agent edit, through the Claude Code hook. Before each commit and in CI.',
     tone: 'yellow',
   },
   {

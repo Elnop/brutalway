@@ -38,7 +38,7 @@ async function servedByNpm(candidates: Tag[]): Promise<Tag[]> {
   }
   for (const candidate of pending) {
     process.stderr.write(
-      `skipped ${candidate.tag}: no such package version on npm after ${String(NPM_WAIT_LIMIT_MS / 60_000)} minutes\n`,
+      `skipped ${candidate.tag}: not on npm after ${String(NPM_WAIT_LIMIT_MS / 60_000)} minutes\n`,
     );
   }
   return candidates.filter(({ tag }) => served.has(tag));

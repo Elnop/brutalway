@@ -28,7 +28,7 @@ const templates = globSync('templates/*/package.json')
   .filter((template) => existsSync(join(template, '.claude/settings.json')));
 
 for (const template of templates) {
-  test(`the agent hook of ${template} checks the folder of its tree script, which takes its options from package.json`, () => {
+  test(`the agent hook of ${template} checks the folder its tree script reads`, () => {
     assert.deepEqual(treeArgsOfHook(template), treeArgsOfScript(template));
   });
 }

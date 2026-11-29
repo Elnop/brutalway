@@ -24,7 +24,7 @@ function section(markdown: string, heading: string): string | undefined {
 }
 
 describe('roadmapMarkdown', () => {
-  it('puts each issue under the section of its status label, and the closed ones under Done', () => {
+  it('puts each issue under its status label section, and the closed ones under Done', () => {
     const markdown = roadmapMarkdown('o/r', [
       issue(1, { labels: ['todo'] }),
       issue(2, { labels: ['in progress'] }),
@@ -43,7 +43,7 @@ describe('roadmapMarkdown', () => {
     expect(section(markdown, 'Done')).toBe('- [#4](https://github.com/o/r/issues/4) Issue 4');
   });
 
-  it('leaves out an open issue without a status label, an issue closed as not planned and a rejected one', () => {
+  it('leaves out an open issue without status label, a not planned one and a rejected one', () => {
     const markdown = roadmapMarkdown('o/r', [
       issue(1),
       issue(2, { closed: true }),

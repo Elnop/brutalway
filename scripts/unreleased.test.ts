@@ -20,7 +20,7 @@ const manifests = [
   { folder: 'templates/next', name: 'template-next', version: '0.7.4', private: true },
 ];
 
-test('a package or a template whose version has no tag is released, a private package never is', () => {
+test('a package or a template whose version has no tag is released, a private one never is', () => {
   const tags = new Set(['@brutalway/agent-hook@0.4.0', 'template-next@0.7.4']);
   assert.deepEqual(
     unreleased(manifests, tags).map(({ name }) => name),

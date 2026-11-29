@@ -9,7 +9,7 @@ const INDEX = [
   '#### Base',
   '| Package | What it does |',
   '|---|---|',
-  '| [`@brutalway/oxlint-config-typescript`](configs/oxlint-config-typescript) | base, see [node](configs/oxlint-config-node) |',
+  '| [`ts`](configs/oxlint-config-typescript) | base, see [node](configs/oxlint-config-node) |',
   '| [`@brutalway/oxlint-config-node`](configs/oxlint-config-node) | node |',
   '### TypeScript',
   '| Package | What it does |',
@@ -22,7 +22,7 @@ const INDEX = [
 ].join('\n');
 
 describe('packageCategories', () => {
-  it('nests the headings from level 2 down, with the package of the first link of each table row', () => {
+  it('nests the headings from level 2 down, with the package of each row first link', () => {
     expect(packageCategories(INDEX)).toStrictEqual([
       {
         title: 'Configs',

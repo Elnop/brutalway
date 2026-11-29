@@ -18,7 +18,7 @@ const EARLY = '2026-11-10T10:00:00Z';
 const LATE = '2026-11-10T11:00:00Z';
 
 describe('planStatusSync', () => {
-  it('gives a new issue todo when a collaborator opened it and triage otherwise, on the labels and on the board', () => {
+  it('gives a new issue todo when a collaborator opened it, triage otherwise', () => {
     assert.deepEqual(planStatusSync(state({}), { kind: 'opened' }), {
       addLabel: 'todo',
       removeLabels: [],

@@ -73,7 +73,7 @@ describe('githubClient', () => {
     ).rejects.toThrow('The page could not be loaded from GitHub.');
   });
 
-  it('reads every page of issues, drops the pull requests and keeps what the roadmap needs', async () => {
+  it('reads every page of issues, drops pull requests, keeps what the roadmap needs', async () => {
     const issue = {
       number: 3,
       title: 'T',

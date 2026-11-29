@@ -5,6 +5,10 @@ type DocsNavProps = {
   drawer: NavDrawer;
 };
 
+type DocsNavButtonsProps = {
+  drawer: NavDrawer;
+};
+
 type DocsNavGroupsProps = {
   groups: DocNavGroup[];
 };
@@ -54,7 +58,7 @@ function DocsNavGroups({ groups }: DocsNavGroupsProps) {
   );
 }
 
-export function DocsNav({ groups, drawer }: DocsNavProps) {
+function DocsNavButtons({ drawer }: DocsNavButtonsProps) {
   return (
     <>
       <button
@@ -73,6 +77,14 @@ export function DocsNav({ groups, drawer }: DocsNavProps) {
         tabIndex={-1}
         onClick={drawer.close}
       />
+    </>
+  );
+}
+
+export function DocsNav({ groups, drawer }: DocsNavProps) {
+  return (
+    <>
+      <DocsNavButtons drawer={drawer} />
       <nav
         id="docs-nav"
         aria-label="Documentation"

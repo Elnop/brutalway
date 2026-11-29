@@ -22,7 +22,7 @@ function outline(nodes: DocNavNode[]): unknown[] {
 }
 
 describe('docNavGroups', () => {
-  it('folds the pages of a folder under its README, and leaves the landing page to the group label', () => {
+  it('folds the pages of a folder under its README, the landing page goes to the label', () => {
     const [group] = docNavGroups(entries, { source: brutalway, path: 'README.md' }, []);
     expect(group?.label).toBe('brutalway');
     expect(group?.href).toBe('#/docs/brutalway/README.md');
@@ -44,7 +44,7 @@ describe('docNavGroups', () => {
     expect(group?.nodes.at(-1)?.current).toBeUndefined();
   });
 
-  it('puts the sections of the open page under its link, level 3 under level 2, before its subpages', () => {
+  it('puts the sections of the open page under its link, before its subpages', () => {
     const headings = [
       { depth: 2, text: 'Why', slug: 'why' },
       { depth: 3, text: 'Detail', slug: 'detail' },
@@ -118,7 +118,7 @@ describe('docNavGroups', () => {
     expect(sections('ui')).toStrictEqual([{ Reference: [{ Vite: ['styling', 'ui'] }, 'Fastify'] }]);
   });
 
-  it('shows the templates together, and puts the sections of a landing page under the group label, level 3 at the top when it has no level 2', () => {
+  it('shows the templates together, with the sections of a landing page under the label', () => {
     const groups = docNavGroups(
       [{ sourceKey: 'vite', path: 'README.md', title: 'Overview' }],
       { source: vite, path: 'README.md' },
@@ -136,7 +136,7 @@ describe('docNavGroups', () => {
     expect(groups[1]?.current).toBe('page');
   });
 
-  it('groups the packages by the categories of the package index, and only opens the package being read', () => {
+  it('groups the packages by the categories of the index, and opens only the package read', () => {
     expect(checkTree).toBeDefined();
     if (checkTree === undefined) return;
     const categories = [

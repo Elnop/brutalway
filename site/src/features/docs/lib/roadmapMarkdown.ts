@@ -1,3 +1,4 @@
+import roadmapIntro from '@/features/docs/lib/roadmapIntro.md?raw';
 import { OPEN_STATUSES, REJECTED_LABELS } from '@/features/docs/configs/DocsConfig.ts';
 import type {
   IssueTree,
@@ -68,9 +69,6 @@ function sectionBlocks(tree: IssueTree): string[] {
 }
 
 export function roadmapMarkdown(repo: string, issues: RoadmapIssue[]): string {
-  const header = [
-    '# Roadmap',
-    `This page is read from the [issues of ${repo}](https://github.com/${repo}/issues) each time it opens. An open issue shows up once it carries a status label: \`todo\`, \`in progress\`, or \`triage\`, which an issue opened by someone outside the project gets until it is read. A closed issue shows up under Done, unless it was closed as not planned.`,
-  ];
+  const header = ['# Roadmap', roadmapIntro.trim().replaceAll('{repo}', repo)];
   return [...header, ...sectionBlocks(roadmapIssueTree(issues))].join('\n\n');
 }

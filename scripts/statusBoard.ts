@@ -4,6 +4,17 @@ import { graphql } from './githubCli.ts';
 
 const STATUS_FIELD = STATUS_PROJECT.field;
 
+const PROJECT_QUERY = `query($owner: String!, $number: Int!) {
+  user(login: $owner) {
+    projectV2(number: $number) {
+      id
+      field(name: "${STATUS_FIELD}") {
+        ... on ProjectV2SingleSelectField { id options { id name } }
+      }
+    }
+  }
+}`;
+
 export function loadProject(): StatusProject {
   const answer: {
     data: {
@@ -12,10 +23,7 @@ export function loadProject(): StatusProject {
       };
     };
   } = JSON.parse(
-    graphql(
-      `query($owner: String!, $number: Int!) { user(login: $owner) { projectV2(number: $number) { id field(name: "${STATUS_FIELD}") { ... on ProjectV2SingleSelectField { id options { id name } } } } } }`,
-      { owner: STATUS_PROJECT.owner, number: STATUS_PROJECT.number },
-    ),
+    graphql(PROJECT_QUERY, { owner: STATUS_PROJECT.owner, number: STATUS_PROJECT.number }),
   );
   const { id, field } = answer.data.user.projectV2;
   return {
