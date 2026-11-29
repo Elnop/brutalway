@@ -1,13 +1,13 @@
 import { useTranslation } from 'react-i18next';
-import { LanguageSwitch } from '@/features/language-switch/components/LanguageSwitch.tsx';
+import { LanguageList } from '@/features/language-switch/components/LanguageList.tsx';
 import type { Language } from '@/shared/language/LanguagesTypes.ts';
 
-export function LanguageSwitchContainer() {
+export function LanguageContainer() {
   const { i18n } = useTranslation();
 
   function choose(language: Language) {
     void i18n.changeLanguage(language);
   }
 
-  return <LanguageSwitch current={i18n.resolvedLanguage} onChoose={choose} />;
+  return <LanguageList current={i18n.resolvedLanguage} onChoose={choose} />;
 }

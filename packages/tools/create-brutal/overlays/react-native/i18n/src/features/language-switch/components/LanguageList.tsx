@@ -5,12 +5,12 @@ import type { Language } from '@/shared/language/LanguagesTypes.ts';
 import { Button } from '@/shared/theme/Button.tsx';
 import { THEME } from '@/shared/theme/ThemeConfig.ts';
 
-type LanguageSwitchProps = {
+type LanguageListProps = {
   current: string | undefined;
   onChoose: (language: Language) => void;
 };
 
-export function LanguageSwitch({ current, onChoose }: LanguageSwitchProps) {
+export function LanguageList({ current, onChoose }: LanguageListProps) {
   const { t } = useTranslation('app');
   return (
     <View role="group" aria-label={t('language')} style={styles.switch}>

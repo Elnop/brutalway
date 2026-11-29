@@ -5,7 +5,7 @@ import { I18nProvider } from '@/app/I18nProvider.tsx';
 
 function Title() {
   const { t } = useTranslation('app');
-  return <p>{t('title')}</p>;
+  return <p>{t('language')}</p>;
 }
 
 describe('I18nProvider', () => {
@@ -15,6 +15,6 @@ describe('I18nProvider', () => {
         <Title />
       </I18nProvider>,
     );
-    await expect.element(screen.getByText('Tâches')).toBeVisible();
+    await expect.element(screen.getByText('Langue')).toBeVisible();
   });
 });

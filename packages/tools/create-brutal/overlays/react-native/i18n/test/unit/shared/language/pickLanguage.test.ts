@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { pickLanguage } from '@/pickLanguage.ts';
+import { pickLanguage } from '@/shared/language/pickLanguage.ts';
 
 describe('pickLanguage', () => {
   it('keeps the saved language first', () => {

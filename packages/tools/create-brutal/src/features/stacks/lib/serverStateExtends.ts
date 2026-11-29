@@ -16,7 +16,7 @@ const LANGUAGES = [
 
 type Variant = { when: StackChange['when']; configs: string[] };
 
-type Head = { preset: string; serverState: string[] };
+type Head = { preset: string; serverState: string[]; looks?: Variant[] };
 
 function extendsChange(
   head: Head,
@@ -44,7 +44,7 @@ function extendsChange(
 
 export function serverStateExtends(head: Head): StackChange[] {
   return [true, false].flatMap((forms) =>
-    LOOKS.flatMap((look) =>
+    (head.looks ?? LOOKS).flatMap((look) =>
       LANGUAGES.flatMap((languages) => extendsChange(head, forms, look, languages)),
     ),
   );

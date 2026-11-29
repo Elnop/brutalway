@@ -15,15 +15,10 @@ function TodoStatsCounts({ remaining, completed }: TodoStatsCountsProps) {
   const { t } = useTranslation('todoStats');
   return (
     <>
-      <p
-        className="border-3 border-ink bg-blue px-[0.9rem] py-[0.4rem] font-bold text-on-accent shadow-hard-sm"
-        aria-live="polite"
-      >
+      <p className="stat bg-blue text-on-accent" aria-live="polite">
         {t('left', { count: remaining })}
       </p>
-      <p className="border-3 border-ink bg-paper px-[0.9rem] py-[0.4rem] font-bold text-ink shadow-hard-sm">
-        {t('done', { count: completed })}
-      </p>
+      <p className="stat bg-paper text-ink">{t('done', { count: completed })}</p>
     </>
   );
 }

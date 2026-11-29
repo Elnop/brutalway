@@ -40,7 +40,7 @@ import {
   WEB_NO_I18N,
 } from '#src/features/stacks/configs/frontendNoI18nConfig.ts';
 
-const I18N_README = `The example comes in English and French. The buttons in the header switch between them through \`src/features/language-switch/components/LanguageSwitchContainer.tsx\`, which saves the choice in a \`language\` cookie and asks the server to render the page again. The languages are listed in \`src/features/language-switch/LanguagesConfig.ts\`. On each request, \`src/features/language-switch/lib/requestLanguage.ts\` reads the cookie, or else the first language of the browser that the project has, so the server renders the texts, \`<html lang>\` and the title of the page in that language from the start.
+const I18N_README = `The example comes in English and French. The buttons in the header switch between them through \`src/features/language-switch/components/LanguageContainer.tsx\`, which saves the choice in a \`language\` cookie and asks the server to render the page again. The languages are listed in \`src/features/language-switch/LanguagesConfig.ts\`. On each request, \`src/features/language-switch/lib/requestLanguage.ts\` reads the cookie, or else the first language of the browser that the project has, so the server renders the texts, \`<html lang>\` and the title of the page in that language from the start.
 
 ## Add a language
 
@@ -275,7 +275,7 @@ export const nextStack: Stack = {
           {
             file: 'src/app/page.tsx',
             after: "import { createI18n } from '@/app/createI18n.ts';\n",
-            insert: `${REQUEST_LANGUAGE_IMPORT}import { LanguageSwitchContainer } from '@/features/language-switch/components/LanguageSwitchContainer.tsx';\n`,
+            insert: `${REQUEST_LANGUAGE_IMPORT}import { LanguageContainer } from '@/features/language-switch/components/LanguageContainer.tsx';\n`,
           },
           {
             file: 'src/app/page.tsx',
@@ -286,7 +286,7 @@ export const nextStack: Stack = {
           {
             file: 'src/app/page.tsx',
             before: '      </header>',
-            insert: '        <LanguageSwitchContainer />\n',
+            insert: '        <LanguageContainer />\n',
           },
           {
             file: 'docs/reference/verifications.md',
@@ -317,6 +317,10 @@ export const nextStack: Stack = {
       ...FRONTEND_TEST_SWITCHES,
       {
         when: { 'component-tests': false, example: false },
+        remove: ['test/unit/app/I18nProvider.test.tsx'],
+      },
+      {
+        when: { 'component-tests': true, example: false, i18n: 'en' },
         remove: ['test/unit/app/I18nProvider.test.tsx'],
       },
       {

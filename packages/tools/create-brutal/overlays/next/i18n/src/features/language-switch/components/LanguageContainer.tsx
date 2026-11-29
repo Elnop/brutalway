@@ -8,7 +8,7 @@ import type { Language } from '@/features/language-switch/LanguagesTypes.ts';
 
 const ONE_YEAR = 60 * 60 * 24 * 365;
 
-export function LanguageSwitchContainer() {
+export function LanguageContainer() {
   const { i18n } = useTranslation('app');
   const router = useRouter();
 

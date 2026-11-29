@@ -8,7 +8,7 @@ jest.mock('expo-localization', () => ({ getLocales: () => [{ languageCode: 'fr' 
 
 function Title() {
   const { t } = useTranslation('app');
-  return <Text>{t('title')}</Text>;
+  return <Text>{t('language')}</Text>;
 }
 
 describe('I18nProvider', () => {
@@ -18,6 +18,6 @@ describe('I18nProvider', () => {
         <Title />
       </I18nProvider>,
     );
-    expect(await screen.findByText('Tâches')).toBeOnTheScreen();
+    expect(await screen.findByText('Langue')).toBeOnTheScreen();
   });
 });

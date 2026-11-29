@@ -14,15 +14,10 @@ type TodoStatsCountsProps = {
 function TodoStatsCounts({ remaining, completed }: TodoStatsCountsProps) {
   return (
     <>
-      <p
-        className="border-3 border-ink bg-blue px-[0.9rem] py-[0.4rem] font-bold text-on-accent shadow-hard-sm"
-        aria-live="polite"
-      >
+      <p className="stat bg-blue text-on-accent" aria-live="polite">
         {remaining === 1 ? '1 task left' : `${remaining} tasks left`}
       </p>
-      <p className="border-3 border-ink bg-paper px-[0.9rem] py-[0.4rem] font-bold text-ink shadow-hard-sm">
-        {completed} done
-      </p>
+      <p className="stat bg-paper text-ink">{completed} done</p>
     </>
   );
 }

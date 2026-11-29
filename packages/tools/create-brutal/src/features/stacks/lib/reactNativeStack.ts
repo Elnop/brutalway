@@ -11,6 +11,7 @@ import {
   NATIVE_NO_I18N_LAYOUT,
   NATIVE_NO_I18N_SERVER_STATE,
 } from '#src/features/stacks/configs/nativeNoI18nConfig.ts';
+import { serverStateExtends } from '#src/features/stacks/lib/serverStateExtends.ts';
 import { sharedFolderDocs } from '#src/features/stacks/lib/sharedFolderDocs.ts';
 import { frontendI18nLocales } from '#src/features/stacks/lib/frontendI18nLocales.ts';
 import { i18nLocaleEdits } from '#src/features/stacks/lib/i18nLocaleEdits.ts';
@@ -197,16 +198,16 @@ const THEME_SKELETON_CHANGES: StackChange[] = [
     move: {
       'src/shared/theme/Button.tsx': `${SWITCH_PRESENTERS}/Button.tsx`,
       'src/shared/theme/ThemeTypes.ts': 'src/features/language-switch/ThemeTypes.ts',
-      'src/features/language-switch/components/LanguageSwitch.tsx': `${SWITCH_PRESENTERS}/LanguageSwitch.tsx`,
+      'src/features/language-switch/components/LanguageList.tsx': `${SWITCH_PRESENTERS}/LanguageList.tsx`,
     },
     edits: [
       importEdit(
-        'src/features/language-switch/components/LanguageSwitchContainer.tsx',
-        'src/features/language-switch/components/LanguageSwitch.tsx',
-        `${SWITCH_PRESENTERS}/LanguageSwitch.tsx`,
+        'src/features/language-switch/components/LanguageContainer.tsx',
+        'src/features/language-switch/components/LanguageList.tsx',
+        `${SWITCH_PRESENTERS}/LanguageList.tsx`,
       ),
       importEdit(
-        `${SWITCH_PRESENTERS}/LanguageSwitch.tsx`,
+        `${SWITCH_PRESENTERS}/LanguageList.tsx`,
         'src/shared/theme/Button.tsx',
         `${SWITCH_PRESENTERS}/Button.tsx`,
       ),
@@ -236,9 +237,9 @@ const THEME_SKELETON_CHANGES: StackChange[] = [
         `${SWITCH_PRESENTERS}/Button.tsx`,
       ),
       importEdit(
-        `${SWITCH_PRESENTER_TESTS}/LanguageSwitch.test.tsx`,
-        'src/features/language-switch/components/LanguageSwitch.tsx',
-        `${SWITCH_PRESENTERS}/LanguageSwitch.tsx`,
+        `${SWITCH_PRESENTER_TESTS}/LanguageList.test.tsx`,
+        'src/features/language-switch/components/LanguageList.tsx',
+        `${SWITCH_PRESENTERS}/LanguageList.tsx`,
       ),
     ],
   },
@@ -320,6 +321,10 @@ export const reactNativeStack: Stack = {
       {
         when: { example: false, i18n: ['none', 'en'], 'component-tests': true },
         remove: ['test/unit/shared/theme/Button.test.tsx'],
+      },
+      {
+        when: { example: false, i18n: 'en', 'component-tests': true },
+        remove: ['test/unit/I18nProvider.test.tsx'],
       },
       {
         when: { example: false, i18n: ['none', 'en'] },
@@ -429,6 +434,11 @@ export const reactNativeStack: Stack = {
         ...FORMS_SCHEMAS_IN_TITLE_FORM,
       },
       ...FRONTEND_FORMS_SERVER_STATE,
+      ...serverStateExtends({
+        preset: 'reactNativeConfig',
+        serverState: ['tanstackQueryConfig'],
+        looks: [{ when: {}, configs: [] }],
+      }),
       ...normalizeTitleChanges(['docs/reference/verifications.md']),
       {
         when: { i18n: 'en-fr' },
@@ -439,12 +449,12 @@ export const reactNativeStack: Stack = {
             file: 'src/app/index.tsx',
             before: "import { PageLayout } from '@/features/page-layout/PageLayout.tsx';\n",
             insert:
-              "import { LanguageSwitchContainer } from '@/features/language-switch/components/LanguageSwitchContainer.tsx';\n",
+              "import { LanguageContainer } from '@/features/language-switch/components/LanguageContainer.tsx';\n",
           },
           {
             file: 'src/app/index.tsx',
             replace: "<PageLayout title={t('title')}",
-            with: "<PageLayout actions={<LanguageSwitchContainer />} title={t('title')}",
+            with: "<PageLayout actions={<LanguageContainer />} title={t('title')}",
           },
           {
             file: 'docs/guides/translations.md',

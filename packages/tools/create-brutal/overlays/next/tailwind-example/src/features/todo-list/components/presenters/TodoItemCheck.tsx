@@ -11,15 +11,11 @@ export function TodoItemCheck({ todo, onToggle }: TodoItemCheckProps) {
       <span className="relative flex size-6 flex-none">
         <input
           type="checkbox"
-          className="peer size-6 cursor-pointer appearance-none border-3 border-ink bg-paper text-ink checked:bg-yellow"
+          className="peer checkbox"
           checked={todo.completed}
           onChange={() => onToggle(todo.id)}
         />
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 16 16"
-          className="pointer-events-none absolute inset-0 m-auto hidden size-3.5 fill-none stroke-on-accent stroke-[2.5] peer-checked:block"
-        >
+        <svg aria-hidden="true" viewBox="0 0 16 16" className="checkmark">
           <path d="M3 8l3 3 7-7" />
         </svg>
       </span>

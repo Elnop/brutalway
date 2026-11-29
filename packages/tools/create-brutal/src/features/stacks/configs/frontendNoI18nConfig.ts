@@ -84,7 +84,7 @@ export const FRONTEND_NO_I18N: StackChange[] = [
       {
         file: 'docs/guides/start-your-own-app.md',
         replace:
-          ', the `todoList` and `todoStats` namespaces (their JSON goes with their folders, and their lines in `src/app/createI18n.ts`)',
+          ', the `todoList` and `todoStats` namespaces (their JSON goes with their folders, and their lines in `createI18n.ts`)',
         with: '',
       },
     ],

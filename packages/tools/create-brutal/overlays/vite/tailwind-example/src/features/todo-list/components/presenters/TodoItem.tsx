@@ -21,14 +21,14 @@ export function TodoItem({ todo, onToggle, onRename, onRemove }: TodoItemProps) 
 
   if (editing) {
     return (
-      <li className="flex flex-wrap items-center gap-2 border-3 border-ink bg-paper px-3 py-[0.6rem] text-ink shadow-hard-sm">
+      <li className="flex flex-wrap items-center gap-2 panel px-3 py-[0.6rem]">
         <TodoEditor title={todo.title} onSave={save} onCancel={() => setEditing(false)} />
       </li>
     );
   }
 
   return (
-    <li className="flex flex-wrap items-center gap-2 border-3 border-ink bg-paper px-3 py-[0.6rem] text-ink shadow-hard-sm">
+    <li className="flex flex-wrap items-center gap-2 panel px-3 py-[0.6rem]">
       <TodoItemCheck todo={todo} onToggle={onToggle} />
       <TodoItemActions todo={todo} onEdit={() => setEditing(true)} onRemove={onRemove} />
     </li>

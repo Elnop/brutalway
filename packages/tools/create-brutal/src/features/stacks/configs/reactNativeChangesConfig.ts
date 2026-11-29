@@ -37,7 +37,7 @@ The todos come from an API. \`src/shared/todos/todosClient.ts\` calls \`/todos\`
 
 `;
 
-export const I18N_README = `The example comes in English and French. The buttons under the title switch between them through \`src/features/language-switch/components/LanguageSwitchContainer.tsx\`, and the languages, which the i18n setup shares with the switch, are listed in \`src/shared/language/LanguagesConfig.ts\`. At start, \`src/I18nProvider.tsx\` takes the language saved in AsyncStorage through \`src/languageStorage.ts\`, or else the first language of the device that the project has ([expo-localization](https://docs.expo.dev/versions/latest/sdk/localization/)), and saves each change.
+export const I18N_README = `The example comes in English and French. The buttons under the title switch between them through \`src/features/language-switch/components/LanguageContainer.tsx\`, and the languages, which the i18n setup shares with the switch, are listed in \`src/shared/language/LanguagesConfig.ts\`. At start, \`src/I18nProvider.tsx\` takes the language saved in AsyncStorage through \`src/shared/language-storage/languageStorage.ts\`, or else the first language of the device that the project has ([expo-localization](https://docs.expo.dev/versions/latest/sdk/localization/)), and saves each change.
 
 ## Add a language
 
