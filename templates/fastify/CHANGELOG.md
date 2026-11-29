@@ -1,5 +1,11 @@
 # template-fastify
 
+## 0.12.2
+
+### Patch Changes
+
+- 64b4085: `@brutalway/check-tree` 0.16.0, which knows the `locales` folder.
+
 ## 0.12.1
 
 ### Patch Changes

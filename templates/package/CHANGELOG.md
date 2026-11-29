@@ -1,5 +1,11 @@
 # template-package
 
+## 0.10.3
+
+### Patch Changes
+
+- 64b4085: `@brutalway/check-tree` 0.16.0, which knows the `locales` folder.
+
 ## 0.10.2
 
 ### Patch Changes
