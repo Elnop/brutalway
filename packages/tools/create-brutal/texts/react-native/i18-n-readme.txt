@@ -1,0 +1,5 @@
+The example comes in English and French. The buttons under the title switch between them through `src/features/language-switch/components/LanguageContainer.tsx`, and the languages, which the i18n setup shares with the switch, are listed in `src/shared/language/LanguagesConfig.ts`. At start, `src/I18nProvider.tsx` takes the language saved in AsyncStorage through `src/shared/language-storage/languageStorage.ts`, or else the first language of the device that the project has ([expo-localization](https://docs.expo.dev/versions/latest/sdk/localization/)), and saves each change.
+
+## Add a language
+
+To add a language, add it to `src/shared/language/LanguagesConfig.ts`, add a `locales/<language>/` folder next to each `locales/en/`, import its files in `src/createI18n.ts` and list it under `locales` in `i18next.config.ts`.

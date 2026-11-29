@@ -1,0 +1,1 @@
+- Colors follow the theme of the system: a token gets its dark value in the `prefers-color-scheme: dark` block of `src/app/globals.css`, never in a component.

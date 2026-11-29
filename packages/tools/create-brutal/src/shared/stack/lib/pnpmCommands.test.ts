@@ -27,8 +27,8 @@ describe('pnpmCommands', () => {
 
   it('sets pnpm up before Node in a workflow and caches its store', () => {
     assert.equal(
-      pnpmCommands('      - uses: actions/setup-node@v7\n        with:\n          cache: npm\n'),
-      '      - uses: pnpm/action-setup@v6\n      - uses: actions/setup-node@v7\n        with:\n          cache: pnpm\n',
+      pnpmCommands('- uses: actions/setup-node@v7\n  with:\n    cache: npm\n'),
+      '- uses: pnpm/action-setup@v6\n- uses: actions/setup-node@v7\n  with:\n    cache: pnpm\n',
     );
   });
 });

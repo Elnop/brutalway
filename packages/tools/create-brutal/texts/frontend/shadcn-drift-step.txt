@@ -1,0 +1,4 @@
+      - name: Vendored shadcn files match the registry
+        run: |
+          npx shadcn add $(basename -s .tsx third-party/shadcn/*.tsx) --overwrite --yes
+          git diff --exit-code -- third-party/shadcn || { echo "::error::A file of third-party/shadcn/ differs from what the shadcn CLI writes: undo the hand edit with npx shadcn add <name> --overwrite, and restyle through src/app/globals.css or a wrapper in src/."; exit 1; }

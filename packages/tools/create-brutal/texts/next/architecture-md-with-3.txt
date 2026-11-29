@@ -1,0 +1,1 @@
+The todos come from a catch-all route handler in `src/app/api/`, through TanStack Query, like in template-vite with its `server-state` option. Server actions and `'use cache'` are rejected, so the API stays the only way to the data.

@@ -1,0 +1,1 @@
+- A component with styles has its `X.module.css` next to it, and a color is a `var()` of a token of `src/app/globals.css`.

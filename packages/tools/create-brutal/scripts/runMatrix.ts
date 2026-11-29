@@ -109,9 +109,8 @@ let next = 0;
 async function worker(): Promise<void> {
   for (let current = runs[next++]; current !== undefined; current = runs[next++]) {
     const failure = await check(current);
-    process.stdout.write(
-      `${failure === undefined ? 'ok  ' : 'FAIL'} ${current.name} ${matrixLabel(current.answers)}\n`,
-    );
+    const status = failure === undefined ? 'ok  ' : 'FAIL';
+    process.stdout.write(`${status} ${current.name} ${matrixLabel(current.answers)}\n`);
     if (failure !== undefined) {
       failures.push(`${current.name} ${matrixLabel(current.answers)}\n${failure}`);
       process.stderr.write(`\n${current.name}\n${failure}\n`);
@@ -121,7 +120,8 @@ async function worker(): Promise<void> {
 
 await Promise.all(Array.from({ length: JOBS }, worker));
 for (const failure of failures) process.stderr.write(`\n${failure}\n`);
-const summary = `${runs.length} projects built in ${formatDuration(performance.now() - STARTED_AT)}, ${failures.length} failed`;
+const duration = formatDuration(performance.now() - STARTED_AT);
+const summary = `${runs.length} projects built in ${duration}, ${failures.length} failed`;
 process.stdout.write(`\n${summary}\n`);
 const stepSummary = process.env['GITHUB_STEP_SUMMARY'];
 if (stepSummary !== undefined) appendFileSync(stepSummary, `### Matrix\n\n${summary}\n`);

@@ -1,0 +1,1 @@
+- a server action lives in a `.ts` file of its own that starts with `'use server'` and exports one async function

@@ -1,0 +1,3 @@
+  const language = await requestLanguage();
+  return (
+    <html lang={language}>

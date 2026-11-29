@@ -1,0 +1,1 @@
+"typecheck": "i18next-cli types --quiet && npm run css-types && tsc -p tsconfig.app.json && tsc -p tsconfig.test.json",

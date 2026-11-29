@@ -1,0 +1,1 @@
+`npm start` prints a QR code: scan it with [Expo Go](https://expo.dev/go) on a phone, or press `a` or `i` for an Android emulator or the iOS simulator, and `w` for the browser. Nothing native is built, so no Android SDK or Xcode is needed. [Running on a device](docs/guides/run-on-a-device.md) says when to move to a development build.

@@ -1,0 +1,2 @@
+`npm test` also measures coverage with `@vitest/coverage-v8` and fails under 90 % of the lines, functions, branches or statements of what Vitest is meant to test: presenters, pure functions, selectors and stores. Orchestrators, providers, hooks, clients, trackers, `xStorage.ts` files{{coverageLeftOut}} are left out (`vitest.config.ts`), since the e2e tests cover them. `npm run test:unit` and `npm run test:component` run without it.
+

@@ -1,0 +1,1 @@
+ `test/unit/cli.test.ts` runs `node src/cli.ts` and compares the exact output and exit code.

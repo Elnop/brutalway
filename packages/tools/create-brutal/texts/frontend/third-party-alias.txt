@@ -1,0 +1,7 @@
+alias: [
+      {{srcAlias}},
+      {
+        find: /^@third-party\//u,
+        replacement: fileURLToPath(new URL('./third-party/', import.meta.url)),
+      },
+    ],

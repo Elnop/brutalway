@@ -1,0 +1,2 @@
+`oxlint.config.ts` also extends `@brutalway/oxlint-config-tailwind`. A color is a token declared under `@theme` in `src/app/globals.css`: no `bg-white`, no `bg-[#0f0f0f]`, no hex in `style`, and the message names the closest tokens. `h1` to `h3` take `font-display`, `code` and `pre` take `font-mono`, and `dark:` is reported, since a theme changes the values of the tokens, never a class. Prettier sorts the classes with `prettier-plugin-tailwindcss`, through `@brutalway/prettier-config/tailwind`.
+

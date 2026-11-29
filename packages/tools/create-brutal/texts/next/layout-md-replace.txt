@@ -1,0 +1,1 @@
+, and the i18n setup (`createI18n.ts`, `I18nProvider.tsx`), which sits in the layer above the features since a feature never imports another feature. The messages are data, in a `locales/<language>/` folder inside the feature that owns them, and in `src/app/locales/` for the text of the app.

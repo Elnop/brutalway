@@ -1,0 +1,2 @@
+| `npm start` | Metro, with a QR code for Expo Go: `a` opens an Android emulator, `i` the iOS simulator, `w` the browser |
+| `npm run android`, `npm run ios`, `npm run web` | Metro, opened on one platform |

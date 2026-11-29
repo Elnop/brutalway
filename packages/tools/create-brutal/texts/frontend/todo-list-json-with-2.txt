@@ -1,0 +1,2 @@
+"blankTitle": "Le titre est vide",
+    "longTitle": "Le titre fait au plus 200 caractères"

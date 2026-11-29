@@ -1,0 +1,3 @@
+          'src/proxy.ts',
+          'src/instrumentation*.ts',
+          '**/request[A-Z]*.ts',

@@ -1,0 +1,1 @@
+- Styles are Tailwind classes built on the tokens declared under `@theme` in `src/app/globals.css`: no palette class, no arbitrary color.

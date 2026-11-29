@@ -1,0 +1,1 @@
+The todos stay in a zustand store in the browser, like in template-vite: the example app has no server data. We leave out server actions and route handlers until an app needs them.

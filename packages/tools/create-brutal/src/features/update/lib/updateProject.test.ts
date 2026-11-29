@@ -10,13 +10,24 @@ import type { BrutalwayState } from '#src/shared/stack/StackTypes.ts';
 
 type Tree = Record<string, string>;
 
+const MANIFEST_V1 = { name: 'app', scripts: { check: 'lint' }, dependencies: { a: '1.0.0' } };
+const MANIFEST_V2 = {
+  name: 'app',
+  scripts: { check: 'lint && secrets' },
+  dependencies: { a: '2.0.0' },
+};
+const MANIFEST_EDITED = {
+  name: 'app',
+  scripts: { check: 'lint', dev: 'vite' },
+  dependencies: { a: '1.5.0' },
+};
+
 const V1: Tree = {
   'keep.txt': 'a\nb\nc\n',
   'deleted.txt': 'x\n',
   'old-name.txt': 'r1\nr2\nr3\nr4\nr5\n',
   'untouched.txt': 'same\n',
-  'package.json':
-    '{ "name": "app", "scripts": { "check": "lint" }, "dependencies": { "a": "1.0.0" } }\n',
+  'package.json': `${JSON.stringify(MANIFEST_V1)}\n`,
 };
 
 const V2: Tree = {
@@ -25,8 +36,7 @@ const V2: Tree = {
   'new-name.txt': 'r1\nr2\nr3\nr4\nr5\nr6\n',
   'untouched.txt': 'same\n',
   'added.txt': 'new\n',
-  'package.json':
-    '{ "name": "app", "scripts": { "check": "lint && secrets" }, "dependencies": { "a": "2.0.0" } }\n',
+  'package.json': `${JSON.stringify(MANIFEST_V2)}\n`,
 };
 
 const TREES: Record<string, Tree> = { '1.0.0': V1, '2.0.0': V2 };
@@ -88,13 +98,12 @@ function read(project: string, file: string): string {
 }
 
 describe('updateProject', () => {
-  it('merges the template changes into the edited project, with conflicts left to git', async () => {
+  it('merges the template changes into the edited project, conflicts left to git', async () => {
     const { root, project } = repoWith({
       ...V1,
       'keep.txt': 'a\nB from the user\nc\n',
       'old-name.txt': 'r0\nr1\nr2\nr3\nr4\nr5\n',
-      'package.json':
-        '{ "name": "app", "scripts": { "check": "lint", "dev": "vite" }, "dependencies": { "a": "1.5.0" } }\n',
+      'package.json': `${JSON.stringify(MANIFEST_EDITED)}\n`,
       'deleted.txt': '',
     });
     git(root, ['rm', '--quiet', 'deleted.txt']);
@@ -142,7 +151,7 @@ describe('updateProject', () => {
     assert.equal(read(project, 'new-name.txt'), V2['new-name.txt']);
   });
 
-  it('changes nothing but the state file when both versions generate the same project', async () => {
+  it('changes only the state file when both versions generate the same project', async () => {
     const { root, project } = repoWith(V1);
     const result = await updateProject({
       projectDir: project,
@@ -189,7 +198,7 @@ describe('updateProject', () => {
         render: fakeRender,
         attach: true,
       }),
-      /only 0 of the 4 files that this version generates exist in the project/u,
+      /only 0 of 4 files exist in the project/u,
     );
   });
 });

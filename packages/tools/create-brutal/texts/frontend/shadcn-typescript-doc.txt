@@ -1,0 +1,2 @@
+`tsconfig.third-party.json` is a third project, for `third-party/`. It extends `@brutalway/tsconfig/react-vite-third-party.json`, which turns off `exactOptionalPropertyTypes` and `noPropertyAccessFromIndexSignature`: shadcn's code is not written for them. The two other projects reference it, and `npm run typecheck` runs `tsc -b`, so `src/` reads the vendored files through the declarations written into `node_modules/.cache/tsc-third-party` and keeps every flag.
+

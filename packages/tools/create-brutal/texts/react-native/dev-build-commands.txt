@@ -1,0 +1,5 @@
+| `npm run android`, `npm run ios` | builds the development build, installs it on an emulator, a simulator or a USB device, and starts Metro |
+| `npm start` | Metro alone, for a development build already installed |
+| `npm run phone` | the development build on a USB Android phone, through the adb of `ADB` (`scripts/phone.ts`) |
+| `npm run start:go` | Metro for Expo Go |
+| `npm run web` | the app in the browser |

@@ -1,0 +1,1 @@
+ `vitest.setup.ts` gives the tests the same i18next instance as the app, so a presenter renders its English text.

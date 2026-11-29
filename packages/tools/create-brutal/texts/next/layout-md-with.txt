@@ -1,0 +1,1 @@
+`src/shared/todos/` holds the client of the todo API, its schemas and its mutations,

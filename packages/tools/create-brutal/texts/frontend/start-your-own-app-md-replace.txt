@@ -1,0 +1,1 @@
+, and `test/e2e/todos.spec.ts`. `test/e2e/app.spec.ts` and `test/e2e/openApp.ts` work on any app whose first screen has an `h1`.

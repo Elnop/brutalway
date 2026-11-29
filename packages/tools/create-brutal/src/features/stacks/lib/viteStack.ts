@@ -37,35 +37,20 @@ import {
 } from '#src/features/stacks/configs/frontendNoI18nConfig.ts';
 import { i18nLocaleEdits } from '#src/features/stacks/lib/i18nLocaleEdits.ts';
 import { serverStateExtends } from '#src/features/stacks/lib/serverStateExtends.ts';
+import { readText } from '#src/features/stacks/lib/readText.ts';
 
-const SERVER_STATE_README = `## API
+const SERVER_STATE_README = readText('vite/server-state-readme.txt');
 
-The todos come from an API. \`src/shared/todos/todosClient.ts\` calls \`/api/todos\` and \`/api/stats\` and parses each response with \`src/shared/todos/TodosSchemas.ts\`, the queries of \`src/features/todo-list/useTodoList.ts\` and \`src/features/todo-stats/useTodoStatsQuery.ts\` cache the answers, and each change invalidates them through \`src/shared/todos/todosKeys.ts\`.
-
-Without \`API_URL\`, \`devApi.ts\` answers these routes from an in-memory list, in \`npm run dev\` and in the \`vite preview\` the e2e tests run against, with one list per browser. To use [template-fastify](https://github.com/Elnop/brutalway/tree/main/templates/fastify) instead, start it and run \`API_URL=http://localhost:3000 npm run dev\`: \`/api\` is then proxied to it. In production, serve the API under \`/api\` next to the built files.
-
-`;
-
-const I18N_README = `The example comes in English and French. The buttons in the header switch between them through \`src/features/language-switch/LanguageSwitchContainer.tsx\`, the languages are listed in \`src/features/language-switch/LanguagesConfig.ts\`, and \`src/features/language-switch/languageStorage.ts\` starts from the language saved in \`localStorage\`, or else the first one of the browser that the project has, and keeps \`<html lang>\` and the title of the page in line with it.
-
-## Add a language
-
-To add a language, add it to \`src/features/language-switch/LanguagesConfig.ts\`, add a \`locales/<language>/\` folder next to each \`locales/en/\`, import its files in \`src/app/createI18n.ts\` and list it under \`locales\` in \`i18next.config.ts\`.`;
+const I18N_README = readText('vite/i18-n-readme.txt');
 
 const REACT_COMPILER_PLUGINS = `const reactCompiler =
   process.env['VITEST'] === undefined ? [babel({ presets: [reactCompilerPreset()] })] : [];
 
 `;
 
-const REACT_COMPILER_DOC = `\`vite.config.ts\` runs the [React Compiler](https://react.dev/learn/react-compiler) through Babel (\`babel-plugin-react-compiler\`, \`reactCompilerPreset()\` of \`@vitejs/plugin-react\`), so components and hooks are memoized at build time. Vitest runs without it, since its memo caches add branches the tests would have to reach: unit and component tests check the code as written, and the e2e tests run the compiled build. \`oxlint.config.ts\` reports \`useMemo\`, \`useCallback\` and \`memo\` imported from \`react\`.
+const REACT_COMPILER_DOC = readText('vite/react-compiler-doc.txt');
 
-`;
-
-const ANALYTICS_POSTHOG_README = `## Analytics
-
-\`src/shared/analytics/analyticsTracker.ts\` is the only place where events leave the app: \`analyticsTracker.track('todo_added', { source: 'form' })\` sends them to PostHog through \`posthog-js\`, and dependency-cruiser keeps \`posthog-js\` inside this file. Set \`VITE_POSTHOG_KEY\` in \`.env.local\`, which git ignores, and \`VITE_POSTHOG_HOST\` for another host than \`https://eu.i.posthog.com\`. Without a key nothing is sent, in dev, in preview or in the e2e tests. Autocapture and the scripts PostHog loads from its servers are off, and \`securityHeaders.ts\` lets the PostHog hosts through \`connect-src\`.
-
-`;
+const ANALYTICS_POSTHOG_README = readText('vite/analytics-posthog-readme.txt');
 
 const ANALYTICS_IMPORT =
   "import { analyticsTracker } from '@/shared/analytics/analyticsTracker.ts';\n";
@@ -108,11 +93,9 @@ const ANCHORS = {
   aliasFile: 'vite.config.ts',
   ignorePatterns: "'dist'",
   cspFile: 'securityHeaders.ts',
-  lint: 'oxlint --type-aware src test oxlint.config.ts vite.config.ts vitest.config.ts vitest.setup.ts playwright.config.ts i18next.config.ts securityHeaders.ts',
-  lintWithoutE2e:
-    'oxlint --type-aware src test oxlint.config.ts vite.config.ts vitest.config.ts vitest.setup.ts i18next.config.ts securityHeaders.ts',
-  testsLintLine:
-    '- in tests, `it()` inside a `describe`, `toStrictEqual` over `toEqual`, typed mocks (`vi.fn<() => void>()`)',
+  lint: readText('vite/lint-111.txt'),
+  lintWithoutE2e: readText('vite/lint-without-e2e-113.txt'),
+  testsLintLine: readText('next/tests-lint-line-87.txt'),
   coverageEntries: "          'src/main.tsx',\n",
   coverageLeftOut: ' and `src/app/`',
 };
@@ -195,13 +178,12 @@ export const viteStack: Stack = {
           {
             file: 'docs/reference/layout.md',
             replace: '`src/shared/todos/` holds the tasks and the current filter,',
-            with: '`src/shared/todos/` holds the client of the todo API, its schemas and its mutations,',
+            with: readText('next/layout-md-with.txt'),
           },
           {
             file: 'docs/concepts/architecture.md',
-            replace:
-              '`src/shared/todos/todosStore.ts` only exports `todosStore` and `todosActions`, `src/shared/todos/lib/todosSelectors.ts` only exports `selectX` functions, and components read the store through `src/shared/todos/useTodos.ts`.',
-            with: '`src/features/todo-list/todosStore.ts` only exports `todosStore` and `todosActions`, and `src/features/todo-list/useTodoList.ts` reads it. The store only holds the filter of the list: the todos and the counters come from the API (see Server state below).',
+            replace: readText('frontend/architecture-md-replace-2.txt'),
+            with: readText('next/architecture-md-with-2.txt'),
           },
         ],
         addDependencies: { zod: '4.6.7' },
@@ -224,8 +206,7 @@ export const viteStack: Stack = {
           {
             file: 'src/main.tsx',
             after: "import { createI18n } from '@/app/createI18n.ts';\n",
-            insert:
-              "import { followLanguage, preferredLanguage } from '@/features/language-switch/languageStorage.ts';\n",
+            insert: readText('vite/main-tsx-insert.txt'),
           },
           {
             file: 'src/main.tsx',
@@ -235,8 +216,7 @@ export const viteStack: Stack = {
           {
             file: 'src/app/App.tsx',
             after: "import { useTranslation } from 'react-i18next';\n",
-            insert:
-              "import { LanguageSwitchContainer } from '@/features/language-switch/LanguageSwitchContainer.tsx';\n",
+            insert: readText('vite/app-tsx-insert.txt'),
           },
           {
             file: 'src/app/App.tsx',
@@ -245,8 +225,7 @@ export const viteStack: Stack = {
           },
           {
             file: 'docs/guides/translations.md',
-            replace:
-              '## Add a language\n\nTo add a language, add a `locales/<language>/` folder next to each `locales/en/`, import its files in `src/app/createI18n.ts` and list it under `locales` in `i18next.config.ts`.',
+            replace: readText('next/translations-md-replace-2.txt'),
             with: I18N_README,
           },
         ],
@@ -264,8 +243,7 @@ export const viteStack: Stack = {
           },
           {
             file: 'docs/reference/verifications.md',
-            replace:
-              '`test` from `@brutalway/playwright-fixtures` fails a test when the browser reports a CSP violation, so a script or a request from another origin shows up there first: allow it',
+            replace: readText('vite/verifications-md-replace.txt'),
             with: 'A script or a request from another origin is then refused: allow it',
           },
         ],
@@ -298,7 +276,7 @@ export const viteStack: Stack = {
           {
             file: 'vite.config.ts',
             replace: "import react from '@vitejs/plugin-react';\n",
-            with: "import babel from '@rolldown/plugin-babel';\nimport react, { reactCompilerPreset } from '@vitejs/plugin-react';\n",
+            with: readText('vite/vite-config-ts-with.txt'),
           },
           {
             file: 'vite.config.ts',
@@ -318,7 +296,7 @@ export const viteStack: Stack = {
           {
             file: 'knip.json',
             replace: '"ignoreDependencies": [\n    "@swc/core",\n',
-            with: '"ignoreDependencies": [\n    "@swc/core",\n    "@babel/core",\n    "babel-plugin-react-compiler",\n',
+            with: readText('vite/knip-json-with.txt'),
           },
         ],
         addDevDependencies: {
@@ -351,8 +329,7 @@ export const viteStack: Stack = {
           },
           {
             file: 'docs/reference/verifications.md',
-            replace:
-              'base, the React, zustand and Vitest configs, and `@brutalway/oxlint-config-i18next`.',
+            replace: readText('vite/verifications-md-replace-2.txt'),
             with: 'base and the React, zustand and Vitest configs.',
           },
         ],

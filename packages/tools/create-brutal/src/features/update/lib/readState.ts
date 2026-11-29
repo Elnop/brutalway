@@ -28,7 +28,7 @@ export function readState(dir: string): BrutalwayState | undefined {
   const state = stateOf(JSON.parse(readFileSync(path, 'utf8')));
   if (state === undefined) {
     throw new Error(
-      `${STATE_FILE} holds schemaVersion ${String(STATE_SCHEMA_VERSION)}, createBrutal, stack, projectName and options: create-brutal writes it, do not edit it by hand`,
+      `${STATE_FILE} is not a valid state file: create-brutal writes it, do not edit it by hand`,
     );
   }
   return state;

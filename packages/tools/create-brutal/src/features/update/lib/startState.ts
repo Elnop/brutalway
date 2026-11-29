@@ -16,7 +16,7 @@ export function startState(dir: string, args: UpdateArgs): StartState {
   if (recorded !== undefined) return { state: recorded, attach: false };
   if (args.from === undefined || args.stack === undefined) {
     throw new Error(
-      `${STATE_FILE} is missing: give the version and the stack the project was made with, --from <version> --stack <id>, and its options with --set <option>=<value>`,
+      `${STATE_FILE} is missing: pass --from <version>, --stack <id> and --set <option>=<value>`,
     );
   }
   return {

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { isRecord } from '#src/shared/is-record/isRecord.ts';
-import { packageRoot } from '#src/features/scaffolding/lib/packageRoot.ts';
+import { packageRoot } from '#src/shared/package-root/packageRoot.ts';
 
 export function ownVersion(): string {
   const manifest: unknown = JSON.parse(

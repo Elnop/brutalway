@@ -1,0 +1,1 @@
+ CI runs `npx shadcn add <name> --overwrite` on each file of `third-party/shadcn/`, with the `shadcn` version pinned in `package.json`, and fails when the result differs from the commit: a hand edit there is caught even when it did not go through the agent hook.

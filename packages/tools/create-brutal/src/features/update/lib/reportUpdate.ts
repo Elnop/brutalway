@@ -5,20 +5,21 @@ import type { BrutalwayState } from '#src/shared/stack/StackTypes.ts';
 
 export function reportUpdate(result: UpdateResult, from: BrutalwayState, to: BrutalwayState): void {
   if (result.attached !== undefined) {
+    const { identical, total } = result.attached;
     log.info(
-      `${String(result.attached.identical)} of the ${String(result.attached.total)} files of create-brutal ${from.createBrutal} are unchanged in the project`,
+      `${String(identical)} of ${String(total)} files are unchanged since ${from.createBrutal}`,
     );
   }
   for (const file of result.conflicts) log.warn(`conflict in ${file}: resolve it, then git add it`);
   for (const key of result.packageConflicts) {
     log.warn(
-      `package.json: ${key} changed in the project and in the template, the project's value was kept`,
+      `package.json: ${key} changed in the project and the template, the project's value was kept`,
     );
   }
   const manager = packageManagerOf(to.options);
   log.success(
     result.changed
-      ? `updated to create-brutal ${to.createBrutal}: review the changes, run ${manager} install and ${manager} run check, then commit`
-      : `create-brutal ${to.createBrutal} generates the same files as ${from.createBrutal}: only .brutalway.json changed, commit it`,
+      ? `updated to ${to.createBrutal}: review, run ${manager} install and check, then commit`
+      : `no file changes from ${from.createBrutal} to ${to.createBrutal}: commit .brutalway.json`,
   );
 }

@@ -1,0 +1,5 @@
+"ignoreDependencies": [
+    "@swc/core",
+    "@hookform/resolvers",
+    "react-hook-form",
+    "zod",

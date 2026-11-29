@@ -23,7 +23,7 @@ function pairsOf(rows: Answers[], left: string, right: string): Set<string> {
 }
 
 describe('matrixCombinations', () => {
-  it('crosses every option when asked to, drops the ones breaking a requirement and alternates independent options', () => {
+  it('crosses every option, drops the ones breaking a requirement, alternates the rest', () => {
     assert.deepStrictEqual(matrixCombinations(TOGGLES, true), [
       { example: true, store: true, hook: true },
       { example: false, store: true, hook: false },

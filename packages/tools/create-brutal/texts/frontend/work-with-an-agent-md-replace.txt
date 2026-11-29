@@ -1,0 +1,1 @@
+Every message says what to change, so the agent does not need to know the convention beforehand.

@@ -18,6 +18,8 @@ import { i18nLocaleEdits } from '#src/features/stacks/lib/i18nLocaleEdits.ts';
 import type { FileEdit, Stack, StackChange, StackOption } from '#src/shared/stack/StackTypes.ts';
 import { normalizeTitleChanges } from '#src/features/stacks/lib/normalizeTitleChanges.ts';
 import { fillAnchors } from '#src/features/stacks/lib/fillAnchors.ts';
+import { fillText } from '#src/features/stacks/lib/fillText.ts';
+import { readText } from '#src/features/stacks/lib/readText.ts';
 import {
   FRONTEND_AGENTS,
   FRONTEND_ANALYTICS_AND_AGENTS,
@@ -136,6 +138,7 @@ const COMPONENT_TESTS_COMMAND =
 
 const THEME_CONFIG = 'src/shared/theme/ThemeConfig.ts';
 const PAGE_LAYOUT_CONFIGS = 'src/features/page-layout/configs';
+const LANGUAGE_LIST = 'src/features/language-switch/components/LanguageList.tsx';
 const SWITCH_PRESENTERS = 'src/features/language-switch/components/presenters';
 const SWITCH_PRESENTER_TESTS = 'test/unit/features/language-switch/components/presenters';
 const THEME_SENTENCE =
@@ -189,7 +192,9 @@ const THEME_SKELETON_CHANGES: StackChange[] = [
       {
         file: 'docs/reference/layout.md',
         replace: THEME_SENTENCE,
-        with: `The theme sits in \`${PAGE_LAYOUT_CONFIGS}/ThemeConfig.ts\`, next to the page frame, its only user.`,
+        with: fillText('react-native/theme-layout-sentence.txt', {
+          themePath: `${PAGE_LAYOUT_CONFIGS}/ThemeConfig.ts`,
+        }),
       },
     ],
   },
@@ -198,12 +203,12 @@ const THEME_SKELETON_CHANGES: StackChange[] = [
     move: {
       'src/shared/theme/Button.tsx': `${SWITCH_PRESENTERS}/Button.tsx`,
       'src/shared/theme/ThemeTypes.ts': 'src/features/language-switch/ThemeTypes.ts',
-      'src/features/language-switch/components/LanguageList.tsx': `${SWITCH_PRESENTERS}/LanguageList.tsx`,
+      [LANGUAGE_LIST]: `${SWITCH_PRESENTERS}/LanguageList.tsx`,
     },
     edits: [
       importEdit(
         'src/features/language-switch/components/LanguageContainer.tsx',
-        'src/features/language-switch/components/LanguageList.tsx',
+        LANGUAGE_LIST,
         `${SWITCH_PRESENTERS}/LanguageList.tsx`,
       ),
       importEdit(
@@ -224,7 +229,9 @@ const THEME_SKELETON_CHANGES: StackChange[] = [
       {
         file: 'docs/reference/layout.md',
         replace: THEME_SENTENCE,
-        with: `\`src/shared/theme/\` holds the theme (\`ThemeConfig.ts\`). The \`Button\` of the series sits in \`${SWITCH_PRESENTERS}/Button.tsx\`, next to the language switch, its only user.`,
+        with: fillText('react-native/button-theme-sentence.txt', {
+          buttonPath: `${SWITCH_PRESENTERS}/Button.tsx`,
+        }),
       },
     ],
   },
@@ -238,7 +245,7 @@ const THEME_SKELETON_CHANGES: StackChange[] = [
       ),
       importEdit(
         `${SWITCH_PRESENTER_TESTS}/LanguageList.test.tsx`,
-        'src/features/language-switch/components/LanguageList.tsx',
+        LANGUAGE_LIST,
         `${SWITCH_PRESENTERS}/LanguageList.tsx`,
       ),
     ],
@@ -332,8 +339,7 @@ export const reactNativeStack: Stack = {
         edits: [
           {
             file: 'docs/concepts/architecture.md',
-            replace:
-              ' The pressable look of the series (border, hard shadow, the press that moves the button onto its shadow) is written once, in `src/shared/theme/Button.tsx`.',
+            replace: readText('react-native/architecture-md-replace.txt'),
             with: '',
           },
           {
@@ -374,8 +380,7 @@ export const reactNativeStack: Stack = {
           {
             file: 'AGENTS.md',
             before: '- No comments,',
-            insert:
-              '- Colors follow the theme of the system: a color token gets its dark value in the `DARK` set of `src/shared/theme/ThemeConfig.ts`, never in a component.\n',
+            insert: readText('react-native/agents-md-insert.txt'),
           },
         ],
         addDependencies: { 'expo-system-ui': '58.0.7' },
@@ -409,13 +414,12 @@ export const reactNativeStack: Stack = {
           {
             file: 'docs/reference/layout.md',
             replace: '`src/shared/todos/` holds the tasks and the current filter,',
-            with: '`src/shared/todos/` holds the client of the todo API, its schemas and its mutations,',
+            with: readText('next/layout-md-with.txt'),
           },
           {
             file: 'docs/concepts/architecture.md',
-            replace:
-              '`src/shared/todos/todosStore.ts` only exports `todosStore` and `todosActions`, `src/shared/todos/lib/todosSelectors.ts` only exports `selectX` functions, and components read the store through `src/shared/todos/useTodos.ts`.',
-            with: '`src/features/todo-list/todosStore.ts` only exports `todosStore` and `todosActions`, and `src/features/todo-list/useTodoList.ts` reads it. The store only holds the filter of the list: the todos and the counters come from the API (see Server state below).',
+            replace: readText('frontend/architecture-md-replace-2.txt'),
+            with: readText('next/architecture-md-with-2.txt'),
           },
         ],
         removeDependencies: ['expo-crypto'],
@@ -448,8 +452,7 @@ export const reactNativeStack: Stack = {
           {
             file: 'src/app/index.tsx',
             before: "import { PageLayout } from '@/features/page-layout/PageLayout.tsx';\n",
-            insert:
-              "import { LanguageContainer } from '@/features/language-switch/components/LanguageContainer.tsx';\n",
+            insert: readText('react-native/index-tsx-insert.txt'),
           },
           {
             file: 'src/app/index.tsx',
@@ -458,8 +461,7 @@ export const reactNativeStack: Stack = {
           },
           {
             file: 'docs/guides/translations.md',
-            replace:
-              '## Add a language\n\nTo add a language, add a `locales/<language>/` folder next to each `locales/en/`, import its files in `src/createI18n.ts` and list it under `locales` in `i18next.config.ts`.',
+            replace: readText('react-native/translations-md-replace.txt'),
             with: I18N_README,
           },
         ],
@@ -498,7 +500,7 @@ export const reactNativeStack: Stack = {
           {
             file: 'docs/reference/verifications.md',
             replace: TESTS_PARAGRAPH,
-            with: '`npm test` runs them with Jest and the `jest-expo` preset, which mocks the native side of React Native: Vitest does not run React Native yet. ',
+            with: readText('react-native/verifications-md-with.txt'),
           },
         ],
         removeDependencies: ['@testing-library/react-native'],
@@ -565,14 +567,12 @@ export const reactNativeStack: Stack = {
           },
           {
             file: 'docs/reference/commands.md',
-            replace:
-              ' It builds no native app: `npm run android` and `npm run ios` build locally, and `eas.json` holds the profiles of [EAS Build](https://docs.expo.dev/build/introduction/).',
+            replace: readText('react-native/commands-md-replace.txt'),
             with: ' It builds no native app.',
           },
           {
             file: 'docs/reference/verifications.md',
-            replace:
-              'Root config files and `scripts/` are the only exceptions. `scripts/` runs in Node on your machine, so it may also print to the console and call `fetch`',
+            replace: readText('react-native/verifications-md-replace.txt'),
             with: 'Root config files are the only exception',
           },
         ],

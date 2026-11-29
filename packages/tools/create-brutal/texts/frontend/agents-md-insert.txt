@@ -1,0 +1,1 @@
+- Controls come from the shadcn/ui primitives in `third-party/shadcn/`, imported through `@third-party/shadcn/`. Never edit that folder: run `npx shadcn add <name>`, restyle through `src/app/globals.css`, or wrap the primitive in `src/`.

@@ -1,0 +1,1 @@
+`src/shared/theme/` holds the theme (`ThemeConfig.ts`). The `Button` of the series sits in `{{buttonPath}}`, next to the language switch, its only user.

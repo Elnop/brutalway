@@ -1,0 +1,5 @@
+The example comes in English and French. The buttons in the header switch between them through `src/features/language-switch/components/LanguageContainer.tsx`, which saves the choice in a `language` cookie and asks the server to render the page again. The languages are listed in `src/features/language-switch/LanguagesConfig.ts`. On each request, `src/features/language-switch/lib/requestLanguage.ts` reads the cookie, or else the first language of the browser that the project has, so the server renders the texts, `<html lang>` and the title of the page in that language from the start.
+
+## Add a language
+
+To add a language, add it to `src/features/language-switch/LanguagesConfig.ts`, add a `locales/<language>/` folder next to each `locales/en/`, import its files in `src/app/createI18n.ts` and list it under `locales` in `i18next.config.ts`.

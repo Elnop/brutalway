@@ -1,0 +1,2 @@
+`npm test` also measures coverage and fails under 90 % of the lines, functions, branches or statements of what Jest is meant to test: presenters, pure functions, selectors and stores. Orchestrators, providers, hooks, clients, trackers, `xStorage.ts` files and `src/app/` are left out (`jest` in `package.json`), since they need the device. `npm run test:watch` runs without it.
+

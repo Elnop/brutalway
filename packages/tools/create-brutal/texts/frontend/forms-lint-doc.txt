@@ -1,0 +1,2 @@
+
+`oxlint.config.ts` also extends `@brutalway/oxlint-config-react-hook-form`: `useForm` takes `resolver: zodResolver(XSchema)`, and no validation goes to `register`, `useController` or a `Controller`. What a field accepts, and the message shown when it does not, is written once, in the schema.

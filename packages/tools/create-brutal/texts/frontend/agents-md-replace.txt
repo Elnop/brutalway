@@ -1,0 +1,1 @@
+- Styles go in one stylesheet per feature, and a color is a `var()` of a token of `src/app/globals.css`.

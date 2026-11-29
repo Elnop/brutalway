@@ -1,0 +1,1 @@
+The example app is a todo list. It is there so every rule has real code to check: delete it and keep the structure. The look

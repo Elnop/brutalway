@@ -1,0 +1,2 @@
+A component with styles has its own `X.module.css` next to it and reads it with `import styles from '@/features/x/X.module.css'`. On these files the config also reports a stylesheet without its `X.tsx` beside it, a class the component never uses, and a class not written in camelCase. `npm run typecheck` first runs `happy-css-modules`, which writes one `.d.ts` per stylesheet into `node_modules/.cache/css-modules`, so `styles.typo` is a tsc error. After adding a class, run `npm run css-types` (or `npm run css-types -- --watch`) so the editor sees it.
+

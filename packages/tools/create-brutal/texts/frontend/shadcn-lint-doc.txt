@@ -1,0 +1,2 @@
+
+`oxlint.config.ts` also extends `@brutalway/oxlint-config-shadcn`: no raw `<button>`, `<input>`, `<select>` or `<textarea>` in `src/`, the message names the primitive to import from `@third-party/shadcn/` and the `npx shadcn add` command when it is not vendored yet. Icons only come from `lucide-react`, the library of `components.json`.

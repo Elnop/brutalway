@@ -1,0 +1,1 @@
+- Colors follow the theme of the system: a color token gets its dark value in the `DARK` set of `src/shared/theme/ThemeConfig.ts`, never in a component.

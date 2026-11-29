@@ -1,0 +1,1 @@
+ (`createTodoListService(database)`) and build their queries from them, and `src/app/buildApp.ts` is the one place that opens the database and passes it.

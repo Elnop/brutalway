@@ -1,0 +1,1 @@
+runs `check`, `test`, a comparison of `third-party/shadcn/` with the registry and `build` in one job

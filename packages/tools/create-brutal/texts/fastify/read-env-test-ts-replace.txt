@@ -1,0 +1,9 @@
+    assert.deepEqual(
+      readEnv({ HOST: '0.0.0.0', PORT: '8080', DATABASE_PATH: ':memory:', LOG_LEVEL: 'silent' }),
+      {
+        host: '0.0.0.0',
+        port: 8080,
+        databasePath: ':memory:',
+        logLevel: 'silent',
+      },
+    );

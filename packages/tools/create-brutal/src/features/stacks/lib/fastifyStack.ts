@@ -2,6 +2,8 @@ import { PACKAGE_MANAGER_OPTION } from '#src/shared/stack/configs/PackageManager
 import { SERVER_NO_UNIT_TESTS } from '#src/features/stacks/configs/noUnitTestsConfig.ts';
 import type { Stack } from '#src/shared/stack/StackTypes.ts';
 import { TEMPLATE_ONLY_DOCS } from '#src/features/stacks/configs/templateDocsConfig.ts';
+import { fillText } from '#src/features/stacks/lib/fillText.ts';
+import { readText } from '#src/features/stacks/lib/readText.ts';
 
 const NPM_TEST_ROW = '`node:test`: queries on an in-memory database, routes through `inject()`';
 const ROW_ID_SENTENCE = " That is also why `src/shared/todos/todosQueries.ts` reads `row['id']`.";
@@ -14,8 +16,7 @@ const SERVICES = [
   'src/features/todo-list/todoListService.ts',
   'src/features/todo-stats/todoStatsService.ts',
 ];
-const EMPTY_MEMORY_STORE =
-  '  const todos = createTodosQueries();\n  for (const todo of todos.list()) todos.remove(todo.id);\n';
+const EMPTY_MEMORY_STORE = readText('fastify/empty-memory-store.txt');
 const DATABASE_DRIVER_SENTENCES = [
   'docs/concepts/architecture.md',
   'docs/reference/verifications.md',
@@ -77,8 +78,7 @@ export const fastifyStack: Stack = {
         { file: 'README.md', dropLines: 'docs/reference/endpoints.md' },
         {
           file: 'docs/reference/layout.md',
-          replace:
-            ' `src/shared/todos/` holds the schemas, the types and `todosQueries.ts`, the only file that runs SQL on the todos table. `src/features/todo-list/` and `src/features/todo-stats/` both use it without knowing each other.',
+          replace: readText('fastify/layout-md-replace.txt'),
           with: '',
         },
         {
@@ -105,8 +105,7 @@ export const fastifyStack: Stack = {
         { file: 'docs/reference/verifications.md', dropLines: '| Routes |' },
         {
           file: 'docs/concepts/architecture.md',
-          replace:
-            ' A request goes `src/features/todo-list/todoListRoutes.ts` → `src/features/todo-list/todoListService.ts` → `src/shared/todos/todosQueries.ts`, and only queries run SQL.',
+          replace: readText('fastify/architecture-md-replace.txt'),
           with: ' Only queries run SQL.',
         },
       ],
@@ -140,9 +139,8 @@ export const fastifyStack: Stack = {
         { file: HTTP_SERVER, dropLines: '@fastify/swagger' },
         {
           file: HTTP_SERVER,
-          replace:
-            "import {\n  jsonSchemaTransform,\n  serializerCompiler,\n  validatorCompiler,\n} from 'fastify-type-provider-zod';",
-          with: "import { serializerCompiler, validatorCompiler } from 'fastify-type-provider-zod';",
+          replace: readText('fastify/replace-144.txt'),
+          with: readText('fastify/with-145.txt'),
         },
         { file: HTTP_SERVER, dropLines: 'jsonSchemaTransform' },
         { file: HTTP_SERVER, dropLines: 'SWAGGER_THEME' },
@@ -185,9 +183,10 @@ export const fastifyStack: Stack = {
         },
         {
           file: MEMORY_TODOS,
-          replace:
-            "  const database = new DatabaseSync(':memory:');\n  return {\n    todos: createTodosQueries(database),\n    todoListService: createTodoListService(database),\n    todoStatsService: createTodoStatsService(database),\n",
-          with: `${EMPTY_MEMORY_STORE}  return {\n    todos,\n    todoListService: createTodoListService(),\n    todoStatsService: createTodoStatsService(),\n`,
+          replace: readText('fastify/replace-189.txt'),
+          with: fillText('fastify/memory-services-return.txt', {
+            emptyMemoryStore: EMPTY_MEMORY_STORE,
+          }),
         },
         ...SERVICES.flatMap((file) => [
           {
@@ -257,9 +256,8 @@ export const fastifyStack: Stack = {
         { file: 'test/unit/shared/env/readEnv.test.ts', dropLines: "databasePath: 'todos.db'" },
         {
           file: 'test/unit/shared/env/readEnv.test.ts',
-          replace:
-            "    assert.deepEqual(\n      readEnv({ HOST: '0.0.0.0', PORT: '8080', DATABASE_PATH: ':memory:', LOG_LEVEL: 'silent' }),\n      {\n        host: '0.0.0.0',\n        port: 8080,\n        databasePath: ':memory:',\n        logLevel: 'silent',\n      },\n    );\n",
-          with: "    assert.deepEqual(readEnv({ HOST: '0.0.0.0', PORT: '8080', LOG_LEVEL: 'silent' }), {\n      host: '0.0.0.0',\n      port: 8080,\n      logLevel: 'silent',\n    });\n",
+          replace: readText('fastify/read-env-test-ts-replace.txt'),
+          with: readText('fastify/read-env-test-ts-with.txt'),
         },
         { file: 'README.md', dropLines: '| `DATABASE_PATH` |' },
         {
@@ -274,8 +272,7 @@ export const fastifyStack: Stack = {
         },
         {
           file: 'docs/reference/layout.md',
-          replace:
-            ' (`createTodoListService(database)`) and build their queries from them, and `src/app/buildApp.ts` is the one place that opens the database and passes it.',
+          replace: readText('fastify/layout-md-replace-2.txt'),
           with: ' and build their queries with `createTodosQueries()`.',
         },
         {

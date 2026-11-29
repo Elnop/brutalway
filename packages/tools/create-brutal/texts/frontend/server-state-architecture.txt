@@ -1,0 +1,8 @@
+## Server state
+
+From bedrock: data that comes from an API and state that only the UI owns are held by two different tools. Data from the API goes through TanStack Query, UI state goes into a zustand store, and a store never holds what the API returns.
+
+The requests live in an `xClient.ts`, which parses each response with the Zod schemas of an `xSchemas.ts`, so a response that drifts from the API fails at the boundary instead of deep in a component. Query keys come from an `xKeys.ts` factory, so an invalidation reaches the query it targets. `staleTime` and `gcTime` come from the profiles of a `QueryConfig.ts` next to the code that reads them, the `QueryClient` is created by `src/features/query-client/QueryProvider.tsx`, and an error thrown by a query or a mutation reaches React. Only orchestrators call the query hooks: a presenter still gets everything through props.
+
+Enforced by `@brutalway/oxlint-config-tanstack-query` (keys, cache windows), `@brutalway/oxlint-config-react` (`fetch` only in an `xClient.ts`, never in an effect) and `@brutalway/dependency-cruiser-config` (no client, no query hook and no `@tanstack/react-query` in a presenter or a store).
+

@@ -1,0 +1,5 @@
+  const database = new DatabaseSync(':memory:');
+  return {
+    todos: createTodosQueries(database),
+    todoListService: createTodoListService(database),
+    todoStatsService: createTodoStatsService(database),

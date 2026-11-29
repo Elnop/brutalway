@@ -1,0 +1,6 @@
+{
+  "compilerOptions": {
+    "paths": { "@third-party/*": ["./third-party/*"] }
+  },
+  "files": [],
+  "references": [{ "path": "./tsconfig.app.json" }, { "path": "./tsconfig.test.json" }, { "path": "./tsconfig.third-party.json" }]

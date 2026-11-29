@@ -1,0 +1,1 @@
+- no `'use server'` and no `'use cache'`, in a file or in a function: the data goes through the API and the cache of TanStack Query (`@brutalway/oxlint-config-next/no-server-functions`)

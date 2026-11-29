@@ -1,4 +1,5 @@
 import type { StackChange } from '#src/shared/stack/StackTypes.ts';
+import { readText } from '#src/features/stacks/lib/readText.ts';
 
 const I18N_SETUP = 'src/{,app/}{createI18n.ts,I18nProvider.tsx}';
 
@@ -64,8 +65,7 @@ export const FRONTEND_NO_I18N: StackChange[] = [
       { file: 'tsconfig.test.json', replace: ',\n    "i18next.config.ts"', with: '' },
       {
         file: 'AGENTS.md',
-        replace:
-          '- Every visible string goes through `t()`, with its English text in the `locales/en/` folder of its feature.',
+        replace: readText('frontend/agents-md-replace-2.txt'),
         with: '- Visible text is written in English, in the components.',
       },
       { file: 'README.md', dropLines: '(docs/guides/translations.md)' },
@@ -83,8 +83,7 @@ export const FRONTEND_NO_I18N: StackChange[] = [
     edits: [
       {
         file: 'docs/guides/start-your-own-app.md',
-        replace:
-          ', the `todoList` and `todoStats` namespaces (their JSON goes with their folders, and their lines in `createI18n.ts`)',
+        replace: readText('frontend/start-your-own-app-md-replace-2.txt'),
         with: '',
       },
     ],
@@ -113,8 +112,7 @@ export const WEB_NO_I18N: StackChange[] = [
       { file: 'tsconfig.test.json', dropLines: '"vitest.setup.ts"' },
       {
         file: 'docs/reference/verifications.md',
-        replace:
-          ' `vitest.setup.ts` gives the tests the same i18next instance as the app, so a presenter renders its English text.',
+        replace: readText('frontend/verifications-md-replace-3.txt'),
         with: '',
       },
     ],

@@ -2,6 +2,8 @@ import type { StackChange, StackOption } from '#src/shared/stack/StackTypes.ts';
 import { SHADCN_DEPENDENCIES, SHADCN_VERSION } from '#src/features/stacks/configs/shadcnConfig.ts';
 import { frontendI18nLocales } from '#src/features/stacks/lib/frontendI18nLocales.ts';
 import { TEMPLATE_ONLY_DOCS } from '#src/features/stacks/configs/templateDocsConfig.ts';
+import { fillText } from '#src/features/stacks/lib/fillText.ts';
+import { readText } from '#src/features/stacks/lib/readText.ts';
 
 const CHROMIUM_LINE = '      - run: npx playwright install --with-deps --only-shell chromium\n';
 
@@ -45,22 +47,15 @@ export const PRESENTER_TEST_EXAMPLE = {
   with: ',',
 };
 
-const TAILWIND_DOC = `\`oxlint.config.ts\` also extends \`@brutalway/oxlint-config-tailwind\`. A color is a token declared under \`@theme\` in \`src/app/globals.css\`: no \`bg-white\`, no \`bg-[#0f0f0f]\`, no hex in \`style\`, and the message names the closest tokens. \`h1\` to \`h3\` take \`font-display\`, \`code\` and \`pre\` take \`font-mono\`, and \`dark:\` is reported, since a theme changes the values of the tokens, never a class. Prettier sorts the classes with \`prettier-plugin-tailwindcss\`, through \`@brutalway/prettier-config/tailwind\`.
+const TAILWIND_DOC = readText('frontend/tailwind-doc.txt');
 
-`;
+const CSS_MODULES_DOC = readText('frontend/css-modules-doc.txt');
 
-const CSS_MODULES_DOC = `A component with styles has its own \`X.module.css\` next to it and reads it with \`import styles from '@/features/x/X.module.css'\`. On these files the config also reports a stylesheet without its \`X.tsx\` beside it, a class the component never uses, and a class not written in camelCase. \`npm run typecheck\` first runs \`happy-css-modules\`, which writes one \`.d.ts\` per stylesheet into \`node_modules/.cache/css-modules\`, so \`styles.typo\` is a tsc error. After adding a class, run \`npm run css-types\` (or \`npm run css-types -- --watch\`) so the editor sees it.
-
-`;
-
-const CSS_MODULES_TYPES =
-  "hcm 'src/**/*.module.css' --outDir node_modules/.cache/css-modules --no-declarationMap --no-cache --logLevel silent";
+const CSS_MODULES_TYPES = readText('frontend/css-modules-types.txt');
 
 const STYLELINT_SETTINGS = '  "stylelint": {\n    "extends": "@brutalway/stylelint-config"\n  },\n';
 
-const FORMS_LINT_DOC = `
-\`oxlint.config.ts\` also extends \`@brutalway/oxlint-config-react-hook-form\`: \`useForm\` takes \`resolver: zodResolver(XSchema)\`, and no validation goes to \`register\`, \`useController\` or a \`Controller\`. What a field accepts, and the message shown when it does not, is written once, in the schema.
-`;
+const FORMS_LINT_DOC = readText('frontend/forms-lint-doc.txt');
 
 const SHADCN_THEME = `  --shadow-hard-sm: 4px 4px 0 var(--color-ink);
   --shadow-xs: var(--shadow-hard-sm);
@@ -110,19 +105,9 @@ const SHADCN_SLOTS = `  [data-slot='button'] {
 
 `;
 
-const SHADCN_README = `## UI primitives
+const SHADCN_README = readText('frontend/shadcn-readme.txt');
 
-The buttons, fields, checkboxes and cards come from [shadcn/ui](https://ui.shadcn.com). The shadcn CLI copied their files into \`third-party/shadcn/\`, and they stay as the registry wrote them, so \`npx shadcn add <name> --overwrite\` can replace them at any time. The code in \`src/\` imports them through \`@third-party/shadcn/\`.
-
-To add one, run \`npx shadcn add <name>\` (\`dialog\`, \`select\`, \`tabs\`...), then check \`package.json\`: the CLI sometimes misses a package the file imports, and sometimes installs one no file imports (\`date-fns\` with \`calendar\`). knip reports both. A primitive with an animation (\`dialog\`, \`dropdown-menu\`, \`sheet\`...) also needs \`npm install -E tw-animate-css\` and \`@import 'tw-animate-css';\` in \`src/app/globals.css\`, which the CLI does not write since the project owns that file.
-
-To change how a primitive looks, leave its file alone. shadcn's colors are mapped onto the project's under \`@theme inline\` in \`src/app/globals.css\`, where the tokens also make every border thick, every corner square and every shadow hard. Beyond that, add a rule on the primitive's \`data-slot\` in the same file, pass a class from the component that uses it, or write a component in a shared feature that wraps it. The \`dark:\` classes of the primitives only apply under a \`.dark\` class (\`@custom-variant dark\` in \`src/app/globals.css\`), which the app never sets, so the primitives do not change when the system turns dark: the theme comes from the tokens.
-
-`;
-
-const SHADCN_TYPESCRIPT_DOC = `\`tsconfig.third-party.json\` is a third project, for \`third-party/\`. It extends \`@brutalway/tsconfig/react-vite-third-party.json\`, which turns off \`exactOptionalPropertyTypes\` and \`noPropertyAccessFromIndexSignature\`: shadcn's code is not written for them. The two other projects reference it, and \`npm run typecheck\` runs \`tsc -b\`, so \`src/\` reads the vendored files through the declarations written into \`node_modules/.cache/tsc-third-party\` and keeps every flag.
-
-`;
+const SHADCN_TYPESCRIPT_DOC = readText('frontend/shadcn-typescript-doc.txt');
 
 const VENDORED_PRE_TOOL_USE = `    "PreToolUse": [
       {
@@ -139,36 +124,15 @@ const VENDORED_PRE_TOOL_USE = `    "PreToolUse": [
     ],
 `;
 
-const SHADCN_LINT_DOC = `
-\`oxlint.config.ts\` also extends \`@brutalway/oxlint-config-shadcn\`: no raw \`<button>\`, \`<input>\`, \`<select>\` or \`<textarea>\` in \`src/\`, the message names the primitive to import from \`@third-party/shadcn/\` and the \`npx shadcn add\` command when it is not vendored yet. Icons only come from \`lucide-react\`, the library of \`components.json\`.
-`;
+const SHADCN_LINT_DOC = readText('frontend/shadcn-lint-doc.txt');
 
-const SHADCN_VERIFICATIONS_DOC = `## Vendored code
+const SHADCN_VERIFICATIONS_DOC = readText('frontend/shadcn-verifications-doc.txt');
 
-\`third-party/shadcn/\` holds the files the shadcn CLI copied. Oxlint and check-tree only look at \`src/\`, dependency-cruiser runs on both folders, Prettier skips \`third-party/\` and \`components.json\` (\`.prettierignore\`) so \`--overwrite\` gives no formatting diff, and knip takes every file there as an entry, so a primitive not used yet is not reported. alint checks that \`third-party/\` only holds the folders listed in \`.alint.yml\`, one per registry: hand-written code goes in \`src/\`.
+const SHADCN_DRIFT_STEP = readText('frontend/shadcn-drift-step.txt');
 
-`;
+const SHADCN_DRIFT_DOC = readText('frontend/shadcn-drift-doc.txt');
 
-const SHADCN_DRIFT_STEP = `      - name: Vendored shadcn files match the registry
-        run: |
-          npx shadcn add $(basename -s .tsx third-party/shadcn/*.tsx) --overwrite --yes
-          git diff --exit-code -- third-party/shadcn || { echo "::error::A file of third-party/shadcn/ differs from what the shadcn CLI writes: undo the hand edit with npx shadcn add <name> --overwrite, and restyle through src/app/globals.css or a wrapper in src/."; exit 1; }
-`;
-
-const SHADCN_DRIFT_DOC = ` CI runs \`npx shadcn add <name> --overwrite\` on each file of \`third-party/shadcn/\`, with the \`shadcn\` version pinned in \`package.json\`, and fails when the result differs from the commit: a hand edit there is caught even when it did not go through the agent hook.
-`;
-
-const THIRD_PARTY_ALINT = `  - id: third-party-only-registries
-    kind: dir_absent
-    paths: ['third-party/*', '!third-party/shadcn']
-    message: 'third-party/ only holds code copied from a registry, one folder per registry listed in .alint.yml. Write your own code in src/.'
-    level: error
-  - id: third-party-no-loose-files
-    kind: file_absent
-    paths: ['third-party/*']
-    message: 'third-party/ only holds code copied from a registry, one folder per registry listed in .alint.yml. Write your own code in src/.'
-    level: error
-`;
+const THIRD_PARTY_ALINT = readText('frontend/third-party-alint.txt');
 
 const THIRD_PARTY_REFERENCES = '  "references": [{ "path": "./tsconfig.third-party.json" }],\n';
 
@@ -186,9 +150,7 @@ const COVERAGE_CONFIG = `      coverage: {
       },
 `;
 
-const COVERAGE_DOC = `\`npm test\` also measures coverage with \`@vitest/coverage-v8\` and fails under 90 % of the lines, functions, branches or statements of what Vitest is meant to test: presenters, pure functions, selectors and stores. Orchestrators, providers, hooks, clients, trackers, \`xStorage.ts\` files{{coverageLeftOut}} are left out (\`vitest.config.ts\`), since the e2e tests cover them. \`npm run test:unit\` and \`npm run test:component\` run without it.
-
-`;
+const COVERAGE_DOC = readText('frontend/coverage-doc.txt');
 
 const REACT_COMPILER_LINT = `      {
         paths: [
@@ -201,11 +163,7 @@ const REACT_COMPILER_LINT = `      {
         patterns: [
 `;
 
-const ANALYTICS_MODULE_README = `## Analytics
-
-\`src/shared/analytics/analyticsTracker.ts\` is the only place where events leave the app: \`analyticsTracker.track('todo_added', { source: 'form' })\`. It sends nothing yet: it dispatches an \`analytics\` event on \`window\` with the name and the properties, for the tool you plug in there. Replace its body with your SDK, and dependency-cruiser keeps that SDK inside this file.
-
-`;
+const ANALYTICS_MODULE_README = readText('frontend/analytics-module-readme.txt');
 
 const ANALYTICS_LAYOUT_FUNCTION = `
   function addTodo(title: string) {
@@ -246,26 +204,14 @@ const DARK_TAILWIND_TOKENS = `  html {
     }
   }`;
 
-const DARK_THEME_README = `The colors follow the theme of the system. The \`@media (prefers-color-scheme: dark)\` block of \`src/app/globals.css\` gives each color token its dark value, so a component never picks a color per theme. The pastel accents carry dark text in both themes (\`on-accent\`) and the other surfaces the ink of the theme, so text keeps a contrast of at least 4.5:1 everywhere.
-
-`;
+const DARK_THEME_README = readText('frontend/dark-theme-readme.txt');
 
 const CHROMIUM_DOC =
   'Component tests and e2e need headless Chromium: `npx playwright install --only-shell chromium`.';
 
-const SERVER_STATE_LINT_DOC = `
-\`oxlint.config.ts\` also extends \`@brutalway/oxlint-config-tanstack-query\`: a query key comes from an \`xKeys\` factory, \`staleTime\` and \`gcTime\` from a profile of a \`QueryConfig.ts\`, a query key lists every variable its \`queryFn\` reads, and the \`QueryClient\` is created once, outside any component. \`fetch\` is only called from an \`xClient.ts\`, never inside an effect.
-`;
+const SERVER_STATE_LINT_DOC = readText('frontend/server-state-lint-doc.txt');
 
-const SERVER_STATE_ARCHITECTURE = `## Server state
-
-From bedrock: data that comes from an API and state that only the UI owns are held by two different tools. Data from the API goes through TanStack Query, UI state goes into a zustand store, and a store never holds what the API returns.
-
-The requests live in an \`xClient.ts\`, which parses each response with the Zod schemas of an \`xSchemas.ts\`, so a response that drifts from the API fails at the boundary instead of deep in a component. Query keys come from an \`xKeys.ts\` factory, so an invalidation reaches the query it targets. \`staleTime\` and \`gcTime\` come from the profiles of a \`QueryConfig.ts\` next to the code that reads them, the \`QueryClient\` is created by \`src/features/query-client/QueryProvider.tsx\`, and an error thrown by a query or a mutation reaches React. Only orchestrators call the query hooks: a presenter still gets everything through props.
-
-Enforced by \`@brutalway/oxlint-config-tanstack-query\` (keys, cache windows), \`@brutalway/oxlint-config-react\` (\`fetch\` only in an \`xClient.ts\`, never in an effect) and \`@brutalway/dependency-cruiser-config\` (no client, no query hook and no \`@tanstack/react-query\` in a presenter or a store).
-
-`;
+const SERVER_STATE_ARCHITECTURE = readText('frontend/server-state-architecture.txt');
 
 const SRC_ALIAS =
   "{ find: /^@\\//u, replacement: fileURLToPath(new URL('./src/', import.meta.url)) }";
@@ -377,14 +323,12 @@ export const FRONTEND_SKELETON: StackChange[] = [
     edits: [
       {
         file: 'README.md',
-        replace:
-          'The example app is a todo list. It is there so every rule has real code to check: delete it and keep the structure. The look',
+        replace: readText('frontend/readme-md-replace.txt'),
         with: 'The look',
       },
       {
         file: 'docs/reference/layout.md',
-        replace:
-          'In the example, `src/shared/todos/` holds the tasks and the current filter, used by both `src/features/todo-list/` (add, check, rename, delete, filter) and `src/features/todo-stats/` (counters, clear done). Renaming a task is a sub-feature: `src/features/todo-list/features/todo-editor/`.\n\n',
+        replace: readText('frontend/layout-md-replace.txt'),
         with: '',
       },
       {
@@ -393,8 +337,7 @@ export const FRONTEND_SKELETON: StackChange[] = [
       },
       {
         file: 'docs/guides/translations.md',
-        replace:
-          'owns them: `src/features/todo-list/locales/en/todoList.json`, and `src/app/locales/en/app.json`',
+        replace: readText('frontend/translations-md-replace.txt'),
         with: 'owns them, and `src/app/locales/en/app.json`',
       },
       {
@@ -424,8 +367,7 @@ export const FRONTEND_SKELETON: StackChange[] = [
       },
       {
         file: 'docs/concepts/architecture.md',
-        replace:
-          ' `src/features/todo-list/components/TodoListLayout.tsx` reads the todos through `src/features/todo-list/useTodoList.ts` and hands them to the presenters in `src/features/todo-list/components/presenters/`.',
+        replace: readText('frontend/architecture-md-replace.txt'),
         with: '',
       },
       {
@@ -434,9 +376,8 @@ export const FRONTEND_SKELETON: StackChange[] = [
       },
       {
         file: 'docs/concepts/architecture.md',
-        replace:
-          '`src/shared/todos/todosStore.ts` only exports `todosStore` and `todosActions`, `src/shared/todos/lib/todosSelectors.ts` only exports `selectX` functions, and components read the store through `src/shared/todos/useTodos.ts`.',
-        with: 'An `xStore.ts` only exports `xStore` and `xActions`, an `xSelectors.ts` only exports `selectX` functions, and components read the store through a `useX.ts` hook.',
+        replace: readText('frontend/architecture-md-replace-2.txt'),
+        with: readText('frontend/architecture-md-with.txt'),
       },
     ],
     overlay: 'skeleton',
@@ -472,7 +413,7 @@ export const FRONTEND_TAILWIND: StackChange[] = [
       {
         file: 'README.md',
         replace: 'easy to swap: the tokens are at the top of `src/app/globals.css`.',
-        with: 'easy to swap: the colors, fonts and shadows are tokens declared under `@theme` in `src/app/globals.css`, and the components style themselves with Tailwind classes built on them.',
+        with: readText('frontend/readme-md-with.txt'),
       },
       {
         file: 'docs/reference/verifications.md',
@@ -521,13 +462,12 @@ export const FRONTEND_UI_AND_STYLING: StackChange[] = [
       {
         file: '{{aliasFile}}',
         replace: `alias: [${SRC_ALIAS}],`,
-        with: `alias: [\n      ${SRC_ALIAS},\n      {\n        find: /^@third-party\\//u,\n        replacement: fileURLToPath(new URL('./third-party/', import.meta.url)),\n      },\n    ],`,
+        with: fillText('frontend/third-party-alias.txt', { srcAlias: SRC_ALIAS }),
       },
       {
         file: 'tsconfig.json',
-        replace:
-          '{\n  "files": [],\n  "references": [{ "path": "./tsconfig.app.json" }, { "path": "./tsconfig.test.json" }]',
-        with: '{\n  "compilerOptions": {\n    "paths": { "@third-party/*": ["./third-party/*"] }\n  },\n  "files": [],\n  "references": [{ "path": "./tsconfig.app.json" }, { "path": "./tsconfig.test.json" }, { "path": "./tsconfig.third-party.json" }]',
+        replace: readText('frontend/tsconfig-json-replace.txt'),
+        with: readText('frontend/tsconfig-json-with.txt'),
       },
       { file: 'tsconfig.app.json', before: '  "include": [', insert: THIRD_PARTY_REFERENCES },
       { file: 'tsconfig.test.json', before: '  "include": [', insert: THIRD_PARTY_REFERENCES },
@@ -592,15 +532,13 @@ export const FRONTEND_UI_AND_STYLING: StackChange[] = [
       },
       {
         file: 'docs/reference/verifications.md',
-        after:
-          '- in tests, `it()` inside a `describe`, `toStrictEqual` over `toEqual`, typed mocks (`vi.fn<() => void>()`)\n',
+        after: readText('frontend/verifications-md-after.txt'),
         insert: SHADCN_LINT_DOC,
       },
       {
         file: 'docs/reference/verifications.md',
         after: '- a store lives at the root or in the `stores/` folder of its level\n',
-        insert:
-          '- `third-party/` imports nothing from `src/`, and `radix-ui` and `class-variance-authority` are only imported from `third-party/`: `src/` uses the primitives\n',
+        insert: readText('frontend/verifications-md-insert.txt'),
       },
     ],
     addDependencies: SHADCN_DEPENDENCIES,
@@ -630,7 +568,7 @@ export const FRONTEND_UI_AND_STYLING: StackChange[] = [
       {
         file: 'docs/reference/commands.md',
         replace: 'runs `check`, `test` and `build` in one job',
-        with: 'runs `check`, `test`, a comparison of `third-party/shadcn/` with the registry and `build` in one job',
+        with: readText('frontend/commands-md-with.txt'),
       },
     ],
   },
@@ -649,9 +587,8 @@ export const FRONTEND_UI_AND_STYLING: StackChange[] = [
       },
       {
         file: 'docs/guides/work-with-an-agent.md',
-        replace:
-          'Every message says what to change, so the agent does not need to know the convention beforehand.',
-        with: 'Every message says what to change, so the agent does not need to know the convention beforehand. Before an edit, the same hook refuses any change to a file in `third-party/` and tells the agent to run `npx shadcn add <name> --overwrite`, restyle through `src/app/globals.css` or wrap the primitive in `src/`.',
+        replace: readText('frontend/work-with-an-agent-md-replace.txt'),
+        with: readText('frontend/work-with-an-agent-md-with.txt'),
       },
     ],
     addDevDependencies: { '@brutalway/agent-hook': '0.2.1' },
@@ -667,19 +604,18 @@ export const FRONTEND_UI_AND_STYLING: StackChange[] = [
       },
       {
         file: 'package.json',
-        after:
-          '"typecheck": "i18next-cli types --quiet && npm run css-types && tsc -p tsconfig.app.json && tsc -p tsconfig.test.json",\n',
+        after: readText('frontend/package-json-after.txt'),
         insert: `    "css-types": "${CSS_MODULES_TYPES}",\n`,
       },
       {
         file: 'package.json',
         replace: '"prepare": "git config core.hooksPath .githooks && i18next-cli types --quiet"',
-        with: '"prepare": "git config core.hooksPath .githooks && i18next-cli types --quiet && npm run css-types"',
+        with: readText('frontend/package-json-with.txt'),
       },
       {
         file: 'README.md',
         replace: 'easy to swap: the tokens are at the top of `src/app/globals.css`.',
-        with: 'easy to swap: the tokens are at the top of `src/app/globals.css`, and each component styles itself in the `X.module.css` next to it.',
+        with: readText('frontend/readme-md-with-2.txt'),
       },
       {
         file: 'docs/reference/verifications.md',
@@ -689,7 +625,7 @@ export const FRONTEND_UI_AND_STYLING: StackChange[] = [
       {
         file: 'docs/reference/verifications.md',
         replace: 'It also rejects two CSS files outside a `styles/` folder.',
-        with: 'It also rejects two CSS files outside a `styles/` folder. A `X.module.css` does not count: it stays next to its `X.tsx`.',
+        with: readText('frontend/verifications-md-with.txt'),
       },
     ],
     addDevDependencies: { 'happy-css-modules': '5.0.2' },
@@ -752,7 +688,7 @@ export const FRONTEND_FORMS_EXAMPLE: StackChange[] = [
       {
         file: 'knip.json',
         replace: '"ignoreDependencies": [\n    "@swc/core",\n',
-        with: '"ignoreDependencies": [\n    "@swc/core",\n    "@hookform/resolvers",\n    "react-hook-form",\n    "zod",\n',
+        with: readText('frontend/knip-json-with.txt'),
       },
     ],
   },
@@ -768,7 +704,7 @@ export const FRONTEND_FORMS_EXAMPLE: StackChange[] = [
       {
         file: 'src/features/todo-list/locales/en/todoList.json',
         replace: '"blankTitle": "The title is blank"',
-        with: '"blankTitle": "The title is blank",\n    "longTitle": "The title is 200 characters at most"',
+        with: readText('frontend/todo-list-json-with.txt'),
       },
     ],
   },
@@ -798,7 +734,7 @@ export const FRONTEND_I18N_FORMS: StackChange[] = [
       {
         file: 'src/features/todo-list/locales/fr/todoList.json',
         replace: '"blankTitle": "Le titre est vide"',
-        with: '"blankTitle": "Le titre est vide",\n    "longTitle": "Le titre fait au plus 200 caractères"',
+        with: readText('frontend/todo-list-json-with-2.txt'),
       },
     ],
   },
@@ -812,7 +748,7 @@ const FRONTEND_I18N_E2E_AND_COVERAGE: StackChange[] = [
       {
         file: 'docs/reference/verifications.md',
         replace: 'and renaming.',
-        with: 'and renaming. `test/e2e/language.spec.ts` switches to French, checks the heading, a counter, `<html lang>` and the title of the page, runs axe, and reloads to check that the choice stays.',
+        with: readText('frontend/verifications-md-with-2.txt'),
       },
     ],
   },
@@ -854,8 +790,7 @@ const FRONTEND_I18N_E2E_AND_COVERAGE: StackChange[] = [
     edits: [
       {
         file: 'docs/reference/verifications.md',
-        replace:
-          ' `test/e2e/todos.spec.ts` covers the example: the same two checks while a task is being renamed, axe again on the error shown for a blank title, the counters while adding, checking, filtering and clearing tasks, and renaming.',
+        replace: readText('frontend/verifications-md-replace.txt'),
         with: '',
       },
     ],
@@ -939,8 +874,7 @@ export const FRONTEND_TEST_SWITCHES: StackChange[] = [
       PRESENTER_TEST_EXAMPLE,
       {
         file: 'docs/reference/verifications.md',
-        replace:
-          'The extension picks the kind: `.test.ts` runs in Node, `.test.tsx` in Chromium. Only presenters get component tests, since orchestrators read stores and e2e covers them. ',
+        replace: readText('frontend/verifications-md-replace-2.txt'),
         with: '',
       },
     ],
@@ -1011,8 +945,7 @@ export const FRONTEND_E2E_AND_REPOSITORY: StackChange[] = [
     edits: [
       {
         file: 'docs/guides/start-your-own-app.md',
-        replace:
-          ', and `test/e2e/todos.spec.ts`. `test/e2e/app.spec.ts` and `test/e2e/openApp.ts` work on any app whose first screen has an `h1`.',
+        replace: readText('frontend/start-your-own-app-md-replace.txt'),
         with: '.',
       },
     ],
@@ -1035,7 +968,7 @@ export const FRONTEND_E2E_AND_REPOSITORY: StackChange[] = [
       {
         file: 'docs/reference/verifications.md',
         replace: CHROMIUM_DOC,
-        with: 'Component tests need headless Chromium: `npx playwright install --only-shell chromium`.',
+        with: readText('frontend/verifications-md-with-3.txt'),
       },
       {
         file: 'docs/reference/verifications.md',
@@ -1178,9 +1111,8 @@ export const FRONTEND_ANALYTICS_AND_AGENTS: StackChange[] = [
     edits: [
       {
         file: 'AGENTS.md',
-        replace:
-          '- Styles go in one stylesheet per feature, and a color is a `var()` of a token of `src/app/globals.css`.',
-        with: '- Styles are Tailwind classes built on the tokens declared under `@theme` in `src/app/globals.css`: no palette class, no arbitrary color.',
+        replace: readText('frontend/agents-md-replace.txt'),
+        with: readText('frontend/agents-md-with.txt'),
       },
     ],
   },
@@ -1189,9 +1121,8 @@ export const FRONTEND_ANALYTICS_AND_AGENTS: StackChange[] = [
     edits: [
       {
         file: 'AGENTS.md',
-        replace:
-          '- Styles go in one stylesheet per feature, and a color is a `var()` of a token of `src/app/globals.css`.',
-        with: '- A component with styles has its `X.module.css` next to it, and a color is a `var()` of a token of `src/app/globals.css`.',
+        replace: readText('frontend/agents-md-replace.txt'),
+        with: readText('frontend/agents-md-with-2.txt'),
       },
     ],
   },
@@ -1201,8 +1132,7 @@ export const FRONTEND_ANALYTICS_AND_AGENTS: StackChange[] = [
       {
         file: 'AGENTS.md',
         before: '- No comments,',
-        insert:
-          '- Controls come from the shadcn/ui primitives in `third-party/shadcn/`, imported through `@third-party/shadcn/`. Never edit that folder: run `npx shadcn add <name>`, restyle through `src/app/globals.css`, or wrap the primitive in `src/`.\n',
+        insert: readText('frontend/agents-md-insert.txt'),
       },
     ],
   },
@@ -1236,8 +1166,7 @@ export const FRONTEND_AGENTS: StackChange[] = [
       {
         file: 'AGENTS.md',
         before: '- No comments,',
-        insert:
-          '- The React Compiler memoizes components and hooks: no `useMemo`, `useCallback` or `memo`.\n',
+        insert: readText('frontend/agents-md-insert-2.txt'),
       },
     ],
   },
@@ -1293,8 +1222,7 @@ const FRONTEND_THEME: StackChange[] = [
       {
         file: 'AGENTS.md',
         before: '- No comments,',
-        insert:
-          '- Colors follow the theme of the system: a token gets its dark value in the `prefers-color-scheme: dark` block of `src/app/globals.css`, never in a component.\n',
+        insert: readText('frontend/agents-md-insert-3.txt'),
       },
     ],
   },
@@ -1379,13 +1307,12 @@ export const FRONTEND_FORMS_SERVER_STATE: StackChange[] = [
       {
         file: 'src/shared/todos/TodosSchemas.ts',
         replace: "import { TODO_FILTERS } from '@/shared/todos/TodosConfig.ts';\n",
-        with: "import { normalizeTitle } from '@/shared/todos/lib/normalizeTitle.ts';\nimport { TITLE_ERRORS, TODO_FILTERS } from '@/shared/todos/TodosConfig.ts';\n",
+        with: readText('frontend/todos-schemas-ts-with.txt'),
       },
       {
         file: 'src/shared/todos/TodosSchemas.ts',
         after: 'export const ClearedSchema = z.object({ deleted: z.number().int().min(0) });\n',
-        insert:
-          '\nexport const TodoDraftSchema = z.object({\n  title: z\n    .string()\n    .transform(normalizeTitle)\n    .pipe(z.string().min(1, TITLE_ERRORS[0]).max(200, TITLE_ERRORS[1])),\n});\n',
+        insert: readText('frontend/todos-schemas-ts-insert.txt'),
       },
       {
         file: 'src/shared/todos/TodosTypes.ts',
@@ -1410,9 +1337,8 @@ export const FRONTEND_FORMS_SERVER_STATE: StackChange[] = [
       },
       {
         file: 'src/features/todo-list/useTodoList.ts',
-        replace:
-          'return { todos, filter, add, setFilter: todosActions.setFilter, toggle, rename, remove };',
-        with: 'return {\n    todos,\n    filter,\n    add: (title: string) => add({ title }),\n    setFilter: todosActions.setFilter,\n    toggle,\n    rename,\n    remove,\n  };',
+        replace: readText('frontend/use-todo-list-ts-replace.txt'),
+        with: readText('frontend/use-todo-list-ts-with.txt'),
       },
     ],
   },
@@ -1429,8 +1355,7 @@ export const FRONTEND_COMPILER_EXAMPLE: StackChange[] = [
       },
       {
         file: 'src/features/todo-list/useTodoList.ts',
-        replace:
-          'const todos = useMemo(() => selectVisibleTodos({ todos: allTodos, filter }), [allTodos, filter]);',
+        replace: readText('frontend/use-todo-list-ts-replace-2.txt'),
         with: 'const todos = selectVisibleTodos({ todos: allTodos, filter });',
       },
     ],
@@ -1444,8 +1369,7 @@ export const FRONTEND_SERVER_STATE_AGENTS: StackChange[] = [
       {
         file: 'AGENTS.md',
         before: '- No comments,',
-        insert:
-          '- Data from the API goes through the query hooks of TanStack Query, each request lives in an `xClient.ts` that parses the response with Zod, and a store only holds UI state.\n',
+        insert: readText('frontend/agents-md-insert-4.txt'),
       },
     ],
   },

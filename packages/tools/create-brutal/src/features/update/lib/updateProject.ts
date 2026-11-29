@@ -14,8 +14,9 @@ import { writeState } from '#src/shared/stack/lib/writeState.ts';
 function checkRelated(oldDir: string, projectDir: string): FileComparison {
   const comparison = compareFiles(oldDir, projectDir);
   if (comparison.present * 2 >= comparison.total) return comparison;
+  const { present, total } = comparison;
   throw new Error(
-    `only ${String(comparison.present)} of the ${String(comparison.total)} files that this version generates exist in the project: check --from, --stack and the options`,
+    `only ${String(present)} of ${String(total)} files exist in the project: check --from, --stack`,
   );
 }
 

@@ -1,0 +1,1 @@
+, the `todoList` and `todoStats` namespaces (their JSON goes with their folders, and their lines in `createI18n.ts`)

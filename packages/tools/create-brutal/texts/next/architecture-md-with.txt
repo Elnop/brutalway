@@ -1,0 +1,1 @@
+the `QueryClient` is created by `src/features/query-client/QueryProvider.tsx`, once in the browser and once per request on the server,

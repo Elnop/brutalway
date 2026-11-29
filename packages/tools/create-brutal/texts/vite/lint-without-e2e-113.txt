@@ -1,0 +1,1 @@
+oxlint --type-aware src test oxlint.config.ts vite.config.ts vitest.config.ts vitest.setup.ts i18next.config.ts securityHeaders.ts

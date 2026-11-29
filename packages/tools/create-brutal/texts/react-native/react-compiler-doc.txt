@@ -1,0 +1,2 @@
+`app.json` turns on the [React Compiler](https://react.dev/learn/react-compiler) (`experiments.reactCompiler`), which `babel-preset-expo` runs through `babel-plugin-react-compiler` when Metro bundles the app, so components and hooks are memoized at build time. `oxlint.config.ts` reports `useMemo`, `useCallback` and `memo` imported from `react`.
+

@@ -1,0 +1,2 @@
+`next.config.ts` turns on the [React Compiler](https://react.dev/learn/react-compiler) (`reactCompiler: true`, which runs `babel-plugin-react-compiler`), so components and hooks are memoized at build time. Vitest runs without it, since its memo caches add branches the tests would have to reach: unit and component tests check the code as written, and the e2e tests run the compiled build. `oxlint.config.ts` reports `useMemo`, `useCallback` and `memo` imported from `react`.
+

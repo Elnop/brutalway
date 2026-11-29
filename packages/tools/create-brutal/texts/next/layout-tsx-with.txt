@@ -1,0 +1,2 @@
+export async function generateMetadata(): Promise<Metadata> {
+  const t = createI18n(await requestLanguage()).getFixedT(null, 'app');

@@ -1,0 +1,1 @@
+`node src/todo.ts` in a temporary folder: exact output, exit code | `test/unit/todo.test.ts`

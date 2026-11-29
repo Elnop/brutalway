@@ -9,6 +9,8 @@ import { fillAnchors } from '#src/features/stacks/lib/fillAnchors.ts';
 import { i18nLocaleEdits } from '#src/features/stacks/lib/i18nLocaleEdits.ts';
 import { serverStateExtends } from '#src/features/stacks/lib/serverStateExtends.ts';
 import { normalizeTitleChanges } from '#src/features/stacks/lib/normalizeTitleChanges.ts';
+import { fillText } from '#src/features/stacks/lib/fillText.ts';
+import { readText } from '#src/features/stacks/lib/readText.ts';
 import {
   FRONTEND_FEATURE_OPTIONS,
   FRONTEND_LOOK_OPTIONS,
@@ -40,22 +42,11 @@ import {
   WEB_NO_I18N,
 } from '#src/features/stacks/configs/frontendNoI18nConfig.ts';
 
-const I18N_README = `The example comes in English and French. The buttons in the header switch between them through \`src/features/language-switch/components/LanguageContainer.tsx\`, which saves the choice in a \`language\` cookie and asks the server to render the page again. The languages are listed in \`src/features/language-switch/LanguagesConfig.ts\`. On each request, \`src/features/language-switch/lib/requestLanguage.ts\` reads the cookie, or else the first language of the browser that the project has, so the server renders the texts, \`<html lang>\` and the title of the page in that language from the start.
+const I18N_README = readText('next/i18-n-readme.txt');
 
-## Add a language
+const SERVER_STATE_README = readText('next/server-state-readme.txt');
 
-To add a language, add it to \`src/features/language-switch/LanguagesConfig.ts\`, add a \`locales/<language>/\` folder next to each \`locales/en/\`, import its files in \`src/app/createI18n.ts\` and list it under \`locales\` in \`i18next.config.ts\`.`;
-
-const SERVER_STATE_README = `## API
-
-The todos come from an API. \`src/shared/todos/todosClient.ts\` calls \`/api/todos\` and \`/api/stats\` and parses each response with \`src/shared/todos/TodosSchemas.ts\`, the queries of \`src/features/todo-list/useTodoList.ts\` and \`src/features/todo-stats/useTodoStatsQuery.ts\` cache the answers, and each change invalidates them through \`src/shared/todos/todosKeys.ts\`.
-
-The API is a catch-all route handler of the project in \`src/app/api/\`, which hands each request to \`src/features/todo-api/lib/todoApi.ts\`. It keeps the todos in memory, one list per browser, so a restart of the server starts over. Replace \`src/features/todo-api/\` with your own storage, or point \`src/shared/todos/todosClient.ts\` to another API such as [template-fastify](https://github.com/Elnop/brutalway/tree/main/templates/fastify).
-
-`;
-
-const SERVER_STATE_VERIFICATION =
-  "- no `'use server'` and no `'use cache'`, in a file or in a function: the data goes through the API and the cache of TanStack Query (`@brutalway/oxlint-config-next/no-server-functions`)";
+const SERVER_STATE_VERIFICATION = readText('next/server-state-verification.txt');
 
 const QUERY_PROVIDER_IMPORT =
   "import { QueryProvider } from '@/features/query-client/QueryProvider.tsx';\n";
@@ -63,15 +54,9 @@ const QUERY_PROVIDER_IMPORT =
 const REQUEST_LANGUAGE_IMPORT =
   "import { requestLanguage } from '@/features/language-switch/lib/requestLanguage.ts';\n";
 
-const REACT_COMPILER_DOC = `\`next.config.ts\` turns on the [React Compiler](https://react.dev/learn/react-compiler) (\`reactCompiler: true\`, which runs \`babel-plugin-react-compiler\`), so components and hooks are memoized at build time. Vitest runs without it, since its memo caches add branches the tests would have to reach: unit and component tests check the code as written, and the e2e tests run the compiled build. \`oxlint.config.ts\` reports \`useMemo\`, \`useCallback\` and \`memo\` imported from \`react\`.
+const REACT_COMPILER_DOC = readText('next/react-compiler-doc.txt');
 
-`;
-
-const ANALYTICS_POSTHOG_README = `## Analytics
-
-\`src/shared/analytics/analyticsTracker.ts\` is the only place where events leave the app: \`analyticsTracker.track('todo_added', { source: 'form' })\` sends them to PostHog through \`posthog-js\`, and dependency-cruiser keeps \`posthog-js\` inside this file. Set \`NEXT_PUBLIC_POSTHOG_KEY\` in \`.env.local\`, which git ignores, and \`NEXT_PUBLIC_POSTHOG_HOST\` for another host than \`https://eu.i.posthog.com\`. Next.js writes both into the client code at build time. Without a key nothing is sent, in dev, in \`next start\` or in the e2e tests, and nothing is sent during server rendering. Autocapture and the scripts PostHog loads from its servers are off, and \`src/proxy.ts\` lets the PostHog hosts through \`connect-src\`.
-
-`;
+const ANALYTICS_POSTHOG_README = readText('next/analytics-posthog-readme.txt');
 
 const ANCHORS = {
   template: 'next',
@@ -80,15 +65,11 @@ const ANCHORS = {
   aliasFile: 'vitest.config.ts',
   ignorePatterns: "'.next', 'next-env.d.ts'",
   cspFile: 'src/proxy.ts',
-  lint: 'oxlint --type-aware src test oxlint.config.ts next.config.ts vitest.config.ts vitest.setup.ts playwright.config.ts i18next.config.ts',
-  lintWithoutE2e:
-    'oxlint --type-aware src test oxlint.config.ts next.config.ts vitest.config.ts vitest.setup.ts i18next.config.ts',
-  testsLintLine:
-    '- in tests, `it()` inside a `describe`, `toStrictEqual` over `toEqual`, typed mocks (`vi.fn<() => void>()`)',
-  coverageEntries:
-    "          'src/proxy.ts',\n          'src/instrumentation*.ts',\n          '**/request[A-Z]*.ts',\n",
-  coverageLeftOut:
-    ', `src/app/`, `src/proxy.ts`, the instrumentation files that Next.js loads and the `requestX.ts` files that read the request',
+  lint: readText('next/lint-83.txt'),
+  lintWithoutE2e: readText('next/lint-without-e2e-85.txt'),
+  testsLintLine: readText('next/tests-lint-line-87.txt'),
+  coverageEntries: readText('next/coverage-entries-89.txt'),
+  coverageLeftOut: readText('next/coverage-left-out-91.txt'),
 };
 
 export const nextStack: Stack = {
@@ -120,14 +101,12 @@ export const nextStack: Stack = {
         edits: [
           {
             file: 'docs/concepts/architecture.md',
-            replace:
-              'goes on the orchestrators that read a store: `src/features/todo-list/components/TodoListLayout.tsx` and `src/features/todo-stats/components/TodoStatsContainer.tsx`.',
+            replace: readText('next/architecture-md-replace.txt'),
             with: 'goes on the orchestrators that read a store.',
           },
           {
             file: 'docs/concepts/architecture.md',
-            replace:
-              'The todos stay in a zustand store in the browser, like in template-vite: the example app has no server data.',
+            replace: readText('next/architecture-md-replace-2.txt'),
             with: 'State lives in zustand stores in the browser, like in template-vite.',
           },
         ],
@@ -146,8 +125,7 @@ export const nextStack: Stack = {
           {
             file: 'oxlint.config.ts',
             after: '{{presetImport}}\n',
-            insert:
-              "import { noServerFunctionsConfig } from '@brutalway/oxlint-config-next/no-server-functions';\n",
+            insert: readText('next/oxlint-config-ts-insert.txt'),
           },
           {
             file: 'oxlint.config.ts',
@@ -158,12 +136,11 @@ export const nextStack: Stack = {
             file: 'docs/concepts/architecture.md',
             replace:
               'the `QueryClient` is created by `src/features/query-client/QueryProvider.tsx`,',
-            with: 'the `QueryClient` is created by `src/features/query-client/QueryProvider.tsx`, once in the browser and once per request on the server,',
+            with: readText('next/architecture-md-with.txt'),
           },
           {
             file: 'docs/reference/verifications.md',
-            replace:
-              "- a server action lives in a `.ts` file of its own that starts with `'use server'` and exports one async function",
+            replace: readText('next/verifications-md-replace.txt'),
             with: SERVER_STATE_VERIFICATION,
           },
         ],
@@ -211,19 +188,17 @@ export const nextStack: Stack = {
           {
             file: 'docs/reference/layout.md',
             replace: '`src/shared/todos/` holds the tasks and the current filter,',
-            with: '`src/shared/todos/` holds the client of the todo API, its schemas and its mutations,',
+            with: readText('next/layout-md-with.txt'),
           },
           {
             file: 'docs/concepts/architecture.md',
-            replace:
-              '`src/shared/todos/todosStore.ts` only exports `todosStore` and `todosActions`, `src/shared/todos/lib/todosSelectors.ts` only exports `selectX` functions, and components read the store through `src/shared/todos/useTodos.ts`.',
-            with: '`src/features/todo-list/todosStore.ts` only exports `todosStore` and `todosActions`, and `src/features/todo-list/useTodoList.ts` reads it. The store only holds the filter of the list: the todos and the counters come from the API (see Server state below).',
+            replace: readText('frontend/architecture-md-replace-2.txt'),
+            with: readText('next/architecture-md-with-2.txt'),
           },
           {
             file: 'docs/concepts/architecture.md',
-            replace:
-              'The todos stay in a zustand store in the browser, like in template-vite: the example app has no server data. We leave out server actions and route handlers until an app needs them.',
-            with: "The todos come from a catch-all route handler in `src/app/api/`, through TanStack Query, like in template-vite with its `server-state` option. Server actions and `'use cache'` are rejected, so the API stays the only way to the data.",
+            replace: readText('next/architecture-md-replace-3.txt'),
+            with: readText('next/architecture-md-with-3.txt'),
           },
         ],
         addDependencies: { zod: '4.6.7' },
@@ -258,14 +233,13 @@ export const nextStack: Stack = {
           },
           {
             file: 'src/app/layout.tsx',
-            replace:
-              "export function generateMetadata(): Metadata {\n  const t = createI18n().getFixedT(null, 'app');",
-            with: "export async function generateMetadata(): Promise<Metadata> {\n  const t = createI18n(await requestLanguage()).getFixedT(null, 'app');",
+            replace: readText('next/layout-tsx-replace.txt'),
+            with: readText('next/layout-tsx-with.txt'),
           },
           {
             file: 'src/app/layout.tsx',
             replace: '  await connection();\n  return (\n    <html lang="en">',
-            with: '  const language = await requestLanguage();\n  return (\n    <html lang={language}>',
+            with: readText('next/layout-tsx-with-2.txt'),
           },
           {
             file: 'src/app/layout.tsx',
@@ -275,13 +249,15 @@ export const nextStack: Stack = {
           {
             file: 'src/app/page.tsx',
             after: "import { createI18n } from '@/app/createI18n.ts';\n",
-            insert: `${REQUEST_LANGUAGE_IMPORT}import { LanguageContainer } from '@/features/language-switch/components/LanguageContainer.tsx';\n`,
+            insert: fillText('next/page-i18n-imports.txt', {
+              requestLanguageImport: REQUEST_LANGUAGE_IMPORT,
+            }),
           },
           {
             file: 'src/app/page.tsx',
             replace:
               "export default function Home() {\n  const t = createI18n().getFixedT(null, 'app');",
-            with: "export default async function Home() {\n  const t = createI18n(await requestLanguage()).getFixedT(null, 'app');",
+            with: readText('next/page-tsx-with.txt'),
           },
           {
             file: 'src/app/page.tsx',
@@ -292,18 +268,16 @@ export const nextStack: Stack = {
             file: 'docs/reference/verifications.md',
             replace:
               'so `src/app/layout.tsx` calls `connection()` and every page renders on request',
-            with: 'so every page renders on request (`src/app/layout.tsx` reads the language cookie)',
+            with: readText('next/verifications-md-with.txt'),
           },
           {
             file: 'docs/guides/translations.md',
-            replace:
-              '`src/app/I18nProvider.tsx` hands an instance to the client components through `useTranslation`, and the server components (`src/app/page.tsx`, the metadata in `src/app/layout.tsx`) call `createI18n().getFixedT()` themselves, since a server component cannot use a hook.',
-            with: '`src/app/I18nProvider.tsx` hands an instance in the language of the request to the client components through `useTranslation`, and the server components (`src/app/page.tsx`, the metadata in `src/app/layout.tsx`) call `createI18n(await requestLanguage()).getFixedT()` themselves, since a server component cannot use a hook.',
+            replace: readText('next/translations-md-replace.txt'),
+            with: readText('next/translations-md-with.txt'),
           },
           {
             file: 'docs/guides/translations.md',
-            replace:
-              '## Add a language\n\nTo add a language, add a `locales/<language>/` folder next to each `locales/en/`, import its files in `src/app/createI18n.ts` and list it under `locales` in `i18next.config.ts`.',
+            replace: readText('next/translations-md-replace-2.txt'),
             with: I18N_README,
           },
         ],
@@ -334,7 +308,7 @@ export const nextStack: Stack = {
           {
             file: 'docs/reference/verifications.md',
             replace: ' and the `requestX.ts` files that read the request are left out',
-            with: ', the `requestX.ts` files that read the request and `src/features/query-client/QueryProvider.tsx` are left out',
+            with: readText('next/verifications-md-with-2.txt'),
           },
         ],
       },
@@ -343,8 +317,7 @@ export const nextStack: Stack = {
         edits: [
           {
             file: 'docs/reference/verifications.md',
-            replace:
-              '`npm run e2e` runs against `next start`, so the tests run under these headers. `test` from `@brutalway/playwright-fixtures` fails a test when the browser reports a CSP violation, so a script or a request from another origin shows up there first: allow it',
+            replace: readText('next/verifications-md-replace-2.txt'),
             with: 'A script or a request from another origin is refused: allow it',
           },
         ],
@@ -382,8 +355,7 @@ export const nextStack: Stack = {
           },
           {
             file: 'src/features/todo-list/useTodoList.ts',
-            replace:
-              'const todos = useMemo(() => selectVisibleTodos({ todos: allTodos, filter }), [allTodos, filter]);',
+            replace: readText('frontend/use-todo-list-ts-replace-2.txt'),
             with: 'const todos = selectVisibleTodos({ todos: allTodos, filter });',
           },
         ],
@@ -407,8 +379,7 @@ export const nextStack: Stack = {
         edits: [
           {
             file: 'docs/reference/layout.md',
-            replace:
-              ', and the i18n setup (`createI18n.ts`, `I18nProvider.tsx`), which sits in the layer above the features since a feature never imports another feature. The messages are data, in a `locales/<language>/` folder inside the feature that owns them, and in `src/app/locales/` for the text of the app.',
+            replace: readText('next/layout-md-replace.txt'),
             with: '.',
           },
           {

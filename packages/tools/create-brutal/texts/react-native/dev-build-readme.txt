@@ -1,0 +1,1 @@
+`npm run android` builds the development build of the app and opens it on an Android emulator or a phone plugged in over USB. It needs the Android SDK; [Running on a device](docs/guides/run-on-a-device.md) covers iOS, WSL2 and the setup. To try the app without installing anything native, `npm run start:go` opens it in Expo Go and `npm run web` in the browser.

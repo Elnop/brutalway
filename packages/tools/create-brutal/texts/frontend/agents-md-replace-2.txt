@@ -1,0 +1,1 @@
+- Every visible string goes through `t()`, with its English text in the `locales/en/` folder of its feature.

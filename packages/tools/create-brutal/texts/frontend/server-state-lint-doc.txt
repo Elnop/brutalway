@@ -1,0 +1,2 @@
+
+`oxlint.config.ts` also extends `@brutalway/oxlint-config-tanstack-query`: a query key comes from an `xKeys` factory, `staleTime` and `gcTime` from a profile of a `QueryConfig.ts`, a query key lists every variable its `queryFn` reads, and the `QueryClient` is created once, outside any component. `fetch` is only called from an `xClient.ts`, never inside an effect.

@@ -1,0 +1,1 @@
+Component tests need headless Chromium: `npx playwright install --only-shell chromium`.

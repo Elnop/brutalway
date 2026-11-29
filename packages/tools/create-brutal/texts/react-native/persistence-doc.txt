@@ -1,0 +1,2 @@
+The todos are kept on the device through the `persist` middleware of zustand, on [AsyncStorage](https://docs.expo.dev/versions/latest/sdk/async-storage/), which falls back to `localStorage` on the web build. The filter is left out of what is saved.
+

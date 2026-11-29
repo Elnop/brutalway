@@ -1,0 +1,1 @@
+ It builds no native app: `npm run android` and `npm run ios` build locally, and `eas.json` holds the profiles of [EAS Build](https://docs.expo.dev/build/introduction/).

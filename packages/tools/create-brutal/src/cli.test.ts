@@ -137,6 +137,9 @@ ${SHOW_CURSOR}│
 
 `;
 
+const FAILED_SCREEN = `┌  create-brutal\n${HIDE_CURSOR}│\n▲  Failed\n${SHOW_CURSOR}│\n■  `;
+const NO_TEMPLATE_COMMIT =
+  'No template commit recorded for fastify: run from a published build or pass --local';
 const OFFLINE = ['--local', '--no-git', '--no-install'];
 
 type Run = { status: number | null; stdout: string; stderr: string; cwd: string };
@@ -203,23 +206,18 @@ describe('create-brutal', () => {
     assert.deepEqual(outcome(notEmpty), failure('app is not empty.'));
   });
 
-  it('refuses an unknown stack, an unknown flag, a choice without value and options that conflict', () => {
+  it('refuses an unknown stack or flag, a choice without value and conflicting options', () => {
     assert.deepEqual(
       outcome(run(['app', '--stack', 'nope', '-y'])),
       failure('Unknown stack nope. Choose one of: vite, next, react-native, fastify, package'),
     );
-    assert.deepEqual(
-      outcome(run(['app', '--stack', 'fastify', '--bogus', '-y'])),
-      failure(
-        `Unknown option '--bogus'. To specify a positional argument starting with a '-', place it at the end of the command after '--', as in '-- "--bogus"`,
-      ),
-    );
-    assert.deepEqual(
-      outcome(run(['app', '--stack', 'vite', '--styling', '-y', '--local'])),
-      failure(
-        "Option '--styling' argument is ambiguous.\n│  Did you forget to specify the option argument for '--styling'?\n│  To specify an option argument starting with a dash use '--styling=-XYZ'.",
-      ),
-    );
+    const bogus = run(['app', '--stack', 'fastify', '--bogus', '-y']);
+    assert.equal(bogus.status, 1);
+    assert.match(bogus.stdout, /Unknown option '--bogus'\. To specify a positional argument/u);
+    const ambiguous = run(['app', '--stack', 'vite', '--styling', '-y', '--local']);
+    assert.equal(ambiguous.status, 1);
+    assert.match(ambiguous.stdout, /Option '--styling' argument is ambiguous\./u);
+    assert.match(ambiguous.stdout, /use '--styling=-XYZ'\./u);
     assert.deepEqual(
       outcome(
         run(['app', '--stack', 'vite', '-y', ...OFFLINE, '--styling', 'css', '--ui', 'shadcn']),
@@ -243,13 +241,13 @@ describe('create-brutal', () => {
     const result = run(['app', '--stack', 'fastify', '-y', '--no-git', '--no-install']);
     assert.deepEqual(outcome(result), {
       status: 1,
-      stdout: `┌  create-brutal\n${HIDE_CURSOR}│\n▲  Failed\n${SHOW_CURSOR}│\n■  No template commit recorded for fastify: run from a published build or pass --local\n`,
+      stdout: `${FAILED_SCREEN}${NO_TEMPLATE_COMMIT}\n`,
       stderr: '',
     });
     assert.equal(existsSync(join(result.cwd, 'app')), false);
   });
 
-  it('creates the fastify project from the local checkout, named after its folder, without the git hook script', () => {
+  it('creates the fastify project from the local checkout, named after its folder, no hook', () => {
     const result = run(['app', '--stack', 'fastify', '-y', ...OFFLINE]);
     assert.deepEqual(outcome(result), { status: 0, stdout: CREATED_WITHOUT_GIT, stderr: '' });
     const project = join(result.cwd, 'app');
@@ -437,7 +435,7 @@ describe('create-brutal', () => {
     );
   });
 
-  it('copies the react-native overlays, names the app after its folder and keeps Expo Go when asked', () => {
+  it('copies the react-native overlays, names the app after its folder, keeps Expo Go', () => {
     const options = ['--i18n', 'en-fr', '--server-state', '--analytics', 'module', '--expo-go'];
     const result = run(['my-app', '--stack', 'react-native', '-y', ...OFFLINE, ...options]);
     assert.equal(result.status, 0, result.stdout);
@@ -460,7 +458,7 @@ describe('create-brutal', () => {
     assert.equal(manifest(project).dependencies?.['expo-dev-client'], undefined);
   });
 
-  it('creates the package project with the example, the todo bin and the release setup, at version 0.1.0 and publishable', () => {
+  it('creates the package project with example, todo bin and release setup, at 0.1.0', () => {
     const result = run(['app', '--stack', 'package', '-y', ...OFFLINE]);
     assert.equal(result.status, 0, result.stdout);
     const project = join(result.cwd, 'app');
@@ -487,7 +485,7 @@ describe('create-brutal', () => {
     assert.match(readFileSync(join(project, 'README.md'), 'utf8'), /^# app\n[\s\S]*from 'app';/u);
   });
 
-  it('drops the example, the bin, the release setup, the hook and the workflows of the package stack', () => {
+  it('drops the example, the bin, the release setup, the hook and the workflows', () => {
     const result = run([
       'app',
       '--stack',

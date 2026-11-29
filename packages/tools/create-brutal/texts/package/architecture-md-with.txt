@@ -1,0 +1,1 @@
+, named after what it is (`src/cli.ts` for the command, `src/greet.ts` for the `"."` export),

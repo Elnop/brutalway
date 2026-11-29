@@ -1,5 +1,6 @@
 import { PLAIN_LAYOUT } from '#src/features/stacks/configs/reactNativeChangesConfig.ts';
 import type { StackChange } from '#src/shared/stack/StackTypes.ts';
+import { readText } from '#src/features/stacks/lib/readText.ts';
 
 const LAYOUT = 'src/app/_layout.tsx';
 
@@ -29,7 +30,7 @@ export const NATIVE_NO_I18N_SERVER_STATE: StackChange[] = [
       {
         file: LAYOUT,
         replace: PLAIN_STACK,
-        with: '  return (\n    <QueryProvider>\n      <Stack screenOptions={STACK_SCREEN_OPTIONS} />\n    </QueryProvider>\n  );',
+        with: readText('native/with-32.txt'),
       },
     ],
   },
@@ -63,8 +64,7 @@ export const NATIVE_NO_I18N: StackChange[] = [
       },
       {
         file: 'docs/reference/layout.md',
-        replace:
-          ', so it holds no other code: the i18n setup (`src/createI18n.ts`, `src/I18nProvider.tsx`) sits at the root of `src/`. The messages are data, in a `locales/<language>/` folder inside the feature that owns them, and in `src/app/locales/` for the text of the app (a JSON file is not a route).',
+        replace: readText('native/layout-md-replace.txt'),
         with: ', so it holds no other code.',
       },
       {
@@ -79,8 +79,7 @@ export const NATIVE_NO_I18N: StackChange[] = [
     edits: [
       {
         file: 'jest.setup.ts',
-        replace:
-          "import { setI18n } from 'react-i18next';\nimport { createI18n } from '@/createI18n.ts';\n",
+        replace: readText('native/jest-setup-ts-replace.txt'),
         with: '',
       },
       { file: 'jest.setup.ts', replace: ');\n\nsetI18n(createI18n());\n', with: ');\n' },

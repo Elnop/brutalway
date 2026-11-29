@@ -1,0 +1,5 @@
+  return (
+    <QueryProvider>
+      <Stack screenOptions={STACK_SCREEN_OPTIONS} />
+    </QueryProvider>
+  );

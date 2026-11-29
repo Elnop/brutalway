@@ -8,9 +8,8 @@ type AskOption = (option: StackOption, allowed: AnswerValue[]) => Promise<Answer
 function checkGiven(option: StackOption, value: AnswerValue): void {
   if (candidateValues(option).includes(value)) return;
   if (isChoice(option)) {
-    throw new Error(
-      `${option.id} has no value ${String(value)}. Choose one of: ${option.values.map((candidate) => candidate.id).join(', ')}`,
-    );
+    const choices = option.values.map((candidate) => candidate.id).join(', ');
+    throw new Error(`${option.id} has no value ${String(value)}. Choose one of: ${choices}`);
   }
   throw new Error(`${option.id} takes true or false, not ${JSON.stringify(value)}`);
 }

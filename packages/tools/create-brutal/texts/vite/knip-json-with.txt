@@ -1,0 +1,4 @@
+"ignoreDependencies": [
+    "@swc/core",
+    "@babel/core",
+    "babel-plugin-react-compiler",

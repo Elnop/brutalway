@@ -1,0 +1,1 @@
+so every page renders on request (`src/app/layout.tsx` reads the language cookie)

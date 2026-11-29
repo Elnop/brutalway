@@ -1,0 +1,4 @@
+## Vendored code
+
+`third-party/shadcn/` holds the files the shadcn CLI copied. Oxlint and check-tree only look at `src/`, dependency-cruiser runs on both folders, Prettier skips `third-party/` and `components.json` (`.prettierignore`) so `--overwrite` gives no formatting diff, and knip takes every file there as an entry, so a primitive not used yet is not reported. alint checks that `third-party/` only holds the folders listed in `.alint.yml`, one per registry: hand-written code goes in `src/`.
+

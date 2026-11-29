@@ -1,4 +1,5 @@
 import type { FileEdit, StackChange } from '#src/shared/stack/StackTypes.ts';
+import { readText } from '#src/features/stacks/lib/readText.ts';
 
 const UNIT_TESTS_OFF = { 'unit-tests': false };
 
@@ -31,8 +32,7 @@ const COMPILER_WITHOUT_VITEST: StackChange = {
   edits: [
     {
       file: 'docs/reference/verifications.md',
-      replace:
-        ' Vitest runs without it, since its memo caches add branches the tests would have to reach: unit and component tests check the code as written, and the e2e tests run the compiled build.',
+      replace: readText('no-unit-tests/verifications-md-replace.txt'),
       with: '',
     },
   ],
@@ -60,8 +60,7 @@ export const FRONTEND_NO_UNIT_TESTS: StackChange[] = [
       { file: 'tsconfig.test.json', dropLines: '"vitest.setup.ts"' },
       {
         file: 'docs/reference/verifications.md',
-        replace:
-          ' `vitest.setup.ts` gives the tests the same i18next instance as the app, so a presenter renders its English text.',
+        replace: readText('frontend/verifications-md-replace-3.txt'),
         with: '',
       },
     ],

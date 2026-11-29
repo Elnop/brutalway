@@ -1,0 +1,1 @@
+and renaming. `test/e2e/language.spec.ts` switches to French, checks the heading, a counter, `<html lang>` and the title of the page, runs axe, and reloads to check that the choice stays.

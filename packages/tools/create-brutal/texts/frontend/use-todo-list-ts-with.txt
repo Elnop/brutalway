@@ -1,0 +1,9 @@
+return {
+    todos,
+    filter,
+    add: (title: string) => add({ title }),
+    setFilter: todosActions.setFilter,
+    toggle,
+    rename,
+    remove,
+  };

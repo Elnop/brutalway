@@ -3,28 +3,15 @@ import { SERVER_NO_UNIT_TESTS } from '#src/features/stacks/configs/noUnitTestsCo
 import { sharedFolderDocs } from '#src/features/stacks/lib/sharedFolderDocs.ts';
 import type { Stack } from '#src/shared/stack/StackTypes.ts';
 import { TEMPLATE_ONLY_DOCS } from '#src/features/stacks/configs/templateDocsConfig.ts';
+import { readText } from '#src/features/stacks/lib/readText.ts';
 
-const BIN_SENTENCE =
-  ' `test/unit/todo.test.ts` runs `node src/todo.ts` in a temporary folder and compares the exact output and exit code.';
-const EXPORT_SENTENCE =
-  ' `test/unit/todos.test.ts` checks the names the export offers and calls them together on one file.';
+const BIN_SENTENCE = readText('package/bin-sentence.txt');
+const EXPORT_SENTENCE = readText('package/export-sentence.txt');
 const BIN_ENTRY = '"todo": "./dist/todo.js"';
 const BIN_LAYOUT_LINE = '  todo.ts           bin: the todo command';
 const EXPORT_LAYOUT_LINE = '  todos.ts          the "." export';
-const NAMED_ENTRIES =
-  ', named after what it is (`src/todo.ts` for the `todo` command, `src/todos.ts` for the `"."` export),';
-const README_COMMAND = `The \`todo\` command calls the same functions:
-
-\`\`\`sh
-todo add Buy milk           # Added 1 [ ] Buy milk
-todo done 1                 # Completed 1 [x] Buy milk
-todo list                   # 1 [x] Buy milk
-todo list --file work.json  # No todos.
-\`\`\`
-
-It keeps the todos in \`todos.json\` in the current folder, or in the file given by \`--file\`, and parses its arguments with \`node:util\`. On an error, it prints the reason and exits with 1.
-
-`;
+const NAMED_ENTRIES = readText('package/named-entries.txt');
+const README_COMMAND = readText('package/readme-command.txt');
 
 export const packageStack: Stack = {
   id: 'package',
@@ -129,8 +116,7 @@ export const packageStack: Stack = {
         },
         {
           file: 'docs/reference/layout.md',
-          replace:
-            ' `src/shared/todos/` holds the `Todo` type and `todosFile.ts`, the only file that reads and writes the todos. `src/features/add-todo/`, `src/features/list-todos/` and `src/features/complete-todo/` all use it without knowing each other.',
+          replace: readText('package/layout-md-replace.txt'),
           with: '',
         },
         { file: 'docs/guides/start-your-own-package.md', dropLines: '1. Delete `src/features/`' },
@@ -193,17 +179,16 @@ export const packageStack: Stack = {
         {
           file: 'docs/concepts/architecture.md',
           replace: NAMED_ENTRIES,
-          with: ', named after what it is (`src/cli.ts` for the command, `src/greet.ts` for the `"."` export),',
+          with: readText('package/architecture-md-with.txt'),
         },
         {
           file: 'docs/concepts/architecture.md',
           replace: BIN_SENTENCE,
-          with: ' `test/unit/cli.test.ts` runs `node src/cli.ts` and compares the exact output and exit code.',
+          with: readText('package/architecture-md-with-2.txt'),
         },
         {
           file: 'docs/reference/verifications.md',
-          replace:
-            '`node src/todo.ts` in a temporary folder: exact output, exit code | `test/unit/todo.test.ts`',
+          replace: readText('package/verifications-md-replace.txt'),
           with: '`node src/cli.ts`: exact output, exit code | `test/unit/cli.test.ts`',
         },
       ],

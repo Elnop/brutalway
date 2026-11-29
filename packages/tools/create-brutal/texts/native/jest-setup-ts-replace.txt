@@ -1,0 +1,2 @@
+import { setI18n } from 'react-i18next';
+import { createI18n } from '@/createI18n.ts';
