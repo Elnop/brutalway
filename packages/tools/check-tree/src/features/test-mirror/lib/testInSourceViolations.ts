@@ -15,7 +15,7 @@ export function testInSourceViolations(
       return {
         rule: 'test-in-source',
         path: from,
-        message: `${from} is a test: move it to ${to}, where ${unit} mirrors ${source}`,
+        message: `${from} is a test: move it to ${to}`,
         move: { from, to },
       };
     });

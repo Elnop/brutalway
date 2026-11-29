@@ -18,14 +18,22 @@ export const DEFAULT_CATEGORY_FOLDERS = [
   'workers',
   'lib',
 ];
-const NAMED_FILE =
-  /^use[A-Z]|(?:Types|Config|Store|Routes|Service|Queries|Keys|Schemas|Client|Worker|Env)\.ts$|Content\.tsx?$|\.d\.ts$/u;
+const NAMED_FILE_PATTERNS = [
+  /^use[A-Z]/u,
+  /(?:Types|Config|Store|Routes|Service|Queries|Keys|Schemas|Client|Worker|Env)\.ts$/u,
+  /Content\.tsx?$/u,
+  /\.d\.ts$/u,
+];
 const COMPONENT_FILE = /^[A-Z]\w*\.tsx$/u;
 const ORCHESTRATOR_FILE = /(?:Container|Layout|Page)\.tsx$/u;
 const COMPONENT_FOLDERS = new Set(['components', 'orchestrators', 'presenters']);
 
+function isNamedFile(fileName: string) {
+  return NAMED_FILE_PATTERNS.some((pattern) => pattern.test(fileName));
+}
+
 function isComponent(fileName: string) {
-  return COMPONENT_FILE.test(fileName) && !NAMED_FILE.test(fileName);
+  return COMPONENT_FILE.test(fileName) && !isNamedFile(fileName);
 }
 
 function outsideOwnFolder(folder: string) {
@@ -110,7 +118,7 @@ export const FILE_GROUPS: FileGroup[] = [
   },
   {
     folder: 'lib',
-    belongs: (fileName) => fileName.endsWith('.ts') && !NAMED_FILE.test(fileName),
+    belongs: (fileName) => fileName.endsWith('.ts') && !isNamedFile(fileName),
     appliesIn: outsideOwnFolder('lib'),
   },
 ];

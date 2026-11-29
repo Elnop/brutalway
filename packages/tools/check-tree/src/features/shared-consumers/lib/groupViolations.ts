@@ -55,7 +55,7 @@ function groupsBySharedFeature(
   return sharedFeatures;
 }
 
-export function sharedFeatureGroupViolations(
+export function groupViolations(
   checkedFolder: string,
   modules: readonly ImportedModule[],
   platforms?: readonly string[],
@@ -67,12 +67,14 @@ export function sharedFeatureGroupViolations(
   return [...sharedFeatures].flatMap(([folder, groups]) => {
     if (groups.size < 2) return [];
     const listed = [...groups.values()].map((files) => `(${files.join(', ')})`).join(' ');
+    const where = shown(folder);
+    const { size } = groups;
     return [
       {
         rule: 'shared-feature-groups',
-        path: shown(folder),
-        count: groups.size,
-        message: `${shown(folder)} holds ${groups.size} groups of files that never import each other ${listed}: split it into one shared feature per group`,
+        path: where,
+        count: size,
+        message: `${where} has ${size} groups sharing no import ${listed}: split it`,
       },
     ];
   });

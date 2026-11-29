@@ -16,9 +16,7 @@ export function readKnownViolations(file: string): KnownViolation[] {
   if (!existsSync(file)) return [];
   const parsed: unknown = JSON.parse(readFileSync(file, 'utf8'));
   if (!Array.isArray(parsed) || !parsed.every(isKnownViolation)) {
-    throw new Error(
-      `${file} holds a JSON array of { "rule", "path", "count" } objects, count being optional: run check-tree with --write-known-violations to write it in this format`,
-    );
+    throw new Error(`${file} is not a list of { "rule", "path", "count"? } objects`);
   }
   return parsed;
 }

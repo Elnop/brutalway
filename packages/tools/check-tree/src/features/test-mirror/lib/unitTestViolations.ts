@@ -27,11 +27,12 @@ function folderViolations(scan: MirrorScan, tests: TreeEntries): Violation[] {
     const path = pathIn(scan.unit, folder);
     if (!mirrored.has(folder)) {
       if (!mirrored.has(folderOf(folder))) return [];
+      const counterpart = pathIn(scan.source, folder);
       return [
         {
           rule: 'orphan-test-folder',
           path,
-          message: `${path} has no counterpart ${pathIn(scan.source, folder)}: move its tests to the mirror of their sources, or delete it`,
+          message: `${path} has no counterpart ${counterpart}: move its tests or delete it`,
         },
       ];
     }
@@ -52,7 +53,7 @@ function fileViolations(scan: MirrorScan, tests: TreeEntries): Violation[] {
         {
           rule: 'not-a-test',
           path,
-          message: `${path} is not a test: ${scan.unit} only holds the unit tests of ${scan.source}, move it into test/support`,
+          message: `${path} is not a test: move it into test/support`,
         },
       ];
     }

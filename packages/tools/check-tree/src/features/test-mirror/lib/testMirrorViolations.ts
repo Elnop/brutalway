@@ -20,7 +20,7 @@ export function testMirrorViolations(
   };
   return [
     ...testInSourceViolations(scan.source, unit, scan.sources.files),
-    ...testFolderViolations(base, scan.source),
+    ...testFolderViolations(base),
     ...unitTestViolations(scan, treeEntries(join(base, unit))),
   ];
 }

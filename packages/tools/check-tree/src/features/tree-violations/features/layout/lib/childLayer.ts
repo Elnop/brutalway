@@ -1,6 +1,6 @@
-import { basename, dirname } from 'node:path';
+import { basename } from 'node:path';
 import { LOCALES_FOLDER } from '#src/features/tree-violations/features/layout/LayoutConfig.ts';
-import { localesChildLayer } from '#src/features/tree-violations/features/layout/lib/localesChildLayer.ts';
+import { localesLayer } from '#src/features/tree-violations/features/layout/lib/localesLayer.ts';
 import type {
   ChildLayer,
   Layer,
@@ -39,7 +39,7 @@ function sourceChild(path: string): ChildLayer {
       {
         rule: 'not-a-layer',
         path,
-        message: `${path} is not a layer: ${dirname(path)}/ holds app/, features/ and shared/ next to its entry points, move it into one of them`,
+        message: `${path} is not a layer: move it into app/, features/ or shared/`,
       },
     ],
   };
@@ -49,11 +49,7 @@ function featureChild(path: string, categories: ReadonlySet<string>): ChildLayer
   const layer = FEATURE_LAYERS.get(basename(path));
   if (layer !== undefined) return { layer, violations: [] };
   if (basename(path) === LOCALES_FOLDER) return { layer: 'locales', violations: [] };
-  return kindFolder(
-    path,
-    categories,
-    'a feature or a shared feature holds kind folders, features/ for its sub-features and shared/ for the shared features they have in common, move it into features/ as a sub-feature, into shared/ as a shared feature, or spread its files into kind folders',
-  );
+  return kindFolder(path, categories, 'move it into features/ or shared/, or spread its files');
 }
 
 export function childLayer(
@@ -67,9 +63,9 @@ export function childLayer(
   }
   if (layer === 'feature') return featureChild(path, categories);
   if (layer === 'router') return { layer: 'router', violations: [] };
-  if (layer === 'locales' || layer === 'language') return localesChildLayer(layer, path);
+  if (layer === 'locales' || layer === 'language') return localesLayer(layer, path);
   if (layer === 'kind') {
-    return kindFolder(path, categories, `${dirname(path)}/ holds its files and kind folders only`);
+    return kindFolder(path, categories, 'rename it or move it up');
   }
   return { layer: 'free', violations: [] };
 }

@@ -1,5 +1,5 @@
 import { basename, dirname } from 'node:path';
-import { SUB_FEATURE_OR_SHARED_FEATURE } from '#src/features/shared-consumers/SharedConsumersConfig.ts';
+import { SUB_OR_SHARED_FEATURE } from '#src/features/shared-consumers/SharedConsumersConfig.ts';
 import type {
   ImportedModule,
   SharedFeature,
@@ -8,7 +8,7 @@ import { platformBase } from '#src/shared/platform-variants/platformBase.ts';
 
 function slotOf(owner: string, importer: string): string {
   if (!importer.startsWith(`${owner}/`)) return importer;
-  const child = SUB_FEATURE_OR_SHARED_FEATURE.exec(importer.slice(owner.length + 1));
+  const child = SUB_OR_SHARED_FEATURE.exec(importer.slice(owner.length + 1));
   return child === null ? owner : `${owner}/${child[0]}`;
 }
 

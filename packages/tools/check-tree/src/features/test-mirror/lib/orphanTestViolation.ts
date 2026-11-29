@@ -9,16 +9,16 @@ function orphanHint(scan: MirrorScan, path: string, folders: readonly string[]):
   const [folder, ...others] = folders;
   if (folder === undefined) {
     return {
-      hint: `a unit test sits at the path of its source, under ${scan.unit}, move it there or delete it`,
+      hint: 'move it or delete it',
     };
   }
   if (others.length > 0) {
     const listed = folders.map((found) => pathIn(scan.source, found)).join(', ');
-    return { hint: `${listed} each hold one, move the test to the mirror of the one it tests` };
+    return { hint: `move it to the mirror of ${listed}` };
   }
   const to = pathIn(scan.unit, folder, basename(path));
   return {
-    hint: `${pathIn(scan.source, folder)} holds one, run git mv ${path} ${to}`,
+    hint: `move it to ${to}`,
     move: { from: path, to },
   };
 }
@@ -31,7 +31,8 @@ export function orphanTestViolation(
 ) {
   const path = pathIn(scan.unit, test);
   const { hint, move } = orphanHint(scan, path, folders);
-  const message = `${path} has no source named ${name} in ${pathIn(scan.source, dirname(test))}: ${hint}`;
+  const where = pathIn(scan.source, dirname(test));
+  const message = `${path} has no source ${name} in ${where}: ${hint}`;
   return move === undefined
     ? { rule: 'orphan-test', path, message }
     : { rule: 'orphan-test', path, message, move };

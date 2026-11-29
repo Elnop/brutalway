@@ -45,10 +45,10 @@ A platform variant (`X.web.ts`, `X.ios.tsx`) is the file that Metro and Expo pic
 
 The unit tests live in `test/unit/`, next to the checked folder, at the path of their source: the test of `src/shared/todos/lib/normalizeTitle.ts` is `test/unit/shared/todos/lib/normalizeTitle.test.ts`. A test keeps its `.test.ts` or `.test.tsx` suffix, and a source needs no test. `test/` holds two other folders, `e2e/` for the end-to-end tests and `support/` for the helpers the tests share, which check-tree does not look into.
 
-Moving a source leaves its test behind, so check-tree reports a test with no source at its mirrored path. When a single folder of `src/` holds a source of that name, the message gives the `git mv` to run:
+Moving a source leaves its test behind, so check-tree reports a test with no source at its mirrored path. When a single folder of `src/` holds a source of that name, the message gives the path to move the test to:
 
 ```
-test/unit/features/a/format.test.ts has no source named format in src/features/a: src/features/b/lib holds one, run git mv test/unit/features/a/format.test.ts test/unit/features/b/lib/format.test.ts
+test/unit/features/a/format.test.ts has no source format in src/features/a: move it to test/unit/features/b/lib/format.test.ts
 ```
 
 `--fix` makes these moves, along with the moves of the tests still under `src/`, prints each one and runs the check again. It never overwrites a file, and it leaves the known violations where they are, so a large project can move its tests one folder at a time:

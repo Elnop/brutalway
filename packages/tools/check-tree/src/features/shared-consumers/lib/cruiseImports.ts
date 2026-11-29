@@ -14,9 +14,7 @@ const CONFIG_FILES = [
 export async function cruiseImports(root: string): Promise<ImportedModule[]> {
   const configFile = CONFIG_FILES.find((file) => existsSync(file));
   if (configFile === undefined) {
-    throw new Error(
-      `check-tree reads the dependency-cruiser config to resolve imports, and the current folder has none of ${CONFIG_FILES.join(', ')}`,
-    );
+    throw new Error('no dependency-cruiser config here: check-tree needs it to resolve imports');
   }
   const options = await extractDepcruiseOptions(`./${configFile}`);
   const tsConfigFile = options.tsConfig?.fileName;

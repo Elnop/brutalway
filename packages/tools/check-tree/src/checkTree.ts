@@ -3,7 +3,7 @@ import { dirname, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { treeViolations } from '#src/features/tree-violations/treeViolations.ts';
 import { cruiseImports } from '#src/features/shared-consumers/lib/cruiseImports.ts';
-import { sharedFeatureViolations } from '#src/features/shared-consumers/lib/sharedFeatureViolations.ts';
+import { sharedChecks } from '#src/features/shared-consumers/lib/sharedChecks.ts';
 import { KNOWN_VIOLATIONS_FILE } from '#src/features/known-violations/KnownViolationsConfig.ts';
 import { reportedViolations } from '#src/features/known-violations/lib/reportedViolations.ts';
 import {
@@ -34,9 +34,7 @@ function listFlag(flag: string | undefined): string[] | undefined {
 }
 try {
   if (values['write-known-violations'] === true && values['shrink-known-violations'] === true) {
-    throw new Error(
-      'pass either --write-known-violations, which writes every current violation, or --shrink-known-violations, which only removes the fixed ones',
-    );
+    throw new Error('pass --write-known-violations or --shrink-known-violations, not both');
   }
   const settings = readTreeSettings('package.json');
   const categories = listFlag(values.categories) ?? settings.categories;
@@ -47,7 +45,7 @@ try {
         rootEntries: values['root-entries'] === true || settings.rootEntries === true,
         platforms,
       }),
-      ...sharedFeatureViolations(folder, await cruiseImports(folder), platforms),
+      ...sharedChecks(folder, await cruiseImports(folder), platforms),
       ...testMirrorViolations(resolve(folder), platforms),
     ];
   }

@@ -1,7 +1,6 @@
-import { LOCALES_FOLDER } from '#src/features/tree-violations/features/layout/LayoutConfig.ts';
 import type { Violation } from '#src/shared/violations/ViolationTypes.ts';
 
-export function localesViolations(
+export function localesChecks(
   name: string,
   check: 'locales' | 'language',
   files: readonly string[],
@@ -10,7 +9,7 @@ export function localesViolations(
     return files.map((file) => ({
       rule: 'locales-file',
       path: `${name}/${file}`,
-      message: `${name} holds ${file}: ${LOCALES_FOLDER}/ holds one folder per language, move it into one`,
+      message: `${name} holds ${file}: move it into a language folder`,
     }));
   }
   return files
@@ -18,6 +17,6 @@ export function localesViolations(
     .map((file) => ({
       rule: 'not-a-locale-file',
       path: `${name}/${file}`,
-      message: `${name}/${file} is not a .json file: a language folder holds .json files only`,
+      message: `${name}/${file} is not a .json file: a language folder holds .json only`,
     }));
 }

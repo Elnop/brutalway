@@ -12,9 +12,9 @@ import type {
 } from '#src/features/tree-violations/TreeViolationsTypes.ts';
 import { childLayer } from '#src/features/tree-violations/features/layout/lib/childLayer.ts';
 import { filesCheck } from '#src/features/tree-violations/features/layout/lib/filesCheck.ts';
-import { localesViolations } from '#src/features/tree-violations/features/layout/lib/localesViolations.ts';
-import { kindFolderViolation } from '#src/features/tree-violations/features/layout/lib/kindFolderViolation.ts';
-import { sharedRootFileViolations } from '#src/features/tree-violations/features/layout/lib/sharedRootFileViolations.ts';
+import { localesChecks } from '#src/features/tree-violations/features/layout/lib/localesChecks.ts';
+import { kindViolation } from '#src/features/tree-violations/features/layout/lib/kindViolation.ts';
+import { sharedFiles } from '#src/features/tree-violations/features/layout/lib/sharedFiles.ts';
 import type {
   FilesCheck,
   Layer,
@@ -34,7 +34,7 @@ function groupViolations(
     const loose = listing.files.filter((file) => belongs(listing.baseOf(file)));
     if (loose.length === 0 || (holdsFilesOnly && loose.length === listing.files.length)) return [];
     if (!listing.folders.has(folder) && new Set(loose.map(listing.baseOf)).size === 1) return [];
-    return [kindFolderViolation(name, folder, loose, listing.folders.has(folder))];
+    return [kindViolation(name, folder, loose, listing.folders.has(folder))];
   });
 }
 
@@ -77,10 +77,10 @@ function folderViolations(
     new Set(listing.files.map(listing.baseOf)).size + children.length - listing.files.length;
   const violations = shapeViolations(name, units, scan.categories.has(basename(folder)));
   if (check === 'sharedFeatures') {
-    return [...violations, ...sharedRootFileViolations(name, listing.files)];
+    return [...violations, ...sharedFiles(name, listing.files)];
   }
   if (check === 'locales' || check === 'language') {
-    return [...violations, ...localesViolations(name, check, listing.files)];
+    return [...violations, ...localesChecks(name, check, listing.files)];
   }
   if (check === 'none') return violations;
   return [...violations, ...groupViolations(name, basename(folder), listing, scan.categories)];

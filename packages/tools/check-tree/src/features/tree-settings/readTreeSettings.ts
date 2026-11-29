@@ -23,7 +23,7 @@ export function readTreeSettings(file: string): TreeSettings {
   const config = parsed['check-tree'];
   if (!isTreeSettings(config)) {
     throw new Error(
-      `the "check-tree" key of ${file} holds an object with categories (a list of strings), rootEntries (a boolean) and platforms (a list of strings), all optional`,
+      `${file} "check-tree": categories, platforms (string lists), rootEntries (boolean)`,
     );
   }
   return config;
