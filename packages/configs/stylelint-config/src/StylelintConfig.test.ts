@@ -29,18 +29,46 @@ function lintFixtures(): string[] {
     .toSorted((left, right) => left.localeCompare(right, 'en', { numeric: true }));
 }
 
+const CAMEL_CASE =
+  'Write the classes of a CSS Module in camelCase, so the component reads them as styles.name';
+const GLOBALS = 'src/app/globals.css';
+const CARD = 'src/cards/Card.module.css';
+
+function notToken(location: string, literal: string, closest: string[]): string {
+  const suggestions = closest.map((name) => `var(--${name})`).join(', ');
+  const hint = `use a var() of ${GLOBALS}, closest: ${suggestions}.`;
+  return `${location} ${literal} is not a color token: ${hint} (brutalway/color-tokens)`;
+}
+
+function report(location: string, text: string, rule: string): string {
+  return `${location} ${text} (${rule})`;
+}
+
+function unused(location: string, className: string): string {
+  const hint = `use styles.${className}, or delete the rule. (brutalway/no-unused-class)`;
+  return `${location} .${className} is not used by Card.tsx: ${hint}`;
+}
+
 describe('stylelintConfig', () => {
   it('keeps colors on tokens and CSS Modules on their component', () => {
     assert.deepEqual(lintFixtures(), [
-      'src/cards/Badge.module.css:1 Badge.tsx does not import Badge.module.css. Import it as styles, or delete the stylesheet. (brutalway/no-unused-class)',
-      'src/cards/Card.module.css:4 #fffdf4 is not a color token. Use a var() of a color declared in src/app/globals.css, closest: var(--paper), var(--yellow), var(--blue). (brutalway/color-tokens)',
-      'src/cards/Card.module.css:9 black is not a color token. Use a var() of a color declared in src/app/globals.css, closest: var(--ink), var(--paper), var(--yellow). (brutalway/color-tokens)',
-      'src/cards/Card.module.css:12 .unused is not used by Card.tsx. Use styles.unused in the component, or delete the rule. (brutalway/no-unused-class)',
-      'src/cards/Card.module.css:13 rgb(0 0 255) is not a color token. Use a var() of a color declared in src/app/globals.css, closest: var(--blue), var(--ink), var(--paper). (brutalway/color-tokens)',
-      'src/cards/Card.module.css:16 .kebab-name is not used by Card.tsx. Use styles.kebab-name in the component, or delete the rule. (brutalway/no-unused-class)',
-      'src/cards/Card.module.css:16 Write the classes of a CSS Module in camelCase, so the component reads them as styles.name (selector-class-pattern)',
-      'src/cards/Lone.module.css:1 Lone.module.css has no Lone.tsx next to it. Name the stylesheet after the component that imports it, or delete it if the component is gone. (brutalway/module-next-to-component)',
-      'src/cards/plain.css:2 tomato is not a color token. Use a var() of a color declared in src/app/globals.css, closest: var(--ink), var(--paper), var(--yellow). (brutalway/color-tokens)',
+      report(
+        'src/cards/Badge.module.css:1',
+        'Badge.tsx does not import Badge.module.css: import it as styles, or delete it.',
+        'brutalway/no-unused-class',
+      ),
+      notToken(`${CARD}:4`, '#fffdf4', ['paper', 'yellow', 'blue']),
+      notToken(`${CARD}:9`, 'black', ['ink', 'paper', 'yellow']),
+      unused(`${CARD}:12`, 'unused'),
+      notToken(`${CARD}:13`, 'rgb(0 0 255)', ['blue', 'ink', 'paper']),
+      unused(`${CARD}:16`, 'kebab-name'),
+      report(`${CARD}:16`, CAMEL_CASE, 'selector-class-pattern'),
+      report(
+        'src/cards/Lone.module.css:1',
+        'Lone.module.css has no Lone.tsx next to it: name it after its component, or delete it.',
+        'brutalway/module-next-to-component',
+      ),
+      notToken('src/cards/plain.css:2', 'tomato', ['ink', 'paper', 'yellow']),
     ]);
   });
 });

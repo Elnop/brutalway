@@ -3,6 +3,8 @@ import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { lintFixture } from '@brutalway/lint-utils/lintFixture';
 
+const PRESENTERS = 'src/features/todo-list/components/presenters';
+
 function fixture(name: string): string {
   return fileURLToPath(new URL(`../fixtures/${name}`, import.meta.url));
 }
@@ -18,7 +20,7 @@ describe('nextConfig', () => {
       [
         'src/features/feed/Banner.tsx:2 next(no-img-element)',
         'src/features/feed/FeedContainer.tsx:4 client-boundary(no-restricted-syntax)',
-        'src/features/todo-list/components/presenters/TodoItem.tsx:1 client-boundary(no-restricted-syntax)',
+        `${PRESENTERS}/TodoItem.tsx:1 client-boundary(no-restricted-syntax)`,
         'src/features/todo-list/components/TodoForm.tsx:2 server-actions(no-restricted-syntax)',
         'src/features/todo-list/todoActions.ts:7 server-actions(no-restricted-syntax)',
         'src/features/todo-list/todoActions.ts:7 server-actions(no-restricted-syntax)',
@@ -28,7 +30,7 @@ describe('nextConfig', () => {
     );
   });
 
-  it('checks a file of src/app/ against every rule that is not about names, exports or props', () => {
+  it('checks a file of src/app/ against the rules that are not about names or props', () => {
     assert.deepEqual(diagnostics('rules', 'src/app/'), [
       'src/app/todos/page.tsx:2 client-boundary(no-restricted-syntax)',
       'src/app/todos/page.tsx:3 eslint(no-restricted-imports)',

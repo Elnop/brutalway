@@ -3,23 +3,34 @@ import type { DummyRuleMap, OxlintOverride } from 'oxlint';
 const STYLE_SHEET =
   "CallExpression[callee.object.name='StyleSheet'][callee.property.name='create']";
 const STYLE_ATTRIBUTE = 'JSXAttribute[name.name=/^style$|Style$/u]';
-const SIZE_KEYS =
-  '/^((margin|padding|inset)(Top|Bottom|Left|Right|Start|End|Horizontal|Vertical)?|gap|rowGap|columnGap|top|bottom|left|right|start|end|(min|max)?(Width|Height)|width|height|flexBasis|fontSize|lineHeight|letterSpacing|border(Top|Bottom|Left|Right|Start|End)?Width|border(Top|Bottom)?(Left|Right|Start|End)?Radius|outlineWidth|outlineOffset)$/u';
+const SIZE_KEY_PATTERNS = [
+  '(margin|padding|inset)(Top|Bottom|Left|Right|Start|End|Horizontal|Vertical)?',
+  'gap|rowGap|columnGap|top|bottom|left|right|start|end',
+  '(min|max)?(Width|Height)|width|height',
+  'flexBasis|fontSize|lineHeight|letterSpacing',
+  'border(Top|Bottom|Left|Right|Start|End)?Width',
+  'border(Top|Bottom)?(Left|Right|Start|End)?Radius',
+  'outlineWidth|outlineOffset',
+];
+const SIZE_KEYS = `/^(${SIZE_KEY_PATTERNS.join('|')})$/u`;
+const SIZE_PROPERTY = `${STYLE_SHEET} Property[key.name=${SIZE_KEYS}]`;
+const SHADOW_PROPERTY = `${STYLE_SHEET} Property[key.name=/^(boxShadow|textShadow)$/u]`;
+const WEIGHT_PROPERTY = `${STYLE_SHEET} Property[key.name='fontWeight']`;
+const LITERAL_OR_TEMPLATE = ':matches(Literal, TemplateLiteral)';
 const NUMBER = 'Literal[raw=/^[0-9.]/u]';
 
 const FROM_THEME =
-  'comes from the theme: replace the literal with a token of the theme object, and add the token there if it is missing.';
+  'comes from the theme: use a token of the theme object, adding it if it is missing.';
 
 export const themeStylesRules: DummyRuleMap = {
   'theme-styles/no-restricted-syntax': [
     'error',
     {
-      selector: `${STYLE_SHEET} Property[key.name='fontWeight'] > :matches(Literal, TemplateLiteral)`,
-      message:
-        'A weight comes from the font: on Android a custom family has a single weight, and fontWeight falls back to the system font. Use the font of the theme for that weight.',
+      selector: `${WEIGHT_PROPERTY} > ${LITERAL_OR_TEMPLATE}`,
+      message: 'Use the theme font for each weight: on Android fontWeight drops a custom family.',
     },
     {
-      selector: `${STYLE_SHEET} Property[key.name=${SIZE_KEYS}] > :matches(${NUMBER}:not([raw='0']), UnaryExpression)`,
+      selector: `${SIZE_PROPERTY} > :matches(${NUMBER}:not([raw='0']), UnaryExpression)`,
       message: `A size or a spacing ${FROM_THEME} 0 and percentages stay literal.`,
     },
     {
@@ -27,13 +38,12 @@ export const themeStylesRules: DummyRuleMap = {
       message: `A font ${FROM_THEME}`,
     },
     {
-      selector: `${STYLE_SHEET} Property[key.name=/^(boxShadow|textShadow)$/u] > :matches(Literal[value!='none'], TemplateLiteral)`,
+      selector: `${SHADOW_PROPERTY} > :matches(Literal[value!='none'], TemplateLiteral)`,
       message: `A shadow ${FROM_THEME}`,
     },
     {
       selector: `${STYLE_ATTRIBUTE} ObjectExpression`,
-      message:
-        'No inline style object: declare the style in the StyleSheet.create of this file and pass it as styles.x. A style that depends on a prop picks one of several styles of the sheet.',
+      message: 'No inline style object: declare it in StyleSheet.create and pass it as styles.x.',
     },
   ],
 };

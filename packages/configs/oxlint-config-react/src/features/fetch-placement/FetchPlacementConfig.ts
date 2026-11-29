@@ -1,5 +1,8 @@
 import type { OxlintOverride } from 'oxlint';
 
+const EFFECT = 'CallExpression[callee.name=/^use(Layout)?Effect$/]';
+const FETCH = 'CallExpression[callee.name="fetch"]';
+
 export const fetchPlacementOverrides: OxlintOverride[] = [
   {
     files: ['**/*.ts', '**/*.tsx'],
@@ -7,14 +10,11 @@ export const fetchPlacementOverrides: OxlintOverride[] = [
       'fetch-placement/no-restricted-syntax': [
         'error',
         {
-          selector:
-            'CallExpression[callee.name=/^use(Layout)?Effect$/] CallExpression[callee.name="fetch"]',
-          message:
-            'No fetch in an effect: server data goes through a query hook, and the request lives in an xClient.ts.',
+          selector: `${EFFECT} ${FETCH}`,
+          message: 'No fetch in an effect: use a query hook, and put the request in an xClient.ts.',
         },
         {
-          selector:
-            'CallExpression[callee.name="fetch"]:not(CallExpression[callee.name=/^use(Layout)?Effect$/] CallExpression)',
+          selector: `${FETCH}:not(${EFFECT} CallExpression)`,
           message:
             'Only an xClient.ts file calls fetch: move this request into the client of that API.',
         },

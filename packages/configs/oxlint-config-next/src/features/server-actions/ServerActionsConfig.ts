@@ -2,19 +2,20 @@ import type { OxlintOverride } from 'oxlint';
 
 const USE_SERVER = 'ExpressionStatement[directive="use server"]';
 
+const USE_SERVER_FILE = `Program:has(> ${USE_SERVER})`;
+const EXPORTED_FUNCTION = `${USE_SERVER_FILE} > ExportNamedDeclaration > FunctionDeclaration`;
+
 const SERVER_ACTIONS = [
   {
     selector: `:function > BlockStatement > ${USE_SERVER}`,
-    message:
-      "A server action lives in a file of its own that starts with 'use server': move this function there, named after what it does (addTodo in addTodo.ts).",
+    message: "A server action lives in its own 'use server' file: move it there (addTodo.ts).",
   },
   {
-    selector: `Program:has(> ${USE_SERVER}) > ExportNamedDeclaration ~ ExportNamedDeclaration`,
-    message:
-      "A 'use server' file exports a single server action, named after what it does: move this one into a file of its own.",
+    selector: `${USE_SERVER_FILE} > ExportNamedDeclaration ~ ExportNamedDeclaration`,
+    message: "A 'use server' file exports a single server action: move this one to its own file.",
   },
   {
-    selector: `Program:has(> ${USE_SERVER}) > ExportNamedDeclaration > FunctionDeclaration[async=false]`,
+    selector: `${EXPORTED_FUNCTION}[async=false]`,
     message: 'A server action is an async function: add async.',
   },
 ];

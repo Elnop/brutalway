@@ -16,8 +16,7 @@ export const namedCacheWindows = defineRule({
     type: 'suggestion',
     docs: { description: 'staleTime and gcTime come from the named profiles of QueryConfig.ts.' },
     messages: {
-      magicWindow:
-        '{{name}} takes a named profile from QueryConfig.ts, not a number, so the cache is tuned from one file.',
+      magicWindow: '{{name}} takes a named profile from QueryConfig.ts, not a number.',
     },
     schema: [],
   },

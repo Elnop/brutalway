@@ -2,30 +2,28 @@ import type { OxlintOverride } from 'oxlint';
 
 const MAX_COMPONENT_PROPS = 6;
 
+const CALLED_METHOD = 'CallExpression > MemberExpression.callee';
+const FORMAT_METHODS = 'toLocaleString|toLocaleDateString|toLocaleTimeString|toFixed';
+const FORMAT_MESSAGE = 'A presenter renders what it gets: format in the orchestrator or a hook.';
+
+const PROPS_LITERAL = 'TSTypeAliasDeclaration[id.name=/Props$/] > TSTypeLiteral';
+
 const PRESENTER_FORMATTING = [
   {
-    selector:
-      'CallExpression > MemberExpression.callee[property.name=/^(toLocaleString|toLocaleDateString|toLocaleTimeString|toFixed)$/]',
-    message:
-      'A presenter renders what it gets: format dates and numbers in the orchestrator or in a hook, and pass the string as a prop.',
+    selector: `${CALLED_METHOD}[property.name=/^(${FORMAT_METHODS})$/]`,
+    message: FORMAT_MESSAGE,
   },
+  { selector: 'MemberExpression[object.name="Intl"]', message: FORMAT_MESSAGE },
   {
-    selector: 'MemberExpression[object.name="Intl"]',
-    message:
-      'A presenter renders what it gets: format dates and numbers in the orchestrator or in a hook, and pass the string as a prop.',
-  },
-  {
-    selector:
-      'CallExpression > MemberExpression.callee[property.name=/^(sort|toSorted|filter|reduce)$/]',
-    message:
-      'A presenter renders what it gets: sort, filter or reduce the list in the orchestrator or in a hook (a selector), and pass the result as a prop. map stays fine for rendering.',
+    selector: `${CALLED_METHOD}[property.name=/^(sort|toSorted|filter|reduce)$/]`,
+    message: 'A presenter renders what it gets: sort and filter in the orchestrator or a hook.',
   },
 ];
 
 const COMPONENT_ROLES = [
   {
-    selector: `TSTypeAliasDeclaration[id.name=/Props$/] > TSTypeLiteral > TSPropertySignature:nth-child(${MAX_COMPONENT_PROPS + 1})`,
-    message: `A component takes at most ${MAX_COMPONENT_PROPS} props: group the related ones into an object, or split the component.`,
+    selector: `${PROPS_LITERAL} > TSPropertySignature:nth-child(${MAX_COMPONENT_PROPS + 1})`,
+    message: `A component takes at most ${MAX_COMPONENT_PROPS} props: group some, or split it.`,
   },
 ];
 

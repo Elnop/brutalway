@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'oxlint';
 import type { OxlintConfig } from 'oxlint';
-import { noServerFunctionsRules } from '#src/features/no-server-functions/NoServerFunctionsConfig.ts';
+import { noServerFunctionsRules } from '#src/features/server-functions/NoServerFunctionsConfig.ts';
 
 export const noServerFunctionsConfig: OxlintConfig = defineConfig({
   jsPlugins: [

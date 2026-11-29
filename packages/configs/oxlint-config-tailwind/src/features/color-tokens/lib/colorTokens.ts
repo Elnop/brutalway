@@ -47,13 +47,12 @@ export const colorTokens = defineRule({
     type: 'problem',
     docs: {
       description:
-        'Colors come from the tokens declared under @theme: no Tailwind palette class, no arbitrary color, no color literal in style, fill or stroke.',
+        'Colors come from the @theme tokens: no palette class, arbitrary color or literal.',
     },
     messages: {
       notToken:
-        '{{text}} is not a color token. Use a color declared under @theme in {{stylesheet}}, closest: {{closest}}.',
-      noTokens:
-        '{{text}} is not a color token. Declare the colors as --color-* under @theme in {{stylesheet}} and use those.',
+        '{{text}} is not a color token: use a @theme color of {{stylesheet}}, like {{closest}}.',
+      noTokens: '{{text}} is not a color token: declare --color-* under @theme in {{stylesheet}}.',
     },
     schema: [
       {

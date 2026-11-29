@@ -15,7 +15,7 @@ ruleTester.run('no-dark-variant', noDarkVariant, {
       errors: [
         {
           message:
-            'A theme changes the values of the tokens, never a class: remove dark:bg-ink, and give the token its dark value in the stylesheet that declares it.',
+            'No dark variant: remove dark:bg-ink, and give the token a dark value in its CSS.',
         },
       ],
     },

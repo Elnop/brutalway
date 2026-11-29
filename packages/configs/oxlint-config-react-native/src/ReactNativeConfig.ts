@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'oxlint';
 import type { OxlintConfig } from 'oxlint';
 import { jestRules } from '#src/features/jest/JestConfig.ts';
-import { reactNativePluginRules } from '#src/features/react-native-plugin/ReactNativePluginConfig.ts';
+import { reactNativePluginRules } from '#src/features/native-plugin/ReactNativePluginConfig.ts';
 import { routerFilesOverrides } from '#src/features/router-files/RouterFilesConfig.ts';
 import { storageOverrides, storageRules } from '#src/features/storage/StorageConfig.ts';
 import { themeColorsRules } from '#src/features/theme-colors/configs/ThemeColorsConfig.ts';

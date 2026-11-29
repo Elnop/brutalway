@@ -46,7 +46,7 @@ export const primitivesFirst = defineRule({
     type: 'suggestion',
     docs: { description: 'Controls come from the shadcn/ui primitives, not from raw elements.' },
     messages: {
-      raw: '<{{tag}}> is a raw control: use {{component}} from @third-party/shadcn/{{file}}, so every control behaves the same way. If third-party/shadcn/ has no {{file}}.tsx yet, run npx shadcn add {{file}}.',
+      raw: '<{{tag}}> is a raw control: use {{component}} from @third-party/shadcn/{{file}}.',
     },
     schema: [],
   },

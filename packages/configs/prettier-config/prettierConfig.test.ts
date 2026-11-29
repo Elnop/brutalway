@@ -38,8 +38,15 @@ function format(root: string, file: string): string {
   return result.stdout;
 }
 
-const LONG_CALL = `register(${['firstArgumentName', 'secondArgumentName', 'thirdArgumentName', 'fourthArgumentName'].join(', ')});\n`;
-const TOO_LONG_CALL = `register(${Array.from({ length: 12 }, (_, index) => `argumentNumber${index}`).join(', ')});\n`;
+const LONG_ARGUMENTS = [
+  'firstArgumentName',
+  'secondArgumentName',
+  'thirdArgumentName',
+  'fourthArgumentName',
+];
+const TOO_LONG_ARGUMENTS = Array.from({ length: 12 }, (_, index) => `argumentNumber${index}`);
+const LONG_CALL = `register(${LONG_ARGUMENTS.join(', ')});\n`;
+const TOO_LONG_CALL = `register(${TOO_LONG_ARGUMENTS.join(', ')});\n`;
 
 const THEME = '@import "tailwindcss";\n@theme {\n  --color-ink: #111111;\n}\n';
 const CARD = 'export const Card = () => <div className="p-4 bg-ink flex" />;\n';
@@ -55,7 +62,7 @@ describe('@brutalway/prettier-config', () => {
 
   it('breaks a line over 100 columns and puts a trailing comma after the last argument', () => {
     const root = project('@brutalway/prettier-config', { 'main.ts': TOO_LONG_CALL });
-    const expected = `register(\n${Array.from({ length: 12 }, (_, index) => `  argumentNumber${index},\n`).join('')});\n`;
+    const expected = `register(\n${TOO_LONG_ARGUMENTS.map((name) => `  ${name},\n`).join('')});\n`;
     assert.ok(TOO_LONG_CALL.length > 100);
     assert.equal(format(root, 'main.ts'), expected);
   });
@@ -68,7 +75,7 @@ describe('@brutalway/prettier-config', () => {
     assert.equal(format(root, 'Card.tsx'), CARD);
   });
 
-  it('sorts Tailwind classes with the tailwind variant, custom tokens from src/app/globals.css included', () => {
+  it('sorts Tailwind classes with the tailwind variant, custom tokens included', () => {
     const root = project('@brutalway/prettier-config/tailwind', {
       'src/app/globals.css': THEME,
       'Card.tsx': CARD,

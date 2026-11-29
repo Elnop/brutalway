@@ -5,7 +5,7 @@ module.exports = {
       name: 'not-to-dev-dep',
       severity: 'error',
       comment:
-        'Production code only imports packages from dependencies or peerDependencies, except @brutalway/lint-utils, which tsdown bundles into dist.',
+        'Production code imports only dependencies or peerDependencies, except bundled lint-utils.',
       from: { path: '^src/', pathNot: '\\.test\\.tsx?$' },
       to: {
         dependencyTypes: ['npm-dev'],

@@ -3,26 +3,35 @@ import type { OxlintOverride } from 'oxlint';
 const COMPONENT_PROPS_MESSAGE =
   'A component types its props with a named type called after it: ComponentProps.';
 
-const COMPONENT_PARAMS =
-  ':matches(FunctionDeclaration[id.name=/^[A-Z]/], VariableDeclarator[id.name=/^[A-Z]/] > :matches(ArrowFunctionExpression, FunctionExpression)) > :matches(ObjectPattern, Identifier).params';
+const CAPITALIZED = '[id.name=/^[A-Z]/]';
+const ARROW_OR_FUNCTION = ':matches(ArrowFunctionExpression, FunctionExpression)';
+const FUNCTION_COMPONENT = `FunctionDeclaration${CAPITALIZED}`;
+const VARIABLE_COMPONENT = `VariableDeclarator${CAPITALIZED} > ${ARROW_OR_FUNCTION}`;
+const COMPONENT_FUNCTION = `:matches(${FUNCTION_COMPONENT}, ${VARIABLE_COMPONENT})`;
+const COMPONENT_PARAMS = `${COMPONENT_FUNCTION} > :matches(ObjectPattern, Identifier).params`;
+const PARAM_TYPE = `${COMPONENT_PARAMS} > TSTypeAnnotation`;
+const PARAM_TYPE_NAME = `${PARAM_TYPE} > TSTypeReference > Identifier.typeName`;
 
 const COMPONENT_PROPS = [
   { selector: `${COMPONENT_PARAMS}[typeAnnotation=null]`, message: COMPONENT_PROPS_MESSAGE },
   {
-    selector: `${COMPONENT_PARAMS} > TSTypeAnnotation > TSTypeLiteral`,
+    selector: `${PARAM_TYPE} > TSTypeLiteral`,
     message: COMPONENT_PROPS_MESSAGE,
   },
   {
-    selector: `${COMPONENT_PARAMS} > TSTypeAnnotation > TSTypeReference > Identifier.typeName[name!=/^[A-Z]\\w*Props$/]`,
+    selector: `${PARAM_TYPE_NAME}[name!=/^[A-Z]\\w*Props$/]`,
     message: COMPONENT_PROPS_MESSAGE,
   },
 ];
 
-const FUNCTION_PROPS =
-  'TSTypeAliasDeclaration[id.name=/Props$/] TSPropertySignature[typeAnnotation.typeAnnotation.type="TSFunctionType"]';
+const PROP_TYPE = 'typeAnnotation.typeAnnotation';
+const PROPS_ALIAS = 'TSTypeAliasDeclaration[id.name=/Props$/]';
+const FUNCTION_PROPS = `${PROPS_ALIAS} TSPropertySignature[${PROP_TYPE}.type="TSFunctionType"]`;
 
-const RETURNS_JSX =
-  ':matches([typeAnnotation.typeAnnotation.returnType.typeAnnotation.typeName.name=/^(ReactNode|ReactElement)$/], [typeAnnotation.typeAnnotation.returnType.typeAnnotation.typeName.right.name=/^(ReactNode|ReactElement|Element)$/])';
+const RETURN_NAME = `${PROP_TYPE}.returnType.typeAnnotation.typeName`;
+const LOCAL_JSX_TYPE = `[${RETURN_NAME}.name=/^(ReactNode|ReactElement)$/]`;
+const QUALIFIED_JSX_TYPE = `[${RETURN_NAME}.right.name=/^(ReactNode|ReactElement|Element)$/]`;
+const RETURNS_JSX = `:matches(${LOCAL_JSX_TYPE}, ${QUALIFIED_JSX_TYPE})`;
 
 const CALLBACK_PROPS = [
   {

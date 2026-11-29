@@ -2,15 +2,29 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'oxlint';
 import type { OxlintConfig } from 'oxlint';
 
-const WITHOUT_LETTERS =
-  '[^A-Za-z\\u00C0-\\u00D6\\u00D8-\\u00F6\\u00F8-\\u024F\\u0370-\\u03FF\\u0400-\\u04FF\\u0590-\\u06FF\\u3040-\\u30FF\\u4E00-\\u9FFF\\uAC00-\\uD7AF]+';
+const LETTER_RANGES = [
+  'A-Za-z',
+  '\\u00C0-\\u00D6',
+  '\\u00D8-\\u00F6',
+  '\\u00F8-\\u024F',
+  '\\u0370-\\u03FF',
+  '\\u0400-\\u04FF',
+  '\\u0590-\\u06FF',
+  '\\u3040-\\u30FF',
+  '\\u4E00-\\u9FFF',
+  '\\uAC00-\\uD7AF',
+];
+const WITHOUT_LETTERS = `[^${LETTER_RANGES.join('')}]+`;
 
 const WITH_LETTERS = '/\\p{L}/u';
 const ALL_CAPS = '/^[A-Z_-]+$/';
 const READABLE = `[value=${WITH_LETTERS}]:not([value=${ALL_CAPS}])`;
 const NATIVE_TAG = "JSXOpeningElement[name.type='JSXIdentifier'][name.name=/^[a-z]/]";
-const SUBMIT_INPUT =
-  "JSXOpeningElement[name.name='input']:has(> JSXAttribute[name.name='type'][value.value=/^(submit|button|reset)$/])";
+const BUTTON_TYPE = "JSXAttribute[name.name='type'][value.value=/^(submit|button|reset)$/]";
+const SUBMIT_INPUT = `JSXOpeningElement[name.name='input']:has(> ${BUTTON_TYPE})`;
+const DOCUMENT_TITLE =
+  "AssignmentExpression[left.object.name='document'][left.property.name='title']";
+const LETTERS_TEMPLATE = `:has(> TemplateElement[value.raw=${WITH_LETTERS}])`;
 const NATIVE_ATTRIBUTES = [
   'aria-description',
   'aria-placeholder',
@@ -26,7 +40,7 @@ function readableText(parent: string): string[] {
   return [
     `${parent} > Literal${READABLE}`,
     `${parent} > JSXExpressionContainer > Literal${READABLE}`,
-    `${parent} > JSXExpressionContainer > TemplateLiteral:has(> TemplateElement[value.raw=${WITH_LETTERS}])`,
+    `${parent} > JSXExpressionContainer > TemplateLiteral${LETTERS_TEMPLATE}`,
   ];
 }
 
@@ -37,7 +51,7 @@ function attributeTexts(owner: string, attribute: string): string[] {
 function calledText(callee: string): string[] {
   return [
     `CallExpression:matches(${callee}) > Literal.arguments${READABLE}`,
-    `CallExpression:matches(${callee}) > TemplateLiteral.arguments:has(> TemplateElement[value.raw=${WITH_LETTERS}])`,
+    `CallExpression:matches(${callee}) > TemplateLiteral.arguments${LETTERS_TEMPLATE}`,
   ];
 }
 
@@ -46,8 +60,8 @@ const RESTRICTED_TEXT = [
   ...attributeTexts(SUBMIT_INPUT, 'value'),
   ...calledText(TEXT_CALLEE),
   ...calledText(WINDOW_DIALOG),
-  `AssignmentExpression[left.object.name='document'][left.property.name='title'] > Literal.right${READABLE}`,
-  `AssignmentExpression[left.object.name='document'][left.property.name='title'] > TemplateLiteral.right:has(> TemplateElement[value.raw=${WITH_LETTERS}])`,
+  `${DOCUMENT_TITLE} > Literal.right${READABLE}`,
+  `${DOCUMENT_TITLE} > TemplateLiteral.right${LETTERS_TEMPLATE}`,
 ].map((selector) => ({ selector, message: TRANSLATE_IT }));
 
 export const i18nextConfig: OxlintConfig = defineConfig({

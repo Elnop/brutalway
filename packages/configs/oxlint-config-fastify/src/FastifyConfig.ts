@@ -3,21 +3,22 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'oxlint';
 import type { OxlintConfig } from 'oxlint';
 
+const ASYNC_FUNCTION =
+  ':matches(ArrowFunctionExpression, FunctionExpression, FunctionDeclaration)[async=true]';
+const REPLY_SEND = "CallExpression[callee.object.name='reply'][callee.property.name='send']";
+
 const PROCESS_ENV = {
   selector: "MemberExpression[object.name='process'][property.name='env']",
-  message:
-    'Read process.env only in an xEnv.ts file, which validates it with Zod: pass the parsed values to the code that needs them.',
+  message: 'Read process.env only in an xEnv.ts file, validated with Zod: pass the values on.',
 };
 
 const SERVER_CONVENTIONS = [
   {
     selector: 'CallExpression[callee.property.name=/^decorate(Request|Reply)?$/]',
-    message:
-      'Pass dependencies as factory parameters (createXService({ ... })) wired in src/app/, not through decorate.',
+    message: 'Pass dependencies as factory parameters wired in src/app/, not through decorate.',
   },
   {
-    selector:
-      ":matches(ArrowFunctionExpression, FunctionExpression, FunctionDeclaration)[async=true] CallExpression[callee.object.name='reply'][callee.property.name='send']",
+    selector: `${ASYNC_FUNCTION} ${REPLY_SEND}`,
     message: 'An async handler returns its value: return it instead of calling reply.send().',
   },
 ];

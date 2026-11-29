@@ -6,10 +6,59 @@ import { tailwindClass } from '#src/shared/tailwind-classes/lib/tailwindClass.ts
 import { COLOR_LITERAL } from '#src/features/color-tokens/ColorTokensConfig.ts';
 import type { Offense, Report } from '#src/features/color-tokens/ColorTokensTypes.ts';
 
-const COLOR_UTILITY =
-  /^-?(bg|text|border(?:-[xytrblse])?|outline|ring(?:-offset)?|inset-ring|shadow|inset-shadow|drop-shadow|text-shadow|fill|stroke|accent|caret|decoration|placeholder|divide|from|via|to)-(.+)$/u;
-const PALETTE_COLOR =
-  /^((?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|mauve|olive|mist|taupe)-(?:50|[1-9]00|950)|black|white)(?:\/.+)?$/u;
+const COLOR_PREFIXES = [
+  'bg',
+  'text',
+  'border(?:-[xytrblse])?',
+  'outline',
+  'ring(?:-offset)?',
+  'inset-ring',
+  'shadow',
+  'inset-shadow',
+  'drop-shadow',
+  'text-shadow',
+  'fill',
+  'stroke',
+  'accent',
+  'caret',
+  'decoration',
+  'placeholder',
+  'divide',
+  'from',
+  'via',
+  'to',
+];
+const PALETTE_NAMES = [
+  'slate',
+  'gray',
+  'zinc',
+  'neutral',
+  'stone',
+  'red',
+  'orange',
+  'amber',
+  'yellow',
+  'lime',
+  'green',
+  'emerald',
+  'teal',
+  'cyan',
+  'sky',
+  'blue',
+  'indigo',
+  'violet',
+  'purple',
+  'fuchsia',
+  'pink',
+  'rose',
+  'mauve',
+  'olive',
+  'mist',
+  'taupe',
+];
+const COLOR_UTILITY = new RegExp(`^-?(${COLOR_PREFIXES.join('|')})-(.+)$`, 'u');
+const PALETTE_SHADE = `(?:${PALETTE_NAMES.join('|')})-(?:50|[1-9]00|950)`;
+const PALETTE_COLOR = new RegExp(`^(${PALETTE_SHADE}|black|white)(?:\\/.+)?$`, 'u');
 
 function literalClassOffense(
   name: string,

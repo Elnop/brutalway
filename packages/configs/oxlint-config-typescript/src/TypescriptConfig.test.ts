@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { lintFixture } from '@brutalway/lint-utils/lintFixture';
 
 describe('typescriptConfig', () => {
-  it('reports each convention once, with the per-file overrides for XTypes.ts, XConfig.ts, XSchemas.ts, tests and the files a tool loads by their default export, where functions have no length limit', () => {
+  it('reports each convention once, with the per-file overrides', () => {
     assert.deepEqual(lintFixture(fileURLToPath(new URL('../fixtures', import.meta.url))), [
       'area.ts:2 type-definitions(no-restricted-syntax)',
       'area.ts:6 eslint(func-style)',

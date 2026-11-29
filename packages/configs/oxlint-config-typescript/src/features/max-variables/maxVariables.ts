@@ -46,8 +46,7 @@ export const maxVariables = defineRule({
     type: 'suggestion',
     docs: { description: 'A function declares 5 local variables at most.' },
     messages: {
-      tooMany:
-        'This function declares {{count}} variables, {{max}} at most: split it, or group the values that go together in a type.',
+      tooMany: 'This function has {{count}} variables, {{max}} at most: split it or group them.',
     },
     schema: [
       {

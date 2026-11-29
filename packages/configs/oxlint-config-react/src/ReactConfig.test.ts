@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { lintFixture } from '@brutalway/lint-utils/lintFixture';
 
 describe('reactConfig', () => {
-  it('checks component props and roles, hooks, fetch and storage next to the TypeScript conventions', () => {
+  it('checks component props and roles, hooks, fetch and storage', () => {
     assert.deepEqual(lintFixture(fileURLToPath(new URL('../fixtures', import.meta.url))), [
       'Cards.tsx:4 export-placement(no-restricted-syntax)',
       'Cards.tsx:6 component-props(no-restricted-syntax)',

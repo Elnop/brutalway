@@ -7,7 +7,7 @@ const ruleName = 'brutalway/module-next-to-component';
 
 const messages = utils.ruleMessages(ruleName, {
   alone: (name: string) =>
-    `${name}.module.css has no ${name}.tsx next to it. Name the stylesheet after the component that imports it, or delete it if the component is gone.`,
+    `${name}.module.css has no ${name}.tsx next to it: name it after its component, or delete it.`,
 });
 
 export function moduleNextToComponent(primary: unknown): ReturnType<Rule> {

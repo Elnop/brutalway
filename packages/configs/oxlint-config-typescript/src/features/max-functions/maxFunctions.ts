@@ -24,7 +24,7 @@ export const maxFunctions = defineRule({
     docs: { description: 'A file declares 5 top-level functions at most.' },
     messages: {
       tooMany:
-        'This file declares {{count}} top-level functions, {{max}} at most: move the helpers into files of their own, under lib/.',
+        'This file has {{count}} top-level functions, {{max}} at most: move helpers to lib/.',
     },
     schema: [
       {

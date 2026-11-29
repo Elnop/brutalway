@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { lintFixture } from '@brutalway/lint-utils/lintFixture';
 
 describe('maxVariables', () => {
-  it('counts each name a function binds, destructuring included, and counts a nested function apart', () => {
+  it('counts each name a function binds, destructuring included, nested apart', () => {
     const hits = lintFixture(fileURLToPath(new URL('../../../fixtures', import.meta.url))).filter(
       (hit) => hit.includes('max-variables'),
     );

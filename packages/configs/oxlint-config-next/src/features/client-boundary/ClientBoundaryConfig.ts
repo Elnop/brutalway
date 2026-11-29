@@ -3,16 +3,16 @@ import { ROUTER_FILES } from '#src/shared/router-files/RouterFilesConfig.ts';
 
 const USE_CLIENT = 'ExpressionStatement[directive="use client"]';
 
+const CLIENT_IMPORT = 'ImportDeclaration[source.value=/(?<!\\/analytics)Client(\\.ts)?$/u]';
+
 const USE_CLIENT_PLACEMENT = {
   selector: `Program > ${USE_CLIENT}`,
-  message:
-    "'use client' goes on an orchestrator (XContainer, XLayout, XPage), a provider (XProvider) or a file of app/, where Next.js decides: a presenter, a hook or a shared/ file becomes client code through the orchestrator that renders it.",
+  message: "'use client' goes on an XContainer, XLayout, XPage, XProvider or a file of app/.",
 };
 
 const CLIENT_READS_API = {
-  selector: `Program:has(> ${USE_CLIENT}) > ImportDeclaration[source.value=/(?<!\\/analytics)Client(\\.ts)?$/u]`,
-  message:
-    'A client component does not call an API client: read the data in a server component (page.tsx, layout.tsx) and pass it down as a prop. analyticsClient.ts is the exception, since events happen in the browser.',
+  selector: `Program:has(> ${USE_CLIENT}) > ${CLIENT_IMPORT}`,
+  message: 'A client component calls no API client: read in a server component, pass props down.',
 };
 
 const CLIENT_FILES = [

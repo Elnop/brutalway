@@ -5,8 +5,7 @@ export const storageRules: DummyRuleMap = {
     'error',
     {
       selector: "ImportDeclaration[source.value='@react-native-async-storage/async-storage']",
-      message:
-        'Only an xStorage.ts file reads and writes AsyncStorage: move this call into the xStorage.ts file of its feature or shared feature, and import its functions.',
+      message: 'Only an xStorage.ts file uses AsyncStorage: move this import into that file.',
     },
   ],
 };

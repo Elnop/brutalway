@@ -11,8 +11,7 @@ export const nodeConfig: OxlintConfig = defineConfig({
       'error',
       {
         name: 'fetch',
-        message:
-          'Only an xClient.ts file calls fetch: move this call into the client of the API it targets.',
+        message: 'Only an xClient.ts file calls fetch: move this call into the API client.',
       },
     ],
     'no-restricted-imports': [
@@ -21,8 +20,7 @@ export const nodeConfig: OxlintConfig = defineConfig({
         patterns: [
           {
             regex: '^\\.\\.?/',
-            message:
-              'Relative imports are not allowed: import through the #src/ alias declared in package.json "imports".',
+            message: 'No relative import: use the #src/ alias declared in package.json "imports".',
           },
         ],
       },

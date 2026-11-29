@@ -49,8 +49,7 @@ export const queryKeyFactory = defineRule({
     type: 'problem',
     docs: { description: 'A query key comes from an xKeys factory.' },
     messages: {
-      inlineKey:
-        'A query key comes from an xKeys factory (todosKeys.list(filter)), not written inline, so an invalidation reaches the same query.',
+      inlineKey: 'A query key comes from an xKeys factory (todosKeys.list(filter)), not inline.',
     },
     schema: [],
   },

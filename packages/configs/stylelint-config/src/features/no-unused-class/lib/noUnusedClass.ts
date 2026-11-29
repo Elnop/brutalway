@@ -9,9 +9,9 @@ const ruleName = 'brutalway/no-unused-class';
 
 const messages = utils.ruleMessages(ruleName, {
   notImported: (component: string, stylesheet: string) =>
-    `${component} does not import ${stylesheet}. Import it as styles, or delete the stylesheet.`,
+    `${component} does not import ${stylesheet}: import it as styles, or delete it.`,
   unused: (className: string, component: string, binding: string) =>
-    `.${className} is not used by ${component}. Use ${binding}.${className} in the component, or delete the rule.`,
+    `.${className} is not used by ${component}: use ${binding}.${className}, or delete the rule.`,
 });
 
 type LintRoot = Parameters<ReturnType<Rule>>[0];

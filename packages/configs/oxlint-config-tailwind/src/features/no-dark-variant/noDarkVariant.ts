@@ -11,8 +11,7 @@ export const noDarkVariant = defineRule({
     type: 'suggestion',
     docs: { description: 'No dark: variant: a theme changes the values of the tokens.' },
     messages: {
-      darkVariant:
-        'A theme changes the values of the tokens, never a class: remove {{name}}, and give the token its dark value in the stylesheet that declares it.',
+      darkVariant: 'No dark variant: remove {{name}}, and give the token a dark value in its CSS.',
     },
     schema: [],
   },

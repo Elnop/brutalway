@@ -7,6 +7,28 @@ function resolveFromHere(specifier: string) {
   return fileURLToPath(import.meta.resolve(specifier));
 }
 
+const CONSTANT_MESSAGE = 'Exported constants belong in an XConfig.ts file (configs/ folder).';
+const CONFIG_MESSAGE = 'XConfig.ts and XContent.ts files only export constants: move this out.';
+const SCHEMAS_MESSAGE = 'XSchemas.ts files only export Zod schemas: move this out.';
+const EXPORTED_VARIABLE = 'ExportNamedDeclaration > VariableDeclaration > VariableDeclarator';
+const EXPORTED_DECLARATION = 'ExportNamedDeclaration > :matches';
+const FUNCTION_NODE = 'ArrowFunctionExpression|FunctionExpression';
+const VALUE_NODE = `${FUNCTION_NODE}|NewExpression|ObjectExpression`;
+const PLAIN_VALUE = `[init.type=/^(${VALUE_NODE})$/]`;
+const DEFINED_VALUE = '[init.callee.name=/^define[A-Z]/]';
+const WRAPPED_TYPE = '[init.type=/^TS(As|Satisfies)Expression$/]';
+const WRAPPED_VALUE = `${WRAPPED_TYPE}[init.expression.type=/^(${VALUE_NODE})$/]`;
+const FUNCTION_VALUE = `Property[value.type=/^(${FUNCTION_NODE})$/]`;
+const HAS_FUNCTION_MEMBER = `:has(Property[method=true], ${FUNCTION_VALUE})`;
+const WRAPPED_INIT = ':matches(TSAsExpression, TSSatisfiesExpression).init';
+const WRAPPED_OBJECT = `${EXPORTED_VARIABLE} > ${WRAPPED_INIT}`;
+const FUNCTION_INIT = ':matches(ArrowFunctionExpression, FunctionExpression).init';
+const NON_CONSTANT_DECLARATIONS =
+  'FunctionDeclaration, ClassDeclaration, TSTypeAliasDeclaration, TSInterfaceDeclaration';
+const TYPE_DECLARATION = '/^TS(TypeAlias|Interface)Declaration$/';
+const GLOBAL_INTERFACE = 'TSModuleDeclaration[global=true] TSInterfaceDeclaration';
+const MODULE_INTERFACE = "TSModuleDeclaration[id.type='Literal'] TSInterfaceDeclaration";
+
 const EXPORT_PLACEMENT = [
   {
     selector: 'ExportNamedDeclaration > :matches(TSTypeAliasDeclaration, TSInterfaceDeclaration)',
@@ -17,19 +39,16 @@ const EXPORT_PLACEMENT = [
     message: 'Exported constants belong in an XConfig.ts file (configs/ folder).',
   },
   {
-    selector:
-      'ExportNamedDeclaration > VariableDeclaration > VariableDeclarator:not([init.type=/^(ArrowFunctionExpression|FunctionExpression|NewExpression|ObjectExpression)$/], [init.callee.name=/^define[A-Z]/], [init.type=/^TS(As|Satisfies)Expression$/][init.expression.type=/^(ArrowFunctionExpression|FunctionExpression|NewExpression|ObjectExpression)$/])',
-    message: 'Exported constants belong in an XConfig.ts file (configs/ folder).',
+    selector: `${EXPORTED_VARIABLE}:not(${PLAIN_VALUE}, ${DEFINED_VALUE}, ${WRAPPED_VALUE})`,
+    message: CONSTANT_MESSAGE,
   },
   {
-    selector:
-      'ExportNamedDeclaration > VariableDeclaration > VariableDeclarator > ObjectExpression.init:not(:has(Property[method=true], Property[value.type=/^(ArrowFunctionExpression|FunctionExpression)$/]))',
-    message: 'Exported constants belong in an XConfig.ts file (configs/ folder).',
+    selector: `${EXPORTED_VARIABLE} > ObjectExpression.init:not(${HAS_FUNCTION_MEMBER})`,
+    message: CONSTANT_MESSAGE,
   },
   {
-    selector:
-      'ExportNamedDeclaration > VariableDeclaration > VariableDeclarator > :matches(TSAsExpression, TSSatisfiesExpression).init > ObjectExpression.expression:not(:has(Property[method=true], Property[value.type=/^(ArrowFunctionExpression|FunctionExpression)$/]))',
-    message: 'Exported constants belong in an XConfig.ts file (configs/ folder).',
+    selector: `${WRAPPED_OBJECT} > ObjectExpression.expression:not(${HAS_FUNCTION_MEMBER})`,
+    message: CONSTANT_MESSAGE,
   },
 ];
 
@@ -72,10 +91,8 @@ export const typescriptConfig: OxlintConfig = defineConfig({
     'type-definitions/no-restricted-syntax': [
       'error',
       {
-        selector:
-          "TSInterfaceDeclaration:not(TSModuleDeclaration[global=true] TSInterfaceDeclaration, TSModuleDeclaration[id.type='Literal'] TSInterfaceDeclaration)",
-        message:
-          'Declare object shapes with type, not interface: interface is only for augmenting a global such as Window or a module such as fastify.',
+        selector: `TSInterfaceDeclaration:not(${GLOBAL_INTERFACE}, ${MODULE_INTERFACE})`,
+        message: 'Declare object shapes with type: interface only augments a global or a module.',
       },
     ],
     'no-shadow': 'off',
@@ -149,8 +166,7 @@ export const typescriptConfig: OxlintConfig = defineConfig({
         'export-placement/no-restricted-syntax': [
           'error',
           {
-            selector:
-              'ExportNamedDeclaration[declaration][declaration.type!=/^TS(TypeAlias|Interface)Declaration$/]',
+            selector: `ExportNamedDeclaration[declaration][declaration.type!=${TYPE_DECLARATION}]`,
             message: 'An XTypes.ts file only exports types: move this export out of it.',
           },
         ],
@@ -162,16 +178,12 @@ export const typescriptConfig: OxlintConfig = defineConfig({
         'export-placement/no-restricted-syntax': [
           'error',
           {
-            selector:
-              'ExportNamedDeclaration > :matches(FunctionDeclaration, ClassDeclaration, TSTypeAliasDeclaration, TSInterfaceDeclaration)',
-            message:
-              'An XConfig.ts or XContent.ts file only exports constants: move this export out of it.',
+            selector: `${EXPORTED_DECLARATION}(${NON_CONSTANT_DECLARATIONS})`,
+            message: CONFIG_MESSAGE,
           },
           {
-            selector:
-              'ExportNamedDeclaration > VariableDeclaration > VariableDeclarator > :matches(ArrowFunctionExpression, FunctionExpression).init',
-            message:
-              'An XConfig.ts or XContent.ts file only exports constants: move this export out of it.',
+            selector: `${EXPORTED_VARIABLE} > ${FUNCTION_INIT}`,
+            message: CONFIG_MESSAGE,
           },
         ],
       },
@@ -183,10 +195,8 @@ export const typescriptConfig: OxlintConfig = defineConfig({
         'export-placement/no-restricted-syntax': [
           'error',
           {
-            selector:
-              'ExportNamedDeclaration > :matches(FunctionDeclaration, ClassDeclaration, TSTypeAliasDeclaration, TSInterfaceDeclaration, TSEnumDeclaration)',
-            message:
-              'An XSchemas.ts file only exports Zod schemas: move this export out of it, and infer types in an XTypes.ts file.',
+            selector: `${EXPORTED_DECLARATION}(${NON_CONSTANT_DECLARATIONS}, TSEnumDeclaration)`,
+            message: SCHEMAS_MESSAGE,
           },
         ],
       },

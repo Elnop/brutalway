@@ -20,7 +20,7 @@ export const zodResolver = defineRule({
     docs: { description: 'Every useForm validates through zodResolver.' },
     messages: {
       noSchema:
-        'useForm takes resolver: zodResolver(XSchema), so the type of the form is the type its schema validates.',
+        'useForm takes resolver: zodResolver(XSchema), so the form type is the schema type.',
     },
     schema: [],
   },

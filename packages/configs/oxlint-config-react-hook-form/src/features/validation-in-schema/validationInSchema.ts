@@ -37,8 +37,7 @@ function isControllerRules(attribute: ESTree.JSXAttribute): boolean {
   );
 }
 
-const MESSAGE =
-  'Validation lives in the Zod schema of the form: move this rule into it, so there is one place to read what a field accepts.';
+const MESSAGE = 'Validation lives in the Zod schema of the form: move this rule into it.';
 
 export const validationInSchema = defineRule({
   meta: {

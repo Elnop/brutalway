@@ -8,9 +8,8 @@ const STYLESHEET = fileURLToPath(
 const options = [{ stylesheet: STYLESHEET }];
 
 function notToken(text: string, closest: string) {
-  return {
-    message: `${text} is not a color token. Use a color declared under @theme in ${STYLESHEET}, closest: ${closest}.`,
-  };
+  const hint = `use a @theme color of ${STYLESHEET}, like ${closest}.`;
+  return { message: `${text} is not a color token: ${hint}` };
 }
 
 ruleTester.run('color-tokens', colorTokens, {
@@ -18,17 +17,32 @@ ruleTester.run('color-tokens', colorTokens, {
     {
       filename: 'Card.tsx',
       options,
-      code: '<div className="border-3 border-ink bg-paper text-ink hover:bg-yellow/50 shadow-hard bg-transparent text-current" />',
+      code: '<div className="border-3 border-ink bg-paper text-ink hover:bg-yellow/50" />',
     },
     {
       filename: 'Card.tsx',
       options,
-      code: '<p className="text-[clamp(1rem,2vw,2rem)] stroke-[2.5] bg-yellow bg-(--color-ink) shadow-[4px_4px_0_var(--color-ink)]" />',
+      code: '<div className="shadow-hard bg-transparent text-current" />',
     },
     {
       filename: 'Card.tsx',
       options,
-      code: '<svg fill="currentColor" stroke="none" style={{ color: "var(--color-ink)", width: 3 }} />',
+      code: '<p className="text-[clamp(1rem,2vw,2rem)] stroke-[2.5] bg-yellow bg-(--color-ink)" />',
+    },
+    {
+      filename: 'Card.tsx',
+      options,
+      code: '<p className="shadow-[4px_4px_0_var(--color-ink)]" />',
+    },
+    {
+      filename: 'Card.tsx',
+      options,
+      code: '<svg fill="currentColor" stroke="none" />',
+    },
+    {
+      filename: 'Card.tsx',
+      options,
+      code: '<svg style={{ color: "var(--color-ink)", width: 3 }} />',
     },
     { filename: 'Card.tsx', options, code: '<div className={styles.card} title="#fff" />' },
   ],
@@ -88,7 +102,7 @@ ruleTester.run('color-tokens', colorTokens, {
       errors: [
         {
           message:
-            'bg-red-500 is not a color token. Declare the colors as --color-* under @theme in missing.css and use those.',
+            'bg-red-500 is not a color token: declare --color-* under @theme in missing.css.',
         },
       ],
     },

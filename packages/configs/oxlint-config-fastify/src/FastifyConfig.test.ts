@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { lintFixture } from '@brutalway/lint-utils/lintFixture';
 
 describe('fastifyConfig', () => {
-  it('checks env access, dependencies, async handlers, fetch outside clients, schemas and routes placement', () => {
+  it('checks env, dependencies, async handlers, fetch, schemas and routes placement', () => {
     assert.deepEqual(lintFixture(fileURLToPath(new URL('../fixtures', import.meta.url))), [
       'features/list/listRoutes.ts:5 fastify-conventions(no-restricted-syntax)',
       'features/list/listRoutes.ts:7 fastify-conventions(no-restricted-syntax)',

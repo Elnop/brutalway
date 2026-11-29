@@ -4,8 +4,10 @@ import { siblingModule } from '#src/shared/plugin-path/siblingModule.ts';
 
 const MAX_WIDTH = 100;
 const STRING = ':matches(Literal[raw=/^["\']/], TemplateLiteral[expressions.length=0])';
-const LEFT_STRING =
-  ":matches([left.right.type='Literal'][left.right.raw=/^[\"']/], [left.right.type='TemplateLiteral'][left.right.expressions.length=0])";
+const LEFT_LITERAL = "[left.right.type='Literal'][left.right.raw=/^[\"']/]";
+const LEFT_TEMPLATE = "[left.right.type='TemplateLiteral'][left.right.expressions.length=0]";
+const LEFT_STRING = `:matches(${LEFT_LITERAL}, ${LEFT_TEMPLATE})`;
+const LEFT_SUM = "BinaryExpression[operator='+'][left.type='BinaryExpression'][left.operator='+']";
 const SPLIT_STRING = 'Write a long text as one literal: do not cut it into pieces joined with +.';
 
 const SPLIT_SELECTORS = [
@@ -14,7 +16,7 @@ const SPLIT_SELECTORS = [
     message: SPLIT_STRING,
   },
   {
-    selector: `BinaryExpression[operator='+'][left.type='BinaryExpression'][left.operator='+']${LEFT_STRING}:has(> ${STRING}.right)`,
+    selector: `${LEFT_SUM}${LEFT_STRING}:has(> ${STRING}.right)`,
     message: SPLIT_STRING,
   },
   {

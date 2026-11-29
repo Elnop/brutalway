@@ -14,9 +14,9 @@ const SUGGESTIONS = 3;
 
 const messages = utils.ruleMessages(ruleName, {
   notToken: (literal: string, stylesheet: string, closest: string) =>
-    `${literal} is not a color token. Use a var() of a color declared in ${stylesheet}, closest: ${closest}.`,
+    `${literal} is not a color token: use a var() of ${stylesheet}, closest: ${closest}.`,
   noTokens: (literal: string, stylesheet: string) =>
-    `${literal} is not a color token. Declare the colors as custom properties in ${stylesheet} and use them with var().`,
+    `${literal} is not a color token: declare custom properties in ${stylesheet}, use var().`,
 });
 
 function closestTokens(tokens: ColorToken[], color: Oklab | undefined): ColorToken[] {

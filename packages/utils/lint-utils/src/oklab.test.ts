@@ -19,7 +19,7 @@ describe('oklab', () => {
     assert.deepEqual(rounded(oklab('#000')), { l: 0, a: 0, b: 0 });
   });
 
-  it('reads the same red from a short hex, a long hex, rgb() with numbers or percents and rgba()', () => {
+  it('reads the same red from short and long hex, rgb() numbers or percents, rgba()', () => {
     const red = rounded(oklab('#ff0000'));
     assert.deepEqual(red, { l: 0.628, a: 0.225, b: 0.126 });
     assert.deepEqual(rounded(oklab('#F00')), red);
@@ -28,7 +28,7 @@ describe('oklab', () => {
     assert.deepEqual(rounded(oklab('rgba(255, 0, 0, 0.5)')), red);
   });
 
-  it('reads oklch() as polar Oklab and the underscores of a Tailwind arbitrary value as spaces', () => {
+  it('reads oklch() as polar Oklab and Tailwind arbitrary underscores as spaces', () => {
     assert.deepEqual(rounded(oklab('oklch(0.6 0.2 90)')), { l: 0.6, a: 0, b: 0.2 });
     assert.deepEqual(rounded(oklab('rgb(0_0_255)')), rounded(oklab('#0000ff')));
   });

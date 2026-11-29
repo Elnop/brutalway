@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { lintFixture } from '@brutalway/lint-utils/lintFixture';
 
 describe('lineWidthConfig', () => {
-  it('reports a line over 100 columns whatever it holds, and a string cut into pieces, in every form', () => {
+  it('reports a line over 100 columns, and a string cut into pieces, in every form', () => {
     assert.deepEqual(
       lintFixture(fileURLToPath(new URL('../fixtures/line-width', import.meta.url))),
       [

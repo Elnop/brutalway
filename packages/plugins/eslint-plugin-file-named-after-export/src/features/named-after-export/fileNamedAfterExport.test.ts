@@ -1,5 +1,5 @@
 import { ruleTester } from '@brutalway/lint-utils/ruleTester';
-import { fileNamedAfterExport } from '#src/features/file-named-after-export/fileNamedAfterExport.ts';
+import { fileNamedAfterExport } from '#src/features/named-after-export/fileNamedAfterExport.ts';
 
 ruleTester.run('file-named-after-export', fileNamedAfterExport, {
   valid: [

@@ -23,7 +23,8 @@ ruleTester.run('exportsOf', listExports, {
   valid: [{ code: 'const hidden = 1; export default hidden; export * from "./other.js";' }],
   invalid: [
     {
-      code: 'export function hexToRgb() {} export class Palette {} export const [first] = [], second = 2, { third } = {};',
+      code: `export function hexToRgb() {} export class Palette {}
+export const [first] = [], second = 2, { third } = {};`,
       errors: [
         { message: 'hexToRgb on FunctionDeclaration' },
         { message: 'Palette on ClassDeclaration' },
@@ -32,7 +33,8 @@ ruleTester.run('exportsOf', listExports, {
     },
     {
       filename: 'shapes.ts',
-      code: 'const a = 1; const b = 2; export { a, b as renamed, a as "quoted name" }; export type Shape = { a: number }; export interface Point { x: number }',
+      code: `const a = 1; const b = 2; export { a, b as renamed, a as "quoted name" };
+export type Shape = { a: number }; export interface Point { x: number }`,
       errors: [
         { message: 'a on specifiers' },
         { message: 'renamed on specifiers' },

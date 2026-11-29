@@ -40,7 +40,7 @@ describe('reactNativeConfig', () => {
     ]);
   });
 
-  it('checks a route of src/app/ against every rule that is not about names, exports or props', () => {
+  it('checks a route of src/app/ against the rules that are not about names or props', () => {
     assert.deepEqual(diagnostics('rules', 'src/app/'), [
       'src/app/todos.tsx:2 eslint(no-restricted-imports)',
       'src/app/todos.tsx:4 theme-colors(no-restricted-syntax)',
@@ -59,7 +59,7 @@ describe('reactNativeConfig', () => {
     assert.deepEqual(lintFixture(fixture('conventions')), []);
   });
 
-  it('reserves the components given to designSystemPrimitives to the files of the design system', () => {
+  it('reserves the designSystemPrimitives components to the design system files', () => {
     assert.deepEqual(lintFixture(fixture('design-system')), [
       'src/features/feed/FeedTitle.tsx:1 design-system(no-restricted-syntax)',
     ]);

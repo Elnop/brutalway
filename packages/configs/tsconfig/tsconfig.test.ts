@@ -47,6 +47,10 @@ function resolvedOptions(config: string): Record<string, unknown> {
   return shown.compilerOptions;
 }
 
+function lines(...rows: string[]): string {
+  return `${rows.join('\n')}\n`;
+}
+
 const OPTIONAL_UNDEFINED =
   'type Point = { x?: number };\nexport const point: Point = { x: undefined };\n';
 const INDEX_ACCESS =
@@ -70,8 +74,18 @@ const STRICTNESS_CASES = [
   {
     flag: 'noFallthroughCasesInSwitch',
     code: 'TS7029',
-    source:
-      'export function f(value: number) {\n  let label = 0;\n  switch (value) {\n    case 1:\n      label = 1;\n    case 2:\n      label = 2;\n  }\n  return label;\n}\n',
+    source: lines(
+      'export function f(value: number) {',
+      '  let label = 0;',
+      '  switch (value) {',
+      '    case 1:',
+      '      label = 1;',
+      '    case 2:',
+      '      label = 2;',
+      '  }',
+      '  return label;',
+      '}',
+    ),
   },
   {
     flag: 'noImplicitOverride',
@@ -110,7 +124,7 @@ describe('@brutalway/tsconfig', () => {
     });
   }
 
-  it('imports a .ts file by its extension and requires import type for a type under verbatimModuleSyntax', () => {
+  it('imports a .ts file by its extension and requires import type for types', () => {
     const types = 'export type Point = { x: number };\n';
     assert.equal(
       compile('base.json', {
@@ -163,8 +177,10 @@ describe('@brutalway/tsconfig', () => {
         types: ['node'],
       },
     );
-    const recent =
-      'export const sorted = [3, 1, 2].toSorted();\nexport const grouped = Object.groupBy([1, 2], (value) => (value > 1 ? "big" : "small"));\n';
+    const recent = lines(
+      'export const sorted = [3, 1, 2].toSorted();',
+      'export const grouped = Object.groupBy([1, 2], (n) => (n > 1 ? "big" : "small"));',
+    );
     assert.equal(
       compile('node.json', {
         'package.json': JSON.stringify({ type: 'module' }),
@@ -175,7 +191,7 @@ describe('@brutalway/tsconfig', () => {
     assert.match(compile('base.json', recent).output, /TS2550/u);
   });
 
-  it('adds lib ES2024 with the DOM libs, bundler resolution, react-jsx and the vite/client types in react-vite.json', () => {
+  it('adds ES2024 with DOM libs, bundler resolution, react-jsx and vite/client types', () => {
     const options = resolvedOptions('react-vite.json');
     assert.deepEqual(
       {
@@ -196,7 +212,10 @@ describe('@brutalway/tsconfig', () => {
     assert.equal(
       compile(
         'react-vite.json',
-        'export const sorted = [3, 1, 2].toSorted();\nexport const last = [1, 2].findLast((value) => value > 1);\n',
+        lines(
+          'export const sorted = [3, 1, 2].toSorted();',
+          'export const last = [1, 2].findLast((value) => value > 1);',
+        ),
         { types: [] },
       ).status,
       0,
@@ -216,7 +235,7 @@ describe('@brutalway/tsconfig', () => {
     }
   });
 
-  it('lifts only exactOptionalPropertyTypes and noPropertyAccessFromIndexSignature in the third-party variant', () => {
+  it('lifts only two flags in the third-party variant', () => {
     assert.equal(compile('react-vite-third-party.json', OPTIONAL_UNDEFINED).status, 0);
     assert.equal(compile('react-vite-third-party.json', INDEX_ACCESS).status, 0);
     assert.match(compile('react-vite-third-party.json', UNUSED_PARAMETER).output, /TS6133/u);
