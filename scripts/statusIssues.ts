@@ -1,55 +1,23 @@
-import { STATUS_OPTIONS, STATUS_PROJECT } from './IssueStatusConfig.ts';
+import { STATUS_OPTIONS } from './IssueStatusConfig.ts';
 import type { IssueNode, IssueStatusState, StatusProject } from './IssueStatusTypes.ts';
 import { graphql } from './githubCli.ts';
+import { loadQuery } from './loadQuery.ts';
 
-const STATUS_FIELD = STATUS_PROJECT.field;
 const MAINTAINERS = new Set(['OWNER', 'MEMBER', 'COLLABORATOR']);
 
 const repository = process.env['GH_REPO'] ?? '';
 
-const ISSUE_FIELDS = `id number state authorAssociation
-  labels(first: 50) { nodes { name } }
-  timelineItems(itemTypes: [LABELED_EVENT, UNLABELED_EVENT], last: 50) {
-    nodes {
-      ... on LabeledEvent { createdAt label { name } }
-      ... on UnlabeledEvent { createdAt label { name } }
-    }
-  }
-  projectItems(first: 20) {
-    nodes {
-      id
-      project { id }
-      fieldValueByName(name: "${STATUS_FIELD}") {
-        ... on ProjectV2ItemFieldSingleSelectValue { name updatedAt }
-      }
-    }
-  }`;
-
 export function loadIssue(number: number): IssueNode {
   const [owner, name] = repository.split('/');
   const answer: { data: { repository: { issue: IssueNode } } } = JSON.parse(
-    graphql(
-      `query($owner: String!, $name: String!, $number: Int!) {
-        repository(owner: $owner, name: $name) { issue(number: $number) { ${ISSUE_FIELDS} } }
-      }`,
-      {
-        owner: owner ?? '',
-        name: name ?? '',
-        number,
-      },
-    ),
+    graphql(loadQuery('issue', ['issueFields']), {
+      owner: owner ?? '',
+      name: name ?? '',
+      number,
+    }),
   );
   return answer.data.repository.issue;
 }
-
-const OPEN_ISSUES_QUERY = `query($owner: String!, $name: String!, $after: String) {
-  repository(owner: $owner, name: $name) {
-    issues(states: OPEN, first: 50, after: $after) {
-      nodes { ${ISSUE_FIELDS} }
-      pageInfo { hasNextPage endCursor }
-    }
-  }
-}`;
 
 export function loadOpenIssues(after?: string): IssueNode[] {
   const [owner, name] = repository.split('/');
@@ -61,7 +29,7 @@ export function loadOpenIssues(after?: string): IssueNode[] {
     };
   } = JSON.parse(
     graphql(
-      OPEN_ISSUES_QUERY,
+      loadQuery('openIssues', ['issueFields']),
       after === undefined
         ? { owner: owner ?? '', name: name ?? '' }
         : { owner: owner ?? '', name: name ?? '', after },

@@ -1,19 +1,7 @@
 import { STATUS_PROJECT } from './IssueStatusConfig.ts';
 import type { IssueNode, StatusProject } from './IssueStatusTypes.ts';
 import { graphql } from './githubCli.ts';
-
-const STATUS_FIELD = STATUS_PROJECT.field;
-
-const PROJECT_QUERY = `query($owner: String!, $number: Int!) {
-  user(login: $owner) {
-    projectV2(number: $number) {
-      id
-      field(name: "${STATUS_FIELD}") {
-        ... on ProjectV2SingleSelectField { id options { id name } }
-      }
-    }
-  }
-}`;
+import { loadQuery } from './loadQuery.ts';
 
 export function loadProject(): StatusProject {
   const answer: {
@@ -23,7 +11,7 @@ export function loadProject(): StatusProject {
       };
     };
   } = JSON.parse(
-    graphql(PROJECT_QUERY, { owner: STATUS_PROJECT.owner, number: STATUS_PROJECT.number }),
+    graphql(loadQuery('project'), { owner: STATUS_PROJECT.owner, number: STATUS_PROJECT.number }),
   );
   const { id, field } = answer.data.user.projectV2;
   return {
@@ -80,7 +68,9 @@ export function setBoardStatus(
 ): void {
   const option = project.options.get(boardStatus);
   if (option === undefined) {
-    throw new Error(`The ${STATUS_FIELD} field of the project has no option named ${boardStatus}.`);
+    throw new Error(
+      `The ${STATUS_PROJECT.field} field of the project has no option named ${boardStatus}.`,
+    );
   }
   graphql(SET_STATUS_MUTATION, {
     project: project.id,

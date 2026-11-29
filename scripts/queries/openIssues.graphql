@@ -1,0 +1,8 @@
+query($owner: String!, $name: String!, $after: String) {
+  repository(owner: $owner, name: $name) {
+    issues(states: OPEN, first: 50, after: $after) {
+      nodes { ...IssueFields }
+      pageInfo { hasNextPage endCursor }
+    }
+  }
+}
