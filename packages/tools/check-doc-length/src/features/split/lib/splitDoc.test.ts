@@ -48,11 +48,37 @@ describe('splitDoc', () => {
     ]);
     assert.equal(
       files['docs/guide/README.md'],
-      '---\ntitle: Guide\n---\n\n# Guide\n\nRead [setup](setup.md), then [the second notes](usage.md#notes).\n\n- [Setup](setup.md)\n- [Usage](usage.md)\n',
+      [
+        '---',
+        'title: Guide',
+        '---',
+        '',
+        '# Guide',
+        '',
+        'Read [setup](setup.md), then [the second notes](usage.md#notes).',
+        '',
+        '- [Setup](setup.md)',
+        '- [Usage](usage.md)',
+        '',
+      ].join('\n'),
     );
     assert.equal(
       files['docs/guide/setup.md'],
-      '# Setup\n\nInstall it. See [usage](usage.md) and [the readme](../../README.md).\n\n```sh\n# not a heading\nnpm install\n```\n\n## Notes\n\nFirst notes.\n',
+      [
+        '# Setup',
+        '',
+        'Install it. See [usage](usage.md) and [the readme](../../README.md).',
+        '',
+        '```sh',
+        '# not a heading',
+        'npm install',
+        '```',
+        '',
+        '## Notes',
+        '',
+        'First notes.',
+        '',
+      ].join('\n'),
     );
     assert.equal(
       files['docs/guide/usage.md'],
@@ -67,19 +93,18 @@ describe('splitDoc', () => {
       [
         {
           path: 'README.md',
-          content:
-            'See [notes](docs/guide.md#notes-1), the [guide](docs/guide.md) and [elsewhere](docs/other.md).\n',
+          content: 'See [notes](docs/guide.md#notes-1), [guide](docs/guide.md), [o](docs/o.md).\n',
         },
       ],
       DEFAULT_SETTINGS,
     );
     assert.equal(
       filesOf(plan)['README.md'],
-      'See [notes](docs/guide/usage.md#notes), the [guide](docs/guide/README.md) and [elsewhere](docs/other.md).\n',
+      'See [notes](docs/guide/usage.md#notes), [guide](docs/guide/README.md), [o](docs/o.md).\n',
     );
   });
 
-  it('turns level 2 headings into folders when files are cut at level 3, with order prefixes', () => {
+  it('turns level 2 headings into folders when cut at level 3, with order prefixes', () => {
     const files = filesOf(
       splitDoc('guide.md', GUIDE, [], { ...DEFAULT_SETTINGS, fileDepth: 3, orderPrefix: true }),
     );

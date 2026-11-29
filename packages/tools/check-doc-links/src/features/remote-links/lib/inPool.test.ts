@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { inPool } from '#src/features/remote-links/lib/inPool.ts';
 
 describe('inPool', () => {
-  it('results keep the order of the items, with at most the given number running at once', async () => {
+  it('keeps the order of the items, with at most the given number running at once', async () => {
     let running = 0;
     let most = 0;
     const results = await inPool([30, 10, 20, 0], 2, async (delay) => {

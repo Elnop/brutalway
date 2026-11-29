@@ -6,10 +6,14 @@ import { checkRemoteLinks } from '#src/features/remote-links/lib/checkRemoteLink
 import type { ExternalLink, LinkResult } from '#src/shared/links/LinksTypes.ts';
 
 function report(link: ExternalLink, result: LinkResult): string {
+  const head = `${link.doc}:${link.line} links to ${link.url}`;
   if (result.verdict === 'dead') {
-    return `${link.doc}:${link.line} links to ${link.url}, which is gone (${result.reason}): fix the link or remove it.`;
+    return `${head}, which is gone (${result.reason}): fix the link or remove it.`;
   }
-  return `${link.doc}:${link.line} links to ${link.url}, which did not answer clearly (${result.reason}): not counted as broken, open it to check.`;
+  return [
+    `${head}, which did not answer clearly (${result.reason}).`,
+    'Not counted as broken, open it to check.',
+  ].join(' ');
 }
 
 const cwd = process.cwd();

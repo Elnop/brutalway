@@ -9,7 +9,10 @@ export function vendoredEditMessage(
   const fromRoot = relative(root, file);
   const folder = vendoredFolder(fromRoot, vendored);
   if (folder === undefined) return undefined;
-  const intro = `${fromRoot} was copied from a registry into ${folder}/ and is never edited by hand, so the registry can replace it at any time.`;
+  const intro = [
+    `${fromRoot} was copied from a registry into ${folder}/.`,
+    'It is never edited by hand: the registry can replace it at any time.',
+  ].join(' ');
   if (!fromRoot.startsWith(`${folder}/shadcn/`)) {
     return `${intro} Run the registry's CLI again to update it, and write your own code in src/.`;
   }
@@ -17,7 +20,8 @@ export function vendoredEditMessage(
   return [
     intro,
     `To update it, run npx shadcn add ${name} --overwrite.`,
-    'To change how it looks, edit the tokens or add a rule on its data-slot in src/app/globals.css, or pass a class from the component that uses it.',
+    'To restyle it, edit the tokens in src/app/globals.css or add a rule on its data-slot.',
+    'Or pass a class from the component that uses it.',
     'For a variant shadcn does not have, write a component in src/ that wraps it.',
   ].join(' ');
 }

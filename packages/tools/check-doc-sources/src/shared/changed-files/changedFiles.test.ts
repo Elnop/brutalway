@@ -26,7 +26,7 @@ function repository(): string {
 }
 
 describe('changedFiles', () => {
-  it('files changed since HEAD, staged or not, and new files, relative to the folder it runs in', () => {
+  it('files changed since HEAD, staged or not, and new files, relative to the folder', () => {
     const root = repository();
     writeFileSync(join(root, 'app/src/edited.ts'), 'b\n');
     writeFileSync(join(root, 'app/src/spaces.ts'), 'a  \n');

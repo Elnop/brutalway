@@ -30,9 +30,9 @@ for (const check of edit.before
   const args = ['--no-install', check.command, ...check.args];
   const result = spawnSync('npx', args, { cwd: check.cwd, encoding: 'utf8' });
   if (result.error !== undefined) {
-    notStarted.push(
-      `Could not start npx ${args.join(' ')} in ${check.cwd}, the project root is ${root}: ${result.error.message}\n`,
-    );
+    const command = `npx ${args.join(' ')}`;
+    const where = `in ${check.cwd}, the project root is ${root}`;
+    notStarted.push(`Could not start ${command} ${where}: ${result.error.message}\n`);
   } else if (result.status !== 0) {
     problems.push(`${check.label}:\n${result.stdout}${result.stderr}`);
   }

@@ -13,7 +13,8 @@ const server = createServer((request, response) => {
 
 function url(path: string): string {
   const address = server.address();
-  return `http://127.0.0.1:${typeof address === 'object' && address !== null ? address.port : 0}${path}`;
+  const port = typeof address === 'object' && address !== null ? address.port : 0;
+  return `http://127.0.0.1:${port}${path}`;
 }
 
 describe('releaseClient.verifiedDownload', () => {

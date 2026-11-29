@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { directiveCounts } from '#src/features/counts/lib/directiveCounts.ts';
 
 describe('directiveCounts', () => {
-  it('counts each rule a disable directive names, whatever its form, and the directives without a rule', () => {
+  it('counts each rule a disable directive names, in any form, and the ones without a rule', () => {
     assert.deepEqual(
       directiveCounts([
         '// oxlint-disable-next-line max-lines-per-function, no-console -- legacy',

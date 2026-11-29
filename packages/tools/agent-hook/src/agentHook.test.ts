@@ -13,8 +13,13 @@ function project(files: Record<string, string>): string {
   const root = mkdtempSync(join(tmpdir(), 'agent-hook-'));
   const withTools: Record<string, string> = { 'package.json': '{ "name": "app" }', ...files };
   for (const tool of TOOLS) {
-    withTools[`node_modules/.bin/${tool}`] =
-      `#!/bin/sh\necho "${tool} $* in \${PWD#${root}}"\necho "${tool} says no" >&2\ncase " $FAILING " in *" ${tool} "*) exit 1;; esac\n`;
+    withTools[`node_modules/.bin/${tool}`] = [
+      '#!/bin/sh',
+      `echo "${tool} $* in \${PWD#${root}}"`,
+      `echo "${tool} says no" >&2`,
+      `case " $FAILING " in *" ${tool} "*) exit 1;; esac`,
+      '',
+    ].join('\n');
   }
   for (const [path, content] of Object.entries(withTools)) {
     mkdirSync(dirname(join(root, path)), { recursive: true });
@@ -49,6 +54,25 @@ function run({ cwd, input, args = [], failing = [], projectDir }: Run): {
   return { status: result.status, stdout: result.stdout, stderr: result.stderr };
 }
 
+function reported(found: string): string {
+  return `${found}\n\nFix them before going on.\n${UPSTREAM_REPORT_HINT}\n`;
+}
+
+const SHADCN_REFUSAL = [
+  'third-party/shadcn/button.tsx was copied from a registry into third-party/.',
+  'It is never edited by hand: the registry can replace it at any time.',
+  'To update it, run npx shadcn add button --overwrite.',
+  'To restyle it, edit the tokens in src/app/globals.css or add a rule on its data-slot.',
+  'Or pass a class from the component that uses it.',
+  'For a variant shadcn does not have, write a component in src/ that wraps it.',
+].join(' ');
+
+const MAGIC_REFUSAL = [
+  'third-party/magic/orb.tsx was copied from a registry into third-party/.',
+  'It is never edited by hand: the registry can replace it at any time.',
+  "Run the registry's CLI again to update it, and write your own code in src/.",
+].join(' ');
+
 function edit(file: string, toolName = 'Edit', event = 'PostToolUse'): unknown {
   return { hook_event_name: event, tool_name: toolName, tool_input: { file_path: file } };
 }
@@ -63,7 +87,7 @@ describe('brutal-agent-hook', () => {
     });
   });
 
-  it('sends back the output of a failing oxlint, run from the nearest config, and exits with 2', () => {
+  it('sends back a failing oxlint, run from the nearest config, and exits with 2', () => {
     const root = project({
       'oxlint.config.ts': '',
       'web/oxlint.config.ts': '',
@@ -72,9 +96,13 @@ describe('brutal-agent-hook', () => {
     assert.deepEqual(run({ cwd: root, input: edit('web/src/a.tsx'), failing: ['oxlint'] }), {
       status: 2,
       stdout: '',
-      stderr:
-        'oxlint found problems in web/src/a.tsx:\noxlint --type-aware src/a.tsx in /web\noxlint says no\n\nFix them before going on.\n' +
-        `${UPSTREAM_REPORT_HINT}\n`,
+      stderr: reported(
+        [
+          'oxlint found problems in web/src/a.tsx:',
+          'oxlint --type-aware src/a.tsx in /web',
+          'oxlint says no',
+        ].join('\n'),
+      ),
     });
   });
 
@@ -121,9 +149,9 @@ describe('brutal-agent-hook', () => {
       {
         status: 2,
         stdout: '',
-        stderr:
-          'stylelint found problems in src/a.css:\nstylelint src/a.css in \nstylelint says no\n\nFix them before going on.\n' +
-          `${UPSTREAM_REPORT_HINT}\n`,
+        stderr: reported(
+          'stylelint found problems in src/a.css:\nstylelint src/a.css in \nstylelint says no',
+        ),
       },
     );
     const withoutConfig = project({ 'src/a.css': '' });
@@ -143,9 +171,9 @@ describe('brutal-agent-hook', () => {
     const expected = {
       status: 2,
       stdout: '',
-      stderr:
-        'oxlint found problems in src/a.ts:\noxlint --type-aware src/a.ts in \noxlint says no\n\nFix them before going on.\n' +
-        `${UPSTREAM_REPORT_HINT}\n`,
+      stderr: reported(
+        'oxlint found problems in src/a.ts:\noxlint --type-aware src/a.ts in \noxlint says no',
+      ),
     };
     assert.deepEqual(
       run({
@@ -163,14 +191,17 @@ describe('brutal-agent-hook', () => {
     );
   });
 
-  it('says which command could not start, and from which root, when the project root does not exist', () => {
+  it('says which command could not start, and from which root, when the root is missing', () => {
     const missing = join(mkdtempSync(join(tmpdir(), 'agent-hook-')), 'missing');
     assert.deepEqual(
       run({ cwd: tmpdir(), input: edit(join(missing, 'src/a.ts')), args: ['--root', missing] }),
       {
         status: 2,
         stdout: '',
-        stderr: `Could not start npx --no-install oxlint --type-aware src/a.ts in ${missing}, the project root is ${missing}: spawnSync npx ENOENT\n`,
+        stderr: [
+          'Could not start npx --no-install oxlint --type-aware src/a.ts',
+          `in ${missing}, the project root is ${missing}: spawnSync npx ENOENT\n`,
+        ].join(' '),
       },
     );
   });
@@ -194,7 +225,7 @@ describe('brutal-agent-hook', () => {
     });
   });
 
-  it('refuses an edit under a vendored folder before it happens, and checks nothing there after', () => {
+  it('refuses an edit under a vendored folder, and checks nothing there after', () => {
     const root = project({
       'oxlint.config.ts': '',
       '.alint.yml': '',
@@ -213,8 +244,8 @@ describe('brutal-agent-hook', () => {
       {
         status: 2,
         stdout: '',
-        stderr:
-          'third-party/shadcn/button.tsx was copied from a registry into third-party/ and is never edited by hand, so the registry can replace it at any time. To update it, run npx shadcn add button --overwrite. To change how it looks, edit the tokens or add a rule on its data-slot in src/app/globals.css, or pass a class from the component that uses it. For a variant shadcn does not have, write a component in src/ that wraps it.\n',
+        stderr: `${SHADCN_REFUSAL}
+`,
       },
     );
     assert.deepEqual(
@@ -227,8 +258,8 @@ describe('brutal-agent-hook', () => {
       {
         status: 2,
         stdout: '',
-        stderr:
-          "third-party/magic/orb.tsx was copied from a registry into third-party/ and is never edited by hand, so the registry can replace it at any time. Run the registry's CLI again to update it, and write your own code in src/.\n",
+        stderr: `${MAGIC_REFUSAL}
+`,
       },
     );
     assert.deepEqual(

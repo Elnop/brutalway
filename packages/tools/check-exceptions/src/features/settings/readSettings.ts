@@ -26,7 +26,10 @@ export function readSettings(cwd: string): ExceptionSettings {
       : undefined;
   if (newRules !== undefined && !isCountRecord(newRules)) {
     throw new Error(
-      'check-exceptions: the "check-exceptions" key of package.json holds { "newRules": { "<rule>": <count> } }',
+      [
+        'check-exceptions: the "check-exceptions" key of package.json is invalid.',
+        'It holds { "newRules": { "<rule>": <count> } }.',
+      ].join(' '),
     );
   }
   return { newRules: newRules ?? {} };

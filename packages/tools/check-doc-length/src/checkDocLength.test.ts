@@ -6,8 +6,35 @@ import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 
 const CLI = join(import.meta.dirname, 'checkDocLength.ts');
-const GUIDE =
-  '# Guide\n\nRead [usage](#usage).\n\n## Setup\n\nInstall it.\n\n### Notes\n\nFirst notes.\n\n## Usage\n\nRun it.\n';
+const GUIDE = [
+  '# Guide',
+  '',
+  'Read [usage](#usage).',
+  '',
+  '## Setup',
+  '',
+  'Install it.',
+  '',
+  '### Notes',
+  '',
+  'First notes.',
+  '',
+  '## Usage',
+  '',
+  'Run it.',
+  '',
+].join('\n');
+
+function tooLong(path: string, lines: number, max: number): string {
+  return [
+    `${path} has ${lines} lines, more than ${max}.`,
+    `Run check-doc-length split ${path} to see how it splits along its headings, then add --write.`,
+  ].join(' ');
+}
+
+function nothingWritten(path: string): string {
+  return `\nNothing written. Run it again with --write to replace ${path} with these files.\n`;
+}
 
 function project(files: Record<string, string>): string {
   const root = mkdtempSync(join(tmpdir(), 'check-doc-length-'));
@@ -43,11 +70,7 @@ describe('check-doc-length', () => {
     assert.deepEqual(run(root), {
       status: 1,
       stdout: '',
-      stderr: [
-        'README.md has 301 lines, more than 300: run check-doc-length split README.md to see how it would be split along its headings, then add --write.',
-        'docs/b.md has 302 lines, more than 300: run check-doc-length split docs/b.md to see how it would be split along its headings, then add --write.',
-        '',
-      ].join('\n'),
+      stderr: [tooLong('README.md', 301, 300), tooLong('docs/b.md', 302, 300), ''].join('\n'),
     });
   });
 
@@ -62,8 +85,7 @@ describe('check-doc-length', () => {
     assert.deepEqual(run(root), {
       status: 1,
       stdout: '',
-      stderr:
-        'kept.md has 400 lines, more than 300: run check-doc-length split kept.md to see how it would be split along its headings, then add --write.\n',
+      stderr: `${tooLong('kept.md', 400, 300)}\n`,
     });
   });
 
@@ -76,8 +98,7 @@ describe('check-doc-length', () => {
     assert.deepEqual(run(root), {
       status: 1,
       stdout: '',
-      stderr:
-        'a.md has 3 lines, more than 2: run check-doc-length split a.md to see how it would be split along its headings, then add --write.\n',
+      stderr: `${tooLong('a.md', 3, 2)}\n`,
     });
     assert.deepEqual(run(root, ['--max-lines', '3']), { status: 0, stdout: '', stderr: '' });
   });
@@ -86,8 +107,11 @@ describe('check-doc-length', () => {
     const root = project({ 'docs/guide.md': GUIDE });
     assert.deepEqual(run(root, ['split', 'docs/guide.md']), {
       status: 0,
-      stdout:
-        'docs/guide/README.md (6 lines)\ndocs/guide/setup.md (7 lines)\ndocs/guide/usage.md (3 lines)\n\nNothing written. Run it again with --write to replace docs/guide.md with these files.\n',
+      stdout: [
+        'docs/guide/README.md (6 lines)',
+        'docs/guide/setup.md (7 lines)',
+        `docs/guide/usage.md (3 lines)\n${nothingWritten('docs/guide.md')}`,
+      ].join('\n'),
       stderr: '',
     });
     assert.equal(readFileSync(join(root, 'docs/guide.md'), 'utf8'), GUIDE);
@@ -101,8 +125,13 @@ describe('check-doc-length', () => {
     });
     assert.deepEqual(run(root, ['split', 'docs/guide.md', '--write']), {
       status: 0,
-      stdout:
-        'docs/guide/README.md (6 lines)\ndocs/guide/setup.md (7 lines)\ndocs/guide/usage.md (3 lines)\nREADME.md (1 lines)\n',
+      stdout: [
+        'docs/guide/README.md (6 lines)',
+        'docs/guide/setup.md (7 lines)',
+        'docs/guide/usage.md (3 lines)',
+        'README.md (1 lines)',
+        '',
+      ].join('\n'),
       stderr: '',
     });
     assert.equal(existsSync(join(root, 'docs/guide.md')), false);
@@ -134,8 +163,12 @@ describe('check-doc-length', () => {
       ]),
       {
         status: 0,
-        stdout:
-          'guide/index.md (6 lines)\nguide/01-setup/index.md (5 lines)\nguide/01-setup/01-notes.md (3 lines)\nguide/02-usage.md (3 lines)\n\nNothing written. Run it again with --write to replace guide.md with these files.\n',
+        stdout: [
+          'guide/index.md (6 lines)',
+          'guide/01-setup/index.md (5 lines)',
+          'guide/01-setup/01-notes.md (3 lines)',
+          `guide/02-usage.md (3 lines)\n${nothingWritten('guide.md')}`,
+        ].join('\n'),
         stderr: '',
       },
     );

@@ -18,6 +18,9 @@ export function growth(
         known === undefined
           ? `${newRules[key] ?? 0} allowed for a new rule by "newRules" in package.json`
           : `${known} at ${baseLabel}`;
-      return `${key}: ${count} exceptions now, ${allowed}: fix the code instead of adding an exception`;
+      return [
+        `${key}: ${count} exceptions now, ${allowed}.`,
+        'Fix the code instead of adding an exception.',
+      ].join(' ');
     });
 }

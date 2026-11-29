@@ -1,6 +1,8 @@
 export const GITLEAKS_VERSION = '8.30.1';
 
-export const RELEASE_URL = `https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}`;
+const RELEASES_URL = 'https://github.com/gitleaks/gitleaks/releases';
+
+export const RELEASE_URL = `${RELEASES_URL}/download/v${GITLEAKS_VERSION}`;
 
 export const CHECKSUMS: Readonly<Record<string, string>> = {
   'darwin_arm64.tar.gz': 'b40ab0ae55c505963e365f271a8d3846efbc170aa17f2607f13df610a9aeb6a5',

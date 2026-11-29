@@ -34,7 +34,10 @@ const settings = readSettings(cwd, overrides());
 const files = markdownFiles(cwd, settings);
 
 function tooLong(path: string, lines: number): string {
-  return `${path} has ${lines} lines, more than ${settings.maxLines}: run check-doc-length split ${path} to see how it would be split along its headings, then add --write.`;
+  return [
+    `${path} has ${lines} lines, more than ${settings.maxLines}.`,
+    `Run check-doc-length split ${path} to see how it splits along its headings, then add --write.`,
+  ].join(' ');
 }
 
 function check(): void {

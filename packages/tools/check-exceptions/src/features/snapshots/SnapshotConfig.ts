@@ -1,5 +1,13 @@
-export const DIRECTIVE_PATTERN =
-  '(//|/\\*)[[:space:]]*((oxlint|eslint|stylelint)-disable(-next-line|-line)?([[:space:]]+[-@/.,_[:alnum:]]+)*|@ts-(expect-error|ignore|nocheck)|jscpd:ignore-start|gitleaks:allow)';
+const COMMENT_OPENER = '(//|/\\*)[[:space:]]*';
+
+const DIRECTIVES = [
+  '(oxlint|eslint|stylelint)-disable(-next-line|-line)?([[:space:]]+[-@/.,_[:alnum:]]+)*',
+  '@ts-(expect-error|ignore|nocheck)',
+  'jscpd:ignore-start',
+  'gitleaks:allow',
+];
+
+export const DIRECTIVE_PATTERN = `${COMMENT_OPENER}(${DIRECTIVES.join('|')})`;
 
 export const CODE_FILES = [
   '*.ts',

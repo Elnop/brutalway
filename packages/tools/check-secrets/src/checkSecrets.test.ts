@@ -36,8 +36,16 @@ function run(root: string, binary: string): { status: number | null; lines: stri
   return { status: result.status, lines: result.stderr.split('\n').filter((line) => line !== '') };
 }
 
+function reported(file: string, line: number): string {
+  return [
+    `${file}:${line} github-pat: Uncovered a GitHub Personal Access Token.`,
+    'Remove it and revoke it.',
+    `If it is public by design, add ${file}:github-pat:${line} to .gitleaksignore.`,
+  ].join(' ');
+}
+
 describe('check-secrets', () => {
-  it('reports the secrets of the files git would commit, tracked or new, and leaves out the ignored ones', () => {
+  it('reports the secrets of the files git would commit, and leaves out the ignored ones', () => {
     const root = mkdtempSync(join(tmpdir(), 'check-secrets-'));
     spawnSync('git', ['init', '--quiet'], { cwd: root });
     writeFileSync(join(root, '.gitignore'), 'fake-gitleaks\n.env\n');
@@ -45,10 +53,7 @@ describe('check-secrets', () => {
     const binary = fakeGitleaks(root, [finding('b.ts', 1), finding('.env', 1), finding('a.ts', 3)]);
     assert.deepEqual(run(root, binary), {
       status: 1,
-      lines: [
-        'a.ts:3 github-pat: Uncovered a GitHub Personal Access Token. Remove it and revoke it, or, if it is public by design, add a.ts:github-pat:3 to .gitleaksignore',
-        'b.ts:1 github-pat: Uncovered a GitHub Personal Access Token. Remove it and revoke it, or, if it is public by design, add b.ts:github-pat:1 to .gitleaksignore',
-      ],
+      lines: [reported('a.ts', 3), reported('b.ts', 1)],
     });
   });
 

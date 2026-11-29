@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { externalLinks } from '#src/features/markdown-links/lib/externalLinks.ts';
 
 describe('externalLinks', () => {
-  it('links, images, definitions and autolinks to http and https are found with their line, not relative links or code', () => {
+  it('http and https links, images, definitions and autolinks are found with their line', () => {
     const content = [
       'See [the docs](https://example.dev/docs) and ![logo](http://example.dev/logo.png).',
       '',

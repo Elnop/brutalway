@@ -16,7 +16,7 @@ function project(): string {
 }
 
 describe('citations', () => {
-  it('files cited in inline code from the root and in links from the doc are found, with their line', () => {
+  it('files cited in inline code from the root and in links from the doc are found', () => {
     const root = project();
     const content = [
       '# Layout',
@@ -36,7 +36,7 @@ describe('citations', () => {
   it('folders, Markdown files, URLs, missing paths and code blocks are not citations', () => {
     const root = project();
     const content = [
-      '`src/app/`, `README.md`, [site](https://example.com/src/main.tsx), `src/gone.ts`, `npm run check`',
+      '`src/app/`, `README.md`, [s](https://example.com/src/main.tsx), `src/gone.ts`, `npm run x`',
       '',
       '```sh',
       'cat src/main.tsx',

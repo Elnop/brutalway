@@ -14,7 +14,7 @@ function context(): ProjectContext {
 }
 
 describe('resolveLocally', () => {
-  it('a link to a file of this repository on main is checked on disk, so a file added in the same commit passes', () => {
+  it('a link to a file of this repository on main is checked on disk, not requested', () => {
     assert.equal(
       resolveLocally('https://github.com/Elnop/brutalway/blob/main/docs/new.md#usage', context())
         ?.verdict,
@@ -26,7 +26,7 @@ describe('resolveLocally', () => {
     );
   });
 
-  it('the npm page of a package of this project is not requested, since it may not be published yet', () => {
+  it('the npm page of a package of this project is not requested, it may be unpublished', () => {
     assert.equal(
       resolveLocally('https://www.npmjs.com/package/@brutalway/check-tree', context())?.verdict,
       'alive',

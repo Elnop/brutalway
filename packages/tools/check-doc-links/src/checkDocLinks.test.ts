@@ -6,6 +6,7 @@ import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 
 const CLI = join(import.meta.dirname, 'checkDocLinks.ts');
+const REPO = 'https://github.com/Elnop/brutalway';
 const OFFLINE = {
   NODE_USE_ENV_PROXY: '1',
   HTTPS_PROXY: 'http://127.0.0.1:1',
@@ -25,6 +26,10 @@ function project(files: Record<string, string>): string {
   return root;
 }
 
+function gone(at: string, url: string, why: string): string {
+  return `${at} links to ${url}, which is gone (${why}): fix the link or remove it.`;
+}
+
 function run(
   cwd: string,
   env: Record<string, string> = {},
@@ -42,10 +47,9 @@ describe('check-doc-links', () => {
     const root = project({
       'package.json': JSON.stringify({ name: 'root', workspaces: ['packages/*'] }),
       'packages/a/package.json': JSON.stringify({ name: '@me/a' }),
-      'docs/guide.md':
-        '[guide](https://github.com/Elnop/brutalway/blob/main/docs/guide.md) [a](https://www.npmjs.com/package/@me/a)\n',
+      'docs/g.md': `[g](${REPO}/blob/main/docs/g.md) [a](https://www.npmjs.com/package/@me/a)\n`,
       'README.md':
-        '[local](http://localhost:3000/) [example](https://example.com/page) `https://gone.invalid/`\n',
+        '[l](http://localhost:3000/) [e](https://example.com/p) `https://gone.invalid/`\n',
     });
     assert.deepEqual(run(root, OFFLINE), { status: 0, lines: [] });
   });
@@ -57,7 +61,7 @@ describe('check-doc-links', () => {
     assert.deepEqual(run(root, OFFLINE), {
       status: 1,
       lines: [
-        'README.md:3 links to https://github.com/Elnop/brutalway/tree/main/docs/gone, which is gone (no docs/gone in this repository): fix the link or remove it.',
+        gone('README.md:3', `${REPO}/tree/main/docs/gone`, 'no docs/gone in this repository'),
       ],
     });
   });
@@ -73,7 +77,7 @@ describe('check-doc-links', () => {
   it('leaves external links unchecked when offline, and still fails on local ones', () => {
     const root = project({
       'README.md':
-        '[a](https://gone.invalid/a) [b](https://gone.invalid/b) [a again](https://gone.invalid/a)\n',
+        '[a](https://gone.invalid/a) [b](https://gone.invalid/b) [c](https://gone.invalid/a)\n',
       'CHANGELOG.md': '[old](https://github.com/Elnop/brutalway/tree/main/old)\n',
       'node_modules/x/README.md': '[old](https://github.com/Elnop/brutalway/tree/main/old)\n',
       'docs/b.md': '[gone](https://github.com/Elnop/brutalway/blob/main/gone.md)\n',
@@ -82,7 +86,7 @@ describe('check-doc-links', () => {
       status: 1,
       lines: [
         'check-doc-links: offline, 2 external links not checked.',
-        'docs/b.md:1 links to https://github.com/Elnop/brutalway/blob/main/gone.md, which is gone (no gone.md in this repository): fix the link or remove it.',
+        gone('docs/b.md:1', `${REPO}/blob/main/gone.md`, 'no gone.md in this repository'),
       ],
     });
   });
@@ -101,7 +105,7 @@ describe('check-doc-links', () => {
     const root = project({
       'package.json': JSON.stringify({ docLinks: { skip: ['^https://internal\\.'] } }),
       'README.md':
-        '[local](http://localhost:3000/) [example](https://example.com/page) [internal](https://internal.company.dev/)\n',
+        '[l](http://localhost:3000/) [e](https://example.com/p) [i](https://internal.co.dev/)\n',
     });
     assert.deepEqual(run(root, OFFLINE), { status: 0, lines: [] });
   });

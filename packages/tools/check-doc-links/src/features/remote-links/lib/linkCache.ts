@@ -26,8 +26,6 @@ export function writeCache(cwd: string, fresh: Set<string>, checked: string[], n
       ? Object.entries(previous).filter(([url]) => fresh.has(url))
       : [];
   mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(
-    path,
-    `${JSON.stringify(Object.fromEntries([...kept, ...checked.map((url) => [url, now])]), undefined, 2)}\n`,
-  );
+  const entries = Object.fromEntries([...kept, ...checked.map((url) => [url, now])]);
+  writeFileSync(path, `${JSON.stringify(entries, undefined, 2)}\n`);
 }

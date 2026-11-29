@@ -30,6 +30,13 @@ function repository(files: Record<string, string>): string {
   return root;
 }
 
+function stale(file: string, at: string): string {
+  return [
+    `${file} changed, and ${at} cites it but did not change.`,
+    'Check that what it says about it still holds.',
+  ].join(' ');
+}
+
 function run(
   cwd: string,
   args: string[] = [],
@@ -62,9 +69,9 @@ describe('check-doc-sources', () => {
       status: 0,
       stdout: '',
       lines: [
-        'src/app.ts changed, and README.md:3 cites it but did not change: check that what it says about it still holds.',
-        'src/main.ts changed, and docs/guide.md:1 cites it but did not change: check that what it says about it still holds.',
-        'src/app.ts changed, and docs/guide.md:3 cites it but did not change: check that what it says about it still holds.',
+        stale('src/app.ts', 'README.md:3'),
+        stale('src/main.ts', 'docs/guide.md:1'),
+        stale('src/app.ts', 'docs/guide.md:3'),
       ],
     });
   });
@@ -107,9 +114,7 @@ describe('check-doc-sources', () => {
     assert.deepEqual(run(root), {
       status: 0,
       stdout: '',
-      lines: [
-        'package.json changed, and README.md:3 cites it but did not change: check that what it says about it still holds.',
-      ],
+      lines: [stale('package.json', 'README.md:3')],
     });
   });
 
@@ -123,9 +128,7 @@ describe('check-doc-sources', () => {
     assert.deepEqual(run(cwd, ['--base', 'main']), {
       status: 0,
       stdout: '',
-      lines: [
-        'src/app.ts changed, and README.md:1 cites it but did not change: check that what it says about it still holds.',
-      ],
+      lines: [stale('src/app.ts', 'README.md:1')],
     });
   });
 

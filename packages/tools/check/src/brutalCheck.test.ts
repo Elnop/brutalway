@@ -36,13 +36,26 @@ function run(
   };
 }
 
+const MISSING = [
+  'format:check',
+  'styles',
+  'deps',
+  'tree',
+  'duplicates',
+  'docs',
+  'messages',
+  'repo',
+  'secrets',
+  'exceptions',
+];
+
 describe('brutal-check', () => {
-  it('with --serial, runs the scripts the project has in its order and names the missing ones', () => {
+  it('with --serial, runs the scripts the project has in order and names the missing ones', () => {
     const root = project({ unused: 'echo unused', lint: 'echo linted', typecheck: 'echo typed' });
     assert.deepEqual(run(root, ['--serial']), {
       status: 0,
       lines: [
-        'brutal-check: no script for format:check, styles, deps, tree, duplicates, docs, messages, repo, secrets, exceptions',
+        `brutal-check: no script for ${MISSING.join(', ')}`,
         'brutal-check: typecheck OK (s)',
         'brutal-check: lint OK (s)',
         'brutal-check: unused OK (s)',
@@ -51,7 +64,7 @@ describe('brutal-check', () => {
     });
   });
 
-  it('runs the steps at the same time, prints the output of a failed one and names the failures', () => {
+  it('runs the steps at once, prints the output of a failed one, names the failures', () => {
     const root = project({
       typecheck: 'echo "src/a.ts: type error" && exit 2',
       tree: 'echo tree',
@@ -66,7 +79,7 @@ describe('brutal-check', () => {
     assert.equal(lines.at(-1), 'brutal-check: typecheck, exceptions failed');
   });
 
-  it('runs the scripts with the package manager that started it, read from npm_config_user_agent', () => {
+  it('runs the scripts with the package manager named by npm_config_user_agent', () => {
     const root = project({ lint: 'echo linted' }, { packageManager: 'npm@11.0.0' });
     const env = {
       PATH: fakePnpmPath(),

@@ -61,7 +61,7 @@ describe('check-exceptions', () => {
     assert.equal(status, 1);
     assert.match(
       lines[0] ?? '',
-      /^jscpd ignore: 2 exceptions now, 1 at the fork point [0-9a-f]{7}: fix the code/u,
+      /^jscpd ignore: 2 exceptions now, 1 at the fork point [0-9a-f]{7}\. Fix the code/u,
     );
     assert.match(
       lines[1] ?? '',
@@ -69,7 +69,7 @@ describe('check-exceptions', () => {
     );
   });
 
-  it('counts the known violations of check-tree and dependency-cruiser per rule, so moving one is not growth', () => {
+  it('counts the known check-tree and dependency-cruiser violations per rule', () => {
     const root = repository({
       '.check-tree-known-violations.json': JSON.stringify([
         { rule: 'shared-feature-groups', path: 'src/shared/ui', count: 3 },
@@ -121,7 +121,12 @@ describe('check-exceptions', () => {
       '.alint-baseline.json': `${header}\n${alintEntry('styles-only-css', 'src/styles/a.ts')}\n`,
     });
     write(root, {
-      '.alint-baseline.json': `${header}\n${alintEntry('styles-only-css', 'src/styles/b.ts')}\n${alintEntry('exact-dependency-versions', 'package.json')}\n`,
+      '.alint-baseline.json': [
+        header,
+        alintEntry('styles-only-css', 'src/styles/b.ts'),
+        alintEntry('exact-dependency-versions', 'package.json'),
+        '',
+      ].join('\n'),
     });
     const { status, lines } = run(root);
     assert.equal(status, 1);
@@ -129,7 +134,7 @@ describe('check-exceptions', () => {
     assert.match(lines[0] ?? '', /^alint exact-dependency-versions: 1 exceptions now, 0 allowed/u);
   });
 
-  it('lets a first list land with "newRules", since an absent file counts 0 at the fork point', () => {
+  it('lets a first list land with "newRules", an absent file counts 0 at the fork point', () => {
     const root = repository({ 'package.json': '{}' });
     write(root, {
       'package.json': JSON.stringify({
@@ -158,7 +163,7 @@ describe('check-exceptions', () => {
     assert.deepEqual(run(root), { status: 0, lines: [] });
   });
 
-  it('checks nothing outside a repository with a main branch, and stops on a --base that is not a commit', () => {
+  it('checks nothing outside a repository with a main branch, stops on a bad --base', () => {
     const root = mkdtempSync(join(tmpdir(), 'check-exceptions-'));
     assert.deepEqual(run(root), {
       status: 0,

@@ -23,7 +23,8 @@ export function movedUrl(url: string, from: string, moved: MovedDoc): string | u
       ? moved.docPath
       : posix.normalize(posix.join(posix.dirname(moved.docPath), pathPart));
   if (resolved !== moved.docPath) {
-    return `${posix.relative(posix.dirname(from), resolved)}${anchor === undefined ? '' : `#${anchor}`}`;
+    const suffix = anchor === undefined ? '' : `#${anchor}`;
+    return `${posix.relative(posix.dirname(from), resolved)}${suffix}`;
   }
   const target = anchor === undefined ? undefined : moved.targets.get(anchor);
   return linkTo(from, target ?? { path: moved.indexPath, slug: anchor });
