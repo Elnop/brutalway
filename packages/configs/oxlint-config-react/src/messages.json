@@ -1,0 +1,7 @@
+{
+  "presenterFormat": "A presenter renders what it gets: format dates and numbers in the orchestrator or in a hook, and pass the string as a prop.",
+  "presenterSort": "A presenter renders what it gets: sort, filter or reduce the list in the orchestrator or in a hook (a selector), and pass the result as a prop. map stays fine for rendering.",
+  "maxProps": "A component takes at most {max} props: group the related ones into an object, or split the component.",
+  "fetchInEffect": "No fetch in an effect: server data goes through a query hook, and the request lives in an xClient.ts.",
+  "storage": "Only an xStorage.ts file reads and writes the browser storage: move this call into the xStorage.ts file of its feature or shared feature, and import its functions."
+}

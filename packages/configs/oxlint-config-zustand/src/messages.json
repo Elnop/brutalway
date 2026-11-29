@@ -1,0 +1,3 @@
+{
+  "storeSelector": "A store hook takes a selector: useStore(xStore, selectX) re-renders the component only when what it selects changes, without one it re-renders on every change of the store."
+}

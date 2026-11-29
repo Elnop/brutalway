@@ -2,6 +2,7 @@ import { typescriptConfig } from '@brutalway/oxlint-config-typescript';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'oxlint';
 import type { OxlintConfig } from 'oxlint';
+import messages from '#src/messages.json' with { type: 'json' };
 
 const USE_STORE_WITHOUT_SELECTOR = "CallExpression[callee.name='useStore'][arguments.length=1]";
 const STORE_HOOK_WITHOUT_ARGUMENT =
@@ -27,7 +28,7 @@ export const zustandConfig: OxlintConfig = defineConfig({
       'error',
       {
         selector: `${USE_STORE_WITHOUT_SELECTOR}, ${STORE_HOOK_WITHOUT_ARGUMENT}`,
-        message: 'Pass a selector, useStore(xStore, selectX): without one every change re-renders.',
+        message: messages.storeSelector,
       },
     ],
   },

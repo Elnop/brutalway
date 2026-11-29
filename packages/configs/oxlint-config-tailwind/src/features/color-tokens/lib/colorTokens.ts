@@ -1,5 +1,6 @@
 import { defineRule } from '@oxlint/plugins';
 import type { ESTree } from '@oxlint/plugins';
+import messages from '#src/messages.json' with { type: 'json' };
 import { isClassAttribute } from '#src/shared/tailwind-classes/lib/classStrings.ts';
 import { oklabDistance } from '@brutalway/lint-utils/oklab';
 import { readColorTokens, readPalette } from '#src/features/color-tokens/lib/readColorTokens.ts';
@@ -46,13 +47,11 @@ export const colorTokens = defineRule({
   meta: {
     type: 'problem',
     docs: {
-      description:
-        'Colors come from the @theme tokens: no palette class, arbitrary color or literal.',
+      description: messages.description,
     },
     messages: {
-      notToken:
-        '{{text}} is not a color token: use a @theme color of {{stylesheet}}, like {{closest}}.',
-      noTokens: '{{text}} is not a color token: declare --color-* under @theme in {{stylesheet}}.',
+      notToken: messages.notToken,
+      noTokens: messages.noTokens,
     },
     schema: [
       {

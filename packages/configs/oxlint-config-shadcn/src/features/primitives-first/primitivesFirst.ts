@@ -1,5 +1,6 @@
 import { defineRule } from '@oxlint/plugins';
 import type { ESTree } from '@oxlint/plugins';
+import messages from '#src/messages.json' with { type: 'json' };
 
 type Primitive = { component: string; file: string };
 
@@ -46,7 +47,7 @@ export const primitivesFirst = defineRule({
     type: 'suggestion',
     docs: { description: 'Controls come from the shadcn/ui primitives, not from raw elements.' },
     messages: {
-      raw: '<{{tag}}> is a raw control: use {{component}} from @third-party/shadcn/{{file}}.',
+      raw: messages.raw,
     },
     schema: [],
   },

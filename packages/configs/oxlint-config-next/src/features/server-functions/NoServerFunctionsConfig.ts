@@ -1,13 +1,14 @@
 import type { DummyRuleMap } from 'oxlint';
+import messages from '#src/messages.json' with { type: 'json' };
 
 const SERVER_FUNCTIONS = [
   {
     selector: 'ExpressionStatement[directive="use server"]',
-    message: 'No server action: add a route handler (route.ts) and call it with TanStack Query.',
+    message: messages.noServerAction,
   },
   {
     selector: 'ExpressionStatement[directive=/^use cache/]',
-    message: "No 'use cache': cache in the route handler or set the staleTime of the query.",
+    message: messages.noUseCache,
   },
 ];
 

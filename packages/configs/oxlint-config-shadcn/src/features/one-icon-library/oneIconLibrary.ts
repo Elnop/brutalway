@@ -1,4 +1,5 @@
 import { defineRule } from '@oxlint/plugins';
+import messages from '#src/messages.json' with { type: 'json' };
 
 const OTHER_ICON_SET_PREFIXES = [
   'react-icons',
@@ -21,7 +22,7 @@ export const oneIconLibrary = defineRule({
     type: 'suggestion',
     docs: { description: 'Icons come from lucide-react, the library set in components.json.' },
     messages: {
-      otherSet: '{{source}} is another icon set: import the icon from lucide-react instead.',
+      otherSet: messages.otherSet,
     },
     schema: [],
   },

@@ -1,5 +1,6 @@
 import { defineRule } from '@oxlint/plugins';
 import type { ESTree } from '@oxlint/plugins';
+import messages from '#src/messages.json' with { type: 'json' };
 
 const CACHE_WINDOWS = new Set(['staleTime', 'gcTime']);
 
@@ -16,7 +17,7 @@ export const namedCacheWindows = defineRule({
     type: 'suggestion',
     docs: { description: 'staleTime and gcTime come from the named profiles of QueryConfig.ts.' },
     messages: {
-      magicWindow: '{{name}} takes a named profile from QueryConfig.ts, not a number.',
+      magicWindow: messages.magicWindow,
     },
     schema: [],
   },

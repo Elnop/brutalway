@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'oxlint';
 import type { OxlintConfig } from 'oxlint';
+import messages from '#src/messages.json' with { type: 'json' };
 
 type DesignSystemOptions = { components: string[]; files: string[] };
 
@@ -20,7 +21,7 @@ export function designSystemPrimitives({ components, files }: DesignSystemOption
         'error',
         {
           selector: `${REACT_NATIVE_IMPORT} > ImportSpecifier[importKind!='type']${importedName}`,
-          message: 'Import the design system wrapper of this component, not the react-native one.',
+          message: messages.designSystemWrapper,
         },
       ],
     },

@@ -1,4 +1,5 @@
 import { defineRule } from '@oxlint/plugins';
+import messages from '#src/messages.json' with { type: 'json' };
 import {
   classNames,
   classStrings,
@@ -11,7 +12,7 @@ export const noDarkVariant = defineRule({
     type: 'suggestion',
     docs: { description: 'No dark: variant: a theme changes the values of the tokens.' },
     messages: {
-      darkVariant: 'No dark variant: remove {{name}}, and give the token a dark value in its CSS.',
+      darkVariant: messages.darkVariant,
     },
     schema: [],
   },

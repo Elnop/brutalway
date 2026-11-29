@@ -1,0 +1,7 @@
+{
+  "interfaceDeclaration": "Declare object shapes with type, not interface: interface is only for augmenting a global such as Window or a module such as fastify.",
+  "configExports": "An XConfig.ts or XContent.ts file only exports constants: move this export out of it.",
+  "schemasExports": "An XSchemas.ts file only exports Zod schemas: move this export out of it, and infer types in an XTypes.ts file.",
+  "maxFunctions": "This file declares {{count}} top-level functions, {{max}} at most: move the helpers into files of their own, under lib/.",
+  "maxVariables": "This function declares {{count}} variables, {{max}} at most: split it, or group the values that go together in a type."
+}

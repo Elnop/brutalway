@@ -1,4 +1,5 @@
 import type { OxlintOverride } from 'oxlint';
+import messages from '#src/messages.json' with { type: 'json' };
 import { ROUTER_FILES } from '#src/shared/router-files/RouterFilesConfig.ts';
 
 const USE_CLIENT = 'ExpressionStatement[directive="use client"]';
@@ -7,12 +8,12 @@ const CLIENT_IMPORT = 'ImportDeclaration[source.value=/(?<!\\/analytics)Client(\
 
 const USE_CLIENT_PLACEMENT = {
   selector: `Program > ${USE_CLIENT}`,
-  message: "'use client' goes on an XContainer, XLayout, XPage, XProvider or a file of app/.",
+  message: messages.useClientPlacement,
 };
 
 const CLIENT_READS_API = {
   selector: `Program:has(> ${USE_CLIENT}) > ${CLIENT_IMPORT}`,
-  message: 'A client component calls no API client: read in a server component, pass props down.',
+  message: messages.clientReadsApi,
 };
 
 const CLIENT_FILES = [

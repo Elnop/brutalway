@@ -1,5 +1,7 @@
 import stylelint from 'stylelint';
 import type { Rule } from 'stylelint';
+import texts from '#src/messages.json' with { type: 'json' };
+import { fillMessage } from '#src/shared/messages/fillMessage.ts';
 import { classSelectors } from '#src/features/no-unused-class/lib/classSelectors.ts';
 import { cssModuleComponent, moduleName } from '#src/shared/css-modules/cssModuleComponent.ts';
 import { stylesImport, usedClassNames } from '#src/features/no-unused-class/lib/usedClassNames.ts';
@@ -9,9 +11,9 @@ const ruleName = 'brutalway/no-unused-class';
 
 const messages = utils.ruleMessages(ruleName, {
   notImported: (component: string, stylesheet: string) =>
-    `${component} does not import ${stylesheet}: import it as styles, or delete it.`,
+    fillMessage(texts.notImported, { component, stylesheet }),
   unused: (className: string, component: string, binding: string) =>
-    `.${className} is not used by ${component}: use ${binding}.${className}, or delete the rule.`,
+    fillMessage(texts.unused, { className, component, binding }),
 });
 
 type LintRoot = Parameters<ReturnType<Rule>>[0];

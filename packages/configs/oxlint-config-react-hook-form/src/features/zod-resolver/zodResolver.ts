@@ -1,5 +1,6 @@
 import { defineRule } from '@oxlint/plugins';
 import type { ESTree } from '@oxlint/plugins';
+import messages from '#src/messages.json' with { type: 'json' };
 
 function resolvesWithZod(options: ESTree.Node | undefined): boolean {
   if (options?.type !== 'ObjectExpression') return false;
@@ -19,8 +20,7 @@ export const zodResolver = defineRule({
     type: 'problem',
     docs: { description: 'Every useForm validates through zodResolver.' },
     messages: {
-      noSchema:
-        'useForm takes resolver: zodResolver(XSchema), so the form type is the schema type.',
+      noSchema: messages.noSchema,
     },
     schema: [],
   },

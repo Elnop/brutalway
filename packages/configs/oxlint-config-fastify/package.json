@@ -19,6 +19,9 @@
   "license": "MIT",
   "author": "elnop",
   "type": "module",
+  "imports": {
+    "#src/*": "./src/*"
+  },
   "engines": {
     "node": ">=26"
   },

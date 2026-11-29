@@ -2,6 +2,7 @@ import { nodeConfig } from '@brutalway/oxlint-config-node';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'oxlint';
 import type { OxlintConfig } from 'oxlint';
+import messages from '#src/messages.json' with { type: 'json' };
 
 const ASYNC_FUNCTION =
   ':matches(ArrowFunctionExpression, FunctionExpression, FunctionDeclaration)[async=true]';
@@ -9,13 +10,13 @@ const REPLY_SEND = "CallExpression[callee.object.name='reply'][callee.property.n
 
 const PROCESS_ENV = {
   selector: "MemberExpression[object.name='process'][property.name='env']",
-  message: 'Read process.env only in an xEnv.ts file, validated with Zod: pass the values on.',
+  message: messages.processEnv,
 };
 
 const SERVER_CONVENTIONS = [
   {
     selector: 'CallExpression[callee.property.name=/^decorate(Request|Reply)?$/]',
-    message: 'Pass dependencies as factory parameters wired in src/app/, not through decorate.',
+    message: messages.decorate,
   },
   {
     selector: `${ASYNC_FUNCTION} ${REPLY_SEND}`,

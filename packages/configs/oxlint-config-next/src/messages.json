@@ -1,0 +1,8 @@
+{
+  "useClientPlacement": "'use client' goes on an orchestrator (XContainer, XLayout, XPage), a provider (XProvider) or a file of app/, where Next.js decides: a presenter, a hook or a shared/ file becomes client code through the orchestrator that renders it.",
+  "clientReadsApi": "A client component does not call an API client: read the data in a server component (page.tsx, layout.tsx) and pass it down as a prop. analyticsClient.ts is the exception, since events happen in the browser.",
+  "serverActionFile": "A server action lives in a file of its own that starts with 'use server': move this function there, named after what it does (addTodo in addTodo.ts).",
+  "singleServerAction": "A 'use server' file exports a single server action, named after what it does: move this one into a file of its own.",
+  "noServerAction": "This project reads and writes its data through an API: no server action. Add a route handler (route.ts) and call it with TanStack Query.",
+  "noUseCache": "This project caches its data with TanStack Query: no 'use cache'. Cache in the route handler or set the staleTime of the query."
+}

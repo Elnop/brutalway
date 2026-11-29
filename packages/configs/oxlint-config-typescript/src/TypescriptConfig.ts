@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'oxlint';
 import type { OxlintConfig } from 'oxlint';
+import messages from '#src/messages.json' with { type: 'json' };
 import { siblingModule } from '#src/shared/plugin-path/siblingModule.ts';
 
 function resolveFromHere(specifier: string) {
@@ -8,8 +9,6 @@ function resolveFromHere(specifier: string) {
 }
 
 const CONSTANT_MESSAGE = 'Exported constants belong in an XConfig.ts file (configs/ folder).';
-const CONFIG_MESSAGE = 'XConfig.ts and XContent.ts files only export constants: move this out.';
-const SCHEMAS_MESSAGE = 'XSchemas.ts files only export Zod schemas: move this out.';
 const EXPORTED_VARIABLE = 'ExportNamedDeclaration > VariableDeclaration > VariableDeclarator';
 const EXPORTED_DECLARATION = 'ExportNamedDeclaration > :matches';
 const FUNCTION_NODE = 'ArrowFunctionExpression|FunctionExpression';
@@ -92,7 +91,7 @@ export const typescriptConfig: OxlintConfig = defineConfig({
       'error',
       {
         selector: `TSInterfaceDeclaration:not(${GLOBAL_INTERFACE}, ${MODULE_INTERFACE})`,
-        message: 'Declare object shapes with type: interface only augments a global or a module.',
+        message: messages.interfaceDeclaration,
       },
     ],
     'no-shadow': 'off',
@@ -179,11 +178,11 @@ export const typescriptConfig: OxlintConfig = defineConfig({
           'error',
           {
             selector: `${EXPORTED_DECLARATION}(${NON_CONSTANT_DECLARATIONS})`,
-            message: CONFIG_MESSAGE,
+            message: messages.configExports,
           },
           {
             selector: `${EXPORTED_VARIABLE} > ${FUNCTION_INIT}`,
-            message: CONFIG_MESSAGE,
+            message: messages.configExports,
           },
         ],
       },
@@ -196,7 +195,7 @@ export const typescriptConfig: OxlintConfig = defineConfig({
           'error',
           {
             selector: `${EXPORTED_DECLARATION}(${NON_CONSTANT_DECLARATIONS}, TSEnumDeclaration)`,
-            message: SCHEMAS_MESSAGE,
+            message: messages.schemasExports,
           },
         ],
       },

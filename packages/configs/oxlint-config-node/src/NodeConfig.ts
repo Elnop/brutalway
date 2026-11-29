@@ -1,6 +1,7 @@
 import { typescriptConfig } from '@brutalway/oxlint-config-typescript';
 import { defineConfig } from 'oxlint';
 import type { OxlintConfig } from 'oxlint';
+import messages from '#src/messages.json' with { type: 'json' };
 
 export const nodeConfig: OxlintConfig = defineConfig({
   extends: [typescriptConfig],
@@ -11,7 +12,7 @@ export const nodeConfig: OxlintConfig = defineConfig({
       'error',
       {
         name: 'fetch',
-        message: 'Only an xClient.ts file calls fetch: move this call into the API client.',
+        message: messages.fetchOutsideClient,
       },
     ],
     'no-restricted-imports': [
@@ -20,7 +21,7 @@ export const nodeConfig: OxlintConfig = defineConfig({
         patterns: [
           {
             regex: '^\\.\\.?/',
-            message: 'No relative import: use the #src/ alias declared in package.json "imports".',
+            message: messages.relativeImport,
           },
         ],
       },

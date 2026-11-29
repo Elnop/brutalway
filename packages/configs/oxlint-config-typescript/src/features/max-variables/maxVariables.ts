@@ -1,5 +1,6 @@
 import { defineRule } from '@oxlint/plugins';
 import type { ESTree } from '@oxlint/plugins';
+import messages from '#src/messages.json' with { type: 'json' };
 
 const DEFAULT_MAX = 5;
 
@@ -46,7 +47,7 @@ export const maxVariables = defineRule({
     type: 'suggestion',
     docs: { description: 'A function declares 5 local variables at most.' },
     messages: {
-      tooMany: 'This function has {{count}} variables, {{max}} at most: split it or group them.',
+      tooMany: messages.maxVariables,
     },
     schema: [
       {

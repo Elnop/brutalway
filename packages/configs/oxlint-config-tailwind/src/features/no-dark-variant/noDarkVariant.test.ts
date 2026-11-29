@@ -12,12 +12,7 @@ ruleTester.run('no-dark-variant', noDarkVariant, {
     {
       filename: 'Card.tsx',
       code: '<div className="bg-paper dark:bg-ink" />',
-      errors: [
-        {
-          message:
-            'No dark variant: remove dark:bg-ink, and give the token a dark value in its CSS.',
-        },
-      ],
+      errors: [{ messageId: 'darkVariant', data: { name: 'dark:bg-ink' } }],
     },
     {
       filename: 'Card.tsx',

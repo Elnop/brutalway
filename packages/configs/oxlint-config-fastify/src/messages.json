@@ -1,0 +1,4 @@
+{
+  "processEnv": "Read process.env only in an xEnv.ts file, which validates it with Zod: pass the parsed values to the code that needs them.",
+  "decorate": "Pass dependencies as factory parameters (createXService({ ... })) wired in src/app/, not through decorate."
+}

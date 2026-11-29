@@ -1,0 +1,10 @@
+{
+  "designSystemWrapper": "This component comes from the design system: import its wrapper instead of the react-native one, so the font, the colors and the focus stay the same everywhere.",
+  "storage": "Only an xStorage.ts file reads and writes AsyncStorage: move this call into the xStorage.ts file of its feature or shared feature, and import its functions.",
+  "color": "A color comes from the theme: replace the literal with a token of the theme object, and add the token there if it is missing. A module that computes colors is listed in colorFiles.",
+  "fontWeight": "A weight comes from the font: on Android a custom family has a single weight, and fontWeight falls back to the system font. Use the font of the theme for that weight.",
+  "size": "A size or a spacing comes from the theme: replace the literal with a token of the theme object, and add the token there if it is missing. 0 and percentages stay literal.",
+  "fontFamily": "A font comes from the theme: replace the literal with a token of the theme object, and add the token there if it is missing.",
+  "shadow": "A shadow comes from the theme: replace the literal with a token of the theme object, and add the token there if it is missing.",
+  "inlineStyle": "No inline style object: declare the style in the StyleSheet.create of this file and pass it as styles.x. A style that depends on a prop picks one of several styles of the sheet."
+}

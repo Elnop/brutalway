@@ -4,6 +4,8 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import texts from '#src/messages.json' with { type: 'json' };
+import { fillMessage } from '#src/shared/messages/fillMessage.ts';
 
 const FIXTURES = fileURLToPath(new URL('../fixtures', import.meta.url));
 const STYLELINT_BIN = join(
@@ -36,8 +38,12 @@ const CARD = 'src/cards/Card.module.css';
 
 function notToken(location: string, literal: string, closest: string[]): string {
   const suggestions = closest.map((name) => `var(--${name})`).join(', ');
-  const hint = `use a var() of ${GLOBALS}, closest: ${suggestions}.`;
-  return `${location} ${literal} is not a color token: ${hint} (brutalway/color-tokens)`;
+  const text = fillMessage(texts.notToken, {
+    literal,
+    stylesheet: GLOBALS,
+    closest: suggestions,
+  });
+  return `${location} ${text} (brutalway/color-tokens)`;
 }
 
 function report(location: string, text: string, rule: string): string {
@@ -45,16 +51,17 @@ function report(location: string, text: string, rule: string): string {
 }
 
 function unused(location: string, className: string): string {
-  const hint = `use styles.${className}, or delete the rule. (brutalway/no-unused-class)`;
-  return `${location} .${className} is not used by Card.tsx: ${hint}`;
+  const values = { className, component: 'Card.tsx', binding: 'styles' };
+  return report(location, fillMessage(texts.unused, values), 'brutalway/no-unused-class');
 }
 
 describe('stylelintConfig', () => {
   it('keeps colors on tokens and CSS Modules on their component', () => {
+    const notImported = { component: 'Badge.tsx', stylesheet: 'Badge.module.css' };
     assert.deepEqual(lintFixtures(), [
       report(
         'src/cards/Badge.module.css:1',
-        'Badge.tsx does not import Badge.module.css: import it as styles, or delete it.',
+        fillMessage(texts.notImported, notImported),
         'brutalway/no-unused-class',
       ),
       notToken(`${CARD}:4`, '#fffdf4', ['paper', 'yellow', 'blue']),
@@ -65,7 +72,7 @@ describe('stylelintConfig', () => {
       report(`${CARD}:16`, CAMEL_CASE, 'selector-class-pattern'),
       report(
         'src/cards/Lone.module.css:1',
-        'Lone.module.css has no Lone.tsx next to it: name it after its component, or delete it.',
+        fillMessage(texts.alone, { name: 'Lone' }),
         'brutalway/module-next-to-component',
       ),
       notToken('src/cards/plain.css:2', 'tomato', ['ink', 'paper', 'yellow']),

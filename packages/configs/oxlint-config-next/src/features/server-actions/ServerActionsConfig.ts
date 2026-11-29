@@ -1,4 +1,5 @@
 import type { OxlintOverride } from 'oxlint';
+import messages from '#src/messages.json' with { type: 'json' };
 
 const USE_SERVER = 'ExpressionStatement[directive="use server"]';
 
@@ -8,11 +9,11 @@ const EXPORTED_FUNCTION = `${USE_SERVER_FILE} > ExportNamedDeclaration > Functio
 const SERVER_ACTIONS = [
   {
     selector: `:function > BlockStatement > ${USE_SERVER}`,
-    message: "A server action lives in its own 'use server' file: move it there (addTodo.ts).",
+    message: messages.serverActionFile,
   },
   {
     selector: `${USE_SERVER_FILE} > ExportNamedDeclaration ~ ExportNamedDeclaration`,
-    message: "A 'use server' file exports a single server action: move this one to its own file.",
+    message: messages.singleServerAction,
   },
   {
     selector: `${EXPORTED_FUNCTION}[async=false]`,

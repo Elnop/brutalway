@@ -1,0 +1,6 @@
+{
+  "description": "Colors come from the tokens declared under @theme: no Tailwind palette class, no arbitrary color, no color literal in style, fill or stroke.",
+  "notToken": "{{text}} is not a color token. Use a color declared under @theme in {{stylesheet}}, closest: {{closest}}.",
+  "noTokens": "{{text}} is not a color token. Declare the colors as --color-* under @theme in {{stylesheet}} and use those.",
+  "darkVariant": "A theme changes the values of the tokens, never a class: remove {{name}}, and give the token its dark value in the stylesheet that declares it."
+}

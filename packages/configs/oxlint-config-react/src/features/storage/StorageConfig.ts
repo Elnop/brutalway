@@ -1,7 +1,7 @@
 import type { DummyRuleMap, OxlintOverride } from 'oxlint';
+import messages from '#src/messages.json' with { type: 'json' };
 
-const STORAGE_MESSAGE =
-  'Only an xStorage.ts file uses the browser storage: move this call into that file.';
+const STORAGE_MESSAGE = messages.storage;
 
 export const storageRules: DummyRuleMap = {
   'no-restricted-globals': [

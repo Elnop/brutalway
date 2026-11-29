@@ -1,0 +1,4 @@
+{
+  "otherSet": "{{source}} is another icon set: import the icon from lucide-react, the library of components.json, so icons look alike.",
+  "raw": "<{{tag}}> is a raw control: use {{component}} from @third-party/shadcn/{{file}}, so every control behaves the same way. If third-party/shadcn/ has no {{file}}.tsx yet, run npx shadcn add {{file}}."
+}

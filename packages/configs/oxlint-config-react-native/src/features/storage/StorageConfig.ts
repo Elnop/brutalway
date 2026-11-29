@@ -1,11 +1,12 @@
 import type { DummyRuleMap, OxlintOverride } from 'oxlint';
+import messages from '#src/messages.json' with { type: 'json' };
 
 export const storageRules: DummyRuleMap = {
   'storage-placement/no-restricted-syntax': [
     'error',
     {
       selector: "ImportDeclaration[source.value='@react-native-async-storage/async-storage']",
-      message: 'Only an xStorage.ts file uses AsyncStorage: move this import into that file.',
+      message: messages.storage,
     },
   ],
 };

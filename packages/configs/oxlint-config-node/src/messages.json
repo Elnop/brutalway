@@ -1,0 +1,4 @@
+{
+  "fetchOutsideClient": "Only an xClient.ts file calls fetch: move this call into the client of the API it targets.",
+  "relativeImport": "Relative imports are not allowed: import through the #src/ alias declared in package.json \"imports\"."
+}

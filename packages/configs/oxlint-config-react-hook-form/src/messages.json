@@ -1,0 +1,4 @@
+{
+  "outsideSchema": "Validation lives in the Zod schema of the form: move this rule into it, so there is one place to read what a field accepts.",
+  "noSchema": "useForm takes resolver: zodResolver(XSchema), so the type of the form is the type its schema validates."
+}

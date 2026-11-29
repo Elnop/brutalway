@@ -1,6 +1,8 @@
 import { isAbsolute, join, resolve } from 'node:path';
 import stylelint from 'stylelint';
 import type { Rule } from 'stylelint';
+import texts from '#src/messages.json' with { type: 'json' };
+import { fillMessage } from '#src/shared/messages/fillMessage.ts';
 import { colorLiterals } from '#src/features/color-tokens/lib/colorLiterals.ts';
 import { oklab, oklabDistance } from '@brutalway/lint-utils/oklab';
 import { readColorTokens } from '#src/features/color-tokens/lib/readColorTokens.ts';
@@ -14,9 +16,9 @@ const SUGGESTIONS = 3;
 
 const messages = utils.ruleMessages(ruleName, {
   notToken: (literal: string, stylesheet: string, closest: string) =>
-    `${literal} is not a color token: use a var() of ${stylesheet}, closest: ${closest}.`,
+    fillMessage(texts.notToken, { literal, stylesheet, closest }),
   noTokens: (literal: string, stylesheet: string) =>
-    `${literal} is not a color token: declare custom properties in ${stylesheet}, use var().`,
+    fillMessage(texts.noTokens, { literal, stylesheet }),
 });
 
 function closestTokens(tokens: ColorToken[], color: Oklab | undefined): ColorToken[] {

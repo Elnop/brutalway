@@ -1,0 +1,4 @@
+{
+  "magicWindow": "{{name}} takes a named profile from QueryConfig.ts, not a number, so the cache is tuned from one file.",
+  "inlineKey": "A query key comes from an xKeys factory (todosKeys.list(filter)), not written inline, so an invalidation reaches the same query."
+}

@@ -1,4 +1,5 @@
 import type { OxlintOverride } from 'oxlint';
+import messages from '#src/messages.json' with { type: 'json' };
 
 const EFFECT = 'CallExpression[callee.name=/^use(Layout)?Effect$/]';
 const FETCH = 'CallExpression[callee.name="fetch"]';
@@ -11,7 +12,7 @@ export const fetchPlacementOverrides: OxlintOverride[] = [
         'error',
         {
           selector: `${EFFECT} ${FETCH}`,
-          message: 'No fetch in an effect: use a query hook, and put the request in an xClient.ts.',
+          message: messages.fetchInEffect,
         },
         {
           selector: `${FETCH}:not(${EFFECT} CallExpression)`,

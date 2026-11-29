@@ -1,5 +1,6 @@
 import { defineRule } from '@oxlint/plugins';
 import type { ESTree } from '@oxlint/plugins';
+import messages from '#src/messages.json' with { type: 'json' };
 
 function calleeName(callee: ESTree.Node): string | undefined {
   if (callee.type === 'Identifier') return callee.name;
@@ -37,13 +38,11 @@ function isControllerRules(attribute: ESTree.JSXAttribute): boolean {
   );
 }
 
-const MESSAGE = 'Validation lives in the Zod schema of the form: move this rule into it.';
-
 export const validationInSchema = defineRule({
   meta: {
     type: 'problem',
     docs: { description: 'No validation passed to register, useController or a Controller.' },
-    messages: { outsideSchema: MESSAGE },
+    messages: { outsideSchema: messages.outsideSchema },
     schema: [],
   },
   create(context) {

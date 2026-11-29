@@ -1,29 +1,29 @@
 import type { OxlintOverride } from 'oxlint';
+import messages from '#src/messages.json' with { type: 'json' };
 
 const MAX_COMPONENT_PROPS = 6;
 
 const CALLED_METHOD = 'CallExpression > MemberExpression.callee';
 const FORMAT_METHODS = 'toLocaleString|toLocaleDateString|toLocaleTimeString|toFixed';
-const FORMAT_MESSAGE = 'A presenter renders what it gets: format in the orchestrator or a hook.';
 
 const PROPS_LITERAL = 'TSTypeAliasDeclaration[id.name=/Props$/] > TSTypeLiteral';
 
 const PRESENTER_FORMATTING = [
   {
     selector: `${CALLED_METHOD}[property.name=/^(${FORMAT_METHODS})$/]`,
-    message: FORMAT_MESSAGE,
+    message: messages.presenterFormat,
   },
-  { selector: 'MemberExpression[object.name="Intl"]', message: FORMAT_MESSAGE },
+  { selector: 'MemberExpression[object.name="Intl"]', message: messages.presenterFormat },
   {
     selector: `${CALLED_METHOD}[property.name=/^(sort|toSorted|filter|reduce)$/]`,
-    message: 'A presenter renders what it gets: sort and filter in the orchestrator or a hook.',
+    message: messages.presenterSort,
   },
 ];
 
 const COMPONENT_ROLES = [
   {
     selector: `${PROPS_LITERAL} > TSPropertySignature:nth-child(${MAX_COMPONENT_PROPS + 1})`,
-    message: `A component takes at most ${MAX_COMPONENT_PROPS} props: group some, or split it.`,
+    message: messages.maxProps.replace('{max}', String(MAX_COMPONENT_PROPS)),
   },
 ];
 

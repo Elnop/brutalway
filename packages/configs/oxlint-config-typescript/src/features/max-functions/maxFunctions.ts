@@ -1,5 +1,6 @@
 import { defineRule } from '@oxlint/plugins';
 import type { ESTree } from '@oxlint/plugins';
+import messages from '#src/messages.json' with { type: 'json' };
 
 const DEFAULT_MAX = 5;
 
@@ -23,8 +24,7 @@ export const maxFunctions = defineRule({
     type: 'suggestion',
     docs: { description: 'A file declares 5 top-level functions at most.' },
     messages: {
-      tooMany:
-        'This file has {{count}} top-level functions, {{max}} at most: move helpers to lib/.',
+      tooMany: messages.maxFunctions,
     },
     schema: [
       {

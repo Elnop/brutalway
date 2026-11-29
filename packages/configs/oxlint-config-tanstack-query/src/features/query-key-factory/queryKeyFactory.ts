@@ -1,5 +1,6 @@
 import { defineRule } from '@oxlint/plugins';
 import type { ESTree } from '@oxlint/plugins';
+import messages from '#src/messages.json' with { type: 'json' };
 
 const KEY_ARGUMENT_METHODS = new Set([
   'getQueryData',
@@ -49,7 +50,7 @@ export const queryKeyFactory = defineRule({
     type: 'problem',
     docs: { description: 'A query key comes from an xKeys factory.' },
     messages: {
-      inlineKey: 'A query key comes from an xKeys factory (todosKeys.list(filter)), not inline.',
+      inlineKey: messages.inlineKey,
     },
     schema: [],
   },

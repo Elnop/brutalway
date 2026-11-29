@@ -1,4 +1,5 @@
 import type { DummyRuleMap } from 'oxlint';
+import messages from '#src/messages.json' with { type: 'json' };
 import { CSS_COLOR_NAMES } from '#src/features/theme-colors/configs/ColorNamesConfig.ts';
 
 const COLOR_VALUE = '/^(#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$|(rgba?|hsla?)\\()/u';
@@ -8,8 +9,7 @@ const PLAIN_TEMPLATE = 'TemplateLiteral[expressions.length=0]';
 const JSX_COLOR = `JSXAttribute[name.name=${COLOR_KEY}]`;
 const COLOR_PROPERTY = `:matches(${JSX_COLOR}, Property[key.name=${COLOR_KEY}])`;
 const COLOR_NAME = `Literal[value=/^(${CSS_COLOR_NAMES.join('|')})$/u]`;
-const MESSAGE =
-  'A color comes from the theme: use a token of the theme, or list the file in colorFiles.';
+const MESSAGE = messages.color;
 
 export const themeColorsRules: DummyRuleMap = {
   'theme-colors/no-restricted-syntax': [

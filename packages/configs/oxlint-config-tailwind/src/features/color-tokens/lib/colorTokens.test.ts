@@ -8,8 +8,7 @@ const STYLESHEET = fileURLToPath(
 const options = [{ stylesheet: STYLESHEET }];
 
 function notToken(text: string, closest: string) {
-  const hint = `use a @theme color of ${STYLESHEET}, like ${closest}.`;
-  return { message: `${text} is not a color token: ${hint}` };
+  return { messageId: 'notToken', data: { text, stylesheet: STYLESHEET, closest } };
 }
 
 ruleTester.run('color-tokens', colorTokens, {
@@ -99,12 +98,7 @@ ruleTester.run('color-tokens', colorTokens, {
       filename: 'Card.tsx',
       options: [{ stylesheet: 'missing.css' }],
       code: '<div className="bg-red-500" />',
-      errors: [
-        {
-          message:
-            'bg-red-500 is not a color token: declare --color-* under @theme in missing.css.',
-        },
-      ],
+      errors: [{ messageId: 'noTokens', data: { text: 'bg-red-500', stylesheet: 'missing.css' } }],
     },
   ],
 });

@@ -1,0 +1,7 @@
+{
+  "notToken": "{literal} is not a color token. Use a var() of a color declared in {stylesheet}, closest: {closest}.",
+  "noTokens": "{literal} is not a color token. Declare the colors as custom properties in {stylesheet} and use them with var().",
+  "alone": "{name}.module.css has no {name}.tsx next to it. Name the stylesheet after the component that imports it, or delete it if the component is gone.",
+  "notImported": "{component} does not import {stylesheet}. Import it as styles, or delete the stylesheet.",
+  "unused": ".{className} is not used by {component}. Use {binding}.{className} in the component, or delete the rule."
+}
