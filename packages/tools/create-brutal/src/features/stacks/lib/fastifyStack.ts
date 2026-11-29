@@ -171,6 +171,7 @@ export const fastifyStack: Stack = {
     {
       when: { example: true, database: false },
       overlay: 'memory-store',
+      remove: ['src/shared/todos/TodosSqlConfig.ts'],
       edits: [
         ...TEST_FILES_OPENING_A_DATABASE.map((file) => ({
           file,
