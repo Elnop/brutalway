@@ -28,8 +28,15 @@ describe('releaseClient.verifiedDownload', () => {
   it('refuses bytes that do not match the pinned checksum, and an error status', async () => {
     await assert.rejects(
       releaseClient.verifiedDownload(url('/archive'), '0'.repeat(64)),
-      /does not match its pinned checksum/u,
+      /does not match its pinned checksum \([0-9a-f]{64} instead of 0{64}\), nothing was run$/u,
     );
     await assert.rejects(releaseClient.verifiedDownload(url('/missing'), SHA256), /answered 404/u);
+  });
+
+  it('points to GITLEAKS_BIN when the download fails', async () => {
+    await assert.rejects(
+      releaseClient.verifiedDownload('http://127.0.0.1:1/archive', SHA256),
+      /: check the connection, or give the path of a gitleaks binary in GITLEAKS_BIN$/u,
+    );
   });
 });

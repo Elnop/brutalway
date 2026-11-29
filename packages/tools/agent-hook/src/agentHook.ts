@@ -3,8 +3,8 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { UPSTREAM_REPORT_HINT } from '#src/features/edit-checks/EditChecksConfig.ts';
 import { hookChecks } from '#src/features/edit-checks/lib/hookChecks.ts';
+import { fillMessage } from '#src/shared/messages/fillMessage.ts';
 import { readHookEdit } from '#src/shared/hook-edit/readHookEdit.ts';
 import { vendoredEditMessage } from '#src/features/vendored-refusal/vendoredEditMessage.ts';
 
@@ -30,9 +30,8 @@ for (const check of edit.before
   const args = ['--no-install', check.command, ...check.args];
   const result = spawnSync('npx', args, { cwd: check.cwd, encoding: 'utf8' });
   if (result.error !== undefined) {
-    const command = `npx ${args.join(' ')}`;
-    const where = `in ${check.cwd}, the project root is ${root}`;
-    notStarted.push(`Could not start ${command} ${where}: ${result.error.message}\n`);
+    const values = { args: args.join(' '), cwd: check.cwd, root, error: result.error.message };
+    notStarted.push(`${fillMessage('notStarted', values)}\n`);
   } else if (result.status !== 0) {
     problems.push(`${check.label}:\n${result.stdout}${result.stderr}`);
   }
@@ -42,10 +41,9 @@ if (refusal !== undefined) {
   process.stderr.write(`${refusal}\n`);
   process.exitCode = 2;
 } else if (problems.length > 0 || notStarted.length > 0) {
+  const hint = fillMessage('upstreamReport');
   const found =
-    problems.length > 0
-      ? `${problems.join('\n')}\nFix them before going on.\n${UPSTREAM_REPORT_HINT}\n`
-      : '';
+    problems.length > 0 ? `${problems.join('\n')}\nFix them before going on.\n${hint}\n` : '';
   process.stderr.write(`${found}${notStarted.join('')}`);
   process.exitCode = 2;
 }

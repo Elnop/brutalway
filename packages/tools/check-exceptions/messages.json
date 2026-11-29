@@ -1,0 +1,7 @@
+{
+  "growth": {
+    "known": "{key}: {count} exceptions now, {known} at {baseLabel}: fix the code instead of adding an exception",
+    "newRule": "{key}: {count} exceptions now, {allowed} allowed for a new rule by \"newRules\" in package.json: fix the code instead of adding an exception"
+  },
+  "invalidSettings": "check-exceptions: the \"check-exceptions\" key of package.json holds { \"newRules\": { \"<rule>\": <count> } }"
+}

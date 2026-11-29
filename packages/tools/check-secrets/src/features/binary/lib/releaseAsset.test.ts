@@ -12,6 +12,9 @@ describe('releaseAsset', () => {
   });
 
   it('points to GITLEAKS_BIN on a platform gitleaks has no build for', () => {
-    assert.throws(() => releaseAsset('freebsd', 'x64'), /give its path in GITLEAKS_BIN/u);
+    assert.throws(
+      () => releaseAsset('freebsd', 'x64'),
+      /has no build for freebsd x64: install gitleaks and give its path in GITLEAKS_BIN$/u,
+    );
   });
 });

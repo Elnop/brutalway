@@ -36,32 +36,19 @@ function run(
   };
 }
 
-const MISSING = [
-  'format:check',
-  'styles',
-  'deps',
-  'tree',
-  'duplicates',
-  'docs',
-  'messages',
-  'repo',
-  'secrets',
-  'exceptions',
-];
-
 describe('brutal-check', () => {
   it('with --serial, runs the scripts the project has in order and names the missing ones', () => {
     const root = project({ unused: 'echo unused', lint: 'echo linted', typecheck: 'echo typed' });
-    assert.deepEqual(run(root, ['--serial']), {
-      status: 0,
-      lines: [
-        `brutal-check: no script for ${MISSING.join(', ')}`,
-        'brutal-check: typecheck OK (s)',
-        'brutal-check: lint OK (s)',
-        'brutal-check: unused OK (s)',
-        'brutal-check: every check passed',
-      ],
-    });
+    const { status, lines } = run(root, ['--serial']);
+    assert.equal(status, 0);
+    assert.match(lines[0] ?? '', /^brutal-check: no script for format:check, styles, deps, tree,/u);
+    assert.match(lines[0] ?? '', /, duplicates, docs, messages, repo, secrets, exceptions$/u);
+    assert.deepEqual(lines.slice(1), [
+      'brutal-check: typecheck OK (s)',
+      'brutal-check: lint OK (s)',
+      'brutal-check: unused OK (s)',
+      'brutal-check: every check passed',
+    ]);
   });
 
   it('runs the steps at once, prints the output of a failed one, names the failures', () => {

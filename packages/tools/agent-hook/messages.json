@@ -1,0 +1,8 @@
+{
+  "upstreamReport": "If a check is wrong here, rejecting valid code or printing a message that does not say what to change, do not turn it off: tell the user and offer to report it on https://github.com/Elnop/brutalway/issues/new/choose.",
+  "notStarted": "Could not start npx {args} in {cwd}, the project root is {root}: {error}",
+  "vendored": {
+    "generic": "{file} was copied from a registry into {folder}/ and is never edited by hand, so the registry can replace it at any time. Run the registry's CLI again to update it, and write your own code in src/.",
+    "shadcn": "{file} was copied from a registry into {folder}/ and is never edited by hand, so the registry can replace it at any time. To update it, run npx shadcn add {name} --overwrite. To change how it looks, edit the tokens or add a rule on its data-slot in src/app/globals.css, or pass a class from the component that uses it. For a variant shadcn does not have, write a component in src/ that wraps it."
+  }
+}

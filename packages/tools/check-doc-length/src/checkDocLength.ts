@@ -5,6 +5,7 @@ import { parseArgs } from 'node:util';
 import { longDocs } from '#src/features/length-check/longDocs.ts';
 import { splitDoc } from '#src/features/split/lib/splitDoc.ts';
 import type { SplitPlan } from '#src/features/split/SplitTypes.ts';
+import { fillMessage } from '#src/shared/messages/fillMessage.ts';
 import type { DocLengthSettings } from '#src/shared/docs/DocLengthTypes.ts';
 import { markdownFiles } from '#src/shared/docs/lib/markdownFiles.ts';
 import { readSettings } from '#src/shared/docs/lib/readSettings.ts';
@@ -34,10 +35,7 @@ const settings = readSettings(cwd, overrides());
 const files = markdownFiles(cwd, settings);
 
 function tooLong(path: string, lines: number): string {
-  return [
-    `${path} has ${lines} lines, more than ${settings.maxLines}.`,
-    `Run check-doc-length split ${path} to see how it splits along its headings, then add --write.`,
-  ].join(' ');
+  return fillMessage('tooLong', { path, lines, max: settings.maxLines });
 }
 
 function check(): void {

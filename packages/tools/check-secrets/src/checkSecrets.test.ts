@@ -36,12 +36,11 @@ function run(root: string, binary: string): { status: number | null; lines: stri
   return { status: result.status, lines: result.stderr.split('\n').filter((line) => line !== '') };
 }
 
+const REVOKE_ADVICE = 'Remove it and revoke it, or, if it is public by design, add';
+
 function reported(file: string, line: number): string {
-  return [
-    `${file}:${line} github-pat: Uncovered a GitHub Personal Access Token.`,
-    'Remove it and revoke it.',
-    `If it is public by design, add ${file}:github-pat:${line} to .gitleaksignore.`,
-  ].join(' ');
+  const finding = `${file}:${line} github-pat: Uncovered a GitHub Personal Access Token.`;
+  return `${finding} ${REVOKE_ADVICE} ${file}:github-pat:${line} to .gitleaksignore`;
 }
 
 describe('check-secrets', () => {

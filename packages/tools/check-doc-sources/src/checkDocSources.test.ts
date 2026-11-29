@@ -30,11 +30,10 @@ function repository(files: Record<string, string>): string {
   return root;
 }
 
+const CHECK_HINT = 'check that what it says about it still holds.';
+
 function stale(file: string, at: string): string {
-  return [
-    `${file} changed, and ${at} cites it but did not change.`,
-    'Check that what it says about it still holds.',
-  ].join(' ');
+  return `${file} changed, and ${at} cites it but did not change: ${CHECK_HINT}`;
 }
 
 function run(

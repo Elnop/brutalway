@@ -1,0 +1,10 @@
+{
+  "binary": {
+    "noBuild": "check-secrets: gitleaks {version} has no build for {platform} {arch}: install gitleaks and give its path in GITLEAKS_BIN",
+    "downloadFailed": "check-secrets: could not download {url}: check the connection, or give the path of a gitleaks binary in GITLEAKS_BIN",
+    "checksumMismatch": "check-secrets: {url} does not match its pinned checksum ({found} instead of {expected}), nothing was run"
+  },
+  "findings": {
+    "reported": "{file}:{line} {rule}: {description}. Remove it and revoke it, or, if it is public by design, add {fingerprint} to .gitleaksignore"
+  }
+}

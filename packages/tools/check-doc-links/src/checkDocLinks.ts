@@ -3,17 +3,13 @@ import { projectContext } from '#src/features/local-links/lib/projectContext.ts'
 import { resolveLocally } from '#src/features/local-links/lib/resolveLocally.ts';
 import { linksToCheck } from '#src/features/markdown-links/lib/linksToCheck.ts';
 import { checkRemoteLinks } from '#src/features/remote-links/lib/checkRemoteLinks.ts';
+import { fillMessage } from '#src/shared/messages/fillMessage.ts';
 import type { ExternalLink, LinkResult } from '#src/shared/links/LinksTypes.ts';
 
 function report(link: ExternalLink, result: LinkResult): string {
-  const head = `${link.doc}:${link.line} links to ${link.url}`;
-  if (result.verdict === 'dead') {
-    return `${head}, which is gone (${result.reason}): fix the link or remove it.`;
-  }
-  return [
-    `${head}, which did not answer clearly (${result.reason}).`,
-    'Not counted as broken, open it to check.',
-  ].join(' ');
+  const values = { doc: link.doc, line: link.line, url: link.url, reason: result.reason };
+  if (result.verdict === 'dead') return fillMessage('gone', values);
+  return fillMessage('unsure', values);
 }
 
 const cwd = process.cwd();

@@ -12,7 +12,7 @@ describe('vendoredEditMessage', () => {
       /^third-party\/shadcn\/button\.tsx was copied from a registry into third-party\//u,
     );
     assert.match(message ?? '', /npx shadcn add button --overwrite/u);
-    assert.match(message ?? '', /tokens in src\/app\/globals\.css/u);
+    assert.match(message ?? '', /data-slot in src\/app\/globals\.css/u);
   });
 
   it('gives the generic message for another registry', () => {

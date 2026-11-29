@@ -1,3 +1,5 @@
+import { fillMessage } from '#src/shared/messages/fillMessage.ts';
+
 function atForkPoint(before: ReadonlyMap<string, number>, key: string): number | undefined {
   const count = before.get(key);
   return count === 0 ? undefined : count;
@@ -14,13 +16,9 @@ export function growth(
     .toSorted(([a], [b]) => a.localeCompare(b))
     .map(([key, count]) => {
       const known = atForkPoint(before, key);
-      const allowed =
-        known === undefined
-          ? `${newRules[key] ?? 0} allowed for a new rule by "newRules" in package.json`
-          : `${known} at ${baseLabel}`;
-      return [
-        `${key}: ${count} exceptions now, ${allowed}.`,
-        'Fix the code instead of adding an exception.',
-      ].join(' ');
+      if (known === undefined) {
+        return fillMessage('growth.newRule', { key, count, allowed: newRules[key] ?? 0 });
+      }
+      return fillMessage('growth.known', { key, count, known, baseLabel });
     });
 }

@@ -1,13 +1,18 @@
 const COMMENT_OPENER = '(//|/\\*)[[:space:]]*';
 
-const DIRECTIVES = [
-  '(oxlint|eslint|stylelint)-disable(-next-line|-line)?([[:space:]]+[-@/.,_[:alnum:]]+)*',
-  '@ts-(expect-error|ignore|nocheck)',
-  'jscpd:ignore-start',
-  'gitleaks:allow',
-];
+const LINT_DISABLE = '(oxlint|eslint|stylelint)-disable(-next-line|-line)?';
 
-export const DIRECTIVE_PATTERN = `${COMMENT_OPENER}(${DIRECTIVES.join('|')})`;
+const DISABLED_RULES = '([[:space:]]+[-@/.,_[:alnum:]]+)*';
+
+const LINT_DIRECTIVE = `${LINT_DISABLE}${DISABLED_RULES}`;
+
+const TS_DIRECTIVE = '@ts-(expect-error|ignore|nocheck)';
+
+const OTHER_TOOLS = 'jscpd:ignore-start|gitleaks:allow';
+
+const DIRECTIVES = `${LINT_DIRECTIVE}|${TS_DIRECTIVE}|${OTHER_TOOLS}`;
+
+export const DIRECTIVE_PATTERN = `${COMMENT_OPENER}(${DIRECTIVES})`;
 
 export const CODE_FILES = [
   '*.ts',

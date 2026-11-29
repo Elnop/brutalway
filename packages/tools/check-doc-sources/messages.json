@@ -1,0 +1,3 @@
+{
+  "stale": "{file} changed, and {doc}:{line} cites it but did not change: check that what it says about it still holds."
+}

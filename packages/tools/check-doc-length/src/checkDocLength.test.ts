@@ -25,15 +25,25 @@ const GUIDE = [
   '',
 ].join('\n');
 
-function tooLong(path: string, lines: number, max: number): string {
-  return [
-    `${path} has ${lines} lines, more than ${max}.`,
-    `Run check-doc-length split ${path} to see how it splits along its headings, then add --write.`,
-  ].join(' ');
+function assertTooLong(stderr: string, expected: [string, number, number][]): void {
+  const found = stderr.split('\n');
+  assert.equal(found.pop(), '');
+  assert.equal(found.length, expected.length);
+  for (const [index, [path, lines, max]] of expected.entries()) {
+    const start = `${path} has ${lines} lines, more than ${max}: run check-doc-length split`;
+    assert.ok(found[index]?.startsWith(`${start} ${path} to see how it would be split along`));
+    assert.ok(found[index]?.endsWith(' its headings, then add --write.'));
+  }
 }
 
-function nothingWritten(path: string): string {
-  return `\nNothing written. Run it again with --write to replace ${path} with these files.\n`;
+function assertNothingWritten(stdout: string, listing: string[], path: string): void {
+  const found = stdout.split('\n');
+  const note = found.splice(listing.length);
+  assert.deepEqual(found, listing);
+  assert.equal(note[0], '');
+  assert.match(note[1] ?? '', /^Nothing written\. Run it again with --write to replace /u);
+  assert.ok(note[1]?.endsWith(` ${path} with these files.`));
+  assert.deepEqual(note.slice(2), ['']);
 }
 
 function project(files: Record<string, string>): string {
@@ -67,11 +77,13 @@ describe('check-doc-length', () => {
       'node_modules/x/README.md': 'line\n'.repeat(400),
       'dist/x.md': 'line\n'.repeat(400),
     });
-    assert.deepEqual(run(root), {
-      status: 1,
-      stdout: '',
-      stderr: [tooLong('README.md', 301, 300), tooLong('docs/b.md', 302, 300), ''].join('\n'),
-    });
+    const result = run(root);
+    assert.equal(result.status, 1);
+    assert.equal(result.stdout, '');
+    assertTooLong(result.stderr, [
+      ['README.md', 301, 300],
+      ['docs/b.md', 302, 300],
+    ]);
   });
 
   it('skips the files ignored by git, and keeps the tracked ones', () => {
@@ -82,11 +94,9 @@ describe('check-doc-length', () => {
     });
     spawnSync('git', ['init', '-q'], { cwd: root });
     spawnSync('git', ['add', '-f', 'kept.md'], { cwd: root });
-    assert.deepEqual(run(root), {
-      status: 1,
-      stdout: '',
-      stderr: `${tooLong('kept.md', 400, 300)}\n`,
-    });
+    const result = run(root);
+    assert.equal(result.status, 1);
+    assertTooLong(result.stderr, [['kept.md', 400, 300]]);
   });
 
   it('reads the docLength settings of package.json, and a flag overrides them', () => {
@@ -95,25 +105,26 @@ describe('check-doc-length', () => {
       'a.md': 'line\n'.repeat(3),
       'skipped/b.md': 'line\n'.repeat(3),
     });
-    assert.deepEqual(run(root), {
-      status: 1,
-      stdout: '',
-      stderr: `${tooLong('a.md', 3, 2)}\n`,
-    });
+    const result = run(root);
+    assert.equal(result.status, 1);
+    assertTooLong(result.stderr, [['a.md', 3, 2]]);
     assert.deepEqual(run(root, ['--max-lines', '3']), { status: 0, stdout: '', stderr: '' });
   });
 
   it('prints the files of a split without writing them', () => {
     const root = project({ 'docs/guide.md': GUIDE });
-    assert.deepEqual(run(root, ['split', 'docs/guide.md']), {
-      status: 0,
-      stdout: [
+    const result = run(root, ['split', 'docs/guide.md']);
+    assert.equal(result.status, 0);
+    assert.equal(result.stderr, '');
+    assertNothingWritten(
+      result.stdout,
+      [
         'docs/guide/README.md (6 lines)',
         'docs/guide/setup.md (7 lines)',
-        `docs/guide/usage.md (3 lines)\n${nothingWritten('docs/guide.md')}`,
-      ].join('\n'),
-      stderr: '',
-    });
+        'docs/guide/usage.md (3 lines)',
+      ],
+      'docs/guide.md',
+    );
     assert.equal(readFileSync(join(root, 'docs/guide.md'), 'utf8'), GUIDE);
     assert.equal(existsSync(join(root, 'docs/guide')), false);
   });
@@ -151,26 +162,26 @@ describe('check-doc-length', () => {
 
   it('applies --file-depth, --order-prefix and --index-name to the split', () => {
     const root = project({ 'guide.md': GUIDE });
-    assert.deepEqual(
-      run(root, [
-        'split',
-        'guide.md',
-        '--file-depth',
-        '3',
-        '--order-prefix',
-        '--index-name',
-        'index.md',
-      ]),
-      {
-        status: 0,
-        stdout: [
-          'guide/index.md (6 lines)',
-          'guide/01-setup/index.md (5 lines)',
-          'guide/01-setup/01-notes.md (3 lines)',
-          `guide/02-usage.md (3 lines)\n${nothingWritten('guide.md')}`,
-        ].join('\n'),
-        stderr: '',
-      },
+    const result = run(root, [
+      'split',
+      'guide.md',
+      '--file-depth',
+      '3',
+      '--order-prefix',
+      '--index-name',
+      'index.md',
+    ]);
+    assert.equal(result.status, 0);
+    assert.equal(result.stderr, '');
+    assertNothingWritten(
+      result.stdout,
+      [
+        'guide/index.md (6 lines)',
+        'guide/01-setup/index.md (5 lines)',
+        'guide/01-setup/01-notes.md (3 lines)',
+        'guide/02-usage.md (3 lines)',
+      ],
+      'guide.md',
     );
   });
 

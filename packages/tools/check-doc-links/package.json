@@ -23,7 +23,8 @@
     "node": ">=26"
   },
   "files": [
-    "dist"
+    "dist",
+    "messages.json"
   ],
   "bin": {
     "check-doc-links": "./dist/checkDocLinks.js"
@@ -66,7 +67,8 @@
     "typescript": "7.0.2"
   },
   "imports": {
-    "#src/*": "./src/*"
+    "#src/*": "./src/*",
+    "#messages": "./messages.json"
   },
   "prettier": "@brutalway/prettier-config",
   "check-tree": {

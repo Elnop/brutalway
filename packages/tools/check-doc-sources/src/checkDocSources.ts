@@ -4,6 +4,7 @@ import { changedFiles } from '#src/shared/changed-files/changedFiles.ts';
 import { citations } from '#src/features/citations/lib/citations.ts';
 import { markdownFiles } from '#src/features/citations/lib/markdownFiles.ts';
 import { readSettings } from '#src/features/citations/lib/readSettings.ts';
+import { fillMessage } from '#src/shared/messages/fillMessage.ts';
 import { staleCitations } from '#src/features/citations/lib/staleCitations.ts';
 
 const { values } = parseArgs({ options: { base: { type: 'string' } } });
@@ -28,9 +29,6 @@ if (changed === undefined) {
   const settings = readSettings(cwd);
   const cited = markdownFiles(cwd, settings).flatMap((doc) => citations(cwd, doc));
   for (const citation of staleCitations(cited, changed, settings.ignoreSources)) {
-    const cites = `${citation.doc}:${citation.line} cites it but did not change.`;
-    process.stderr.write(
-      `${citation.file} changed, and ${cites} Check that what it says about it still holds.\n`,
-    );
+    process.stderr.write(`${fillMessage('stale', citation)}\n`);
   }
 }

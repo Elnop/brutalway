@@ -61,7 +61,7 @@ describe('check-exceptions', () => {
     assert.equal(status, 1);
     assert.match(
       lines[0] ?? '',
-      /^jscpd ignore: 2 exceptions now, 1 at the fork point [0-9a-f]{7}\. Fix the code/u,
+      /^jscpd ignore: 2 exceptions now, 1 at the fork point [0-9a-f]{7}: fix the code/u,
     );
     assert.match(
       lines[1] ?? '',

@@ -4,7 +4,6 @@ import { chmodSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
-import { UPSTREAM_REPORT_HINT } from '#src/features/edit-checks/EditChecksConfig.ts';
 
 const CLI = join(import.meta.dirname, 'agentHook.ts');
 const TOOLS = ['oxlint', 'alint', 'check-tree', 'stylelint'];
@@ -51,27 +50,15 @@ function run({ cwd, input, args = [], failing = [], projectDir }: Run): {
     input: JSON.stringify(input),
     encoding: 'utf8',
   });
-  return { status: result.status, stdout: result.stdout, stderr: result.stderr };
+  const stderr = result.stderr.replace(HINT_PATTERN, '<upstream report hint>\n');
+  return { status: result.status, stdout: result.stdout, stderr };
 }
+
+const HINT_PATTERN = /If a check is wrong here, [^\n]*\/issues\/new\/choose\.\n$/u;
 
 function reported(found: string): string {
-  return `${found}\n\nFix them before going on.\n${UPSTREAM_REPORT_HINT}\n`;
+  return `${found}\n\nFix them before going on.\n<upstream report hint>\n`;
 }
-
-const SHADCN_REFUSAL = [
-  'third-party/shadcn/button.tsx was copied from a registry into third-party/.',
-  'It is never edited by hand: the registry can replace it at any time.',
-  'To update it, run npx shadcn add button --overwrite.',
-  'To restyle it, edit the tokens in src/app/globals.css or add a rule on its data-slot.',
-  'Or pass a class from the component that uses it.',
-  'For a variant shadcn does not have, write a component in src/ that wraps it.',
-].join(' ');
-
-const MAGIC_REFUSAL = [
-  'third-party/magic/orb.tsx was copied from a registry into third-party/.',
-  'It is never edited by hand: the registry can replace it at any time.',
-  "Run the registry's CLI again to update it, and write your own code in src/.",
-].join(' ');
 
 function edit(file: string, toolName = 'Edit', event = 'PostToolUse'): unknown {
   return { hook_event_name: event, tool_name: toolName, tool_input: { file_path: file } };
@@ -132,7 +119,7 @@ describe('brutal-agent-hook', () => {
           'check-tree says no',
           '',
           'Fix them before going on.',
-          UPSTREAM_REPORT_HINT,
+          '<upstream report hint>',
           '',
         ].join('\n'),
       },
@@ -193,16 +180,15 @@ describe('brutal-agent-hook', () => {
 
   it('says which command could not start, and from which root, when the root is missing', () => {
     const missing = join(mkdtempSync(join(tmpdir(), 'agent-hook-')), 'missing');
-    assert.deepEqual(
-      run({ cwd: tmpdir(), input: edit(join(missing, 'src/a.ts')), args: ['--root', missing] }),
-      {
-        status: 2,
-        stdout: '',
-        stderr: [
-          'Could not start npx --no-install oxlint --type-aware src/a.ts',
-          `in ${missing}, the project root is ${missing}: spawnSync npx ENOENT\n`,
-        ].join(' '),
-      },
+    const { status, stderr } = run({
+      cwd: tmpdir(),
+      input: edit(join(missing, 'src/a.ts')),
+      args: ['--root', missing],
+    });
+    assert.equal(status, 2);
+    assert.match(stderr, /^Could not start npx --no-install oxlint --type-aware src\/a\.ts in /u);
+    assert.ok(
+      stderr.endsWith(` in ${missing}, the project root is ${missing}: spawnSync npx ENOENT\n`),
     );
   });
 
@@ -234,34 +220,32 @@ describe('brutal-agent-hook', () => {
     });
     const failing = ['oxlint', 'alint', 'check-tree'];
     const args = ['--vendored', 'third-party'];
-    assert.deepEqual(
-      run({
-        cwd: root,
-        input: edit(join(root, 'third-party/shadcn/button.tsx'), 'Edit', 'PreToolUse'),
-        args,
-        failing,
-      }),
-      {
-        status: 2,
-        stdout: '',
-        stderr: `${SHADCN_REFUSAL}
-`,
-      },
+    const shadcn = run({
+      cwd: root,
+      input: edit(join(root, 'third-party/shadcn/button.tsx'), 'Edit', 'PreToolUse'),
+      args,
+      failing,
+    });
+    assert.equal(shadcn.status, 2);
+    assert.equal(shadcn.stdout, '');
+    assert.match(shadcn.stderr, /^third-party\/shadcn\/button\.tsx was copied from a registry/u);
+    assert.match(
+      shadcn.stderr,
+      /never edited by hand, so the registry can replace it at any time\./u,
     );
-    assert.deepEqual(
-      run({
-        cwd: root,
-        input: edit(join(root, 'third-party/magic/orb.tsx'), 'Write', 'PreToolUse'),
-        args: ['--vendored', 'third-party/'],
-        failing,
-      }),
-      {
-        status: 2,
-        stdout: '',
-        stderr: `${MAGIC_REFUSAL}
-`,
-      },
-    );
+    assert.match(shadcn.stderr, /run npx shadcn add button --overwrite\./u);
+    assert.match(shadcn.stderr, /To change how it looks, edit the tokens or add a rule on its/u);
+    assert.match(shadcn.stderr, /data-slot in src\/app\/globals\.css, or pass a class from/u);
+    const magic = run({
+      cwd: root,
+      input: edit(join(root, 'third-party/magic/orb.tsx'), 'Write', 'PreToolUse'),
+      args: ['--vendored', 'third-party/'],
+      failing,
+    });
+    assert.equal(magic.status, 2);
+    assert.equal(magic.stdout, '');
+    assert.match(magic.stderr, /^third-party\/magic\/orb\.tsx was copied from a registry into/u);
+    assert.match(magic.stderr, /Run the registry's CLI again to update it, and write your own/u);
     assert.deepEqual(
       run({
         cwd: root,

@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { ExceptionSettings } from '#src/features/settings/SettingsTypes.ts';
+import { fillMessage } from '#src/shared/messages/fillMessage.ts';
 
 function isCountRecord(value: unknown): value is Record<string, number> {
   return (
@@ -25,12 +26,7 @@ export function readSettings(cwd: string): ExceptionSettings {
       ? Reflect.get(settings, 'newRules')
       : undefined;
   if (newRules !== undefined && !isCountRecord(newRules)) {
-    throw new Error(
-      [
-        'check-exceptions: the "check-exceptions" key of package.json is invalid.',
-        'It holds { "newRules": { "<rule>": <count> } }.',
-      ].join(' '),
-    );
+    throw new Error(fillMessage('invalidSettings'));
   }
   return { newRules: newRules ?? {} };
 }
