@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { cruise } from 'dependency-cruiser';
 import extractDepcruiseOptions from 'dependency-cruiser/config-utl/extract-depcruise-options';
 import extractTSConfig from 'dependency-cruiser/config-utl/extract-ts-config';
+import { fillMessage } from '#src/shared/messages/fillMessage.ts';
 import type { ImportedModule } from '#src/features/shared-consumers/SharedConsumersTypes.ts';
 
 const CONFIG_FILES = [
@@ -14,7 +15,7 @@ const CONFIG_FILES = [
 export async function cruiseImports(root: string): Promise<ImportedModule[]> {
   const configFile = CONFIG_FILES.find((file) => existsSync(file));
   if (configFile === undefined) {
-    throw new Error('no dependency-cruiser config here: check-tree needs it to resolve imports');
+    throw new Error(fillMessage('cruiseImports.noConfig', { files: CONFIG_FILES.join(', ') }));
   }
   const options = await extractDepcruiseOptions(`./${configFile}`);
   const tsConfigFile = options.tsConfig?.fileName;

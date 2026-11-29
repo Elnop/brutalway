@@ -1,5 +1,9 @@
 import { basename } from 'node:path';
-import { LANGUAGE_FOLDER } from '#src/features/tree-violations/features/layout/LayoutConfig.ts';
+import {
+  LANGUAGE_FOLDER,
+  LOCALES_FOLDER,
+} from '#src/features/tree-violations/features/layout/LayoutConfig.ts';
+import { fillMessage } from '#src/shared/messages/fillMessage.ts';
 import type { ChildLayer } from '#src/features/tree-violations/features/layout/LayoutTypes.ts';
 
 function languageFolder(path: string): ChildLayer {
@@ -10,7 +14,7 @@ function languageFolder(path: string): ChildLayer {
       {
         rule: 'not-a-language-folder',
         path,
-        message: `${path} is not a language folder: name it like en or fr-CA`,
+        message: fillMessage('layout.notALanguageFolder', { path, locales: LOCALES_FOLDER }),
       },
     ],
   };
@@ -23,7 +27,7 @@ function insideLanguageFolder(path: string): ChildLayer {
       {
         rule: 'not-a-locale-file',
         path,
-        message: `${path} is inside a language folder: it holds .json files only`,
+        message: `${path} is inside a language folder: a language folder holds .json files only`,
       },
     ],
   };

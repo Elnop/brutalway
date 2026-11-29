@@ -7,6 +7,11 @@ import { fileURLToPath } from 'node:url';
 import { describe, it } from 'node:test';
 
 const CLI = fileURLToPath(import.meta.resolve('#src/checkTree.ts'));
+const ONLY_USED_TAIL = /, its test following it under test\/unit$/u;
+const GROUPS_HEAD = /groups of files that never import each other /u;
+const GROUPS_TAIL = /: split it into one shared feature per group$/u;
+const KNOWN_FILE = /^\.check-tree-known-violations\.json /u;
+const NO_SOURCE_HINT = /a unit test sits at the path of its source, under test\/unit, move it /u;
 
 function project(
   files: string[],
@@ -23,16 +28,25 @@ function project(
   return root;
 }
 
-function run(
-  cwd: string,
-  args: string[] = [],
-): { status: number | null; stdout: string; lines: string[] } {
+type Run = { status: number | null; stdout: string; lines: string[] };
+
+function run(cwd: string, args: string[] = []): Run {
   const result = spawnSync(process.execPath, [CLI, ...args], { cwd, encoding: 'utf8' });
   return {
     status: result.status,
     stdout: result.stdout,
     lines: result.stderr.split('\n').filter((line) => line !== ''),
   };
+}
+
+function assertRun(actual: Run, status: number, expected: (string | RegExp[])[]): void {
+  assert.deepEqual([actual.status, actual.stdout], [status, '']);
+  assert.equal(actual.lines.length, expected.length);
+  for (const [index, line] of expected.entries()) {
+    const message = actual.lines[index] ?? '';
+    if (typeof line === 'string') assert.equal(message, line);
+    else for (const pattern of line) assert.match(message, pattern);
+  }
 }
 
 function importsOf(files: string[]): string {
@@ -71,23 +85,22 @@ describe('check-tree', () => {
         'web/a.css',
         'web/b.css',
         'web/shared/text/lib/a.ts',
-        'web/features/feature/cartTypes.ts',
-        'web/features/feature/userTypes.ts',
+        'web/features/f/cartTypes.ts',
+        'web/features/f/userTypes.ts',
         'web/shared/client.ts',
       ],
       ['web/features/empty'],
     );
-    assert.deepEqual(run(root, ['web']), {
-      status: 1,
-      stdout: '',
-      lines: [
-        'web holds a.css, b.css: move them into styles/',
-        'web/features/empty is empty: delete it',
-        'web/features/feature holds cartTypes.ts, userTypes.ts: move them into types/',
-        'web/shared holds client.ts: move each into a shared feature folder',
-        'web/shared/text/lib holds a single child: move it up one level and delete the folder',
+    assertRun(run(root, ['web']), 1, [
+      'web holds 2 styles files (a.css, b.css): move them into styles/',
+      'web/features/empty is empty: delete it',
+      'web/features/f holds 2 types files (cartTypes.ts, userTypes.ts): move them into types/',
+      [
+        /^web\/shared holds client\.ts: shared\/ holds one folder per shared feature, /u,
+        /move each file into the shared feature of its concept$/u,
       ],
-    });
+      'web/shared/text/lib holds a single child: move it up one level and delete the folder',
+    ]);
   });
 
   it('checks src when no folder is given', () => {
@@ -120,7 +133,7 @@ describe('check-tree', () => {
     assert.deepEqual(run(root, ['src']), {
       status: 1,
       stdout: '',
-      lines: ['src/features/a holds alert.ts, alert.tv.ts: move them into lib/'],
+      lines: ['src/features/a holds 2 lib files (alert.ts, alert.tv.ts): move them into lib/'],
     });
     assert.deepEqual(run(root, ['src', '--platforms', 'tv, web']), {
       status: 0,
@@ -147,7 +160,7 @@ describe('check-tree', () => {
     assert.deepEqual(run(root, ['src', '--platforms', 'web']), {
       status: 1,
       stdout: '',
-      lines: ['src/features/a holds alert.ts, alert.tv.ts: move them into lib/'],
+      lines: ['src/features/a holds 2 lib files (alert.ts, alert.tv.ts): move them into lib/'],
     });
   });
 
@@ -155,13 +168,13 @@ describe('check-tree', () => {
     const root = project(['package.json', 'src/app/App.tsx'], [], {
       'package.json': JSON.stringify({ 'check-tree': { rootEntries: 'yes' } }),
     });
-    assert.deepEqual(run(root, ['src']), {
-      status: 1,
-      stdout: '',
-      lines: [
-        'package.json "check-tree": categories, platforms (string lists), rootEntries (boolean)',
+    assertRun(run(root, ['src']), 1, [
+      [
+        /^the "check-tree" key of package\.json holds an object with categories /u,
+        /\(a list of strings\), rootEntries \(a boolean\) and platforms \(a list of strings\), /u,
+        /all optional$/u,
       ],
-    });
+    ]);
   });
 
   it('with --root-entries, leaves the files at the root where they are and checks the rest', () => {
@@ -176,7 +189,7 @@ describe('check-tree', () => {
     assert.deepEqual(run(root, ['src', '--root-entries']), {
       status: 1,
       stdout: '',
-      lines: ['src/features/a holds one.ts, two.ts: move them into lib/'],
+      lines: ['src/features/a holds 2 lib files (one.ts, two.ts): move them into lib/'],
     });
     assert.equal(run(root, ['src']).lines.length, 3);
   });
@@ -196,15 +209,17 @@ describe('check-tree', () => {
         'src/features/b/B.ts': importsOf(['text/f.ts']),
       },
     );
-    assert.deepEqual(run(root, ['src']), {
-      status: 1,
-      stdout: '',
-      lines: [
-        'src/shared/slugs/SlugTypes.ts is only used by src/features/a: move it there',
-        'src/shared/text/Types.ts is only used by src/features/a: move it there',
-        'src/shared/text has 2 groups sharing no import (f.ts) (Types.ts): split it',
+    assertRun(run(root, ['src']), 1, [
+      [
+        /^src\/shared\/slugs\/SlugTypes\.ts is only used by src\/features\/a: move it into /u,
+        /src\/features\/a, its test following it under test\/unit$/u,
       ],
-    });
+      [
+        /^src\/shared\/text\/Types\.ts is only used by src\/features\/a: move it into /u,
+        ONLY_USED_TAIL,
+      ],
+      [/^src\/shared\/text holds 2 /u, GROUPS_HEAD, /\(f\.ts\) \(Types\.ts\)/u, GROUPS_TAIL],
+    ]);
   });
 
   it('with --fix, moves the tests with one place to go, prints the moves, reports the rest', () => {
@@ -216,17 +231,23 @@ describe('check-tree', () => {
       'test/unit/features/old/format.test.ts',
       'test/unit/features/a/g.test.ts',
     ]);
-    assert.deepEqual(run(root, ['src', '--fix']), {
-      status: 1,
-      stdout: [
+    const fixed = run(root, ['src', '--fix']);
+    assert.equal(fixed.status, 1);
+    assert.equal(
+      fixed.stdout,
+      [
         'moved src/features/a/A.test.tsx to test/unit/features/a/A.test.tsx',
         'moved test/unit/features/old/format.test.ts to test/unit/features/b/lib/format.test.ts',
         '',
       ].join('\n'),
-      lines: [
-        'test/unit/features/a/g.test.ts has no source g in src/features/a: move it or delete it',
+    );
+    assertRun({ ...fixed, stdout: '' }, 1, [
+      [
+        /^test\/unit\/features\/a\/g\.test\.ts has no source named g in src\/features\/a: /u,
+        NO_SOURCE_HINT,
+        /or delete it$/u,
       ],
-    });
+    ]);
     assert.equal(existsSync(join(root, 'test/unit/features/old')), false);
     assert.equal(existsSync(join(root, 'test/unit/features/b/lib/format.test.ts')), true);
   });
@@ -271,14 +292,14 @@ describe('check-tree', () => {
         { rule: 'empty-folder', path: 'src/features/gone' },
       ]),
     );
-    assert.deepEqual(run(root, ['src']), {
-      status: 1,
-      stdout: '',
-      lines: [
-        'src/shared/text/lib holds a single child: move it up one level and delete the folder',
-        'known empty-folder at src/features/gone no longer happens: run --shrink-known-violations',
+    assertRun(run(root, ['src']), 1, [
+      'src/shared/text/lib holds a single child: move it up one level and delete the folder',
+      [
+        KNOWN_FILE,
+        /lists empty-folder for src\/features\/gone, which no longer happens: /u,
+        /delete the entry or run check-tree with --shrink-known-violations$/u,
       ],
-    });
+    ]);
   });
 
   it('keeps a known violation while its count does not grow, reports it once it does', () => {
@@ -290,13 +311,14 @@ describe('check-tree', () => {
     assert.deepEqual(run(fewer, ['src']), { status: 0, stdout: '', lines: [] });
     const more = textGroups(3);
     writeFileSync(join(more, '.check-tree-known-violations.json'), known);
-    assert.deepEqual(run(more, ['src']), {
-      status: 1,
-      stdout: '',
-      lines: [
-        'src/shared/t has 3 groups sharing no import (Env.ts) (Keys.ts) (Types.ts): split it',
+    assertRun(run(more, ['src']), 1, [
+      [
+        /^src\/shared\/t holds 3 /u,
+        GROUPS_HEAD,
+        /\(Env\.ts\) \(Keys\.ts\) \(Types\.ts\)/u,
+        GROUPS_TAIL,
       ],
-    });
+    ]);
   });
 
   it('reports an entry whose count is higher than the current one', () => {
@@ -305,13 +327,13 @@ describe('check-tree', () => {
       join(root, '.check-tree-known-violations.json'),
       JSON.stringify([{ rule: 'shared-feature-groups', path: 'src/shared/t', count: 3 }]),
     );
-    assert.deepEqual(run(root, ['src']), {
-      status: 1,
-      stdout: '',
-      lines: [
-        'known shared-feature-groups at src/shared/t has 3, now 2: run --shrink-known-violations',
+    assertRun(run(root, ['src']), 1, [
+      [
+        KNOWN_FILE,
+        /lists shared-feature-groups for src\/shared\/t with a count of 3, which is now 2: /u,
+        /lower it or run check-tree with --shrink-known-violations$/u,
       ],
-    });
+    ]);
   });
 
   it('with --shrink-known-violations, drops fixed entries and lowers counts, adds none', () => {
@@ -337,11 +359,13 @@ describe('check-tree', () => {
 
   it('refuses --write-known-violations and --shrink-known-violations together', () => {
     const root = project(['src/app/App.tsx']);
-    assert.deepEqual(run(root, ['src', '--write-known-violations', '--shrink-known-violations']), {
-      status: 1,
-      stdout: '',
-      lines: ['pass --write-known-violations or --shrink-known-violations, not both'],
-    });
+    const both = run(root, ['src', '--write-known-violations', '--shrink-known-violations']);
+    assertRun(both, 1, [
+      [
+        /^pass either --write-known-violations, which writes every current violation, /u,
+        /or --shrink-known-violations, which only removes the fixed ones$/u,
+      ],
+    ]);
   });
 
   it('stops with a message when the known-violations file is not a list of rules and paths', () => {
@@ -350,22 +374,24 @@ describe('check-tree', () => {
       join(root, '.check-tree-known-violations.json'),
       JSON.stringify(['src/features/empty is empty: delete it']),
     );
-    assert.deepEqual(run(root, ['src']), {
-      status: 1,
-      stdout: '',
-      lines: [
-        '.check-tree-known-violations.json is not a list of { "rule", "path", "count"? } objects',
+    assertRun(run(root, ['src']), 1, [
+      [
+        KNOWN_FILE,
+        /holds a JSON array of \{ "rule", "path", "count" \} objects, count being optional: /u,
+        /run check-tree with --write-known-violations to write it in this format$/u,
       ],
-    });
+    ]);
   });
 
   it('stops with a message when the folder has no dependency-cruiser config', () => {
     const root = project(['src/a.ts']);
     rmSync(join(root, '.dependency-cruiser.cjs'));
-    assert.deepEqual(run(root, ['src']), {
-      status: 1,
-      stdout: '',
-      lines: ['no dependency-cruiser config here: check-tree needs it to resolve imports'],
-    });
+    assertRun(run(root, ['src']), 1, [
+      [
+        /^check-tree reads the dependency-cruiser config to resolve imports, /u,
+        /and the current folder has none of \.dependency-cruiser\.js, /u,
+        /\.dependency-cruiser\.cjs, \.dependency-cruiser\.mjs, \.dependency-cruiser\.json$/u,
+      ],
+    ]);
   });
 });

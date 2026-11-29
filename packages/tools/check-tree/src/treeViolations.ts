@@ -1,5 +1,5 @@
 import type { TreeOptions } from '#src/features/tree-violations/TreeViolationsTypes.ts';
-import { treeViolations as violations } from '#src/features/tree-violations/treeViolations.ts';
+import { treeViolations as violations } from '#src/features/tree-violations/lib/treeViolations.ts';
 
 export function treeViolations(
   root: string,

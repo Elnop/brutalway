@@ -10,8 +10,9 @@ export type TreeScan = {
 
 export type FileGroup = {
   folder: string;
-  belongs: (fileName: string) => boolean;
-  appliesIn: (folderName: string) => boolean;
+  include: readonly RegExp[];
+  exclude: readonly RegExp[];
+  appliesIn: 'outsideOwn' | 'components' | 'outsideComponentFolders';
 };
 
 export type FolderListing = {

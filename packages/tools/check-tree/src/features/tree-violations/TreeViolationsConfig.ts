@@ -18,7 +18,8 @@ export const DEFAULT_CATEGORY_FOLDERS = [
   'workers',
   'lib',
 ];
-const NAMED_FILE_PATTERNS = [
+export const COMPONENT_FOLDERS = new Set(['components', 'orchestrators', 'presenters']);
+const NAMED_FILES = [
   /^use[A-Z]/u,
   /(?:Types|Config|Store|Routes|Service|Queries|Keys|Schemas|Client|Worker|Env)\.ts$/u,
   /Content\.tsx?$/u,
@@ -26,99 +27,37 @@ const NAMED_FILE_PATTERNS = [
 ];
 const COMPONENT_FILE = /^[A-Z]\w*\.tsx$/u;
 const ORCHESTRATOR_FILE = /(?:Container|Layout|Page)\.tsx$/u;
-const COMPONENT_FOLDERS = new Set(['components', 'orchestrators', 'presenters']);
-
-function isNamedFile(fileName: string) {
-  return NAMED_FILE_PATTERNS.some((pattern) => pattern.test(fileName));
-}
-
-function isComponent(fileName: string) {
-  return COMPONENT_FILE.test(fileName) && !isNamedFile(fileName);
-}
-
-function outsideOwnFolder(folder: string) {
-  return (folderName: string) => folderName !== folder;
-}
 
 export const FILE_GROUPS: FileGroup[] = [
   {
     folder: 'components',
-    belongs: isComponent,
-    appliesIn: (folderName) => !COMPONENT_FOLDERS.has(folderName),
+    include: [COMPONENT_FILE],
+    exclude: NAMED_FILES,
+    appliesIn: 'outsideComponentFolders',
   },
   {
     folder: 'orchestrators',
-    belongs: (fileName) => isComponent(fileName) && ORCHESTRATOR_FILE.test(fileName),
-    appliesIn: (folderName) => folderName === 'components',
+    include: [COMPONENT_FILE, ORCHESTRATOR_FILE],
+    exclude: NAMED_FILES,
+    appliesIn: 'components',
   },
   {
     folder: 'presenters',
-    belongs: (fileName) => isComponent(fileName) && !ORCHESTRATOR_FILE.test(fileName),
-    appliesIn: (folderName) => folderName === 'components',
+    include: [COMPONENT_FILE],
+    exclude: [...NAMED_FILES, ORCHESTRATOR_FILE],
+    appliesIn: 'components',
   },
-  {
-    folder: 'hooks',
-    belongs: (fileName) => /^use[A-Z]\w*\.tsx?$/u.test(fileName),
-    appliesIn: outsideOwnFolder('hooks'),
-  },
-  {
-    folder: 'styles',
-    belongs: (fileName) => fileName.endsWith('.css') && !fileName.endsWith('.module.css'),
-    appliesIn: outsideOwnFolder('styles'),
-  },
-  {
-    folder: 'types',
-    belongs: (fileName) => fileName.endsWith('Types.ts'),
-    appliesIn: outsideOwnFolder('types'),
-  },
-  {
-    folder: 'configs',
-    belongs: (fileName) => fileName.endsWith('Config.ts'),
-    appliesIn: outsideOwnFolder('configs'),
-  },
-  {
-    folder: 'stores',
-    belongs: (fileName) => fileName.endsWith('Store.ts'),
-    appliesIn: outsideOwnFolder('stores'),
-  },
-  {
-    folder: 'routes',
-    belongs: (fileName) => fileName.endsWith('Routes.ts'),
-    appliesIn: outsideOwnFolder('routes'),
-  },
-  {
-    folder: 'services',
-    belongs: (fileName) => fileName.endsWith('Service.ts'),
-    appliesIn: outsideOwnFolder('services'),
-  },
-  {
-    folder: 'queries',
-    belongs: (fileName) => fileName.endsWith('Queries.ts'),
-    appliesIn: outsideOwnFolder('queries'),
-  },
-  {
-    folder: 'keys',
-    belongs: (fileName) => fileName.endsWith('Keys.ts'),
-    appliesIn: outsideOwnFolder('keys'),
-  },
-  {
-    folder: 'schemas',
-    belongs: (fileName) => fileName.endsWith('Schemas.ts'),
-    appliesIn: outsideOwnFolder('schemas'),
-  },
-  {
-    folder: 'clients',
-    belongs: (fileName) => fileName.endsWith('Client.ts'),
-    appliesIn: outsideOwnFolder('clients'),
-  },
-  {
-    folder: 'workers',
-    belongs: (fileName) => fileName.endsWith('Worker.ts'),
-    appliesIn: outsideOwnFolder('workers'),
-  },
-  {
-    folder: 'lib',
-    belongs: (fileName) => fileName.endsWith('.ts') && !isNamedFile(fileName),
-    appliesIn: outsideOwnFolder('lib'),
-  },
+  { folder: 'hooks', include: [/^use[A-Z]\w*\.tsx?$/u], exclude: [], appliesIn: 'outsideOwn' },
+  { folder: 'styles', include: [/\.css$/u], exclude: [/\.module\.css$/u], appliesIn: 'outsideOwn' },
+  { folder: 'types', include: [/Types\.ts$/u], exclude: [], appliesIn: 'outsideOwn' },
+  { folder: 'configs', include: [/Config\.ts$/u], exclude: [], appliesIn: 'outsideOwn' },
+  { folder: 'stores', include: [/Store\.ts$/u], exclude: [], appliesIn: 'outsideOwn' },
+  { folder: 'routes', include: [/Routes\.ts$/u], exclude: [], appliesIn: 'outsideOwn' },
+  { folder: 'services', include: [/Service\.ts$/u], exclude: [], appliesIn: 'outsideOwn' },
+  { folder: 'queries', include: [/Queries\.ts$/u], exclude: [], appliesIn: 'outsideOwn' },
+  { folder: 'keys', include: [/Keys\.ts$/u], exclude: [], appliesIn: 'outsideOwn' },
+  { folder: 'schemas', include: [/Schemas\.ts$/u], exclude: [], appliesIn: 'outsideOwn' },
+  { folder: 'clients', include: [/Client\.ts$/u], exclude: [], appliesIn: 'outsideOwn' },
+  { folder: 'workers', include: [/Worker\.ts$/u], exclude: [], appliesIn: 'outsideOwn' },
+  { folder: 'lib', include: [/\.ts$/u], exclude: NAMED_FILES, appliesIn: 'outsideOwn' },
 ];

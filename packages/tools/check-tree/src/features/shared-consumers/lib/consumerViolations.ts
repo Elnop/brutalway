@@ -3,13 +3,14 @@ import { checkedPaths } from '#src/features/shared-consumers/lib/checkedPaths.ts
 import { consumerSlots } from '#src/features/shared-consumers/lib/consumerSlots.ts';
 import { sharedFeatureOf } from '#src/features/shared-consumers/lib/sharedFeatureOf.ts';
 import type { ImportedModule } from '#src/features/shared-consumers/SharedConsumersTypes.ts';
+import { fillMessage } from '#src/shared/messages/fillMessage.ts';
 import type { Violation } from '#src/shared/violations/ViolationTypes.ts';
 
 function violation(path: string, owner: string, slot: string): Violation {
   const message =
     slot === owner
-      ? `${path} is only used by ${owner} itself: move it out of shared/`
-      : `${path} is only used by ${slot}: move it there`;
+      ? fillMessage('sharedConsumers.ownerOnly', { path, owner })
+      : fillMessage('sharedConsumers.slotOnly', { path, slot });
   return { rule: 'single-consumer', path, message };
 }
 

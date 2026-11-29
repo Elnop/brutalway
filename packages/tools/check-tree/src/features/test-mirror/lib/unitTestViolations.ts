@@ -4,6 +4,7 @@ import type { MirrorScan, TreeEntries } from '#src/features/test-mirror/TestMirr
 import { orphanTestViolation } from '#src/features/test-mirror/lib/orphanTestViolation.ts';
 import { pathIn } from '#src/features/test-mirror/lib/pathIn.ts';
 import { isSource, unitName } from '#src/features/test-mirror/lib/unitName.ts';
+import { fillMessage } from '#src/shared/messages/fillMessage.ts';
 import type { Violation } from '#src/shared/violations/ViolationTypes.ts';
 
 function folderOf(file: string): string {
@@ -32,7 +33,7 @@ function folderViolations(scan: MirrorScan, tests: TreeEntries): Violation[] {
         {
           rule: 'orphan-test-folder',
           path,
-          message: `${path} has no counterpart ${counterpart}: move its tests or delete it`,
+          message: fillMessage('testMirror.orphanTestFolder', { path, counterpart }),
         },
       ];
     }
@@ -53,7 +54,11 @@ function fileViolations(scan: MirrorScan, tests: TreeEntries): Violation[] {
         {
           rule: 'not-a-test',
           path,
-          message: `${path} is not a test: move it into test/support`,
+          message: fillMessage('testMirror.notATest', {
+            path,
+            unit: scan.unit,
+            source: scan.source,
+          }),
         },
       ];
     }

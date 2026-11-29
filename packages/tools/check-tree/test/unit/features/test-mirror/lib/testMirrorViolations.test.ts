@@ -19,6 +19,9 @@ function messagesOf(sourceRoot: string, platforms?: readonly string[]): string[]
   return testMirrorViolations(sourceRoot, platforms).map(({ message }) => message);
 }
 
+const NO_SOURCE_HINT = /a unit test sits at the path of its source, under test\/unit, move it/u;
+const TEST_FOLDER_HINT = /unit\/ mirrors src\/ with its unit tests, e2e\/ holds the end-to-end/u;
+
 describe('testMirrorViolations', () => {
   it('a test at the mirrored path of its source passes, and a source needs no test', () => {
     const root = project([
@@ -35,29 +38,34 @@ describe('testMirrorViolations', () => {
   });
 
   it('a test under src/ is reported with the path it moves to', () => {
-    const root = project(['src/shared/a/lib/a.ts', 'src/shared/a/lib/a.test.ts']);
+    const root = project(['src/a.ts', 'src/a.test.ts']);
     assert.deepEqual(testMirrorViolations(root), [
       {
         rule: 'test-in-source',
-        path: 'src/shared/a/lib/a.test.ts',
+        path: 'src/a.test.ts',
         message:
-          'src/shared/a/lib/a.test.ts is a test: move it to test/unit/shared/a/lib/a.test.ts',
-        move: { from: 'src/shared/a/lib/a.test.ts', to: 'test/unit/shared/a/lib/a.test.ts' },
+          'src/a.test.ts is a test: move it to test/unit/a.test.ts, where test/unit mirrors src',
+        move: { from: 'src/a.test.ts', to: 'test/unit/a.test.ts' },
       },
     ]);
   });
 
   it('a test whose source moved is reported with its new path when one folder has it', () => {
-    const root = project(['src/b/lib/f.ts', 'src/a/A.tsx', 'test/unit/a/f.test.ts']);
-    assert.deepEqual(testMirrorViolations(root), [
-      {
-        rule: 'orphan-test',
-        path: 'test/unit/a/f.test.ts',
-        message:
-          'test/unit/a/f.test.ts has no source f in src/a: move it to test/unit/b/lib/f.test.ts',
-        move: { from: 'test/unit/a/f.test.ts', to: 'test/unit/b/lib/f.test.ts' },
-      },
-    ]);
+    const root = project(['src/b/f.ts', 'src/a/A.tsx', 'test/unit/a/f.test.ts']);
+    const [orphan, ...others] = testMirrorViolations(root);
+    assert.equal(others.length, 0);
+    assert.equal(orphan?.rule, 'orphan-test');
+    assert.equal(orphan?.path, 'test/unit/a/f.test.ts');
+    assert.deepEqual(orphan?.move, { from: 'test/unit/a/f.test.ts', to: 'test/unit/b/f.test.ts' });
+    assert.match(
+      orphan?.message ?? '',
+      /^test\/unit\/a\/f\.test\.ts has no source named f in src\/a: /u,
+    );
+    assert.match(
+      orphan?.message ?? '',
+      /src\/b holds one, run git mv test\/unit\/a\/f\.test\.ts /u,
+    );
+    assert.match(orphan?.message ?? '', /test\/unit\/b\/f\.test\.ts$/u);
   });
 
   it('a test with no source or with sources in several folders gets no move', () => {
@@ -68,10 +76,11 @@ describe('testMirrorViolations', () => {
       'test/unit/a/f.test.ts',
       'test/unit/a/gone.test.ts',
     ]);
-    assert.deepEqual(messagesOf(root), [
-      'test/unit/a/f.test.ts has no source f in src/a: move it to the mirror of src/b, src/c',
-      'test/unit/a/gone.test.ts has no source gone in src/a: move it or delete it',
-    ]);
+    const [several, gone] = messagesOf(root);
+    assert.match(several, /^test\/unit\/a\/f\.test\.ts has no source named f in src\/a: /u);
+    assert.match(several, /src\/b, src\/c each hold one, move the test to the mirror of the one/u);
+    assert.match(gone, /^test\/unit\/a\/gone\.test\.ts has no source named gone in src\/a: /u);
+    assert.match(gone, NO_SOURCE_HINT);
     assert.equal(
       testMirrorViolations(root).some(({ move }) => move !== undefined),
       false,
@@ -88,37 +97,51 @@ describe('testMirrorViolations', () => {
       'test/unit/a/Button.test.tsx',
       'test/unit/a/alert.test.ts',
     ]);
-    assert.deepEqual(messagesOf(root), [
-      'test/unit/a/alert.test.ts has no source alert in src/a: move it or delete it',
-    ]);
-    assert.deepEqual(messagesOf(root, ['tv']), [
-      'test/unit/a/Button.test.tsx has no source Button in src/a: move it or delete it',
-    ]);
+    const [alert] = messagesOf(root);
+    assert.match(alert, /^test\/unit\/a\/alert\.test\.ts has no source named alert in src\/a: /u);
+    assert.match(alert, NO_SOURCE_HINT);
+    const [button] = messagesOf(root, ['tv']);
+    assert.match(
+      button,
+      /^test\/unit\/a\/Button\.test\.tsx has no source named Button in src\/a: /u,
+    );
+    assert.match(button, NO_SOURCE_HINT);
   });
 
   it('a folder of test/unit that src/ lacks is reported once, at its top, with its tests', () => {
     const root = project(['src/a/A.tsx', 'test/unit/gone/deep/x.test.ts']);
-    assert.deepEqual(messagesOf(root), [
-      'test/unit/gone has no counterpart src/gone: move its tests or delete it',
-      'test/unit/gone/deep/x.test.ts has no source x in src/gone/deep: move it or delete it',
-    ]);
+    const [folder, test] = messagesOf(root);
+    assert.match(folder, /^test\/unit\/gone has no counterpart src\/gone: move its tests to the /u);
+    assert.match(folder, /mirror of their sources, or delete it$/u);
+    assert.match(
+      test,
+      /^test\/unit\/gone\/deep\/x\.test\.ts has no source named x in src\/gone\/deep: /u,
+    );
+    assert.match(test, NO_SOURCE_HINT);
   });
 
   it('a non-test file of test/unit and a folder of test/ out of the layout are reported', () => {
     const root = project(
-      [
-        'src/features/a/A.tsx',
-        'test/unit/features/a/helper.ts',
-        'test/fixtures/a.json',
-        'test/setup.ts',
-      ],
-      ['test/unit/features'],
+      ['src/a/A.tsx', 'test/unit/a/h.ts', 'test/fixtures/a.json', 'test/setup.ts'],
+      ['test/unit/a'],
     );
-    assert.deepEqual(messagesOf(root), [
-      'test/fixtures is not a folder of test/, which holds unit/, e2e/, support/ only',
-      'test/setup.ts is not a folder of test/, which holds unit/, e2e/, support/ only',
-      'test/unit/features/a/helper.ts is not a test: move it into test/support',
-    ]);
+    const [fixtures, setup, helper] = messagesOf(root);
+    assert.match(
+      fixtures,
+      /^test\/fixtures is not a folder of test\/, which holds unit\/, e2e\/, support\/ only: /u,
+    );
+    assert.match(fixtures, TEST_FOLDER_HINT);
+    assert.match(
+      setup,
+      /^test\/setup\.ts is not a folder of test\/, which holds unit\/, e2e\/, support\/ only: /u,
+    );
+    assert.match(setup, TEST_FOLDER_HINT);
+    assert.match(setup, /support\/ the helpers they share$/u);
+    assert.match(
+      helper,
+      /^test\/unit\/a\/h\.ts is not a test: test\/unit only holds the unit tests /u,
+    );
+    assert.match(helper, /of src, move it into test\/support$/u);
   });
 
   it('an empty folder of test/unit is reported', () => {

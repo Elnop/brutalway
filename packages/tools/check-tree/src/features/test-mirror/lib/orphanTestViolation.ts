@@ -1,5 +1,6 @@
 import { basename, dirname } from 'node:path';
 import { pathIn } from '#src/features/test-mirror/lib/pathIn.ts';
+import { fillMessage } from '#src/shared/messages/fillMessage.ts';
 import type { MirrorScan } from '#src/features/test-mirror/TestMirrorTypes.ts';
 import type { FileMove } from '#src/shared/violations/ViolationTypes.ts';
 
@@ -8,17 +9,15 @@ type OrphanHint = { hint: string; move?: FileMove };
 function orphanHint(scan: MirrorScan, path: string, folders: readonly string[]): OrphanHint {
   const [folder, ...others] = folders;
   if (folder === undefined) {
-    return {
-      hint: 'move it or delete it',
-    };
+    return { hint: fillMessage('testMirror.orphanNoSource', { unit: scan.unit }) };
   }
   if (others.length > 0) {
     const listed = folders.map((found) => pathIn(scan.source, found)).join(', ');
-    return { hint: `move it to the mirror of ${listed}` };
+    return { hint: `${listed} each hold one, move the test to the mirror of the one it tests` };
   }
   const to = pathIn(scan.unit, folder, basename(path));
   return {
-    hint: `move it to ${to}`,
+    hint: `${pathIn(scan.source, folder)} holds one, run git mv ${path} ${to}`,
     move: { from: path, to },
   };
 }
@@ -32,7 +31,7 @@ export function orphanTestViolation(
   const path = pathIn(scan.unit, test);
   const { hint, move } = orphanHint(scan, path, folders);
   const where = pathIn(scan.source, dirname(test));
-  const message = `${path} has no source ${name} in ${where}: ${hint}`;
+  const message = `${path} has no source named ${name} in ${where}: ${hint}`;
   return move === undefined
     ? { rule: 'orphan-test', path, message }
     : { rule: 'orphan-test', path, message, move };

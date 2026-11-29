@@ -22,7 +22,8 @@
     "node": ">=26"
   },
   "files": [
-    "dist"
+    "dist",
+    "messages.json"
   ],
   "bin": {
     "check-tree": "./dist/checkTree.js"
@@ -62,7 +63,8 @@
     "typescript": "7.0.2"
   },
   "imports": {
-    "#src/*": "./src/*"
+    "#src/*": "./src/*",
+    "#messages.json": "./messages.json"
   },
   "prettier": "@brutalway/prettier-config",
   "check-tree": {

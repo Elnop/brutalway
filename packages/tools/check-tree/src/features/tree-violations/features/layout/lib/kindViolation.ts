@@ -1,3 +1,4 @@
+import { fillMessage } from '#src/shared/messages/fillMessage.ts';
 import type { Violation } from '#src/shared/violations/ViolationTypes.ts';
 
 export function kindViolation(
@@ -9,6 +10,6 @@ export function kindViolation(
   const listed = loose.join(', ');
   const message = folderExists
     ? `${name} has a ${folder}/ folder: move ${listed} into it`
-    : `${name} holds ${listed}: move them into ${folder}/`;
+    : fillMessage('layout.looseKindFiles', { name, count: loose.length, folder, listed });
   return { rule: 'kind-folder', path: `${name}/${folder}`, count: loose.length, message };
 }

@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 import { dirname, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { treeViolations } from '#src/features/tree-violations/treeViolations.ts';
+import { fillMessage } from '#src/shared/messages/fillMessage.ts';
+import { treeViolations } from '#src/features/tree-violations/lib/treeViolations.ts';
 import { cruiseImports } from '#src/features/shared-consumers/lib/cruiseImports.ts';
 import { sharedChecks } from '#src/features/shared-consumers/lib/sharedChecks.ts';
 import { KNOWN_VIOLATIONS_FILE } from '#src/features/known-violations/KnownViolationsConfig.ts';
@@ -34,7 +35,7 @@ function listFlag(flag: string | undefined): string[] | undefined {
 }
 try {
   if (values['write-known-violations'] === true && values['shrink-known-violations'] === true) {
-    throw new Error('pass --write-known-violations or --shrink-known-violations, not both');
+    throw new Error(fillMessage('checkTree.bothKnownFlags'));
   }
   const settings = readTreeSettings('package.json');
   const categories = listFlag(values.categories) ?? settings.categories;

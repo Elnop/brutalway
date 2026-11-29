@@ -2,6 +2,7 @@ import { checkedPaths } from '#src/features/shared-consumers/lib/checkedPaths.ts
 import { sharedFeatureOf } from '#src/features/shared-consumers/lib/sharedFeatureOf.ts';
 import { variantLinks } from '#src/features/shared-consumers/lib/variantLinks.ts';
 import type { ImportedModule } from '#src/features/shared-consumers/SharedConsumersTypes.ts';
+import { fillMessage } from '#src/shared/messages/fillMessage.ts';
 import type { Violation } from '#src/shared/violations/ViolationTypes.ts';
 
 function sharedFeatureFolders(
@@ -67,15 +68,9 @@ export function groupViolations(
   return [...sharedFeatures].flatMap(([folder, groups]) => {
     if (groups.size < 2) return [];
     const listed = [...groups.values()].map((files) => `(${files.join(', ')})`).join(' ');
-    const where = shown(folder);
-    const { size } = groups;
-    return [
-      {
-        rule: 'shared-feature-groups',
-        path: where,
-        count: size,
-        message: `${where} has ${size} groups sharing no import ${listed}: split it`,
-      },
-    ];
+    const path = shown(folder);
+    const count = groups.size;
+    const message = fillMessage('sharedConsumers.groups', { path, count, listed });
+    return [{ rule: 'shared-feature-groups', path, count, message }];
   });
 }

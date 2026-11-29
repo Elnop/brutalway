@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs';
+import { fillMessage } from '#src/shared/messages/fillMessage.ts';
 import type { TreeSettings } from '#src/features/tree-settings/TreeSettingsTypes.ts';
 
 function isStringList(value: unknown): value is string[] {
@@ -22,9 +23,7 @@ export function readTreeSettings(file: string): TreeSettings {
   if (typeof parsed !== 'object' || parsed === null || !('check-tree' in parsed)) return {};
   const config = parsed['check-tree'];
   if (!isTreeSettings(config)) {
-    throw new Error(
-      `${file} "check-tree": categories, platforms (string lists), rootEntries (boolean)`,
-    );
+    throw new Error(fillMessage('treeSettings.invalid', { file }));
   }
   return config;
 }

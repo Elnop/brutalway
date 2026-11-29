@@ -5,6 +5,10 @@ import {
   DEFAULT_CATEGORY_FOLDERS,
   FILE_GROUPS,
 } from '#src/features/tree-violations/TreeViolationsConfig.ts';
+import {
+  appliesInFolder,
+  belongsToGroup,
+} from '#src/features/tree-violations/lib/fileGroupRules.ts';
 import type {
   FolderListing,
   TreeOptions,
@@ -29,9 +33,10 @@ function groupViolations(
   categoryFolders: ReadonlySet<string>,
 ): Violation[] {
   const holdsFilesOnly = categoryFolders.has(folderName) && listing.folders.size === 0;
-  return FILE_GROUPS.flatMap(({ folder, belongs, appliesIn }) => {
-    if (!categoryFolders.has(folder) || !appliesIn(folderName)) return [];
-    const loose = listing.files.filter((file) => belongs(listing.baseOf(file)));
+  return FILE_GROUPS.flatMap((group) => {
+    const { folder } = group;
+    if (!categoryFolders.has(folder) || !appliesInFolder(group, folderName)) return [];
+    const loose = listing.files.filter((file) => belongsToGroup(group, listing.baseOf(file)));
     if (loose.length === 0 || (holdsFilesOnly && loose.length === listing.files.length)) return [];
     if (!listing.folders.has(folder) && new Set(loose.map(listing.baseOf)).size === 1) return [];
     return [kindViolation(name, folder, loose, listing.folders.has(folder))];

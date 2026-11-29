@@ -15,7 +15,34 @@ function tree(files: string[], folders: string[] = []): string {
   return root;
 }
 
-const NOT_KIND_REASON = 'move it into features/ or shared/, or spread its files';
+const FEATURE_KIND_REASON = [
+  /a feature or a shared feature holds kind folders, features\/ for its sub-features and /u,
+  /shared\/ for the shared features they have in common, move it into features\/ as a /u,
+  /sub-feature, into shared\/ as a shared feature, or spread its files into kind folders$/u,
+];
+const LAYER_REASON = [
+  /is not a layer: src\/ holds app\/, features\/ and shared\/ next to its entry points, /u,
+  /move it into one of them$/u,
+];
+const SHARED_ROOT_REASON = [
+  /: shared\/ holds one folder per shared feature, move each file into the shared feature /u,
+  /of its concept$/u,
+];
+const LOCALES_REASON = /: locales\/ holds one folder per language, /u;
+const JSON_ONLY_REASON = /: a language folder holds .json files only$/u;
+
+function looseFiles(name: string, kind: string, count: number, listed: string): string {
+  return `${name} holds ${count} ${kind} files (${listed}): move them into ${kind}/`;
+}
+
+function assertMessages(actual: string[], expected: (string | RegExp[])[]): void {
+  assert.equal(actual.length, expected.length);
+  for (const [index, line] of expected.entries()) {
+    const message = actual[index] ?? '';
+    if (typeof line === 'string') assert.equal(message, line);
+    else for (const pattern of line) assert.match(message, pattern);
+  }
+}
 
 describe('treeViolations', () => {
   it('a conforming tree has no violation', () => {
@@ -39,7 +66,7 @@ describe('treeViolations', () => {
 
   it('two loose stylesheets, or one beside a styles/ folder, are reported', () => {
     assert.deepEqual(treeViolations(tree(['a.css', 'b.css'])), [
-      'src holds a.css, b.css: move them into styles/',
+      looseFiles('src', 'styles', 2, 'a.css, b.css'),
     ]);
     assert.deepEqual(
       treeViolations(
@@ -71,7 +98,7 @@ describe('treeViolations', () => {
   it('hooks, types, configs, stores and lib files follow the same rule as stylesheets', () => {
     assert.deepEqual(
       treeViolations(tree(['features/feature/useA.ts', 'features/feature/useB.tsx'])),
-      ['src/features/feature holds useA.ts, useB.tsx: move them into hooks/'],
+      [looseFiles('src/features/feature', 'hooks', 2, 'useA.ts, useB.tsx')],
     );
     assert.deepEqual(
       treeViolations(
@@ -95,9 +122,9 @@ describe('treeViolations', () => {
         ]),
       ),
       [
-        'src holds cartTypes.ts, userTypes.ts: move them into types/',
-        'src holds CartConfig.ts, UserConfig.ts: move them into configs/',
-        'src holds cartStore.ts, userStore.ts: move them into stores/',
+        looseFiles('src', 'types', 2, 'cartTypes.ts, userTypes.ts'),
+        looseFiles('src', 'configs', 2, 'CartConfig.ts, UserConfig.ts'),
+        looseFiles('src', 'stores', 2, 'cartStore.ts, userStore.ts'),
       ],
     );
     assert.deepEqual(
@@ -139,7 +166,7 @@ describe('treeViolations', () => {
           'features/feature/main.tsx',
         ]),
       ),
-      ['src/features/feature holds Cart.tsx, CartContainer.tsx: move them into components/'],
+      [looseFiles('src/features/feature', 'components', 2, 'Cart.tsx, CartContainer.tsx')],
     );
     assert.deepEqual(
       treeViolations(
@@ -161,8 +188,8 @@ describe('treeViolations', () => {
         ]),
       ),
       [
-        'src/shared/ui/components holds Layout.tsx, Page.tsx: move them into orchestrators/',
-        'src/shared/ui/components holds Panel.tsx, Row.tsx: move them into presenters/',
+        looseFiles('src/shared/ui/components', 'orchestrators', 2, 'Layout.tsx, Page.tsx'),
+        looseFiles('src/shared/ui/components', 'presenters', 2, 'Panel.tsx, Row.tsx'),
       ],
     );
     assert.deepEqual(
@@ -194,10 +221,9 @@ describe('treeViolations', () => {
       treeViolations(tree(['shared/ui/server/b.ts', 'shared/ui/c.ts']), ['server']),
       ['src/shared/ui/server holds a single child: move it up one level and delete the folder'],
     );
-    assert.deepEqual(
-      treeViolations(tree(['shared/ui/lib/a.ts', 'shared/ui/lib/b.ts']), ['server']),
-      [`src/shared/ui/lib is not a kind folder: ${NOT_KIND_REASON}`],
-    );
+    assertMessages(treeViolations(tree(['shared/ui/lib/a.ts', 'shared/ui/lib/b.ts']), ['server']), [
+      [/^src\/shared\/ui\/lib is not a kind folder: /u, ...FEATURE_KIND_REASON],
+    ]);
   });
 
   it('src/ holds app/, features/ and shared/, and app/ is free', () => {
@@ -214,9 +240,9 @@ describe('treeViolations', () => {
       ),
       [],
     );
-    assert.deepEqual(treeViolations(tree(['utils/a.ts', 'shared-features/todos/todos.ts'])), [
-      'src/shared-features is not a layer: move it into app/, features/ or shared/',
-      'src/utils is not a layer: move it into app/, features/ or shared/',
+    assertMessages(treeViolations(tree(['utils/a.ts', 'shared-features/todos/todos.ts'])), [
+      [/^src\/shared-features /u, ...LAYER_REASON],
+      [/^src\/utils /u, ...LAYER_REASON],
     ]);
   });
 
@@ -259,7 +285,7 @@ describe('treeViolations', () => {
       ),
       [],
     );
-    assert.deepEqual(
+    assertMessages(
       treeViolations(
         tree([
           'shared/readEnv.ts',
@@ -270,13 +296,18 @@ describe('treeViolations', () => {
         ]),
       ),
       [
-        'src/features/list/shared holds format.ts: move each into a shared feature folder',
-        'src/shared holds EnvTypes.ts, readEnv.ts: move each into a shared feature folder',
+        [/^src\/features\/list\/shared holds format\.ts/u, ...SHARED_ROOT_REASON],
+        [/^src\/shared holds EnvTypes\.ts, readEnv\.ts/u, ...SHARED_ROOT_REASON],
       ],
     );
-    assert.deepEqual(
+    assertMessages(
       treeViolations(tree(['shared/ui/components/A.tsx', 'shared/ui/components/http/client.ts'])),
-      ['src/shared/ui/components/http is not a kind folder: rename it or move it up'],
+      [
+        [
+          /^src\/shared\/ui\/components\/http is not a kind folder: /u,
+          /src\/shared\/ui\/components\/ holds its files and kind folders only$/u,
+        ],
+      ],
     );
   });
 
@@ -296,13 +327,13 @@ describe('treeViolations', () => {
       ),
       [],
     );
-    assert.deepEqual(
+    assertMessages(
       treeViolations(
         tree(['features/list/billing/invoice.ts', 'features/list/billing/BillingTypes.ts']),
       ),
-      [`src/features/list/billing is not a kind folder: ${NOT_KIND_REASON}`],
+      [[/^src\/features\/list\/billing is not a kind folder: /u, ...FEATURE_KIND_REASON]],
     );
-    assert.deepEqual(
+    assertMessages(
       treeViolations(
         tree([
           'shared/todos/features/locking/parts/part.ts',
@@ -311,8 +342,11 @@ describe('treeViolations', () => {
         ]),
       ),
       [
-        `src/shared/todos/features/locking/parts is not a kind folder: ${NOT_KIND_REASON}`,
-        `src/shared/todos/shared-features is not a kind folder: ${NOT_KIND_REASON}`,
+        [
+          /^src\/shared\/todos\/features\/locking\/parts is not a kind folder: /u,
+          ...FEATURE_KIND_REASON,
+        ],
+        [/^src\/shared\/todos\/shared-features is not a kind folder: /u, ...FEATURE_KIND_REASON],
       ],
     );
   });
@@ -337,7 +371,7 @@ describe('treeViolations', () => {
           'features/list/listService.ts',
         ]),
       ),
-      ['src/features/list holds adminRoutes.ts, listRoutes.ts: move them into routes/'],
+      [looseFiles('src/features/list', 'routes', 2, 'adminRoutes.ts, listRoutes.ts')],
     );
     assert.deepEqual(
       treeViolations(
@@ -359,8 +393,8 @@ describe('treeViolations', () => {
         ]),
       ),
       [
-        'src/features/a holds aService.ts, bService.ts: move them into services/',
-        'src/features/a holds AppSchemas.ts, UserSchemas.ts: move them into schemas/',
+        looseFiles('src/features/a', 'services', 2, 'aService.ts, bService.ts'),
+        looseFiles('src/features/a', 'schemas', 2, 'AppSchemas.ts, UserSchemas.ts'),
       ],
     );
   });
@@ -377,7 +411,7 @@ describe('treeViolations', () => {
       [],
     );
     assert.deepEqual(treeViolations(tree(['features/a/todosKeys.ts', 'features/a/notesKeys.ts'])), [
-      'src/features/a holds notesKeys.ts, todosKeys.ts: move them into keys/',
+      looseFiles('src/features/a', 'keys', 2, 'notesKeys.ts, todosKeys.ts'),
     ]);
   });
 
@@ -404,8 +438,8 @@ describe('treeViolations', () => {
         ]),
       ),
       [
-        'src/features/a holds githubClient.ts, stripeClient.ts: move them into clients/',
-        'src/features/a holds queueWorker.ts, sweepWorker.ts: move them into workers/',
+        looseFiles('src/features/a', 'clients', 2, 'githubClient.ts, stripeClient.ts'),
+        looseFiles('src/features/a', 'workers', 2, 'queueWorker.ts, sweepWorker.ts'),
       ],
     );
     assert.deepEqual(
@@ -435,7 +469,7 @@ describe('treeViolations', () => {
           'features/a/components/ShellLayout.tsx',
         ]),
       ),
-      ['src/features/a/components holds PageShell.tsx, Stack.tsx: move them into presenters/'],
+      [looseFiles('src/features/a/components', 'presenters', 2, 'PageShell.tsx, Stack.tsx')],
     );
   });
   it('a platform variant has the kind of its base and counts once with it', () => {
@@ -461,7 +495,7 @@ describe('treeViolations', () => {
   it('the platforms can be replaced', () => {
     const root = tree(['features/a/alert.ts', 'features/a/alert.tv.ts']);
     assert.deepEqual(treeViolations(root), [
-      'src/features/a holds alert.ts, alert.tv.ts: move them into lib/',
+      looseFiles('src/features/a', 'lib', 2, 'alert.ts, alert.tv.ts'),
     ]);
     assert.deepEqual(treeViolations(root, undefined, { platforms: ['tv'] }), []);
   });
@@ -488,10 +522,10 @@ describe('treeViolations', () => {
   });
 
   it('a locales/ folder at the root of src, or inside a kind folder, is reported', () => {
-    assert.deepEqual(treeViolations(tree(['locales/en/app.json'])), [
-      'src/locales is not a layer: move it into app/, features/ or shared/',
+    assertMessages(treeViolations(tree(['locales/en/app.json'])), [
+      [/^src\/locales /u, ...LAYER_REASON],
     ]);
-    assert.deepEqual(
+    assertMessages(
       treeViolations(
         tree([
           'features/a/components/locales/en/a.json',
@@ -499,7 +533,12 @@ describe('treeViolations', () => {
           'features/a/components/presenters/B.tsx',
         ]),
       ),
-      ['src/features/a/components/locales is not a kind folder: rename it or move it up'],
+      [
+        [
+          /^src\/features\/a\/components\/locales is not a kind folder: /u,
+          /src\/features\/a\/components\/ holds its files and kind folders only$/u,
+        ],
+      ],
     );
   });
 
@@ -511,7 +550,7 @@ describe('treeViolations', () => {
   });
 
   it('a file next to the language folders, or a folder that is not a language, is reported', () => {
-    assert.deepEqual(
+    assertMessages(
       treeViolations(
         tree([
           'features/a/locales/todoList.json',
@@ -520,14 +559,18 @@ describe('treeViolations', () => {
         ]),
       ),
       [
-        'src/features/a/locales holds todoList.json: move it into a language folder',
-        'src/features/a/locales/english is not a language folder: name it like en or fr-CA',
+        [/^src\/features\/a\/locales holds todoList\.json/u, LOCALES_REASON, /move it into one$/u],
+        [
+          /^src\/features\/a\/locales\/english is not a language folder/u,
+          LOCALES_REASON,
+          /named like en or fr-CA$/u,
+        ],
       ],
     );
   });
 
   it('a language folder holds .json files only, and is not empty', () => {
-    assert.deepEqual(
+    assertMessages(
       treeViolations(
         tree([
           'features/a/locales/en/a.json',
@@ -536,8 +579,8 @@ describe('treeViolations', () => {
         ]),
       ),
       [
-        'src/features/a/locales/en/a.ts is not a .json file: a language folder holds .json only',
-        'src/features/a/locales/en/deep is inside a language folder: it holds .json files only',
+        [/^src\/features\/a\/locales\/en\/a\.ts is not a \.json file/u, JSON_ONLY_REASON],
+        [/^src\/features\/a\/locales\/en\/deep is inside a language folder/u, JSON_ONLY_REASON],
       ],
     );
     assert.deepEqual(treeViolations(tree(['features/a/A.tsx'], ['features/a/locales/en'])), [

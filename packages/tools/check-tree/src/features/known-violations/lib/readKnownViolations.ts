@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs';
+import { fillMessage } from '#src/shared/messages/fillMessage.ts';
 import type { KnownViolation } from '#src/shared/violations/ViolationTypes.ts';
 
 function isKnownViolation(value: unknown): value is KnownViolation {
@@ -16,7 +17,7 @@ export function readKnownViolations(file: string): KnownViolation[] {
   if (!existsSync(file)) return [];
   const parsed: unknown = JSON.parse(readFileSync(file, 'utf8'));
   if (!Array.isArray(parsed) || !parsed.every(isKnownViolation)) {
-    throw new Error(`${file} is not a list of { "rule", "path", "count"? } objects`);
+    throw new Error(fillMessage('knownViolations.invalidFile', { file }));
   }
   return parsed;
 }

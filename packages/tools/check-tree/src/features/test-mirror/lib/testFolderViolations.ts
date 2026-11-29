@@ -1,9 +1,10 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { TEST_FOLDER, TEST_FOLDERS } from '#src/features/test-mirror/TestMirrorConfig.ts';
+import { fillMessage } from '#src/shared/messages/fillMessage.ts';
 import type { Violation } from '#src/shared/violations/ViolationTypes.ts';
 
-export function testFolderViolations(base: string): Violation[] {
+export function testFolderViolations(base: string, source: string): Violation[] {
   const root = join(base, TEST_FOLDER);
   if (!existsSync(root)) return [];
   const folders = TEST_FOLDERS.map((folder) => `${folder}/`).join(', ');
@@ -16,7 +17,12 @@ export function testFolderViolations(base: string): Violation[] {
       return {
         rule: 'not-a-test-folder',
         path,
-        message: `${path} is not a folder of ${TEST_FOLDER}/, which holds ${folders} only`,
+        message: fillMessage('testMirror.notTestFolder', {
+          path,
+          testFolder: TEST_FOLDER,
+          folders,
+          source,
+        }),
       };
     });
 }

@@ -3,29 +3,31 @@ import type { KnownViolation, Violation } from '#src/shared/violations/Violation
 import { readKnownViolations } from '#src/features/known-violations/lib/readKnownViolations.ts';
 import { currentViolation } from '#src/features/known-violations/lib/currentViolation.ts';
 import { writeEntries } from '#src/features/known-violations/lib/writeEntries.ts';
+import { fillMessage } from '#src/shared/messages/fillMessage.ts';
 import { reportedViolations } from '#src/features/known-violations/lib/reportedViolations.ts';
 
-const SHRINK_HINT = 'run --shrink-known-violations';
+const SHRINK_HINT = 'run check-tree with --shrink-known-violations';
 
 function staleEntryMessage(
   entry: KnownViolation,
   violations: readonly Violation[],
+  file: string,
 ): string | undefined {
   const current = currentViolation(entry, violations);
   if (current === undefined) {
-    return `known ${entry.rule} at ${entry.path} no longer happens: ${SHRINK_HINT}`;
+    return fillMessage('knownViolations.staleEntry', { ...entry, file, hint: SHRINK_HINT });
   }
   const count = current.count ?? 0;
   if (entry.count === undefined || entry.count <= count) return undefined;
-  const written = String(entry.count);
-  return `known ${entry.rule} at ${entry.path} has ${written}, now ${count}: ${SHRINK_HINT}`;
+  const values = { ...entry, file, count, written: entry.count, hint: SHRINK_HINT };
+  return fillMessage('knownViolations.staleCount', values);
 }
 
 export function unknownViolations(violations: readonly Violation[], file: string): string[] {
   const known = readKnownViolations(file);
   return [
     ...reportedViolations(violations, file).map(({ message }) => message),
-    ...known.flatMap((entry) => staleEntryMessage(entry, violations) ?? []),
+    ...known.flatMap((entry) => staleEntryMessage(entry, violations, file) ?? []),
   ];
 }
 

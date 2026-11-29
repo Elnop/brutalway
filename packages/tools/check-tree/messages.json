@@ -1,0 +1,35 @@
+{
+  "checkTree": {
+    "bothKnownFlags": "pass either --write-known-violations, which writes every current violation, or --shrink-known-violations, which only removes the fixed ones"
+  },
+  "knownViolations": {
+    "staleEntry": "{file} lists {rule} for {path}, which no longer happens: delete the entry or {hint}",
+    "staleCount": "{file} lists {rule} for {path} with a count of {written}, which is now {count}: lower it or {hint}",
+    "invalidFile": "{file} holds a JSON array of { \"rule\", \"path\", \"count\" } objects, count being optional: run check-tree with --write-known-violations to write it in this format"
+  },
+  "cruiseImports": {
+    "noConfig": "check-tree reads the dependency-cruiser config to resolve imports, and the current folder has none of {files}"
+  },
+  "treeSettings": {
+    "invalid": "the \"check-tree\" key of {file} holds an object with categories (a list of strings), rootEntries (a boolean) and platforms (a list of strings), all optional"
+  },
+  "sharedConsumers": {
+    "ownerOnly": "{path} is only used by {owner} outside its sub-features: move it out of shared/ into the kind folders of {owner}, its test following it under test/unit",
+    "slotOnly": "{path} is only used by {slot}: move it into {slot}, its test following it under test/unit",
+    "groups": "{path} holds {count} groups of files that never import each other {listed}: split it into one shared feature per group"
+  },
+  "testMirror": {
+    "notTestFolder": "{path} is not a folder of {testFolder}/, which holds {folders} only: unit/ mirrors {source}/ with its unit tests, e2e/ holds the end-to-end tests and support/ the helpers they share",
+    "orphanTestFolder": "{path} has no counterpart {counterpart}: move its tests to the mirror of their sources, or delete it",
+    "notATest": "{path} is not a test: {unit} only holds the unit tests of {source}, move it into test/support",
+    "orphanNoSource": "a unit test sits at the path of its source, under {unit}, move it there or delete it"
+  },
+  "layout": {
+    "notALayer": "{path} is not a layer: {folder}/ holds app/, features/ and shared/ next to its entry points, move it into one of them",
+    "featureKindReason": "a feature or a shared feature holds kind folders, features/ for its sub-features and shared/ for the shared features they have in common, move it into features/ as a sub-feature, into shared/ as a shared feature, or spread its files into kind folders",
+    "looseKindFiles": "{name} holds {count} {folder} files ({listed}): move them into {folder}/",
+    "sharedRootFiles": "{name} holds {listed}: shared/ holds one folder per shared feature, move each file into the shared feature of its concept",
+    "localesRootFile": "{name} holds {file}: {locales}/ holds one folder per language, move it into one",
+    "notALanguageFolder": "{path} is not a language folder: {locales}/ holds one folder per language, named like en or fr-CA"
+  }
+}

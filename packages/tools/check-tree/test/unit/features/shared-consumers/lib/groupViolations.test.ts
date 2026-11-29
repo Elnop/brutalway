@@ -30,10 +30,17 @@ describe('groupViolations', () => {
       'src/shared/l/T.ts': [],
       'src/shared/l/lib/k.ts': ['src/shared/l/T.ts'],
     });
-    assert.deepEqual(messagesOf(groupViolations('src', modules)), [
-      'src/shared/l has 2 groups sharing no import (lib/k.ts, T.ts) (n.ts): split it',
-      'src/shared/u has 3 groups sharing no import (a.ts) (b.ts) (c.ts): split it',
-    ]);
+    const [links, utils] = messagesOf(groupViolations('src', modules));
+    assert.match(links, /^src\/shared\/l holds 2 groups of files that never import each other/u);
+    assert.match(
+      links,
+      /\(lib\/k\.ts, T\.ts\) \(n\.ts\): split it into one shared feature per group$/u,
+    );
+    assert.match(utils, /^src\/shared\/u holds 3 groups of files that never import each other/u);
+    assert.match(
+      utils,
+      /\(a\.ts\) \(b\.ts\) \(c\.ts\): split it into one shared feature per group$/u,
+    );
   });
 
   it('a shared feature nested in a feature or a shared feature is checked on its own', () => {
@@ -44,9 +51,12 @@ describe('groupViolations', () => {
       'src/shared/plan/features/steps/steps.ts': ['src/shared/plan/shared/lock/lock.ts'],
       'src/shared/plan/shared/lock/lock.ts': [],
     });
-    assert.deepEqual(messagesOf(groupViolations('src', modules)), [
-      'src/features/a/shared/t has 2 groups sharing no import (E.ts) (I.ts): split it',
-    ]);
+    const [title] = messagesOf(groupViolations('src', modules));
+    assert.match(title, /^src\/features\/a\/shared\/t holds 2 groups of files that never import/u);
+    assert.match(
+      title,
+      /each other \(E\.ts\) \(I\.ts\): split it into one shared feature per group$/u,
+    );
   });
   it('a platform variant is in the group of its base, or of its siblings', () => {
     const modules = graph({
@@ -57,9 +67,9 @@ describe('groupViolations', () => {
       'src/shared/al/a.ts': [],
       'src/shared/al/a.tv.ts': [],
     });
-    assert.deepEqual(messagesOf(groupViolations('src', modules)), [
-      'src/shared/al has 2 groups sharing no import (a.ts) (a.tv.ts): split it',
-    ]);
+    const [alert] = messagesOf(groupViolations('src', modules));
+    assert.match(alert, /^src\/shared\/al holds 2 groups of files that never import each other/u);
+    assert.match(alert, /\(a\.ts\) \(a\.tv\.ts\): split it into one shared feature per group$/u);
     assert.deepEqual(messagesOf(groupViolations('src', modules, ['tv', 'web', 'native'])), []);
   });
 });

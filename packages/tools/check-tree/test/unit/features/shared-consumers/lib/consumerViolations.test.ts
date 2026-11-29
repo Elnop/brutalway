@@ -7,6 +7,10 @@ function messagesOf(violations: readonly Violation[]): string[] {
   return violations.map(({ message }) => message);
 }
 
+function movedInto(f: string, s: string): string {
+  return `${f} is only used by ${s}: move it into ${s}, its test following it under test/unit`;
+}
+
 function graph(edges: Record<string, string[]>) {
   const sources = new Set([...Object.keys(edges), ...Object.values(edges).flat()]);
   return [...sources].map((source) => ({ source, imports: edges[source] ?? [] }));
@@ -28,8 +32,8 @@ describe('consumerViolations', () => {
       'src/shared/todos/todosStore.ts': ['src/shared/ids/id.ts'],
     });
     assert.deepEqual(messagesOf(consumerViolations('src', modules)), [
-      'src/shared/dates/formatDate.ts is only used by src/features/a: move it there',
-      'src/shared/ids/id.ts is only used by src/shared/todos: move it there',
+      movedInto('src/shared/dates/formatDate.ts', 'src/features/a'),
+      movedInto('src/shared/ids/id.ts', 'src/shared/todos'),
     ]);
   });
 
@@ -39,8 +43,8 @@ describe('consumerViolations', () => {
       'src/shared/todos/todosStore.ts': ['src/shared/todos/TodosTypes.ts'],
     });
     assert.deepEqual(messagesOf(consumerViolations('src', modules)), [
-      'src/shared/todos/todosStore.ts is only used by src/features/list: move it there',
-      'src/shared/todos/TodosTypes.ts is only used by src/features/list: move it there',
+      movedInto('src/shared/todos/todosStore.ts', 'src/features/list'),
+      movedInto('src/shared/todos/TodosTypes.ts', 'src/features/list'),
     ]);
   });
 
@@ -52,7 +56,7 @@ describe('consumerViolations', () => {
       'src/shared/slugs/slugify.ts': ['src/shared/text/lower.ts'],
     });
     assert.deepEqual(messagesOf(consumerViolations('src', modules)), [
-      'src/shared/text/lower.ts is only used by src/shared/slugs: move it there',
+      movedInto('src/shared/text/lower.ts', 'src/shared/slugs'),
     ]);
   });
 
@@ -62,7 +66,7 @@ describe('consumerViolations', () => {
       'src/features/a/features/y/Y.tsx': ['src/shared/dates/formatDate.ts'],
     });
     assert.deepEqual(messagesOf(consumerViolations('src', modules)), [
-      'src/shared/dates/formatDate.ts is only used by src/features/a: move it there',
+      movedInto('src/shared/dates/formatDate.ts', 'src/features/a'),
     ]);
   });
 
@@ -73,7 +77,7 @@ describe('consumerViolations', () => {
       'src/features/a/features/y/Y.tsx': ['src/features/a/shared/title/Title.tsx'],
     });
     assert.deepEqual(messagesOf(consumerViolations('src', modules)), [
-      'src/features/a/shared/f/use.ts is only used by src/features/a/features/x: move it there',
+      movedInto('src/features/a/shared/f/use.ts', 'src/features/a/features/x'),
     ]);
   });
 
@@ -82,9 +86,13 @@ describe('consumerViolations', () => {
       'src/features/a/A.tsx': ['src/features/a/shared/d/f.ts'],
       'src/features/a/lib/b.ts': ['src/features/a/shared/d/f.ts'],
     });
-    assert.deepEqual(messagesOf(consumerViolations('src', modules)), [
-      'src/features/a/shared/d/f.ts is only used by src/features/a itself: move it out of shared/',
-    ]);
+    const [message] = messagesOf(consumerViolations('src', modules));
+    assert.match(
+      message,
+      /^src\/features\/a\/shared\/d\/f\.ts is only used by src\/features\/a outside/u,
+    );
+    assert.match(message, /its sub-features: move it out of shared\/ into the kind folders of /u);
+    assert.match(message, /src\/features\/a, its test following it under test\/unit$/u);
   });
 
   it('a shared feature nested in a shared feature counts the sub-features of its parent', () => {
@@ -94,7 +102,7 @@ describe('consumerViolations', () => {
       'src/shared/p/features/budget/total.ts': ['src/shared/p/shared/m/m.ts'],
     });
     assert.deepEqual(messagesOf(consumerViolations('src', modules)), [
-      'src/shared/p/shared/m/m.ts is only used by src/shared/p/features/budget: move it there',
+      movedInto('src/shared/p/shared/m/m.ts', 'src/shared/p/features/budget'),
     ]);
   });
 
@@ -116,7 +124,7 @@ describe('consumerViolations', () => {
       'packages/ws/src/features/a/A.tsx': ['packages/ws/src/shared/text/format.ts'],
     });
     assert.deepEqual(messagesOf(consumerViolations('./packages/ws/src/', modules)), [
-      'src/shared/text/format.ts is only used by src/features/a: move it there',
+      movedInto('src/shared/text/format.ts', 'src/features/a'),
     ]);
   });
 
@@ -129,7 +137,7 @@ describe('consumerViolations', () => {
       'src/shared/theme/AlertHost.tsx': ['src/shared/theme/alertStore.ts'],
     });
     assert.deepEqual(messagesOf(consumerViolations('src', modules)), [
-      'src/shared/theme/AlertHost.tsx is only used by src/features/shell: move it there',
+      movedInto('src/shared/theme/AlertHost.tsx', 'src/features/shell'),
     ]);
   });
 
@@ -141,7 +149,7 @@ describe('consumerViolations', () => {
       'src/features/shell/Shell.tsx': ['src/shared/theme/alertStore.ts'],
     });
     assert.deepEqual(messagesOf(consumerViolations('src', modules, ['web'])), [
-      'src/shared/theme/alertStore.ts is only used by src/features/shell: move it there',
+      movedInto('src/shared/theme/alertStore.ts', 'src/features/shell'),
     ]);
   });
 });

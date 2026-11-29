@@ -1,3 +1,4 @@
+import { fillMessage } from '#src/shared/messages/fillMessage.ts';
 import type { Violation } from '#src/shared/violations/ViolationTypes.ts';
 
 export function sharedFiles(name: string, files: readonly string[]): Violation[] {
@@ -7,7 +8,7 @@ export function sharedFiles(name: string, files: readonly string[]): Violation[]
       rule: 'shared-root-files',
       path: name,
       count: files.length,
-      message: `${name} holds ${files.join(', ')}: move each into a shared feature folder`,
+      message: fillMessage('layout.sharedRootFiles', { name, listed: files.join(', ') }),
     },
   ];
 }
