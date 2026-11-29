@@ -5,12 +5,14 @@ import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { describe, it } from 'node:test';
 
+const SWC = "{ parser: 'swc' }";
 const DEPCRUISE = join(import.meta.dirname, 'node_modules', '.bin', 'depcruise');
 
 function project(files: Record<string, string>, config = 'layers.cjs'): string {
   const root = mkdtempSync(join(tmpdir(), 'layers-'));
+  const extended = JSON.stringify(join(import.meta.dirname, config));
   const all: Record<string, string> = {
-    '.dependency-cruiser.cjs': `module.exports = { extends: ${JSON.stringify(join(import.meta.dirname, config))}, options: { parser: 'swc' } };\n`,
+    '.dependency-cruiser.cjs': `module.exports = { extends: ${extended}, options: ${SWC} };\n`,
     'package.json': JSON.stringify({ name: 'fixture', devDependencies: { tooling: '1.0.0' } }),
     'node_modules/tooling/package.json': JSON.stringify({ name: 'tooling', main: 'index.js' }),
     'node_modules/tooling/index.js': 'module.exports = 1;\n',
@@ -37,6 +39,11 @@ function violatedRules(
   return [...new Set(report.summary.violations.map((violation) => violation.rule.name))].toSorted();
 }
 
+function source(exportName: string, ...imports: string[]): string {
+  const lines = imports.map((path) => `import '${path}';`);
+  return [...lines, `export const ${exportName} = 1;\n`].join('\n');
+}
+
 function fakePackage(name: string): Record<string, string> {
   return {
     [`node_modules/${name}/package.json`]: JSON.stringify({ name, main: 'index.js' }),
@@ -47,28 +54,33 @@ function fakePackage(name: string): Record<string, string> {
 describe('dependency-cruiser-config', () => {
   it('a layered project has no violation', () => {
     const root = project({
-      'src/app/App.ts':
-        "import { feature } from '../features/editor/feature.ts';\nexport const app = feature;\n",
-      'src/features/editor/feature.ts':
-        "import { state } from '../../shared/plan/state.ts';\nimport { sub } from './features/form/sub.ts';\nexport const feature = state + sub;\n",
-      'src/features/editor/features/form/sub.ts':
-        "import { helper } from '../../shared/help/helper.ts';\nexport const sub = helper;\n",
-      'src/features/editor/shared/help/helper.ts':
-        "import { util } from '../../../../shared/util/util.ts';\nexport const helper = util;\n",
-      'src/shared/plan/state.ts':
-        "import { label } from './label.ts';\nexport const state = label;\n",
+      'src/app/App.ts': source('app', '../features/editor/feature.ts'),
+      'src/features/editor/feature.ts': source(
+        'feature',
+        '../../shared/plan/state.ts',
+        './features/form/sub.ts',
+      ),
+      'src/features/editor/features/form/sub.ts': source('sub', '../../shared/help/helper.ts'),
+      'src/features/editor/shared/help/helper.ts': source(
+        'helper',
+        '../../../../shared/util/util.ts',
+      ),
+      'src/shared/plan/state.ts': source('state', './label.ts'),
       'src/shared/plan/label.ts': 'export const label = 1;\n',
       'src/shared/util/util.ts': 'export const util = 1;\n',
-      'src/app/Home.tsx':
-        "import { EditorPage } from '../features/editor/EditorPage.tsx';\nimport { ThemeProvider } from '../features/theme/ThemeProvider.tsx';\nexport const Home = [EditorPage, ThemeProvider];\n",
-      'src/features/editor/EditorPage.tsx':
-        "import { useEditor } from './useEditor.ts';\nexport const EditorPage = useEditor;\n",
-      'src/features/editor/useEditor.ts':
-        "import { editorClient } from './editorClient.ts';\nexport const useEditor = editorClient;\n",
+      'src/app/Home.tsx': source(
+        'Home',
+        '../features/editor/EditorPage.tsx',
+        '../features/theme/ThemeProvider.tsx',
+      ),
+      'src/features/editor/EditorPage.tsx': source('EditorPage', './useEditor.ts'),
+      'src/features/editor/useEditor.ts': source('useEditor', './editorClient.ts'),
       'src/features/editor/editorClient.ts': 'export const editorClient = 1;\n',
       'src/features/theme/ThemeProvider.tsx': 'export const ThemeProvider = 1;\n',
-      'src/features/editor/EditorLayout.tsx':
-        "import { analyticsTracker } from '../../shared/analytics/analyticsTracker.ts';\nexport const EditorLayout = analyticsTracker;\n",
+      'src/features/editor/EditorLayout.tsx': source(
+        'EditorLayout',
+        '../../shared/analytics/analyticsTracker.ts',
+      ),
       'src/shared/analytics/analyticsTracker.ts': 'export const analyticsTracker = 1;\n',
     });
     assert.deepEqual(violatedRules(root), []);
@@ -76,40 +88,45 @@ describe('dependency-cruiser-config', () => {
 
   it('each rule reports its violation', () => {
     const root = project({
-      'src/app/App.ts':
-        "import { state } from '../shared/plan/state.ts';\nexport const app = state;\n",
-      'src/shared/plan/state.ts':
-        "import { other } from '../other/other.ts';\nimport { feature } from '../../features/editor/feature.ts';\nexport const state = other + feature;\n",
+      'src/app/App.ts': source('app', '../shared/plan/state.ts'),
+      'src/shared/plan/state.ts': source(
+        'state',
+        '../other/other.ts',
+        '../../features/editor/feature.ts',
+      ),
       'src/shared/other/other.ts': 'export const other = 1;\n',
-      'src/features/editor/feature.ts':
-        "import { app } from '../../app/App.ts';\nimport { summary } from '../summary/summary.ts';\nexport const feature = app + summary;\n",
+      'src/features/editor/feature.ts': source(
+        'feature',
+        '../../app/App.ts',
+        '../summary/summary.ts',
+      ),
       'src/features/summary/summary.ts': 'export const summary = 1;\n',
-      'src/features/editor/features/form/form.ts':
-        "import { list } from '../list/list.ts';\nexport const form = list;\n",
+      'src/features/editor/features/form/form.ts': source('form', '../list/list.ts'),
       'src/features/editor/features/list/list.ts': 'export const list = 1;\n',
-      'src/features/editor/shared/help/helper.ts':
-        "import { list } from '../../features/list/list.ts';\nexport const helper = list;\n",
-      'src/features/editor/components/Card.tsx':
-        "import { useOther } from '../../../shared/other/useOther.ts';\nexport const Card = useOther;\n",
-      'src/shared/other/useOther.ts':
-        "import { otherStore } from './otherStore.ts';\nexport const useOther = otherStore;\n",
+      'src/features/editor/shared/help/helper.ts': source('helper', '../../features/list/list.ts'),
+      'src/features/editor/components/Card.tsx': source(
+        'Card',
+        '../../../shared/other/useOther.ts',
+      ),
+      'src/shared/other/useOther.ts': source('useOther', './otherStore.ts'),
       'src/shared/other/otherStore.ts': 'export const otherStore = 1;\n',
-      'src/features/editor/components/Panel.tsx':
-        "import { EditorContainer } from './EditorContainer.tsx';\nexport const Panel = EditorContainer;\n",
-      'src/features/editor/components/EditorContainer.tsx':
-        "import { editorClient } from '../lib/editorClient.ts';\nexport const EditorContainer = editorClient;\n",
+      'src/features/editor/components/Panel.tsx': source('Panel', './EditorContainer.tsx'),
+      'src/features/editor/components/EditorContainer.tsx': source(
+        'EditorContainer',
+        '../lib/editorClient.ts',
+      ),
       'src/features/editor/lib/editorClient.ts': 'export const editorClient = 1;\n',
-      'src/app/Screen.tsx':
-        "import { Card } from '../features/editor/components/Card.tsx';\nexport const Screen = Card;\n",
+      'src/app/Screen.tsx': source('Screen', '../features/editor/components/Card.tsx'),
       'src/features/summary/lib/cartStore.ts': 'export const cartStore = 1;\n',
-      'src/features/summary/lib/useCart.ts':
-        "import { cartStore } from './cartStore.ts';\nexport const useCart = cartStore;\n",
-      'src/shared/cycle/a.ts': "import { b } from './b.ts';\nexport const a = 1 + b;\n",
-      'src/shared/cycle/b.ts': "import { a } from './a.ts';\nexport const b = a;\n",
-      'src/shared/misc/missing.ts':
-        "import { nothing } from './nothing.ts';\nexport const missing = nothing;\n",
-      'src/shared/misc/prod.ts':
-        "import { fixture } from '../../../test/unit/shared/misc/prod.test.ts';\nimport tooling from 'tooling';\nexport const prod = fixture + tooling;\n",
+      'src/features/summary/lib/useCart.ts': source('useCart', './cartStore.ts'),
+      'src/shared/cycle/a.ts': source('a', './b.ts'),
+      'src/shared/cycle/b.ts': source('b', './a.ts'),
+      'src/shared/misc/missing.ts': source('missing', './nothing.ts'),
+      'src/shared/misc/prod.ts': source(
+        'prod',
+        '../../../test/unit/shared/misc/prod.test.ts',
+        'tooling',
+      ),
       'test/unit/shared/misc/prod.test.ts': 'export const fixture = 1;\n',
     });
     assert.deepEqual(
@@ -135,20 +152,23 @@ describe('dependency-cruiser-config', () => {
     );
   });
 
-  it('test/ holds test code: production imports none of it, a test imports test/support/ and test/e2e/', () => {
+  it('production never imports test/, a test imports test/support/ and test/e2e/', () => {
     const root = project({
       'src/shared/util/util.ts': 'export const util = 1;\n',
-      'test/unit/shared/util/util.test.ts':
-        "import { util } from '../../../../src/shared/util/util.ts';\nimport { seed } from '../../../support/seed.ts';\nimport { openApp } from '../../../e2e/openApp.ts';\nexport const checked = [util, seed, openApp];\n",
-      'test/support/seed.ts':
-        "import { util } from '../../src/shared/util/util.ts';\nimport { more } from './more.ts';\nexport const seed = util + more;\n",
+      'test/unit/shared/util/util.test.ts': source(
+        'checked',
+        '../../../../src/shared/util/util.ts',
+        '../../../support/seed.ts',
+        '../../../e2e/openApp.ts',
+      ),
+      'test/support/seed.ts': source('seed', '../../src/shared/util/util.ts', './more.ts'),
       'test/support/more.ts': 'export const more = 1;\n',
       'test/e2e/openApp.ts': 'export const openApp = 1;\n',
     });
     assert.deepEqual(violatedRules(root), []);
     writeFileSync(
       join(root, 'src/shared/util/prod.ts'),
-      "import { seed } from '../../../test/support/seed.ts';\nimport { openApp } from '../../../test/e2e/openApp.ts';\nexport const prod = [seed, openApp];\n",
+      source('prod', '../../../test/support/seed.ts', '../../../test/e2e/openApp.ts'),
     );
     assert.deepEqual(violatedRules(root), ['no-prod-to-tests']);
   });
@@ -158,10 +178,13 @@ describe('dependency-cruiser-config', () => {
       {
         'src/shared/todos/todosQueries.ts': 'export const createTodosQueries = 1;\n',
         'src/shared/todos/sweepWorker.ts': 'export const createSweepWorker = 1;\n',
-        'test/unit/shared/todos/todos.test.ts':
-          "import { seedTodos } from '../../../support/seedTodos.ts';\nexport const checked = seedTodos;\n",
-        'test/support/seedTodos.ts':
-          "import { createTodosQueries } from '../../src/shared/todos/todosQueries.ts';\nimport { createSweepWorker } from '../../src/shared/todos/sweepWorker.ts';\nimport https from 'node:https';\nexport const seedTodos = [createTodosQueries, createSweepWorker, https];\n",
+        'test/unit/shared/todos/todos.test.ts': source('checked', '../../../support/seedTodos.ts'),
+        'test/support/seedTodos.ts': source(
+          'seedTodos',
+          '../../src/shared/todos/todosQueries.ts',
+          '../../src/shared/todos/sweepWorker.ts',
+          'node:https',
+        ),
       },
       'server.cjs',
     );
@@ -169,32 +192,40 @@ describe('dependency-cruiser-config', () => {
     const library = project(
       {
         'src/cli.ts': 'export const cli = 1;\n',
-        'test/unit/shared/util/util.test.ts':
-          "import { runCli } from '../../../support/runCli.ts';\nexport const checked = runCli;\n",
-        'test/support/runCli.ts':
-          "import { cli } from '../../src/cli.ts';\nexport const runCli = cli;\n",
+        'test/unit/shared/util/util.test.ts': source('checked', '../../../support/runCli.ts'),
+        'test/support/runCli.ts': source('runCli', '../../src/cli.ts'),
       },
       'library.cjs',
     );
     assert.deepEqual(violatedRules(library), []);
   });
 
-  it('a unit test imports from src/ its own source, a platform variant of it, and xConfig.ts and xTypes.ts files only', () => {
+  it('a unit test imports its own source, its platform variant, Config and Types files', () => {
     const root = project({
       'src/features/a/lib/format.ts': 'export const format = 1;\n',
       'src/features/a/lib/slug.ts': 'export const slug = 1;\n',
       'src/features/a/AConfig.ts': 'export const A_CONFIG = 1;\n',
       'src/features/a/ATypes.ts': 'export const A_TYPES = 1;\n',
       'src/features/a/Button.native.tsx': 'export const Button = 1;\n',
-      'test/unit/features/a/lib/format.test.ts':
-        "import { format } from '../../../../../src/features/a/lib/format.ts';\nimport { A_CONFIG } from '../../../../../src/features/a/AConfig.ts';\nimport { A_TYPES } from '../../../../../src/features/a/ATypes.ts';\nexport const checked = [format, A_CONFIG, A_TYPES];\n",
-      'test/unit/features/a/Button.test.tsx':
-        "import { Button } from '../../../../src/features/a/Button.native.tsx';\nexport const checked = Button;\n",
+      'test/unit/features/a/lib/format.test.ts': source(
+        'checked',
+        '../../../../../src/features/a/lib/format.ts',
+        '../../../../../src/features/a/AConfig.ts',
+        '../../../../../src/features/a/ATypes.ts',
+      ),
+      'test/unit/features/a/Button.test.tsx': source(
+        'checked',
+        '../../../../src/features/a/Button.native.tsx',
+      ),
     });
     assert.deepEqual(violatedRules(root), []);
     writeFileSync(
       join(root, 'test/unit/features/a/lib/format.test.ts'),
-      "import { format } from '../../../../../src/features/a/lib/format.ts';\nimport { slug } from '../../../../../src/features/a/lib/slug.ts';\nexport const checked = [format, slug];\n",
+      source(
+        'checked',
+        '../../../../../src/features/a/lib/format.ts',
+        '../../../../../src/features/a/lib/slug.ts',
+      ),
     );
     assert.deepEqual(violatedRules(root), ['unit-test-own-source']);
   });
@@ -204,8 +235,12 @@ describe('dependency-cruiser-config', () => {
       'src/features/a/features/form/form.ts': 'export const form = 1;\n',
       'src/features/a/features/list/ListConfig.ts': 'export const LIST = 1;\n',
       'src/features/b/BConfig.ts': 'export const B = 1;\n',
-      'test/unit/features/a/features/form/form.test.ts':
-        "import { form } from '../../../../../../src/features/a/features/form/form.ts';\nimport { LIST } from '../../../../../../src/features/a/features/list/ListConfig.ts';\nimport { B } from '../../../../../../src/features/b/BConfig.ts';\nexport const checked = [form, LIST, B];\n",
+      'test/unit/features/a/features/form/form.test.ts': source(
+        'checked',
+        '../../../../../../src/features/a/features/form/form.ts',
+        '../../../../../../src/features/a/features/list/ListConfig.ts',
+        '../../../../../../src/features/b/BConfig.ts',
+      ),
     });
     assert.deepEqual(violatedRules(root), ['no-cross-feature', 'no-cross-sub-feature']);
   });
@@ -219,63 +254,82 @@ describe('dependency-cruiser-config', () => {
       ...fakePackage('@tanstack/react-query'),
       'src/shared/todos/todosClient.ts': 'export const todosClient = 1;\n',
       'src/shared/todos/todosKeys.ts': 'export const todosKeys = 1;\n',
-      'src/shared/todos/hooks/useTodosQuery.ts':
-        "import { useQuery } from '@tanstack/react-query';\nimport { todosClient } from '../todosClient.ts';\nimport { todosKeys } from '../todosKeys.ts';\nexport const useTodosQuery = [useQuery, todosClient, todosKeys];\n",
-      'src/features/list/components/ListLayout.tsx':
-        "import { useTodosQuery } from '../../../shared/todos/hooks/useTodosQuery.ts';\nexport const ListLayout = useTodosQuery;\n",
+      'src/shared/todos/hooks/useTodosQuery.ts': source(
+        'useTodosQuery',
+        '@tanstack/react-query',
+        '../todosClient.ts',
+        '../todosKeys.ts',
+      ),
+      'src/features/list/components/ListLayout.tsx': source(
+        'ListLayout',
+        '../../../shared/todos/hooks/useTodosQuery.ts',
+      ),
     });
     assert.deepEqual(violatedRules(root), []);
     writeFileSync(
       join(root, 'src/features/list/components/Item.tsx'),
-      "import { todosClient } from '../../../shared/todos/todosClient.ts';\nexport const Item = todosClient;\n",
+      source('Item', '../../../shared/todos/todosClient.ts'),
     );
     writeFileSync(
       join(root, 'src/shared/todos/todosStore.ts'),
-      "import { todosClient } from './todosClient.ts';\nexport const todosStore = todosClient;\n",
+      source('todosStore', './todosClient.ts'),
     );
     assert.deepEqual(violatedRules(root), ['presenters-are-pure', 'stores-hold-no-server-data']);
   });
 
-  it('a presenter calls hooks of local state, and nothing it imports reaches a store, at any depth', () => {
+  it('a presenter calls local state hooks and reaches no store at any depth', () => {
     const root = project({
       'src/shared/clipboard/useCopy.ts': 'export const useCopy = 1;\n',
-      'src/shared/clipboard/CommandLine.tsx':
-        "import { useCopy } from './useCopy.ts';\nexport const CommandLine = useCopy;\n",
+      'src/shared/clipboard/CommandLine.tsx': source('CommandLine', './useCopy.ts'),
       'src/shared/todos/todosStore.ts': 'export const todosStore = 1;\n',
-      'src/shared/todos/useTodos.ts':
-        "import { todosStore } from './todosStore.ts';\nexport const useTodos = todosStore;\n",
-      'src/features/list/useList.ts':
-        "import { useTodos } from '../../shared/todos/useTodos.ts';\nexport const useList = useTodos;\n",
-      'src/features/list/components/ListContainer.tsx':
-        "import { useList } from '../useList.ts';\nimport { Item } from './Item.tsx';\nexport const ListContainer = [useList, Item];\n",
-      'src/features/list/components/Item.tsx':
-        "import { CommandLine } from '../../../shared/clipboard/CommandLine.tsx';\nexport const Item = CommandLine;\n",
+      'src/shared/todos/useTodos.ts': source('useTodos', './todosStore.ts'),
+      'src/features/list/useList.ts': source('useList', '../../shared/todos/useTodos.ts'),
+      'src/features/list/components/ListContainer.tsx': source(
+        'ListContainer',
+        '../useList.ts',
+        './Item.tsx',
+      ),
+      'src/features/list/components/Item.tsx': source(
+        'Item',
+        '../../../shared/clipboard/CommandLine.tsx',
+      ),
     });
     assert.deepEqual(violatedRules(root), []);
     writeFileSync(
       join(root, 'src/features/list/components/Row.tsx'),
-      "import { useList } from '../useList.ts';\nexport const Row = useList;\n",
+      source('Row', '../useList.ts'),
     );
     assert.deepEqual(violatedRules(root), ['presenters-are-pure']);
   });
 
-  it('the server rules keep queries behind services and SQLite inside queries, the database feature and tests', () => {
+  it('the server rules keep queries behind services and SQLite in its own files', () => {
     const root = project(
       {
-        'src/app/buildApp.ts':
-          "import { openDatabase } from '../features/database/openDatabase.ts';\nimport { createListService } from '../features/list/listService.ts';\nexport const app = createListService(openDatabase);\n",
-        'src/features/database/openDatabase.ts':
-          "import { DatabaseSync } from 'node:sqlite';\nexport const openDatabase = DatabaseSync;\n",
-        'src/shared/todos/todosQueries.ts':
-          "import { DatabaseSync } from 'node:sqlite';\nexport const createTodosQueries = DatabaseSync;\n",
-        'src/features/list/listService.ts':
-          "import { createTodosQueries } from '../../shared/todos/todosQueries.ts';\nexport const createListService = createTodosQueries;\n",
-        'src/features/list/listRoutes.ts':
-          "import { createTodosQueries } from '../../shared/todos/todosQueries.ts';\nexport const listRoutes = createTodosQueries;\n",
-        'src/features/list/listHelper.ts':
-          "import { createTodosQueries } from '../../shared/todos/todosQueries.ts';\nimport { DatabaseSync } from 'node:sqlite';\nexport const listHelper = [createTodosQueries, DatabaseSync];\n",
-        'test/unit/features/list/listService.test.ts':
-          "import { DatabaseSync } from 'node:sqlite';\nimport { createListService } from '../../../../src/features/list/listService.ts';\nexport const checked = createListService(new DatabaseSync(':memory:'));\n",
+        'src/app/buildApp.ts': source(
+          'app',
+          '../features/database/openDatabase.ts',
+          '../features/list/listService.ts',
+        ),
+        'src/features/database/openDatabase.ts': source('openDatabase', 'node:sqlite'),
+        'src/shared/todos/todosQueries.ts': source('createTodosQueries', 'node:sqlite'),
+        'src/features/list/listService.ts': source(
+          'createListService',
+          '../../shared/todos/todosQueries.ts',
+        ),
+        'src/features/list/listRoutes.ts': source(
+          'listRoutes',
+          '../../shared/todos/todosQueries.ts',
+        ),
+        'src/features/list/listHelper.ts': source(
+          'listHelper',
+          '../../shared/todos/todosQueries.ts',
+          'node:sqlite',
+        ),
+        'test/unit/features/list/listService.test.ts': source(
+          'checked',
+          'node:sqlite',
+          '../../../../src/features/list/listService.ts',
+        ),
       },
       'server.cjs',
     );
@@ -288,7 +342,7 @@ describe('dependency-cruiser-config', () => {
     assert.deepEqual(violatedRules(root), ['queries-behind-services', 'routes-not-to-queries']);
   });
 
-  it('the server rules let a worker run queries, start workers from src/app/ and keep HTTP calls in clients', () => {
+  it('the server rules let a worker run queries and keep HTTP calls in clients', () => {
     const root = project(
       {
         'package.json': JSON.stringify({
@@ -297,20 +351,16 @@ describe('dependency-cruiser-config', () => {
         }),
         ...fakePackage('pg'),
         ...fakePackage('undici'),
-        'src/app/buildApp.ts':
-          "import { createSweepWorker } from '../features/sweep/sweepWorker.ts';\nexport const app = createSweepWorker;\n",
-        'src/features/database/openDatabase.ts':
-          "import pg from 'pg';\nexport const openDatabase = pg;\n",
-        'src/shared/todos/todosQueries.ts':
-          "import pg from 'pg';\nexport const createTodosQueries = pg;\n",
-        'src/features/sweep/sweepWorker.ts':
-          "import { createTodosQueries } from '../../shared/todos/todosQueries.ts';\nexport const createSweepWorker = createTodosQueries;\n",
-        'src/shared/todos/syncClient.ts':
-          "import { request } from 'undici';\nimport https from 'node:https';\nexport const createSyncClient = [request, https];\n",
-        'src/features/sweep/sweepService.ts':
-          "import { createSweepWorker } from './sweepWorker.ts';\nexport const createSweepService = createSweepWorker;\n",
-        'src/features/list/listHelper.ts':
-          "import pg from 'pg';\nimport { request } from 'undici';\nexport const listHelper = [pg, request];\n",
+        'src/app/buildApp.ts': source('app', '../features/sweep/sweepWorker.ts'),
+        'src/features/database/openDatabase.ts': source('openDatabase', 'pg'),
+        'src/shared/todos/todosQueries.ts': source('createTodosQueries', 'pg'),
+        'src/features/sweep/sweepWorker.ts': source(
+          'createSweepWorker',
+          '../../shared/todos/todosQueries.ts',
+        ),
+        'src/shared/todos/syncClient.ts': source('createSyncClient', 'undici', 'node:https'),
+        'src/features/sweep/sweepService.ts': source('createSweepService', './sweepWorker.ts'),
+        'src/features/list/listHelper.ts': source('listHelper', 'pg', 'undici'),
       },
       'server.cjs',
     );
@@ -324,8 +374,7 @@ describe('dependency-cruiser-config', () => {
   it('the server config keeps the layer rules', () => {
     const root = project(
       {
-        'src/shared/util/util.ts':
-          "import { feature } from '../../features/list/feature.ts';\nexport const util = feature;\n",
+        'src/shared/util/util.ts': source('util', '../../features/list/feature.ts'),
         'src/features/list/feature.ts': 'export const feature = 1;\n',
       },
       'server.cjs',
@@ -342,21 +391,16 @@ describe('dependency-cruiser-config', () => {
         }),
         ...fakePackage('radix-ui'),
         ...fakePackage('class-variance-authority'),
-        'third-party/shadcn/button.tsx':
-          "import { Slot } from 'radix-ui';\nimport { cva } from 'class-variance-authority';\nexport const Button = [Slot, cva];\n",
-        'src/shared/ui/Panel.tsx':
-          "import { Button } from '../../../third-party/shadcn/button.tsx';\nexport const Panel = Button;\n",
+        'third-party/shadcn/button.tsx': source('Button', 'radix-ui', 'class-variance-authority'),
+        'src/shared/ui/Panel.tsx': source('Panel', '../../../third-party/shadcn/button.tsx'),
       },
       'shadcn.cjs',
     );
     assert.deepEqual(violatedRules(root, ['src', 'third-party']), []);
-    writeFileSync(
-      join(root, 'src/shared/ui/lib.ts'),
-      "import { Slot } from 'radix-ui';\nexport const lib = Slot;\n",
-    );
+    writeFileSync(join(root, 'src/shared/ui/lib.ts'), source('lib', 'radix-ui'));
     writeFileSync(
       join(root, 'third-party/shadcn/card.tsx'),
-      "import { Panel } from '../../src/shared/ui/Panel.tsx';\nexport const Card = Panel;\n",
+      source('Card', '../../src/shared/ui/Panel.tsx'),
     );
     assert.deepEqual(violatedRules(root, ['src', 'third-party']), [
       'third-party-not-to-src',
@@ -368,15 +412,16 @@ describe('dependency-cruiser-config', () => {
     const root = project({
       'package.json': JSON.stringify({ name: 'fixture', dependencies: { 'posthog-js': '1.0.0' } }),
       ...fakePackage('posthog-js'),
-      'src/shared/analytics/analyticsTracker.ts':
-        "import posthog from 'posthog-js';\nexport const analyticsTracker = posthog;\n",
-      'src/features/list/listLayout.ts':
-        "import { analyticsTracker } from '../../shared/analytics/analyticsTracker.ts';\nexport const listLayout = analyticsTracker;\n",
+      'src/shared/analytics/analyticsTracker.ts': source('analyticsTracker', 'posthog-js'),
+      'src/features/list/listLayout.ts': source(
+        'listLayout',
+        '../../shared/analytics/analyticsTracker.ts',
+      ),
     });
     assert.deepEqual(violatedRules(root), []);
     writeFileSync(
       join(root, 'src/features/list/listHelper.ts'),
-      "import posthog from 'posthog-js';\nexport const listHelper = posthog;\n",
+      source('listHelper', 'posthog-js'),
     );
     assert.deepEqual(violatedRules(root), ['analytics-in-tracker']);
   });
@@ -388,39 +433,29 @@ describe('dependency-cruiser-config', () => {
         dependencies: { 'posthog-react-native': '1.0.0' },
       }),
       ...fakePackage('posthog-react-native'),
-      'src/features/list/listHelper.ts':
-        "import posthog from 'posthog-react-native';\nexport const listHelper = posthog;\n",
+      'src/features/list/listHelper.ts': source('listHelper', 'posthog-react-native'),
     });
     assert.deepEqual(violatedRules(root), ['analytics-in-tracker']);
   });
 
-  it('the library rules keep the entry points at the root of src/, imported by nothing but tests', () => {
+  it('the library rules keep entry points at the root of src/, imported by tests only', () => {
     const root = project(
       {
-        'src/cli.ts':
-          "import { feature } from './features/list/feature.ts';\nexport const cli = feature;\n",
-        'test/unit/cli.test.ts':
-          "import { cli } from '../../src/cli.ts';\nexport const checked = cli;\n",
-        'src/features/list/feature.ts':
-          "import { util } from '../../shared/util/util.ts';\nexport const feature = util;\n",
+        'src/cli.ts': source('cli', './features/list/feature.ts'),
+        'test/unit/cli.test.ts': source('checked', '../../src/cli.ts'),
+        'src/features/list/feature.ts': source('feature', '../../shared/util/util.ts'),
         'src/shared/util/util.ts': 'export const util = 1;\n',
       },
       'library.cjs',
     );
     assert.deepEqual(violatedRules(root), []);
-    writeFileSync(
-      join(root, 'src/features/list/helper.ts'),
-      "import { cli } from '../../cli.ts';\nexport const helper = cli;\n",
-    );
+    writeFileSync(join(root, 'src/features/list/helper.ts'), source('helper', '../../cli.ts'));
     mkdirSync(join(root, 'src/app'));
-    writeFileSync(
-      join(root, 'src/app/App.ts'),
-      "import { feature } from '../features/list/feature.ts';\nexport const app = feature;\n",
-    );
+    writeFileSync(join(root, 'src/app/App.ts'), source('app', '../features/list/feature.ts'));
     assert.deepEqual(violatedRules(root), ['entries-not-imported', 'no-app-folder']);
   });
 
-  it('the library rules let the code import a peer dependency that is also a dev dependency, not a dev dependency alone', () => {
+  it('the library rules accept a peer dependency also in dev, not a dev dependency alone', () => {
     const root = project(
       {
         'package.json': JSON.stringify({
@@ -429,28 +464,27 @@ describe('dependency-cruiser-config', () => {
           devDependencies: { host: '1.0.0', tooling: '1.0.0' },
         }),
         ...fakePackage('host'),
-        'src/Config.ts': "import host from 'host';\nexport const config = host;\n",
+        'src/Config.ts': source('config', 'host'),
       },
       'library.cjs',
     );
     assert.deepEqual(violatedRules(root), []);
-    writeFileSync(
-      join(root, 'src/Build.ts'),
-      "import tooling from 'tooling';\nexport const build = tooling;\n",
-    );
+    writeFileSync(join(root, 'src/Build.ts'), source('build', 'tooling'));
     assert.deepEqual(violatedRules(root), ['not-to-dev-dep']);
   });
 
-  it('applies the sub-feature rules below the first level under a name that carries the level', () => {
+  it('applies the sub-feature rules below the first level under a name with the level', () => {
     const root = project({
-      'src/features/editor/features/form/features/fields/fields.ts':
-        "import { help } from '../../shared/help/help.ts';\nexport const fields = help;\n",
+      'src/features/editor/features/form/features/fields/fields.ts': source(
+        'fields',
+        '../../shared/help/help.ts',
+      ),
       'src/features/editor/features/form/shared/help/help.ts': 'export const help = 1;\n',
     });
     assert.deepEqual(violatedRules(root), []);
     writeFileSync(
       join(root, 'src/features/editor/features/form/features/fields/name.ts'),
-      "import { submit } from '../submit/submit.ts';\nexport const name = submit;\n",
+      source('name', '../submit/submit.ts'),
     );
     mkdirSync(join(root, 'src/features/editor/features/form/features/submit'));
     writeFileSync(
@@ -460,7 +494,7 @@ describe('dependency-cruiser-config', () => {
     mkdirSync(join(root, 'src/features/editor/features/form/shared/check'));
     writeFileSync(
       join(root, 'src/features/editor/features/form/shared/check/check.ts'),
-      "import { submit } from '../../features/submit/submit.ts';\nexport const check = submit;\n",
+      source('check', '../../features/submit/submit.ts'),
     );
     assert.deepEqual(violatedRules(root), [
       'no-cross-sub-feature-level-2',
@@ -468,27 +502,24 @@ describe('dependency-cruiser-config', () => {
     ]);
   });
 
-  it('applies the same rules inside a shared feature, and keeps the shared features of a shared/ apart', () => {
+  it('applies the same rules inside a shared feature and keeps nested shared apart', () => {
     const root = project({
-      'src/features/editor/features/form/form.ts':
-        "import { draft } from '../../shared/draft/draft.ts';\nexport const form = draft;\n",
+      'src/features/editor/features/form/form.ts': source('form', '../../shared/draft/draft.ts'),
       'src/features/editor/shared/draft/draft.ts': 'export const draft = 1;\n',
-      'src/shared/plan/features/steps/steps.ts':
-        "import { lock } from '../../shared/lock/lock.ts';\nexport const steps = lock;\n",
+      'src/shared/plan/features/steps/steps.ts': source('steps', '../../shared/lock/lock.ts'),
       'src/shared/plan/shared/lock/lock.ts': 'export const lock = 1;\n',
-      'src/shared/plan/plan.ts':
-        "import { steps } from './features/steps/steps.ts';\nexport const plan = steps;\n",
+      'src/shared/plan/plan.ts': source('plan', './features/steps/steps.ts'),
     });
     assert.deepEqual(violatedRules(root), []);
     const imports: Record<string, string> = {
-      'src/shared/plan/features/budget/budget.ts':
-        "import { steps } from '../steps/steps.ts';\nexport const budget = steps;\n",
-      'src/shared/plan/features/steps/total.ts':
-        "import { plan } from '../../plan.ts';\nexport const total = plan;\n",
-      'src/features/editor/shared/history/history.ts':
-        "import { draft } from '../draft/draft.ts';\nimport { form } from '../../features/form/form.ts';\nexport const history = draft + form;\n",
-      'src/shared/plan/shared/check/check.ts':
-        "import { lock } from '../lock/lock.ts';\nexport const check = lock;\n",
+      'src/shared/plan/features/budget/budget.ts': source('budget', '../steps/steps.ts'),
+      'src/shared/plan/features/steps/total.ts': source('total', '../../plan.ts'),
+      'src/features/editor/shared/history/history.ts': source(
+        'history',
+        '../draft/draft.ts',
+        '../../features/form/form.ts',
+      ),
+      'src/shared/plan/shared/check/check.ts': source('check', '../lock/lock.ts'),
     };
     for (const [path, content] of Object.entries(imports)) {
       mkdirSync(dirname(join(root, path)), { recursive: true });
@@ -498,23 +529,24 @@ describe('dependency-cruiser-config', () => {
   });
 
   it('rejects a feature nested more than 10 levels deep, and any import of it', () => {
-    const nested = `src/features/f1${Array.from({ length: 10 }, (_, index) => `/features/f${index + 2}`).join('')}`;
+    const levels = Array.from({ length: 10 }, (_, index) => `/features/f${index + 2}`);
+    const nested = `src/features/f1${levels.join('')}`;
     const tenLevels = nested.slice(0, nested.lastIndexOf('/features/'));
     const root = project({
       'src/shared/util/util.ts': 'export const util = 1;\n',
-      [`${tenLevels}/leaf.ts`]: `import { util } from '${'../'.repeat(20)}shared/util/util.ts';\nexport const leaf = util;\n`,
+      [`${tenLevels}/leaf.ts`]: source('leaf', `${'../'.repeat(20)}shared/util/util.ts`),
     });
     assert.deepEqual(violatedRules(root), []);
     mkdirSync(join(root, nested), { recursive: true });
     writeFileSync(
       join(root, nested, 'deep.ts'),
-      `import { util } from '${'../'.repeat(22)}shared/util/util.ts';\nexport const deep = util;\n`,
+      source('deep', `${'../'.repeat(22)}shared/util/util.ts`),
     );
     const mirror = join(root, 'test/unit', nested.slice('src/'.length));
     mkdirSync(mirror, { recursive: true });
     writeFileSync(
       join(mirror, 'deep.test.ts'),
-      `import { deep } from '${relative(mirror, join(root, nested))}/deep.ts';\nexport const checked = deep;\n`,
+      source('checked', `${relative(mirror, join(root, nested))}/deep.ts`),
     );
     assert.deepEqual(violatedRules(root), [
       'feature-nesting-too-deep',
@@ -522,7 +554,7 @@ describe('dependency-cruiser-config', () => {
     ]);
   });
 
-  it('lets a Container, Layout, Page, Content, Config or Provider component read a store, and no other component', () => {
+  it('lets Container, Layout, Page, Content, Config and Provider read a store, no other', () => {
     const root = project({
       'src/features/list/listStore.ts': 'export const listStore = 1;\n',
       ...Object.fromEntries(
@@ -535,7 +567,7 @@ describe('dependency-cruiser-config', () => {
     assert.deepEqual(violatedRules(root), []);
     writeFileSync(
       join(root, 'src/features/list/components/ListItem.tsx'),
-      "import { listStore } from '../listStore.ts';\nexport const ListItem = listStore;\n",
+      source('ListItem', '../listStore.ts'),
     );
     assert.deepEqual(violatedRules(root), ['presenters-are-pure']);
   });

@@ -1,0 +1,40 @@
+{
+  "layers": {
+    "no-prod-to-tests": "Production code never imports a file of test/: a unit test, a helper from test/support/ or an end-to-end test.",
+    "unit-test-own-source": "A unit test drives its own source, the file at the same path under src/: it imports nothing else from src/ but xConfig.ts and xTypes.ts files. A test that needs several files of src/ is not a unit test: split it, or move the setup it shares into test/support/.",
+    "not-to-dev-dep": "Production code only imports packages from dependencies: devDependencies hold the tooling, which never ships in the bundle.",
+    "no-circular": "An import cycle welds modules together: extract the shared part into its own module.",
+    "no-unresolvable": "This import resolves to no file: fix the path or the alias.",
+    "shared-not-to-features": "src/shared/ sits below the features: a shared feature imports no feature and not app/.",
+    "no-cross-shared": "A shared feature never imports another shared feature: if this file combines the two, move it up into the feature that uses it; if they are one concept, merge them.",
+    "features-not-to-app": "A feature never imports app/: app/ composes the features.",
+    "app-only-to-features": "app/ composes the features: it imports no shared feature. Wrap what it needs in a feature, like a page layout or the server setup.",
+    "no-cross-feature": "A feature never imports another feature: move what they share down to a shared feature in src/shared/, named after its concept.",
+    "no-cross-sub-feature": "A sub-feature (features/<y>/ inside a feature or a shared feature, at any depth) imports neither its siblings nor the root of its parent: move what several of them use into a shared feature in the shared/ of the parent, named after its concept.",
+    "no-cross-sub-shared": "A shared feature nested in a feature or in another shared feature (shared/<y>/, at any depth) imports neither another shared feature, nor a sub-feature, nor the root of its parent: if this file combines the two, move it up into the sub-feature or the parent that uses it; if they are one concept, merge them.",
+    "feature-nesting-too-deep": "Features and shared features nest at most {max} levels deep: move the deepest sub-features up into their own feature.",
+    "presenters-are-pure": "A presenter reads no store and no server data, through no chain of imports: its orchestrator passes everything through props. A hook of local state stays fine. Any component whose name does not end with Container, Layout, Page, Content, Config or Provider is a presenter.",
+    "presenters-render-presenters": "A presenter renders presenters only: the orchestrator that reads state sits above it, so render the orchestrator from its parent orchestrator, or rename the presenter into an orchestrator.",
+    "orchestrators-use-hooks": "An orchestrator reads server data through a query hook or a service hook, never through the client itself: move the call into a useX hook that calls the xClient.ts.",
+    "app-composes-orchestrators": "src/app/ composes the features through their orchestrators: import an XContainer, XLayout, XPage or XProvider of the feature, never one of its presenters. A screen made only of presenters is an XPage or an XLayout of its feature.",
+    "stores-hold-no-server-data": "A store holds UI state only: data from an API goes through a query hook that calls the xClient.ts, never into a store.",
+    "analytics-in-tracker": "Events leave the app through analyticsTracker.ts only: call analyticsTracker.track() instead of the SDK, so swapping the tool happens in one file.",
+    "stores-in-their-folder": "A store lives at the root or in the stores/ folder of a feature or a shared feature, at any depth."
+  },
+  "server": {
+    "routes-not-to-queries": "A route never runs a query: it calls its service, which calls the queries.",
+    "queries-behind-services": "Queries are only used by a service, a worker or other queries: call the service instead.",
+    "database-in-queries": "Only an xQueries.ts file talks to the database driver (src/features/database/ opens the connection): move this SQL into the queries of its shared feature.",
+    "workers-started-from-app": "A worker is started and stopped by src/app/ with the server: start it there, not from a route or a service. It lives in a feature, since src/app/ imports nothing else.",
+    "http-in-clients": "Only an xClient.ts file calls another HTTP API: move this call into the client of that API."
+  },
+  "shadcn": {
+    "third-party-not-to-src": "third-party/ holds code copied from a registry, which knows nothing about the app: it never imports src/. Wrap the primitive in src/ instead.",
+    "third-party-packages-only-from-third-party": "radix-ui and class-variance-authority sit behind the shadcn primitives: import the primitive from @third-party/shadcn/, or add it with npx shadcn add <name>, so swapping one happens in one place."
+  },
+  "library": {
+    "not-to-dev-dep": "Production code only imports packages from dependencies or peerDependencies: devDependencies hold the tooling, which is not installed with the package.",
+    "entries-not-imported": "A file at the root of src/ is an entry point of the package (a bin, an export): it composes the features and nothing imports it. Move the code you need into a feature or a shared feature.",
+    "no-app-folder": "A package has no src/app/: its entry points are files at the root of src/, one per bin or export."
+  }
+}

@@ -24,7 +24,8 @@
     "layers.cjs",
     "server.cjs",
     "shadcn.cjs",
-    "library.cjs"
+    "library.cjs",
+    "messages.json"
   ],
   "exports": {
     "./layers": "./layers.cjs",
@@ -35,17 +36,20 @@
   "scripts": {
     "test": "node --test '**/*.test.ts'",
     "format": "prettier --write .",
+    "lint": "oxlint .",
     "unused": "knip",
-    "check": "prettier --check . && npm run unused"
+    "check": "prettier --check . && npm run lint && npm run unused"
   },
   "peerDependencies": {
     "dependency-cruiser": "^18.7.2"
   },
   "devDependencies": {
+    "@brutalway/oxlint-config-typescript": "0.10.0",
     "@brutalway/prettier-config": "0.3.0",
     "@swc/core": "1.16.22",
     "dependency-cruiser": "18.7.2",
     "knip": "6.44.2",
+    "oxlint": "1.92.0",
     "prettier": "3.9.10"
   },
   "prettier": "@brutalway/prettier-config",

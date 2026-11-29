@@ -1,3 +1,4 @@
+const MESSAGES = require('./messages.json');
 const TEST_CODE = '^test/';
 
 module.exports = {
@@ -6,8 +7,7 @@ module.exports = {
     {
       name: 'not-to-dev-dep',
       severity: 'error',
-      comment:
-        'Production code only imports packages from dependencies or peerDependencies: devDependencies hold the tooling, which is not installed with the package.',
+      comment: MESSAGES.library['not-to-dev-dep'],
       from: {
         path: '^src/',
       },
@@ -19,16 +19,14 @@ module.exports = {
     {
       name: 'entries-not-imported',
       severity: 'error',
-      comment:
-        'A file at the root of src/ is an entry point of the package (a bin, an export): it composes the features and nothing imports it. Move the code you need into a feature or a shared feature.',
+      comment: MESSAGES.library['entries-not-imported'],
       from: { pathNot: TEST_CODE },
       to: { path: '^src/[^/]+\\.ts$' },
     },
     {
       name: 'no-app-folder',
       severity: 'error',
-      comment:
-        'A package has no src/app/: its entry points are files at the root of src/, one per bin or export.',
+      comment: MESSAGES.library['no-app-folder'],
       from: { path: '^src/app/' },
       to: {},
     },

@@ -1,3 +1,4 @@
+const MESSAGES = require('./messages.json');
 const TEST_CODE = '^test/';
 
 module.exports = {
@@ -6,15 +7,14 @@ module.exports = {
     {
       name: 'routes-not-to-queries',
       severity: 'error',
-      comment: 'A route never runs a query: it calls its service, which calls the queries.',
+      comment: MESSAGES.server['routes-not-to-queries'],
       from: { path: 'Routes\\.ts$' },
       to: { path: 'Queries\\.ts$' },
     },
     {
       name: 'queries-behind-services',
       severity: 'error',
-      comment:
-        'Queries are only used by a service, a worker or other queries: call the service instead.',
+      comment: MESSAGES.server['queries-behind-services'],
       from: {
         pathNot: ['Service\\.ts$', 'Worker\\.ts$', 'Queries\\.ts$', TEST_CODE],
       },
@@ -23,24 +23,21 @@ module.exports = {
     {
       name: 'database-in-queries',
       severity: 'error',
-      comment:
-        'Only an xQueries.ts file talks to the database driver (src/features/database/ opens the connection): move this SQL into the queries of its shared feature.',
+      comment: MESSAGES.server['database-in-queries'],
       from: { pathNot: ['Queries\\.ts$', '^src/features/database/', TEST_CODE] },
       to: { path: ['^(node:)?sqlite$', 'node_modules/(pg|postgres|mysql2|better-sqlite3)/'] },
     },
     {
       name: 'workers-started-from-app',
       severity: 'error',
-      comment:
-        'A worker is started and stopped by src/app/ with the server: start it there, not from a route or a service. It lives in a feature, since src/app/ imports nothing else.',
+      comment: MESSAGES.server['workers-started-from-app'],
       from: { pathNot: ['^src/app/', TEST_CODE] },
       to: { path: 'Worker\\.ts$' },
     },
     {
       name: 'http-in-clients',
       severity: 'error',
-      comment:
-        'Only an xClient.ts file calls another HTTP API: move this call into the client of that API.',
+      comment: MESSAGES.server['http-in-clients'],
       from: { pathNot: ['Client\\.ts$', TEST_CODE] },
       to: { path: ['^(node:)?https?$', 'node_modules/(undici|axios|got|node-fetch)/'] },
     },
