@@ -1,4 +1,5 @@
 import type { DatabaseSync, SQLOutputValue } from 'node:sqlite';
+import { CREATE_TODOS_TABLE, UPDATE_TODO } from '#src/shared/todos/TodosSqlConfig.ts';
 import type { Todo, TodosQueries } from '#src/shared/todos/TodosTypes.ts';
 
 function toTodo(row: Record<string, SQLOutputValue>): Todo {
@@ -10,13 +11,7 @@ function toTodoOrNull(row: Record<string, SQLOutputValue> | undefined): Todo | n
 }
 
 function prepareStatements(database: DatabaseSync) {
-  database.exec(
-    `CREATE TABLE IF NOT EXISTS todos (
-      id INTEGER PRIMARY KEY,
-      title TEXT NOT NULL,
-      completed INTEGER NOT NULL DEFAULT 0
-    )`,
-  );
+  database.exec(CREATE_TODOS_TABLE);
   return {
     listAll: database.prepare('SELECT id, title, completed FROM todos ORDER BY id'),
     listByCompleted: database.prepare(
@@ -26,12 +21,7 @@ function prepareStatements(database: DatabaseSync) {
     insertOne: database.prepare(
       'INSERT INTO todos (title) VALUES (?) RETURNING id, title, completed',
     ),
-    updateOne: database.prepare(
-      `UPDATE todos
-        SET title = coalesce(?, title), completed = coalesce(?, completed)
-        WHERE id = ?
-        RETURNING id, title, completed`,
-    ),
+    updateOne: database.prepare(UPDATE_TODO),
     deleteOne: database.prepare('DELETE FROM todos WHERE id = ? RETURNING id, title, completed'),
     deleteCompleted: database.prepare('DELETE FROM todos WHERE completed = 1'),
     count: database.prepare(
