@@ -69,6 +69,10 @@ function sectionBlocks(tree: IssueTree): string[] {
 }
 
 export function roadmapMarkdown(repo: string, issues: RoadmapIssue[]): string {
-  const header = ['# Roadmap', roadmapIntro.trim().replaceAll('{repo}', repo)];
+  const link = `[issues of ${repo}](https://github.com/${repo}/issues)`;
+  const header = [
+    '# Roadmap',
+    `This page is read from the ${link} each time it opens. ${roadmapIntro.trim()}`,
+  ];
   return [...header, ...sectionBlocks(roadmapIssueTree(issues))].join('\n\n');
 }
