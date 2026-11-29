@@ -6,24 +6,22 @@ import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 
 const CLI = join(import.meta.dirname, 'checkDocLength.ts');
-const GUIDE = [
-  '# Guide',
-  '',
-  'Read [usage](#usage).',
-  '',
-  '## Setup',
-  '',
-  'Install it.',
-  '',
-  '### Notes',
-  '',
-  'First notes.',
-  '',
-  '## Usage',
-  '',
-  'Run it.',
-  '',
-].join('\n');
+const GUIDE = `# Guide
+
+Read [usage](#usage).
+
+## Setup
+
+Install it.
+
+### Notes
+
+First notes.
+
+## Usage
+
+Run it.
+`;
 
 function assertTooLong(stderr: string, expected: [string, number, number][]): void {
   const found = stderr.split('\n');
@@ -136,13 +134,11 @@ describe('check-doc-length', () => {
     });
     assert.deepEqual(run(root, ['split', 'docs/guide.md', '--write']), {
       status: 0,
-      stdout: [
-        'docs/guide/README.md (6 lines)',
-        'docs/guide/setup.md (7 lines)',
-        'docs/guide/usage.md (3 lines)',
-        'README.md (1 lines)',
-        '',
-      ].join('\n'),
+      stdout: `docs/guide/README.md (6 lines)
+docs/guide/setup.md (7 lines)
+docs/guide/usage.md (3 lines)
+README.md (1 lines)
+`,
       stderr: '',
     });
     assert.equal(existsSync(join(root, 'docs/guide.md')), false);

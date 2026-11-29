@@ -48,37 +48,33 @@ describe('splitDoc', () => {
     ]);
     assert.equal(
       files['docs/guide/README.md'],
-      [
-        '---',
-        'title: Guide',
-        '---',
-        '',
-        '# Guide',
-        '',
-        'Read [setup](setup.md), then [the second notes](usage.md#notes).',
-        '',
-        '- [Setup](setup.md)',
-        '- [Usage](usage.md)',
-        '',
-      ].join('\n'),
+      `---
+title: Guide
+---
+
+# Guide
+
+Read [setup](setup.md), then [the second notes](usage.md#notes).
+
+- [Setup](setup.md)
+- [Usage](usage.md)
+`,
     );
     assert.equal(
       files['docs/guide/setup.md'],
-      [
-        '# Setup',
-        '',
-        'Install it. See [usage](usage.md) and [the readme](../../README.md).',
-        '',
-        '```sh',
-        '# not a heading',
-        'npm install',
-        '```',
-        '',
-        '## Notes',
-        '',
-        'First notes.',
-        '',
-      ].join('\n'),
+      `# Setup
+
+Install it. See [usage](usage.md) and [the readme](../../README.md).
+
+\`\`\`sh
+# not a heading
+npm install
+\`\`\`
+
+## Notes
+
+First notes.
+`,
     );
     assert.equal(
       files['docs/guide/usage.md'],

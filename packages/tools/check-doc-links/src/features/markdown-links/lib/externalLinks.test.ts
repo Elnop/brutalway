@@ -4,14 +4,12 @@ import { externalLinks } from '#src/features/markdown-links/lib/externalLinks.ts
 
 describe('externalLinks', () => {
   it('http and https links, images, definitions and autolinks are found with their line', () => {
-    const content = [
-      'See [the docs](https://example.dev/docs) and ![logo](http://example.dev/logo.png).',
-      '',
-      'https://example.dev/auto and [local](docs/a.md) and `https://example.dev/code`',
-      '',
-      '[ref]: https://example.dev/ref',
-      '',
-    ].join('\n');
+    const content = `See [docs](https://example.dev/docs) and ![logo](http://example.dev/logo.png).
+
+https://example.dev/auto and [local](docs/a.md) and \`https://example.dev/code\`
+
+[ref]: https://example.dev/ref
+`;
     assert.deepEqual(
       externalLinks({ path: 'README.md', content }).map((link) => `${link.line} ${link.url}`),
       [

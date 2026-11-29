@@ -68,11 +68,9 @@ describe('roadmapMarkdown', () => {
       issue(7, { parent: 4 }),
     ]);
     expect(section(markdown, 'In progress')).toBe(
-      [
-        '- [#4](https://github.com/o/r/issues/4) Issue 4 · `enhancement`',
-        '  - [#5](https://github.com/o/r/issues/5) Issue 5 · todo',
-        '  - [#6](https://github.com/o/r/issues/6) Issue 6 · done',
-      ].join('\n'),
+      `- [#4](https://github.com/o/r/issues/4) Issue 4 · \`enhancement\`
+  - [#5](https://github.com/o/r/issues/5) Issue 5 · todo
+  - [#6](https://github.com/o/r/issues/6) Issue 6 · done`,
     );
     expect(section(markdown, 'To do')).toBeUndefined();
   });
@@ -88,10 +86,8 @@ describe('roadmapMarkdown', () => {
       issue(2, { closed: true, completed: true }),
     ]);
     expect(section(markdown, 'Done')).toBe(
-      [
-        '- [#2](https://github.com/o/r/issues/2) Issue 2',
-        '- [#1](https://github.com/o/r/issues/1) A \\[link\\] \\*star\\* `code`',
-      ].join('\n'),
+      `- [#2](https://github.com/o/r/issues/2) Issue 2
+- [#1](https://github.com/o/r/issues/1) A \\[link\\] \\*star\\* \`code\``,
     );
   });
 });

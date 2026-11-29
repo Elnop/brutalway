@@ -1,25 +1,23 @@
 import { describe, expect, it } from 'vitest';
 import { packageCategories } from '@/features/docs/lib/packageCategories.ts';
 
-const INDEX = [
-  '# Packages',
-  'Intro with a [link](../README.md).',
-  '## Configs',
-  '### Oxlint',
-  '#### Base',
-  '| Package | What it does |',
-  '|---|---|',
-  '| [`ts`](configs/oxlint-config-typescript) | base, see [node](configs/oxlint-config-node) |',
-  '| [`@brutalway/oxlint-config-node`](configs/oxlint-config-node) | node |',
-  '### TypeScript',
-  '| Package | What it does |',
-  '|---|---|',
-  '| [`@brutalway/tsconfig`](configs/tsconfig) | strict |',
-  '## AI',
-  '| Package | What it does |',
-  '|---|---|',
-  '| [`@brutalway/agent-hook`](tools/agent-hook) | hook |',
-].join('\n');
+const INDEX = `# Packages
+Intro with a [link](../README.md).
+## Configs
+### Oxlint
+#### Base
+| Package | What it does |
+|---|---|
+| [\`ts\`](configs/oxlint-config-typescript) | base, see [node](configs/oxlint-config-node) |
+| [\`@brutalway/oxlint-config-node\`](configs/oxlint-config-node) | node |
+### TypeScript
+| Package | What it does |
+|---|---|
+| [\`@brutalway/tsconfig\`](configs/tsconfig) | strict |
+## AI
+| Package | What it does |
+|---|---|
+| [\`@brutalway/agent-hook\`](tools/agent-hook) | hook |`;
 
 describe('packageCategories', () => {
   it('nests the headings from level 2 down, with the package of each row first link', () => {

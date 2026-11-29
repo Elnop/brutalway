@@ -18,14 +18,12 @@ function project(): string {
 describe('citations', () => {
   it('files cited in inline code from the root and in links from the doc are found', () => {
     const root = project();
-    const content = [
-      '# Layout',
-      '',
-      '`src/app/App.tsx` composes the app.',
-      '',
-      'It starts in [main](../src/main.tsx#L1), see `package.json`.',
-      '',
-    ].join('\n');
+    const content = `# Layout
+
+\`src/app/App.tsx\` composes the app.
+
+It starts in [main](../src/main.tsx#L1), see \`package.json\`.
+`;
     assert.deepEqual(citations(root, { path: 'docs/architecture.md', content }), [
       { doc: 'docs/architecture.md', file: 'src/app/App.tsx', line: 3 },
       { doc: 'docs/architecture.md', file: 'src/main.tsx', line: 5 },
@@ -35,14 +33,13 @@ describe('citations', () => {
 
   it('folders, Markdown files, URLs, missing paths and code blocks are not citations', () => {
     const root = project();
-    const content = [
-      '`src/app/`, `README.md`, [s](https://example.com/src/main.tsx), `src/gone.ts`, `npm run x`',
-      '',
-      '```sh',
-      'cat src/main.tsx',
-      '```',
-      '',
-    ].join('\n');
+    const content = `\`src/app/\`, \`README.md\`, [s](https://example.com/src/main.tsx),
+\`src/gone.ts\`, \`npm run x\`
+
+\`\`\`sh
+cat src/main.tsx
+\`\`\`
+`;
     assert.deepEqual(citations(root, { path: 'README.md', content }), []);
   });
 

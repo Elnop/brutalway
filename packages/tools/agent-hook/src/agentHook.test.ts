@@ -84,11 +84,9 @@ describe('brutal-agent-hook', () => {
       status: 2,
       stdout: '',
       stderr: reported(
-        [
-          'oxlint found problems in web/src/a.tsx:',
-          'oxlint --type-aware src/a.tsx in /web',
-          'oxlint says no',
-        ].join('\n'),
+        `oxlint found problems in web/src/a.tsx:
+oxlint --type-aware src/a.tsx in /web
+oxlint says no`,
       ),
     });
   });
@@ -105,23 +103,21 @@ describe('brutal-agent-hook', () => {
       {
         status: 2,
         stdout: '',
-        stderr: [
-          'alint found problems in the repository layout or the docs:',
-          'alint check in ',
-          'alint says no',
-          '',
-          'check-tree found problems in web/src:',
-          'check-tree web/src in ',
-          'check-tree says no',
-          '',
-          'check-tree found problems in web:',
-          'check-tree web in ',
-          'check-tree says no',
-          '',
-          'Fix them before going on.',
-          '<upstream report hint>',
-          '',
-        ].join('\n'),
+        stderr: `alint found problems in the repository layout or the docs:
+alint check in 
+alint says no
+
+check-tree found problems in web/src:
+check-tree web/src in 
+check-tree says no
+
+check-tree found problems in web:
+check-tree web in 
+check-tree says no
+
+Fix them before going on.
+<upstream report hint>
+`,
       },
     );
   });

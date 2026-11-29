@@ -1,6 +1,6 @@
 import { DOCS_ROUTE } from '@/shared/links/LinksConfig.ts';
-import { LayersArrows } from '@/features/landing/features/layers-diagram/LayersArrows.tsx';
-import '@/features/landing/features/layers-diagram/layers-diagram.css';
+import { LayersArrows } from '@/features/landing/features/layers/components/LayersArrows.tsx';
+import '@/features/landing/features/layers/layers.css';
 
 type LayerBoxProps = {
   x: number;

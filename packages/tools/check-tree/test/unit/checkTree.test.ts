@@ -235,11 +235,9 @@ describe('check-tree', () => {
     assert.equal(fixed.status, 1);
     assert.equal(
       fixed.stdout,
-      [
-        'moved src/features/a/A.test.tsx to test/unit/features/a/A.test.tsx',
-        'moved test/unit/features/old/format.test.ts to test/unit/features/b/lib/format.test.ts',
-        '',
-      ].join('\n'),
+      `moved src/features/a/A.test.tsx to test/unit/features/a/A.test.tsx
+moved test/unit/features/old/format.test.ts to test/unit/features/b/lib/format.test.ts
+`,
     );
     assertRun({ ...fixed, stdout: '' }, 1, [
       [
