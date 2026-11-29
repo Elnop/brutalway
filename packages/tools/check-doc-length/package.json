@@ -1,6 +1,6 @@
 {
   "name": "@brutalway/check-doc-length",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Fails when a Markdown file gets too long, and splits it into a folder along its headings, rewriting the links that point into it.",
   "keywords": [
     "markdown",

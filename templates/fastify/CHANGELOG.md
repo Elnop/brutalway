@@ -1,5 +1,11 @@
 # template-fastify
 
+## 0.12.3
+
+### Patch Changes
+
+- 0d60dbd: The SQL of the todos table moves to `src/shared/todos/TodosSqlConfig.ts`, so no line of the template goes over 100 columns.
+
 ## 0.12.2
 
 ### Patch Changes
