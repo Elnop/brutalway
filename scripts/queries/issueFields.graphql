@@ -1,18 +1,40 @@
 fragment IssueFields on Issue {
-  id number state authorAssociation
-  labels(first: 50) { nodes { name } }
+  id
+  number
+  state
+  authorAssociation
+  labels(first: 50) {
+    nodes {
+      name
+    }
+  }
   timelineItems(itemTypes: [LABELED_EVENT, UNLABELED_EVENT], last: 50) {
     nodes {
-      ... on LabeledEvent { createdAt label { name } }
-      ... on UnlabeledEvent { createdAt label { name } }
+      ... on LabeledEvent {
+        createdAt
+        label {
+          name
+        }
+      }
+      ... on UnlabeledEvent {
+        createdAt
+        label {
+          name
+        }
+      }
     }
   }
   projectItems(first: 20) {
     nodes {
       id
-      project { id }
+      project {
+        id
+      }
       fieldValueByName(name: "{{statusField}}") {
-        ... on ProjectV2ItemFieldSingleSelectValue { name updatedAt }
+        ... on ProjectV2ItemFieldSingleSelectValue {
+          name
+          updatedAt
+        }
       }
     }
   }

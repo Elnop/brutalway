@@ -1,9 +1,15 @@
-query($owner: String!, $number: Int!) {
+query ($owner: String!, $number: Int!) {
   user(login: $owner) {
     projectV2(number: $number) {
       id
       field(name: "{{statusField}}") {
-        ... on ProjectV2SingleSelectField { id options { id name } }
+        ... on ProjectV2SingleSelectField {
+          id
+          options {
+            id
+            name
+          }
+        }
       }
     }
   }
