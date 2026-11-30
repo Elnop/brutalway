@@ -1,10 +1,10 @@
-import { lineWidthConfig } from '@brutalway/oxlint-config-typescript/line-width';
 import { reactViteConfig } from '@brutalway/oxlint-config-react-vite';
 import { tanstackQueryConfig } from '@brutalway/oxlint-config-tanstack-query';
+import { typescriptConfig } from '@brutalway/oxlint-config-typescript';
 import { defineConfig } from 'oxlint';
 
 export default defineConfig({
-  extends: [reactViteConfig, tanstackQueryConfig, lineWidthConfig],
+  extends: [typescriptConfig(), reactViteConfig, tanstackQueryConfig],
   ignorePatterns: ['dist'],
   overrides: [{ files: ['*.config.ts'], rules: { 'no-restricted-imports': 'off' } }],
   rules: {
