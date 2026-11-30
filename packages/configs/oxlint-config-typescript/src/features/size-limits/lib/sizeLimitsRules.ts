@@ -1,5 +1,6 @@
+import { lineWidthRules } from '#src/features/size-limits/lib/lineWidthRules.ts';
 import type { Limits } from '#src/features/levels/LevelsTypes.ts';
-import { SIZE_RULES, SIZED_LIMITS } from '#src/features/size-limits/SizeRulesConfig.ts';
+import { SIZE_RULES, SIZED_LIMITS } from '#src/features/size-limits/configs/SizeRulesConfig.ts';
 import type { OptionKind } from '#src/features/size-limits/SizeLimitsTypes.ts';
 
 function optionOf(kind: OptionKind, value: number): unknown {
@@ -8,7 +9,7 @@ function optionOf(kind: OptionKind, value: number): unknown {
   return value;
 }
 
-export function sizeLimitsRules(limits: Limits): Record<string, unknown> {
+function countedRules(limits: Limits): Record<string, unknown> {
   return Object.fromEntries(
     SIZED_LIMITS.flatMap((key) => {
       const value = limits[key];
@@ -16,4 +17,9 @@ export function sizeLimitsRules(limits: Limits): Record<string, unknown> {
       return [[SIZE_RULES[key].rule, ['error', optionOf(SIZE_RULES[key].kind, value)]]];
     }),
   );
+}
+
+export function sizeLimitsRules(limits: Limits): Record<string, unknown> {
+  const width = limits.lineWidth === undefined ? {} : lineWidthRules(limits.lineWidth);
+  return { ...countedRules(limits), ...width };
 }

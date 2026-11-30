@@ -3,7 +3,7 @@ import {
   SIZE_RULES,
   TEST_EXEMPT_LIMITS,
   TEST_FILES,
-} from '#src/features/size-limits/SizeRulesConfig.ts';
+} from '#src/features/size-limits/configs/SizeRulesConfig.ts';
 
 type FileOverride = { files: string[]; rules: Record<string, 'off'> };
 

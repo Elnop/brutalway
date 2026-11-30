@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { lineWidthRules } from '#src/features/size-limits/lib/lineWidthRules.ts';
 import { sizeLimitsRules } from '#src/features/size-limits/lib/sizeLimitsRules.ts';
 import { testFileOverride } from '#src/features/size-limits/lib/testFileOverride.ts';
 
@@ -58,5 +59,27 @@ describe('testFileOverride', () => {
 
   it('only turns off the rules that are active', () => {
     assert.deepEqual(testFileOverride({ fileLines: 300 })[0]?.rules, { 'max-lines': 'off' });
+  });
+});
+
+describe('lineWidthRules', () => {
+  it('sets the width and the rules against a text cut into pieces', () => {
+    const rules = lineWidthRules(120);
+    assert.deepEqual(rules['line-width/max-len'], ['error', { code: 120 }]);
+    assert.deepEqual(Object.keys(rules).toSorted(), [
+      'line-width/max-len',
+      'line-width/no-restricted-syntax',
+      'no-multi-str',
+      'no-useless-concat',
+      'prefer-template',
+    ]);
+  });
+
+  it('is part of the size limits only when a width is set', () => {
+    assert.deepEqual(sizeLimitsRules({ lineWidth: 100 })['line-width/max-len'], [
+      'error',
+      { code: 100 },
+    ]);
+    assert.equal('line-width/max-len' in sizeLimitsRules({ depth: 3 }), false);
   });
 });
