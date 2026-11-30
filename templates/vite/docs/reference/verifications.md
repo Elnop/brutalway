@@ -10,7 +10,7 @@ Before tsc, `npm run typecheck` runs `i18next-cli types`, which writes the types
 
 ## Lint
 
-`oxlint.config.ts` extends `@brutalway/oxlint-config-react-vite`, which brings the TypeScript base, the React, zustand and Vitest configs, and `@brutalway/oxlint-config-i18next`. Each package README details its rules. The main ones:
+`oxlint.config.ts` extends `typescriptConfig()` from `@brutalway/oxlint-config-typescript` (the TypeScript base and the size limits of the rigor level), then `@brutalway/oxlint-config-react-vite`, which brings the React, zustand and Vitest configs, and `@brutalway/oxlint-config-i18next`. Each package README details its rules. The main ones:
 
 - no `eval`, `new Function` or code in a string passed to `setTimeout`
 - no comments anywhere, tests included (directives like `oxlint-` and `@ts-expect-error` are allowed). A `@ts-expect-error` says why, and `@ts-ignore` and `@ts-nocheck` are refused

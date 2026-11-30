@@ -59,14 +59,14 @@ The rules these plugins hold run in both Oxlint and ESLint.
 | Package | What it does | npm |
 |---|---|---|
 | [`@brutalway/oxlint-config-typescript`](configs/oxlint-config-typescript) | TypeScript base, in three rigor levels (permissive, rigorous, brutal): no comments, no `index.ts`, file named after its single export, exported types in `XTypes.ts` and exported constants in `XConfig.ts`, function declarations, `type` over `interface` | [npm](https://www.npmjs.com/package/@brutalway/oxlint-config-typescript) |
-| [`@brutalway/oxlint-config-node`](configs/oxlint-config-node) | Node code in TypeScript: the TypeScript base, the `#src/` alias instead of relative imports, `fetch` only in an `xClient.ts` | [npm](https://www.npmjs.com/package/@brutalway/oxlint-config-node) |
+| [`@brutalway/oxlint-config-node`](configs/oxlint-config-node) | Node code in TypeScript, listed after `typescriptConfig()`: the `#src/` alias instead of relative imports, `fetch` only in an `xClient.ts` | [npm](https://www.npmjs.com/package/@brutalway/oxlint-config-node) |
 | [`@brutalway/oxlint-config-node-test`](configs/oxlint-config-node-test) | `node:test` suites: `it()` inside `describe()`, `node:assert/strict` | [npm](https://www.npmjs.com/package/@brutalway/oxlint-config-node-test) |
 
 #### Front-end
 
 | Package | What it does | npm |
 |---|---|---|
-| [`@brutalway/oxlint-config-react`](configs/oxlint-config-react) | extends the TypeScript base: React hooks rules, a component types its props with a named `XProps` type, `fetch` only in an `xClient.ts` and never in an effect | [npm](https://www.npmjs.com/package/@brutalway/oxlint-config-react) |
+| [`@brutalway/oxlint-config-react`](configs/oxlint-config-react) | builds on the TypeScript base, listed first in `extends`: React hooks rules, a component types its props with a named `XProps` type, `fetch` only in an `xClient.ts` and never in an effect | [npm](https://www.npmjs.com/package/@brutalway/oxlint-config-react) |
 | [`@brutalway/oxlint-config-react-vite`](configs/oxlint-config-react-vite) | React + Vite + zustand + Vitest preset: imports through aliases, CSS and `?raw` imports allowed, Node env for `e2e/` and `*.config.ts` | [npm](https://www.npmjs.com/package/@brutalway/oxlint-config-react-vite) |
 | [`@brutalway/oxlint-config-next`](configs/oxlint-config-next) | Next.js App Router + zustand + Vitest preset: the `nextjs` rules of oxlint, `'use client'` only on orchestrators and providers, one server action per `'use server'` file, default exports in route files | [npm](https://www.npmjs.com/package/@brutalway/oxlint-config-next) |
 | [`@brutalway/oxlint-config-react-native`](configs/oxlint-config-react-native) | React Native + Expo + zustand + Jest preset: colors, sizes and fonts of `StyleSheet.create` from the theme, no inline style, the rules of eslint-plugin-react-native, default exports in Expo Router route files | [npm](https://www.npmjs.com/package/@brutalway/oxlint-config-react-native) |

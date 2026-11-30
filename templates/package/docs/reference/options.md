@@ -46,8 +46,8 @@ Every combination works.
 How strict the lint is. The checks of architecture and dead code, and the rules that catch bugs, are the same at every level:
 
 - `permissive`: no limit of size or style
-- `rigorous`: 50 lines per function, 300 per file, blocks nested 4 levels deep at most, 120 columns
-- `brutal`: 25 lines per function, 5 functions and 5 local variables per file and function, blocks nested 3 levels deep at most, 100 columns
+- `rigorous`: 50 lines per function, blocks nested 4 levels deep at most, 4 parameters, a cognitive complexity of 15, 300 lines per file and 120 columns
+- `brutal`: 25 lines per function, blocks nested 3 levels deep at most, 4 parameters, a cognitive complexity of 15, 5 local variables per function, 5 functions per file and 100 columns
 
 The level is the argument of `typescriptConfig()` in `oxlint.config.ts`, and `docs/reference/verifications.md` lists the limits it applies. Moving up a level later means changing that argument.
 

@@ -20,7 +20,7 @@ The agent hook only reads the file it was given, and only with the `claude-hook`
 |---|---|---|---|---|---|---|---|
 | Prettier | [`@brutalway/prettier-config`](../../packages/configs/prettier-config) | yes | yes | yes | yes | yes | a file not formatted: single quotes, trailing commas, 100 columns |
 | tsc | [`@brutalway/tsconfig`](../../packages/configs/tsconfig) | `react-vite.json` | `react-vite.json` | `base.json` | `node.json` | `node.json` | a type error, with `strict` and every extra strictness flag on |
-| Oxlint | [`@brutalway/oxlint-config-typescript`](../../packages/configs/oxlint-config-typescript) and the config of the stack | yes | yes | yes | yes | yes | comments, relative imports, `index.ts`, `export *`, a file not named after its single export, a function over 25 lines, 4 parameters or 5 variables, a file over 5 top-level functions |
+| Oxlint | [`@brutalway/oxlint-config-typescript`](../../packages/configs/oxlint-config-typescript) and the config of the stack | yes | yes | yes | yes | yes | comments, relative imports, `index.ts`, `export *`, a file not named after its single export, at the Brutal level, a function over 25 lines, 4 parameters or 5 variables, a file over 5 top-level functions |
 | dependency-cruiser | [`@brutalway/dependency-cruiser-config`](../../packages/configs/dependency-cruiser-config) | `layers` | `layers` | `layers` | `server` | `library` | an import that goes up a layer or crosses features, a cycle, a file of `test/` or a devDependency imported by production code, a unit test that imports more of `src/` than its source |
 | check-tree | [`@brutalway/check-tree`](../../packages/tools/check-tree) | yes | yes | yes | yes | `"rootEntries": true` | an empty folder, a kind folder holding a single file, two files of a kind outside their folder, a folder the layout does not name |
 | jscpd | `.jscpd.json` | yes | yes | yes | yes | yes | a block of 8 lines or 120 tokens that appears twice in `src/` |
@@ -41,9 +41,9 @@ An arrow from a config reads "extends", an arrow from a template reads "installs
 ```mermaid
 flowchart BT
   typescript["oxlint-config-typescript"]
-  react["oxlint-config-react"] --> typescript
-  zustand["oxlint-config-zustand"] --> typescript
-  node["oxlint-config-node"] --> typescript
+  react["oxlint-config-react"]
+  zustand["oxlint-config-zustand"]
+  node["oxlint-config-node"]
   vitest["oxlint-config-vitest"]
   reactVite["oxlint-config-react-vite"] --> react & zustand & vitest
   next["oxlint-config-next"] --> react & zustand & vitest
@@ -51,11 +51,11 @@ flowchart BT
   fastify["oxlint-config-fastify"] --> node
   i18next["oxlint-config-i18next"]
   nodeTest["oxlint-config-node-test"]
-  templateVite["template-vite"] --> reactVite & i18next
-  templateNext["template-next"] --> next & i18next
-  templateReactNative["template-react-native"] --> reactNative & i18next
-  templateFastify["template-fastify"] --> fastify & nodeTest
-  templatePackage["template-package"] --> node & nodeTest
+  templateVite["template-vite"] --> typescript & reactVite & i18next
+  templateNext["template-next"] --> typescript & next & i18next
+  templateReactNative["template-react-native"] --> typescript & reactNative & i18next
+  templateFastify["template-fastify"] --> typescript & fastify & nodeTest
+  templatePackage["template-package"] --> typescript & node & nodeTest
 ```
 
 The options of the front-end stacks add the configs of the last table. Every template also installs dependency-cruiser-config, check-tree, alint-config and the check-doc tools.
