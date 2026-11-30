@@ -26,6 +26,7 @@ type Head = { preset: string; serverState: string[]; looks?: Variant[] };
 
 type Choice = {
   forms: boolean;
+  serverState: boolean;
   look: Variant;
   languages: Variant;
   level: Variant;
@@ -38,7 +39,7 @@ function configsOf(head: Head, choice: Choice): string[] {
     ...level.configs,
     head.preset,
     ...(forms ? ['reactHookFormConfig'] : []),
-    ...head.serverState,
+    ...(choice.serverState ? head.serverState : []),
     ...look.configs,
     ...languages.configs,
   ];
@@ -60,18 +61,26 @@ function extendsChange(head: Head, choice: Choice): StackChange[] {
 function choicesOf(head: Head): Choice[] {
   const looks = head.looks ?? LOOKS;
   return [true, false].flatMap((forms) =>
-    looks.flatMap((look) => crossLanguagesAndLevels(forms, look)),
+    [true, false].flatMap((serverState) =>
+      looks.flatMap((look) => crossLanguagesAndLevels({ forms, serverState }, look)),
+    ),
   );
 }
 
-function crossLanguagesAndLevels(forms: boolean, look: Variant): Choice[] {
+function crossLanguagesAndLevels(base: Pick<Choice, 'forms' | 'serverState'>, look: Variant) {
   return LANGUAGES.flatMap((languages) =>
     LEVELS.map((level) => ({
-      forms,
+      ...base,
       look,
       languages,
       level,
-      when: { 'server-state': true, forms, ...look.when, ...languages.when, ...level.when },
+      when: {
+        'server-state': base.serverState,
+        forms: base.forms,
+        ...look.when,
+        ...languages.when,
+        ...level.when,
+      },
     })),
   );
 }
