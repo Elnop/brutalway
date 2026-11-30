@@ -36,7 +36,7 @@ Two plugins it loads (`eslint-plugin-check-file`, `eslint-plugin-no-comments`) d
 | | `permissive` | `rigorous` | `brutal` |
 |---|---|---|---|
 | Lines per function | no limit | 50 | 25 |
-| Lines per file | no limit | 300 | 300 |
+| Lines per file | no limit | 300 | no limit |
 | Functions per file | no limit | no limit | 5 |
 | Variables per function | no limit | no limit | 5 |
 | Nesting depth | no limit | 4 | 3 |
@@ -51,7 +51,7 @@ export default defineConfig({
 });
 ```
 
-The levels nest: what `permissive` reports, `rigorous` reports too, and what `rigorous` reports, `brutal` reports too. A level never turns a rule off for a single file; the test files are exempt from the function, variable and file limits at every level.
+The levels nest: what `permissive` reports, `rigorous` reports too, and what `rigorous` reports, `brutal` reports too, except for the size of a file: `brutal` limits a file by its number of functions (5), not by its lines, so a long table of constants is allowed. A level never turns a rule off for a single file; the test files are exempt from the function, variable and file limits at every level.
 
 From `rigorous` on, the line width has no exception: an import, a string, a template literal, a URL and a regular expression count like the rest. A long text cannot be cut to fit, so these are reported too:
 

@@ -17,7 +17,6 @@ export const LEVELS: Record<Level, Limits> = {
   },
   brutal: {
     functionLines: 25,
-    fileLines: 300,
     functionsPerFile: 5,
     variablesPerFunction: 5,
     depth: 3,
