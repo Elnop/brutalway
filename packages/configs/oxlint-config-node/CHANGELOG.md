@@ -1,5 +1,11 @@
 # @brutalway/oxlint-config-node
 
+## 0.4.0
+
+### Minor Changes
+
+- cf76eca: `nodeConfig` no longer includes the TypeScript base. List `typescriptConfig()` from `@brutalway/oxlint-config-typescript`, which now takes a rigor level, before it in `extends`: `extends: [typescriptConfig(), nodeConfig]`. `@brutalway/oxlint-config-typescript` becomes a peer dependency (`^0.11.0`).
+
 ## 0.3.3
 
 ### Patch Changes
