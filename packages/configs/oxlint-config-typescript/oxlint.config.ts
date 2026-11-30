@@ -1,10 +1,9 @@
 import { nodeTestConfig } from '@brutalway/oxlint-config-node-test';
 import { defineConfig } from 'oxlint';
-import { lineWidthConfig } from '#src/LineWidthConfig.ts';
 import { typescriptConfig } from '#src/TypescriptConfig.ts';
 
 export default defineConfig({
-  extends: [typescriptConfig, nodeTestConfig, lineWidthConfig],
+  extends: [typescriptConfig(), nodeTestConfig],
   plugins: ['typescript', 'import', 'oxc', 'unicorn', 'node'],
   env: { node: true, es2024: true },
   rules: {

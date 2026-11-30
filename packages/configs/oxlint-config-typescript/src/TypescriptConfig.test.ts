@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
+import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { lintFixture } from '@brutalway/lint-utils/lintFixture';
+import { typescriptConfig } from '#src/TypescriptConfig.ts';
 
 describe('typescriptConfig', () => {
   it('reports each convention once, with the per-file overrides', () => {
@@ -30,7 +33,7 @@ describe('typescriptConfig', () => {
       'helpers.ts:23 no-comments(disallowComments)',
       'index.ts:1 check-file(no-index)',
       'measure.ts:1 import(no-duplicates)',
-      'nest.ts:2 eslint(max-nested-callbacks)',
+      'nest.ts:3 eslint(max-nested-callbacks)',
       'settle.ts:1 sonarjs(cognitive-complexity)',
       'settle.ts:6 eslint(max-depth)',
       'shapeConfig.ts:2 export-placement(no-restricted-syntax)',
@@ -53,3 +56,83 @@ describe('typescriptConfig', () => {
     ]);
   });
 });
+
+const LEVELS_DIRECTORY = fileURLToPath(new URL('../fixtures/levels', import.meta.url));
+
+function lintAtLevel(level: string): string[] {
+  process.env['RIGOR_LEVEL'] = level;
+  return lintFixture(LEVELS_DIRECTORY);
+}
+
+describe('typescriptConfig levels', () => {
+  it('keeps the bug rules and no size limit in permissive', () => {
+    assert.deepEqual(lintAtLevel('permissive'), ['bug.ts:2 eslint(no-console)']);
+  });
+
+  it('applies the rigorous limits', () => {
+    assert.deepEqual(lintAtLevel('rigorous'), [
+      'bug.ts:2 eslint(no-console)',
+      'deep5.ts:6 eslint(max-depth)',
+      'long60.ts:1 eslint(max-lines-per-function)',
+      'wide130.ts:2 line-width(max-len)',
+    ]);
+  });
+
+  it('applies the brutal limits', () => {
+    assert.deepEqual(lintAtLevel('brutal'), [
+      'bug.ts:2 eslint(no-console)',
+      'deep4.ts:5 eslint(max-depth)',
+      'deep5.ts:5 eslint(max-depth)',
+      'deep5.ts:6 eslint(max-depth)',
+      'long30.ts:1 eslint(max-lines-per-function)',
+      'long60.ts:1 eslint(max-lines-per-function)',
+      'six.ts:21 function-size(max-functions)',
+      'wide110.ts:2 line-width(max-len)',
+      'wide130.ts:2 line-width(max-len)',
+    ]);
+  });
+
+  it('nests: what a looser level reports, a stricter level reports too', () => {
+    const permissive = lintAtLevel('permissive');
+    const rigorous = lintAtLevel('rigorous');
+    const brutal = lintAtLevel('brutal');
+    assert.deepEqual(
+      permissive.filter((entry) => !rigorous.includes(entry)),
+      [],
+    );
+    assert.deepEqual(
+      rigorous.filter((entry) => !brutal.includes(entry)),
+      [],
+    );
+  });
+
+  it('counts 300 lines of code as the limit of a file', () => {
+    process.env['RIGOR_LEVEL'] = 'rigorous';
+    const directory = mkdtempSync(join(LEVELS_DIRECTORY, 'edge-'));
+    try {
+      copyFileSync(join(LEVELS_DIRECTORY, 'oxlint.config.ts'), join(directory, 'oxlint.config.ts'));
+      writeFileSync(join(directory, 'edge300.ts'), fileOf('edge300', 295));
+      writeFileSync(join(directory, 'edge301.ts'), fileOf('edge301', 296));
+      assert.deepEqual(lintFixture(directory), ['edge301.ts:302 eslint(max-lines)']);
+    } finally {
+      rmSync(directory, { recursive: true });
+    }
+  });
+
+  it('refuses an unknown level and lists the valid ones', () => {
+    assert.throws(
+      () => Reflect.apply(typescriptConfig, undefined, ['strict']),
+      /permissive, rigorous, brutal/u,
+    );
+  });
+
+  it('is brutal without an argument', () => {
+    assert.deepEqual(typescriptConfig(), typescriptConfig('brutal'));
+  });
+});
+
+function fileOf(name: string, valueLines: number): string {
+  const values = Array.from({ length: valueLines }, () => '  1,').join('\n');
+  const exported = [`export function ${name}(): number[] {`, '  return values;', '}'].join('\n');
+  return `const values = [\n${values}\n];\n\n${exported}\n`;
+}

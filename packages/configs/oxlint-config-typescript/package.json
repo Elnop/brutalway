@@ -28,8 +28,7 @@
     "#src/*": "./src/*"
   },
   "exports": {
-    ".": "./dist/TypescriptConfig.js",
-    "./line-width": "./dist/LineWidthConfig.js"
+    ".": "./dist/TypescriptConfig.js"
   },
   "scripts": {
     "build": "tsdown",
