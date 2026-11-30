@@ -46,21 +46,22 @@
     "unused": "knip"
   },
   "dependencies": {
-    "@brutalway/oxlint-config-react": "^0.6.0",
+    "@brutalway/oxlint-config-react": "^0.7.0",
     "@brutalway/oxlint-config-vitest": "^0.2.1",
-    "@brutalway/oxlint-config-zustand": "^0.3.0",
+    "@brutalway/oxlint-config-zustand": "^0.4.0",
     "oxlint-plugin-eslint": "^1.91.0"
   },
   "peerDependencies": {
+    "@brutalway/oxlint-config-typescript": "^0.11.0",
     "oxlint": "^1.91.0"
   },
   "devDependencies": {
     "@brutalway/check-tree": "0.10.0",
     "@brutalway/dependency-cruiser-config": "0.10.0",
     "@brutalway/lint-utils": "0.2.0",
-    "@brutalway/oxlint-config-node": "0.3.2",
+    "@brutalway/oxlint-config-node": "0.4.0",
     "@brutalway/oxlint-config-node-test": "0.1.0",
-    "@brutalway/oxlint-config-typescript": "0.10.0",
+    "@brutalway/oxlint-config-typescript": "0.11.0",
     "@brutalway/prettier-config": "0.3.0",
     "@brutalway/tsconfig": "0.4.0",
     "@swc/core": "1.16.22",
