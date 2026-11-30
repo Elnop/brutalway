@@ -1,5 +1,6 @@
 type Reply = { send: (value: unknown) => void };
-type App = { decorate: (name: string, value: unknown) => void; get: (path: string, handler: (request: unknown, reply: Reply) => Promise<unknown>) => void };
+type Handler = (request: unknown, reply: Reply) => Promise<unknown>;
+type App = { decorate: (n: string, v: unknown) => void; get: (p: string, h: Handler) => void };
 
 export function listRoutes(app: App) {
   app.decorate('db', {});

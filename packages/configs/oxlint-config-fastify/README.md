@@ -1,20 +1,21 @@
 # @brutalway/oxlint-config-fastify
 
-Oxlint config for a Fastify API validated with Zod. It extends `@brutalway/oxlint-config-node`, which extends `@brutalway/oxlint-config-typescript`.
+Oxlint config for a Fastify API validated with Zod. It extends `@brutalway/oxlint-config-node` and expects `typescriptConfig()` from `@brutalway/oxlint-config-typescript` first in `extends`: neither includes it.
 
 ## Install
 
 ```sh
-npm install --save-dev @brutalway/oxlint-config-fastify oxlint
+npm install --save-dev @brutalway/oxlint-config-typescript @brutalway/oxlint-config-fastify oxlint
 ```
 
 `oxlint.config.ts`:
 
 ```ts
 import { fastifyConfig } from '@brutalway/oxlint-config-fastify';
+import { typescriptConfig } from '@brutalway/oxlint-config-typescript';
 import { defineConfig } from 'oxlint';
 
-export default defineConfig({ extends: [fastifyConfig] });
+export default defineConfig({ extends: [typescriptConfig(), fastifyConfig] });
 ```
 
 `package.json`:
