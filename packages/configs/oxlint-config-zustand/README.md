@@ -1,20 +1,21 @@
 # @brutalway/oxlint-config-zustand
 
-Oxlint config for zustand stores and their selectors. It extends [@brutalway/oxlint-config-typescript](https://www.npmjs.com/package/@brutalway/oxlint-config-typescript) and turns on [@brutalway/eslint-plugin-store-layout](https://www.npmjs.com/package/@brutalway/eslint-plugin-store-layout).
+Oxlint config for zustand stores and their selectors. It builds on [@brutalway/oxlint-config-typescript](https://www.npmjs.com/package/@brutalway/oxlint-config-typescript), which you list first in `extends` (this config no longer includes it), and turns on [@brutalway/eslint-plugin-store-layout](https://www.npmjs.com/package/@brutalway/eslint-plugin-store-layout).
 
 ## Install
 
 ```sh
-npm install --save-dev oxlint @brutalway/oxlint-config-zustand
+npm install --save-dev oxlint @brutalway/oxlint-config-typescript @brutalway/oxlint-config-zustand
 ```
 
 ```ts
 import { reactConfig } from '@brutalway/oxlint-config-react';
+import { typescriptConfig } from '@brutalway/oxlint-config-typescript';
 import { zustandConfig } from '@brutalway/oxlint-config-zustand';
 import { defineConfig } from 'oxlint';
 
 export default defineConfig({
-  extends: [reactConfig, zustandConfig],
+  extends: [typescriptConfig(), reactConfig, zustandConfig],
 });
 ```
 
