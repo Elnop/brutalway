@@ -31,82 +31,82 @@ In a project made with create-brutal:
       exit with 1 when a newer version changes the project
 
 vite
-  --level permissive|rigorous|brutal default: brutal
-  --[no-]example                 default: yes
-  --[no-]zustand                 default: yes
-  --styling css|css-modules|tailwind default: css
-  --ui none|shadcn               default: none
-  --[no-]dark-theme              default: no
-  --[no-]server-state            default: no
-  --[no-]forms                   default: no
-  --i18n none|en|en-fr           default: en
-  --[no-]react-compiler          default: no
-  --analytics none|module|posthog default: none
-  --[no-]unit-tests              default: yes
-  --[no-]component-tests         default: yes
-  --[no-]coverage                default: no
-  --[no-]e2e                     default: yes
-  --[no-]claude-hook             default: yes
-  --[no-]ci                      default: yes
-  --package-manager npm|pnpm     default: npm
+  --level permissive|rigorous|brutal   default: brutal
+  --[no-]example                       default: yes
+  --[no-]zustand                       default: yes
+  --styling css|css-modules|tailwind   default: css
+  --ui none|shadcn                     default: none
+  --[no-]dark-theme                    default: no
+  --[no-]server-state                  default: no
+  --[no-]forms                         default: no
+  --i18n none|en|en-fr                 default: en, none with --level permissive|rigorous
+  --[no-]react-compiler                default: no
+  --analytics none|module|posthog      default: none
+  --[no-]unit-tests                    default: yes
+  --[no-]component-tests               default: yes
+  --[no-]coverage                      default: no
+  --[no-]e2e                           default: yes
+  --[no-]claude-hook                   default: yes
+  --[no-]ci                            default: yes
+  --package-manager npm|pnpm           default: npm
 
 next
-  --level permissive|rigorous|brutal default: brutal
-  --[no-]example                 default: yes
-  --[no-]zustand                 default: yes
-  --styling css|css-modules|tailwind default: css
-  --ui none|shadcn               default: none
-  --[no-]dark-theme              default: no
-  --[no-]server-state            default: no
-  --[no-]forms                   default: no
-  --i18n none|en|en-fr           default: en
-  --[no-]react-compiler          default: no
-  --analytics none|module|posthog default: none
-  --[no-]unit-tests              default: yes
-  --[no-]component-tests         default: yes
-  --[no-]coverage                default: no
-  --[no-]e2e                     default: yes
-  --[no-]claude-hook             default: yes
-  --[no-]ci                      default: yes
-  --package-manager npm|pnpm     default: npm
+  --level permissive|rigorous|brutal   default: brutal
+  --[no-]example                       default: yes
+  --[no-]zustand                       default: yes
+  --styling css|css-modules|tailwind   default: css
+  --ui none|shadcn                     default: none
+  --[no-]dark-theme                    default: no
+  --[no-]server-state                  default: no
+  --[no-]forms                         default: no
+  --i18n none|en|en-fr                 default: en, none with --level permissive|rigorous
+  --[no-]react-compiler                default: no
+  --analytics none|module|posthog      default: none
+  --[no-]unit-tests                    default: yes
+  --[no-]component-tests               default: yes
+  --[no-]coverage                      default: no
+  --[no-]e2e                           default: yes
+  --[no-]claude-hook                   default: yes
+  --[no-]ci                            default: yes
+  --package-manager npm|pnpm           default: npm
 
 react-native
-  --level permissive|rigorous|brutal default: brutal
-  --[no-]example                 default: yes
-  --[no-]zustand                 default: yes
-  --[no-]dark-theme              default: no
-  --[no-]server-state            default: no
-  --[no-]forms                   default: no
-  --i18n none|en|en-fr           default: en
-  --[no-]react-compiler          default: no
-  --analytics none|module|posthog default: none
-  --[no-]unit-tests              default: yes
-  --[no-]component-tests         default: yes
-  --[no-]coverage                default: no
-  --[no-]expo-go                 default: no
-  --[no-]claude-hook             default: yes
-  --[no-]ci                      default: yes
-  --package-manager npm|pnpm     default: npm
+  --level permissive|rigorous|brutal   default: brutal
+  --[no-]example                       default: yes
+  --[no-]zustand                       default: yes
+  --[no-]dark-theme                    default: no
+  --[no-]server-state                  default: no
+  --[no-]forms                         default: no
+  --i18n none|en|en-fr                 default: en, none with --level permissive|rigorous
+  --[no-]react-compiler                default: no
+  --analytics none|module|posthog      default: none
+  --[no-]unit-tests                    default: yes
+  --[no-]component-tests               default: yes
+  --[no-]coverage                      default: no
+  --[no-]expo-go                       default: no
+  --[no-]claude-hook                   default: yes
+  --[no-]ci                            default: yes
+  --package-manager npm|pnpm           default: npm
 
 fastify
-  --level permissive|rigorous|brutal default: brutal
-  --[no-]example                 default: yes
-  --[no-]swagger                 default: yes
-  --[no-]database                default: yes
-  --[no-]unit-tests              default: yes
-  --[no-]claude-hook             default: yes
-  --[no-]ci                      default: yes
-  --package-manager npm|pnpm     default: npm
+  --level permissive|rigorous|brutal   default: brutal
+  --[no-]example                       default: yes
+  --[no-]swagger                       default: yes
+  --[no-]database                      default: yes
+  --[no-]unit-tests                    default: yes
+  --[no-]claude-hook                   default: yes
+  --[no-]ci                            default: yes
+  --package-manager npm|pnpm           default: npm
 
 package
-  --level permissive|rigorous|brutal default: brutal
-  --[no-]example                 default: yes
-  --[no-]bin                     default: yes
-  --[no-]release                 default: yes
-  --[no-]unit-tests              default: yes
-  --[no-]claude-hook             default: yes
-  --[no-]ci                      default: yes
-  --package-manager npm|pnpm     default: npm
+  --level permissive|rigorous|brutal   default: brutal
+  --[no-]example                       default: yes
+  --[no-]bin                           default: yes
+  --[no-]release                       default: yes
+  --[no-]unit-tests                    default: yes
+  --[no-]claude-hook                   default: yes
+  --[no-]ci                            default: yes
+  --package-manager npm|pnpm           default: npm
 `;
 
 const CREATED_WITHOUT_GIT = `┌  create-brutal
