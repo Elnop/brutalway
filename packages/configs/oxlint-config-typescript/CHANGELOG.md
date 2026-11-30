@@ -1,5 +1,11 @@
 # @brutalkit/oxlint-config-typescript
 
+## 0.11.1
+
+### Patch Changes
+
+- f7b4058: The `brutal` level has no limit of lines per file any more, as before levels existed: it limits a file by its number of functions. Only `rigorous` caps a file at 300 lines.
+
 ## 0.11.0
 
 ### Minor Changes
