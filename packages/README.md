@@ -58,7 +58,7 @@ The rules these plugins hold run in both Oxlint and ESLint.
 
 | Package | What it does | npm |
 |---|---|---|
-| [`@brutalway/oxlint-config-typescript`](configs/oxlint-config-typescript) | TypeScript base: no comments, no `index.ts`, file named after its single export, exported types in `XTypes.ts` and exported constants in `XConfig.ts`, function declarations, `type` over `interface` | [npm](https://www.npmjs.com/package/@brutalway/oxlint-config-typescript) |
+| [`@brutalway/oxlint-config-typescript`](configs/oxlint-config-typescript) | TypeScript base, in three rigor levels (permissive, rigorous, brutal): no comments, no `index.ts`, file named after its single export, exported types in `XTypes.ts` and exported constants in `XConfig.ts`, function declarations, `type` over `interface` | [npm](https://www.npmjs.com/package/@brutalway/oxlint-config-typescript) |
 | [`@brutalway/oxlint-config-node`](configs/oxlint-config-node) | Node code in TypeScript: the TypeScript base, the `#src/` alias instead of relative imports, `fetch` only in an `xClient.ts` | [npm](https://www.npmjs.com/package/@brutalway/oxlint-config-node) |
 | [`@brutalway/oxlint-config-node-test`](configs/oxlint-config-node-test) | `node:test` suites: `it()` inside `describe()`, `node:assert/strict` | [npm](https://www.npmjs.com/package/@brutalway/oxlint-config-node-test) |
 

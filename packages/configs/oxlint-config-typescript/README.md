@@ -13,9 +13,11 @@ import { typescriptConfig } from '@brutalway/oxlint-config-typescript';
 import { defineConfig } from 'oxlint';
 
 export default defineConfig({
-  extends: [typescriptConfig],
+  extends: [typescriptConfig()],
 });
 ```
+
+Put it first in `extends`, before the configs of a framework: the last config wins, and the framework configs no longer include it.
 
 Two plugins it loads (`eslint-plugin-check-file`, `eslint-plugin-no-comments`) depend on ESLint 10.14, which pulls `minimatch` 10 (GHSA-g3hv-75wg-m249). npm only reads `overrides` from the root `package.json`, so add this to yours:
 
@@ -27,27 +29,39 @@ Two plugins it loads (`eslint-plugin-check-file`, `eslint-plugin-no-comments`) d
 
 ## Usage
 
-### Make the line width strict
+### Choose a rigor level
 
-`lineWidthConfig` is a config of its own, left out of `typescriptConfig`. Add it to `extends`:
+`typescriptConfig(level)` takes `'permissive'`, `'rigorous'` or `'brutal'`, and `typescriptConfig()` is `'brutal'`. Every level keeps the bug and abuse rules and the conventions below that do not measure a size; the levels differ by the size limits:
+
+| | `permissive` | `rigorous` | `brutal` |
+|---|---|---|---|
+| Lines per function | no limit | 50 | 25 |
+| Lines per file | no limit | 300 | 300 |
+| Functions per file | no limit | no limit | 5 |
+| Variables per function | no limit | no limit | 5 |
+| Nesting depth | no limit | 4 | 3 |
+| Nested callbacks | no limit | 3 | 3 |
+| Cognitive complexity | no limit | 15 | 15 |
+| Parameters per function | no limit | 4 | 4 |
+| Line width | no limit | 120 | 100 |
 
 ```ts
-import { typescriptConfig } from '@brutalway/oxlint-config-typescript';
-import { lineWidthConfig } from '@brutalway/oxlint-config-typescript/line-width';
-import { defineConfig } from 'oxlint';
-
 export default defineConfig({
-  extends: [typescriptConfig, lineWidthConfig],
+  extends: [typescriptConfig('rigorous'), reactViteConfig],
 });
 ```
 
-It fails on any line of more than 100 columns, with no exception: an import, a string, a template literal, a URL and a regular expression count like the rest. A long text cannot be cut to fit, so these are reported too:
+The levels nest: what `permissive` reports, `rigorous` reports too, and what `rigorous` reports, `brutal` reports too. A level never turns a rule off for a single file; the test files are exempt from the function, variable and file limits at every level.
+
+From `rigorous` on, the line width has no exception: an import, a string, a template literal, a URL and a regular expression count like the rest. A long text cannot be cut to fit, so these are reported too:
 
 - a string cut with a backslash (`no-multi-str`), and a template literal that ends a line with a backslash
 - two literals joined with `+`, on one line (`no-useless-concat`) or over several (a `no-restricted-syntax` selector, since `no-useless-concat` allows the multiline case)
 - `+` between a string and a value (`prefer-template`)
 
 A text that does not fit is shortened, or moves out of the code, into a `.json` file for messages or a `.md` file for prose.
+
+`lineWidthConfig` and the `line-width` export are gone: the width belongs to the level.
 
 ### Run the type-aware rules
 
@@ -77,7 +91,7 @@ It turns on the `correctness` and `suspicious` categories, a set of `typescript/
 - an `if` without braces fits on one line (`curly` set to `multi-line`)
 - object shapes use `type`, `interface` is only accepted to augment a global such as `Window` inside `declare global`, or a package such as `fastify` inside `declare module 'fastify'`
 - a `switch` over a union covers every case (`typescript/switch-exhaustiveness-check`, needs `--type-aware`)
-- exported types live in `xTypes.ts` files, exported constants in `xConfig.ts` files. An `xTypes.ts` only exports types, an `xConfig.ts` (or `xContent.ts`) only exports constants. Exported functions, classes, and objects that hold a function at any depth (`{ notes: { all: () => ['notes'] } }`, with or without `as const` or `satisfies`) can live anywhere, and so can `export const x = defineX(...)`. An `xSchemas.ts` only exports Zod schemas, which are constants too: it is exempt from that rule and from the file-name rule, and the types inferred from it go in an `xTypes.ts`.
+- exported types live in `xTypes.ts` files, exported constants in `xConfig.ts` files. An `xTypes.ts` only exports types, an `xConfig.ts` (or `xContent.ts`) only exports constants, or one config factory named `xConfig`. Exported functions, classes, and objects that hold a function at any depth (`{ notes: { all: () => ['notes'] } }`, with or without `as const` or `satisfies`) can live anywhere, and so can `export const x = defineX(...)`. An `xSchemas.ts` only exports Zod schemas, which are constants too: it is exempt from that rule and from the file-name rule, and the types inferred from it go in an `xTypes.ts`.
 - one way to write each thing: function members of a type as properties (`area: () => number`), no `public` keyword (write `private` and `protected`, leave public implicit), `for...of` instead of `forEach`, `replaceAll` for a global regex, `Number.parseFloat` and `Number.NaN` instead of the globals, `import type { X }` instead of `import { type X }`
 - regexes carry the `u` flag, ternaries are not nested, `!!x` and `+x` are written as explicit comparisons or calls, parameters are not reassigned
 - `console` only for `console.error`
@@ -85,9 +99,9 @@ It turns on the `correctness` and `suspicious` categories, a set of `typescript/
 - no code in a string: `eval`, `new Function('...')`, and `setTimeout('...')` or `setInterval('...')`, which take a function instead (`no-eval`, `no-new-func`, `typescript/no-implied-eval`, the last one needs `--type-aware`)
 - class members never reassigned are `readonly`, deprecated APIs are reported, and a `void` expression is only accepted as the body of an arrow (`() => save()`). These three need `--type-aware`.
 - a function whose cognitive complexity is above 15 is reported, with Sonar's own rule: `sonarjs/cognitive-complexity`, the S3776 rule of `eslint-plugin-sonarjs`
-- a function holds 25 lines at most, blank lines and comments not counted (`max-lines-per-function`), and blocks and callbacks nest 3 levels deep at most (`max-depth`, `max-nested-callbacks`). The limits come from the Norminette of 42, which caps a function at 25 lines. Tests have no length limit, since a `describe` block holds all of its cases
-- a function takes 4 parameters at most (`max-params`) and declares 5 local variables at most (`function-size/max-variables`, a rule of this package). Each name bound by a destructuring counts, a nested function is counted on its own, and tests are exempt. Both limits come from the Norminette
-- a file declares 5 top-level functions at most (`function-size/max-functions`): function declarations and functions assigned to a top-level `const`, exported or not. A function nested in another one, a callback and an object method do not count. The limit comes from the Norminette, which caps a `.c` file at 5 functions
+- at the `brutal` level, a function holds 25 lines at most, blank lines and comments not counted (`max-lines-per-function`), and blocks and callbacks nest 3 levels deep at most (`max-depth`, `max-nested-callbacks`). The limits come from the Norminette of 42, which caps a function at 25 lines. Tests have no length limit, since a `describe` block holds all of its cases
+- a function takes 4 parameters at most (`max-params`) and, at the `brutal` level, declares 5 local variables at most (`function-size/max-variables`, a rule of this package). Each name bound by a destructuring counts, a nested function is counted on its own, and tests are exempt. Both limits come from the Norminette
+- at the `brutal` level, a file declares 5 top-level functions at most (`function-size/max-functions`): function declarations and functions assigned to a top-level `const`, exported or not. A function nested in another one, a callback and an object method do not count. The limit comes from the Norminette, which caps a `.c` file at 5 functions
 
 Tests (`*.test.ts`, `*.spec.ts`, `test/e2e/`) skip the naming and placement rules, the length limit and the variable limit.
 
