@@ -2,18 +2,21 @@
 
 Oxlint preset for React + Vite apps. It extends [@brutalway/oxlint-config-react](https://www.npmjs.com/package/@brutalway/oxlint-config-react), [@brutalway/oxlint-config-zustand](https://www.npmjs.com/package/@brutalway/oxlint-config-zustand) (the store rule only applies to `*Store.ts` files) and [@brutalway/oxlint-config-vitest](https://www.npmjs.com/package/@brutalway/oxlint-config-vitest).
 
+Put `typescriptConfig()` from [@brutalway/oxlint-config-typescript](https://www.npmjs.com/package/@brutalway/oxlint-config-typescript) first in `extends`: this preset no longer includes it.
+
 ## Install
 
 ```sh
-npm install --save-dev oxlint @brutalway/oxlint-config-react-vite
+npm install --save-dev oxlint @brutalway/oxlint-config-typescript @brutalway/oxlint-config-react-vite
 ```
 
 ```ts
 import { reactViteConfig } from '@brutalway/oxlint-config-react-vite';
+import { typescriptConfig } from '@brutalway/oxlint-config-typescript';
 import { defineConfig } from 'oxlint';
 
 export default defineConfig({
-  extends: [reactViteConfig],
+  extends: [typescriptConfig(), reactViteConfig],
 });
 ```
 
