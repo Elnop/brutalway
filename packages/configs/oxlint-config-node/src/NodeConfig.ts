@@ -1,10 +1,8 @@
-import { typescriptConfig } from '@brutalway/oxlint-config-typescript';
 import { defineConfig } from 'oxlint';
 import type { OxlintConfig } from 'oxlint';
 import messages from '#src/messages.json' with { type: 'json' };
 
 export const nodeConfig: OxlintConfig = defineConfig({
-  extends: [typescriptConfig],
   plugins: ['typescript', 'import', 'oxc', 'unicorn', 'node'],
   env: { node: true, es2024: true },
   rules: {
