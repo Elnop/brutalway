@@ -1,4 +1,3 @@
-import { typescriptConfig } from '@brutalway/oxlint-config-typescript';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'oxlint';
 import type { OxlintConfig } from 'oxlint';
@@ -10,7 +9,6 @@ import { hookNamingOverrides } from '#src/features/hook-naming/HookNamingConfig.
 import { storageOverrides, storageRules } from '#src/features/storage/StorageConfig.ts';
 
 export const reactConfig: OxlintConfig = defineConfig({
-  extends: [typescriptConfig],
   plugins: ['typescript', 'react', 'import', 'oxc', 'unicorn'],
   jsPlugins: [
     { name: 'component-props', specifier: fileURLToPath(new URL('./plugin.js', import.meta.url)) },
