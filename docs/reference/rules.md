@@ -86,7 +86,9 @@ error no-comments(disallowComments): Comments are forbidden
 
 Directives like `oxlint-` and `@ts-expect-error` are allowed. Anything else a comment would say goes in a name.
 
-A function holds 25 lines at most, blank lines not counted, and nests blocks and callbacks 3 levels deep at most. It takes 4 parameters at most and declares 5 local variables at most, each name of a destructuring counted. Tests have neither limit on length nor on variables. A file declares 5 top-level functions at most, exported or not.
+At the `brutal` level, the default, a function holds 25 lines at most, blank lines not counted, and nests blocks and callbacks 3 levels deep at most. It takes 4 parameters at most and declares 5 local variables at most, each name of a destructuring counted. Tests have neither limit on length nor on variables. A file declares 5 top-level functions at most, exported or not.
+
+The size limits depend on the rigor level, set by `typescriptConfig(level)` and by `--level` of `create-brutal`. `permissive` has none: it keeps the architecture, dead code and bug rules. `rigorous` allows 50 lines per function, 300 per file, blocks nested 4 levels deep and 120 columns. `brutal` is the level described here, with 100 columns. The [config](../../packages/configs/oxlint-config-typescript#choose-a-rigor-level) lists every limit.
 
 Prettier wraps lines at 100 columns, with [`@brutalway/prettier-config`](../../packages/configs/prettier-config).
 

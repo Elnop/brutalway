@@ -30,9 +30,11 @@ import { typescriptConfig } from '@brutalway/oxlint-config-typescript';
 import { defineConfig } from 'oxlint';
 
 export default defineConfig({
-  extends: [typescriptConfig],
+  extends: [typescriptConfig()],
 });
 ```
+
+`typescriptConfig()` is the `brutal` level. An existing project can start with `typescriptConfig('permissive')`, which has no size limit, or `typescriptConfig('rigorous')`, then move up. List it first in `extends`, before the config of a framework.
 
 Oxlint reads a single config: delete the `.oxlintrc.json` that Vite and other starters create.
 
