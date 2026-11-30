@@ -1,10 +1,10 @@
 import { i18nextConfig } from '@brutalway/oxlint-config-i18next';
 import { reactViteConfig } from '@brutalway/oxlint-config-react-vite';
-import { lineWidthConfig } from '@brutalway/oxlint-config-typescript/line-width';
+import { typescriptConfig } from '@brutalway/oxlint-config-typescript';
 import { defineConfig } from 'oxlint';
 
 export default defineConfig({
-  extends: [reactViteConfig, i18nextConfig, lineWidthConfig],
+  extends: [typescriptConfig(), reactViteConfig, i18nextConfig],
   ignorePatterns: ['dist'],
   overrides: [{ files: ['*.config.ts'], rules: { 'no-restricted-imports': 'off' } }],
   rules: {

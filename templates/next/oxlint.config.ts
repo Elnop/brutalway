@@ -1,10 +1,10 @@
 import { i18nextConfig } from '@brutalway/oxlint-config-i18next';
 import { nextConfig } from '@brutalway/oxlint-config-next';
-import { lineWidthConfig } from '@brutalway/oxlint-config-typescript/line-width';
+import { typescriptConfig } from '@brutalway/oxlint-config-typescript';
 import { defineConfig } from 'oxlint';
 
 export default defineConfig({
-  extends: [nextConfig, i18nextConfig, lineWidthConfig],
+  extends: [typescriptConfig(), nextConfig, i18nextConfig],
   ignorePatterns: ['.next', 'next-env.d.ts'],
   rules: {
     'no-restricted-imports': [

@@ -1,10 +1,10 @@
 import { i18nextConfig } from '@brutalway/oxlint-config-i18next';
 import { reactNativeConfig } from '@brutalway/oxlint-config-react-native';
-import { lineWidthConfig } from '@brutalway/oxlint-config-typescript/line-width';
+import { typescriptConfig } from '@brutalway/oxlint-config-typescript';
 import { defineConfig } from 'oxlint';
 
 export default defineConfig({
-  extends: [reactNativeConfig, i18nextConfig, lineWidthConfig],
+  extends: [typescriptConfig(), reactNativeConfig, i18nextConfig],
   rules: {
     'no-restricted-imports': [
       'error',
