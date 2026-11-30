@@ -21,6 +21,7 @@ describe('typescriptConfig', () => {
       'features/list/shared/drafts/draftsRoutes.ts:1 check-file(filename-blocklist)',
       'formatPrice.ts:1 file-named-after-export(file-named-after-export)',
       'gather.ts:1 function-size(max-variables)',
+      'helperConfig.ts:1 export-placement(no-restricted-syntax)',
       'helpers.ts:3 export-placement(no-restricted-syntax)',
       'helpers.ts:4 export-placement(no-restricted-syntax)',
       'helpers.ts:5 export-placement(no-restricted-syntax)',

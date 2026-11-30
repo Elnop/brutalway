@@ -24,6 +24,12 @@ const WRAPPED_OBJECT = `${EXPORTED_VARIABLE} > ${WRAPPED_INIT}`;
 const FUNCTION_INIT = ':matches(ArrowFunctionExpression, FunctionExpression).init';
 const NON_CONSTANT_DECLARATIONS =
   'FunctionDeclaration, ClassDeclaration, TSTypeAliasDeclaration, TSInterfaceDeclaration';
+const CONFIG_FILE_DECLARATIONS = [
+  'FunctionDeclaration[id.name!=/Config$/]',
+  'ClassDeclaration',
+  'TSTypeAliasDeclaration',
+  'TSInterfaceDeclaration',
+].join(', ');
 const TYPE_DECLARATION = '/^TS(TypeAlias|Interface)Declaration$/';
 const GLOBAL_INTERFACE = 'TSModuleDeclaration[global=true] TSInterfaceDeclaration';
 const MODULE_INTERFACE = "TSModuleDeclaration[id.type='Literal'] TSInterfaceDeclaration";
@@ -177,7 +183,7 @@ export const typescriptConfig: OxlintConfig = defineConfig({
         'export-placement/no-restricted-syntax': [
           'error',
           {
-            selector: `${EXPORTED_DECLARATION}(${NON_CONSTANT_DECLARATIONS})`,
+            selector: `${EXPORTED_DECLARATION}(${CONFIG_FILE_DECLARATIONS})`,
             message: messages.configExports,
           },
           {
