@@ -2,7 +2,7 @@
 
 Oxlint preset for React Native and Expo apps. It extends [@brutalway/oxlint-config-react](https://www.npmjs.com/package/@brutalway/oxlint-config-react) and [@brutalway/oxlint-config-zustand](https://www.npmjs.com/package/@brutalway/oxlint-config-zustand), and checks what stylelint checks on the web: every color, size, spacing, font and shadow of a style comes from a theme object. It also loads [eslint-plugin-react-native](https://github.com/Intellicode/eslint-plugin-react-native) as a JS plugin, turns on the `jest` plugin of oxlint, and leaves the files of Expo Router out of the rules on names and exports.
 
-Put `typescriptConfig()` from [@brutalway/oxlint-config-typescript](https://www.npmjs.com/package/@brutalway/oxlint-config-typescript) first in `extends`: this preset no longer includes it.
+Put `typescriptConfig()` from [@brutalway/oxlint-config-typescript](https://www.npmjs.com/package/@brutalway/oxlint-config-typescript) first in `extends`: this preset no longer includes it. Without it, oxlint stops with `Plugin 'export-placement' not found`.
 
 ## Install
 

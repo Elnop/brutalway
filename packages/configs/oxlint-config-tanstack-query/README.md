@@ -5,16 +5,17 @@ Oxlint config for TanStack Query. Query keys come from one factory per domain an
 ## Install
 
 ```sh
-npm install --save-dev oxlint @brutalway/oxlint-config-tanstack-query
+npm install --save-dev oxlint @brutalway/oxlint-config-typescript @brutalway/oxlint-config-tanstack-query
 ```
 
 ```ts
 import { reactConfig } from '@brutalway/oxlint-config-react';
 import { tanstackQueryConfig } from '@brutalway/oxlint-config-tanstack-query';
+import { typescriptConfig } from '@brutalway/oxlint-config-typescript';
 import { defineConfig } from 'oxlint';
 
 export default defineConfig({
-  extends: [reactConfig, tanstackQueryConfig],
+  extends: [typescriptConfig(), reactConfig, tanstackQueryConfig],
 });
 ```
 

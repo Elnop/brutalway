@@ -5,16 +5,17 @@ Oxlint config for Tailwind CSS v4 projects that keep their design tokens in one 
 ## Install
 
 ```sh
-npm install --save-dev oxlint @brutalway/oxlint-config-tailwind
+npm install --save-dev oxlint @brutalway/oxlint-config-typescript @brutalway/oxlint-config-tailwind
 ```
 
 ```ts
 import { reactConfig } from '@brutalway/oxlint-config-react';
 import { tailwindConfig } from '@brutalway/oxlint-config-tailwind';
+import { typescriptConfig } from '@brutalway/oxlint-config-typescript';
 import { defineConfig } from 'oxlint';
 
 export default defineConfig({
-  extends: [reactConfig, tailwindConfig],
+  extends: [typescriptConfig(), reactConfig, tailwindConfig],
 });
 ```
 

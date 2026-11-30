@@ -2,7 +2,7 @@
 
 Oxlint preset for Next.js apps on the App Router. It extends [@brutalway/oxlint-config-react](https://www.npmjs.com/package/@brutalway/oxlint-config-react), [@brutalway/oxlint-config-zustand](https://www.npmjs.com/package/@brutalway/oxlint-config-zustand) and [@brutalway/oxlint-config-vitest](https://www.npmjs.com/package/@brutalway/oxlint-config-vitest), turns on the `nextjs` plugin of oxlint, and adds rules on where client code and server actions go.
 
-Put `typescriptConfig()` from [@brutalway/oxlint-config-typescript](https://www.npmjs.com/package/@brutalway/oxlint-config-typescript) first in `extends`: this preset no longer includes it.
+Put `typescriptConfig()` from [@brutalway/oxlint-config-typescript](https://www.npmjs.com/package/@brutalway/oxlint-config-typescript) first in `extends`: this preset no longer includes it. Without it, oxlint stops with `Plugin 'export-placement' not found`.
 
 ## Install
 

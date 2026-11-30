@@ -5,16 +5,17 @@ Oxlint config for an app whose controls come from [shadcn/ui](https://ui.shadcn.
 ## Install
 
 ```sh
-npm install --save-dev oxlint @brutalway/oxlint-config-shadcn
+npm install --save-dev oxlint @brutalway/oxlint-config-typescript @brutalway/oxlint-config-shadcn
 ```
 
 ```ts
 import { reactConfig } from '@brutalway/oxlint-config-react';
 import { shadcnConfig } from '@brutalway/oxlint-config-shadcn';
+import { typescriptConfig } from '@brutalway/oxlint-config-typescript';
 import { defineConfig } from 'oxlint';
 
 export default defineConfig({
-  extends: [reactConfig, shadcnConfig],
+  extends: [typescriptConfig(), reactConfig, shadcnConfig],
   ignorePatterns: ['third-party'],
 });
 ```

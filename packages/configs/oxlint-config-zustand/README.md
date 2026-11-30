@@ -1,6 +1,6 @@
 # @brutalway/oxlint-config-zustand
 
-Oxlint config for zustand stores and their selectors. It builds on [@brutalway/oxlint-config-typescript](https://www.npmjs.com/package/@brutalway/oxlint-config-typescript), which you list first in `extends` (this config no longer includes it), and turns on [@brutalway/eslint-plugin-store-layout](https://www.npmjs.com/package/@brutalway/eslint-plugin-store-layout).
+Oxlint config for zustand stores and their selectors. It builds on [@brutalway/oxlint-config-typescript](https://www.npmjs.com/package/@brutalway/oxlint-config-typescript), which you list first in `extends` (this config no longer includes it, and oxlint stops with `Plugin 'export-placement' not found` without it), and turns on [@brutalway/eslint-plugin-store-layout](https://www.npmjs.com/package/@brutalway/eslint-plugin-store-layout).
 
 ## Install
 

@@ -1,6 +1,6 @@
 # @brutalway/oxlint-config-react
 
-Oxlint config for React with TypeScript. It builds on [@brutalway/oxlint-config-typescript](https://www.npmjs.com/package/@brutalway/oxlint-config-typescript), which you list first in `extends` (this config no longer includes it), and adds rules for components, hooks and their files.
+Oxlint config for React with TypeScript. It builds on [@brutalway/oxlint-config-typescript](https://www.npmjs.com/package/@brutalway/oxlint-config-typescript), which you list first in `extends` (this config no longer includes it, and nothing fails without it: the base rules are simply gone), and adds rules for components, hooks and their files.
 
 ## Install
 

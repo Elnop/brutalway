@@ -5,7 +5,7 @@ Oxlint config for Vitest tests. It does not extend any other config.
 ## Install
 
 ```sh
-npm install --save-dev oxlint @brutalway/oxlint-config-vitest
+npm install --save-dev oxlint @brutalway/oxlint-config-typescript @brutalway/oxlint-config-vitest
 ```
 
 ```ts
@@ -14,13 +14,13 @@ import { vitestConfig } from '@brutalway/oxlint-config-vitest';
 import { defineConfig } from 'oxlint';
 
 export default defineConfig({
-  extends: [typescriptConfig, vitestConfig],
+  extends: [typescriptConfig(), vitestConfig],
 });
 ```
 
 ## Usage
 
-Since it extends nothing, it fits next to any of the `@brutalway/oxlint-config-*` presets. `@brutalway/oxlint-config-react-vite` already includes it.
+Since it extends nothing, it fits next to any of the `@brutalway/oxlint-config-*` presets, after `typescriptConfig()`. `@brutalway/oxlint-config-react-vite` already includes it.
 
 ## Rules
 

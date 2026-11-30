@@ -5,16 +5,17 @@ Oxlint config for a React app translated with [i18next](https://www.i18next.com)
 ## Install
 
 ```sh
-npm install --save-dev oxlint @brutalway/oxlint-config-i18next
+npm install --save-dev oxlint @brutalway/oxlint-config-typescript @brutalway/oxlint-config-i18next
 ```
 
 ```ts
 import { reactConfig } from '@brutalway/oxlint-config-react';
 import { i18nextConfig } from '@brutalway/oxlint-config-i18next';
+import { typescriptConfig } from '@brutalway/oxlint-config-typescript';
 import { defineConfig } from 'oxlint';
 
 export default defineConfig({
-  extends: [reactConfig, i18nextConfig],
+  extends: [typescriptConfig(), reactConfig, i18nextConfig],
 });
 ```
 

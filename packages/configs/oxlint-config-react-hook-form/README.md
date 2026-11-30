@@ -5,16 +5,17 @@ Oxlint config for react-hook-form with Zod. A form validates in one place, its s
 ## Install
 
 ```sh
-npm install --save-dev oxlint @brutalway/oxlint-config-react-hook-form
+npm install --save-dev oxlint @brutalway/oxlint-config-typescript @brutalway/oxlint-config-react-hook-form
 ```
 
 ```ts
 import { reactConfig } from '@brutalway/oxlint-config-react';
 import { reactHookFormConfig } from '@brutalway/oxlint-config-react-hook-form';
+import { typescriptConfig } from '@brutalway/oxlint-config-typescript';
 import { defineConfig } from 'oxlint';
 
 export default defineConfig({
-  extends: [reactConfig, reactHookFormConfig],
+  extends: [typescriptConfig(), reactConfig, reactHookFormConfig],
 });
 ```
 

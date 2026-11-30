@@ -1,6 +1,6 @@
 # @brutalway/oxlint-config-fastify
 
-Oxlint config for a Fastify API validated with Zod. It extends `@brutalway/oxlint-config-node` and expects `typescriptConfig()` from `@brutalway/oxlint-config-typescript` first in `extends`: neither includes it.
+Oxlint config for a Fastify API validated with Zod. It extends `@brutalway/oxlint-config-node` and expects `typescriptConfig()` from `@brutalway/oxlint-config-typescript` first in `extends`: neither includes it, and oxlint stops with `Plugin 'file-named-after-export' not found` without it.
 
 ## Install
 
