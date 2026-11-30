@@ -1,5 +1,11 @@
 # @brutalkit/oxlint-config-zustand
 
+## 0.4.0
+
+### Minor Changes
+
+- 3c99111: `zustandConfig` no longer includes the TypeScript base. List `typescriptConfig()` from `@brutalway/oxlint-config-typescript`, which now takes a rigor level, before it in `extends`. `@brutalway/oxlint-config-typescript` becomes a peer dependency (`^0.11.0`).
+
 ## 0.3.4
 
 ### Patch Changes

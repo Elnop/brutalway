@@ -1,5 +1,11 @@
 # @brutalkit/oxlint-config-react
 
+## 0.7.0
+
+### Minor Changes
+
+- b99e725: `reactConfig` no longer includes the TypeScript base. List `typescriptConfig()` from `@brutalway/oxlint-config-typescript`, which now takes a rigor level, before it in `extends`. `@brutalway/oxlint-config-typescript` becomes a peer dependency (`^0.11.0`).
+
 ## 0.6.3
 
 ### Patch Changes
