@@ -9,7 +9,7 @@ const CONFIGS = ['layers', 'server', 'shadcn', 'library'];
 function ruleKeys(config: string): string[] {
   const rules: { name: string }[] = require(`./${config}.cjs`).forbidden;
   return rules.map((rule) =>
-    rule.name.replace(/-level-\d+$/, '').replace(/^(feature-nesting-too-deep)-imported$/, '$1'),
+    rule.name.replace(/-level-\d+$/u, '').replace(/^(feature-nesting-too-deep)-imported$/u, '$1'),
   );
 }
 

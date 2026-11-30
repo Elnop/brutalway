@@ -1,4 +1,11 @@
 const MESSAGES = require('./messages.json');
+const {
+  MAX_FEATURE_DEPTH,
+  atEveryDepth,
+  belowTheDeepest,
+  featureAtDepth,
+  ruleName,
+} = require('./layersDepth.cjs');
 const ANALYTICS_SDKS = [
   'posthog-js',
   'posthog-react-native',
@@ -8,34 +15,14 @@ const ANALYTICS_SDKS = [
   'react-ga4',
   '@vercel/analytics',
 ];
-const MAX_FEATURE_DEPTH = 10;
 const TEST_CODE = '^test/';
 const SOURCE_OR_MIRROR = '^(?:src|test/unit)/';
-const SUB_FEATURE_OR_SHARED_FEATURE = '(?:features|shared)/[^/]+';
 
 function presenter() {
   return {
     path: '^src/(features|shared)/.+\\.tsx$',
     pathNot: '(Container|Layout|Page|Content|Config|Provider)\\.tsx$',
   };
-}
-
-function featureAtDepth(depth) {
-  return SUB_FEATURE_OR_SHARED_FEATURE + `/${SUB_FEATURE_OR_SHARED_FEATURE}`.repeat(depth - 1);
-}
-
-function ruleName(base, level) {
-  return level === 1 ? base : `${base}-level-${level}`;
-}
-
-function atEveryDepth(build) {
-  return Array.from({ length: MAX_FEATURE_DEPTH }, (_, index) =>
-    build(featureAtDepth(index + 1), index + 1),
-  );
-}
-
-function belowTheDeepest(build) {
-  return atEveryDepth(build).slice(0, -1);
 }
 
 function subFeatureRules() {

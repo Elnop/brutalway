@@ -22,6 +22,7 @@
   },
   "files": [
     "layers.cjs",
+    "layersDepth.cjs",
     "server.cjs",
     "shadcn.cjs",
     "library.cjs",
@@ -44,7 +45,7 @@
     "dependency-cruiser": "^18.7.2"
   },
   "devDependencies": {
-    "@brutalway/oxlint-config-typescript": "0.10.0",
+    "@brutalway/oxlint-config-typescript": "0.11.1",
     "@brutalway/prettier-config": "0.3.0",
     "@swc/core": "1.16.22",
     "dependency-cruiser": "18.7.2",
