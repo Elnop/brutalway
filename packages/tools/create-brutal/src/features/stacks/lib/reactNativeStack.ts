@@ -1,3 +1,5 @@
+import { LEVEL_CHANGES } from '#src/features/stacks/configs/levelChangesConfig.ts';
+import { LEVEL_OPTION } from '#src/features/stacks/configs/LevelConfig.ts';
 import { PACKAGE_MANAGER_OPTION } from '#src/shared/stack/configs/PackageManagerConfig.ts';
 import { NATIVE_NO_UNIT_TESTS } from '#src/features/stacks/configs/noUnitTestsConfig.ts';
 import {
@@ -257,6 +259,7 @@ export const reactNativeStack: Stack = {
   label: 'React Native + Expo',
   directory: 'templates/react-native',
   options: [
+    LEVEL_OPTION,
     sharedOption('example'),
     sharedOption('zustand'),
     sharedOption('dark-theme'),
@@ -289,6 +292,7 @@ export const reactNativeStack: Stack = {
   ],
   changes: fillAnchors(
     [
+      ...LEVEL_CHANGES,
       ...FRONTEND_BASE,
       ...FRONTEND_NO_I18N_LINT,
       ...NATIVE_NO_I18N_LAYOUT,

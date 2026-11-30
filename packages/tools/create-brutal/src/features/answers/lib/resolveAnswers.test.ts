@@ -31,6 +31,29 @@ const STYLED: StackOption[] = [
   { id: 'i18n', message: 'i18n', default: false },
 ];
 
+const LEVELLED: StackOption[] = [
+  {
+    id: 'level',
+    message: 'level',
+    default: 'brutal',
+    values: [
+      { id: 'permissive', label: 'Permissive' },
+      { id: 'rigorous', label: 'Rigorous' },
+      { id: 'brutal', label: 'Brutal' },
+    ],
+  },
+  {
+    id: 'i18n',
+    message: 'i18n',
+    default: 'en',
+    values: [
+      { id: 'none', label: 'None' },
+      { id: 'en', label: 'English' },
+    ],
+    defaultBy: { id: 'level', values: { permissive: 'none', rigorous: 'none', brutal: 'en' } },
+  },
+];
+
 describe('resolveAnswers', () => {
   it('takes the defaults when nothing is asked', async () => {
     assert.deepStrictEqual(await resolveAnswers(OPTIONS, {}, undefined), {
@@ -107,5 +130,36 @@ describe('resolveAnswers', () => {
     });
     assert.deepStrictEqual(answers, { styling: 'css', ui: 'none', i18n: true });
     assert.deepStrictEqual(offered, [['i18n', [true, false]]]);
+  });
+
+  it('takes the default of an option from the answer it depends on', async () => {
+    assert.deepStrictEqual(await resolveAnswers(LEVELLED, {}, undefined), {
+      level: 'brutal',
+      i18n: 'en',
+    });
+    assert.deepStrictEqual(await resolveAnswers(LEVELLED, { level: 'permissive' }, undefined), {
+      level: 'permissive',
+      i18n: 'none',
+    });
+    assert.deepStrictEqual(
+      await resolveAnswers(LEVELLED, { level: 'permissive', i18n: 'en' }, undefined),
+      { level: 'permissive', i18n: 'en' },
+    );
+  });
+
+  it('offers the default of the answer it depends on when it asks', async () => {
+    const defaults: unknown[] = [];
+    await resolveAnswers(LEVELLED, { level: 'rigorous' }, async (option) => {
+      defaults.push([option.id, 'default' in option ? option.default : undefined]);
+      return 'none';
+    });
+    assert.deepStrictEqual(defaults, [['i18n', 'none']]);
+  });
+
+  it('refuses an unknown level and lists the valid ones', async () => {
+    await assert.rejects(
+      resolveAnswers(LEVELLED, { level: 'strict' }, undefined),
+      /level has no value strict. Choose one of: permissive, rigorous, brutal/u,
+    );
   });
 });

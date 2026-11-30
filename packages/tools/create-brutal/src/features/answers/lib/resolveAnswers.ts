@@ -1,6 +1,6 @@
 import { flag } from '#src/features/answers/lib/flag.ts';
 import { blockerOf } from '#src/shared/stack/lib/optionRules.ts';
-import { candidateValues, isChoice } from '#src/shared/stack/lib/optionValues.ts';
+import { candidateValues, isChoice, withDefaultFrom } from '#src/shared/stack/lib/optionValues.ts';
 import type { AnswerValue, Answers, StackOption } from '#src/shared/stack/StackTypes.ts';
 
 type AskOption = (option: StackOption, allowed: AnswerValue[]) => Promise<AnswerValue>;
@@ -38,11 +38,14 @@ async function pickedAnswer(
   const allowed = candidateValues(option).filter(
     (value) => blockerOf(option, value, options, known) === undefined,
   );
+  const withDefault = withDefaultFrom(option, known);
   const [first] = allowed;
   if (first === undefined) throw new Error(`No value of ${option.id} works with the other options`);
   if (allowed.length === 1) return first;
-  if (ask === undefined) return allowed.includes(option.default) ? option.default : first;
-  return ask(option, allowed);
+  if (ask === undefined) {
+    return allowed.includes(withDefault.default) ? withDefault.default : first;
+  }
+  return ask(withDefault, allowed);
 }
 
 function checkAllGiven(options: StackOption[], given: Answers): void {

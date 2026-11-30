@@ -1,3 +1,5 @@
+import { LEVEL_CHANGES } from '#src/features/stacks/configs/levelChangesConfig.ts';
+import { LEVEL_OPTION } from '#src/features/stacks/configs/LevelConfig.ts';
 import { PACKAGE_MANAGER_OPTION } from '#src/shared/stack/configs/PackageManagerConfig.ts';
 import { sharedFolderDocs } from '#src/features/stacks/lib/sharedFolderDocs.ts';
 import {
@@ -77,6 +79,7 @@ export const nextStack: Stack = {
   label: 'Next.js + React',
   directory: 'templates/next',
   options: [
+    LEVEL_OPTION,
     ...FRONTEND_LOOK_OPTIONS,
     {
       id: 'server-state',
@@ -88,6 +91,7 @@ export const nextStack: Stack = {
   ],
   changes: fillAnchors(
     [
+      ...LEVEL_CHANGES,
       ...FRONTEND_BASE,
       ...FRONTEND_NO_I18N_LINT,
       ...FRONTEND_SKELETON,
@@ -129,8 +133,8 @@ export const nextStack: Stack = {
           },
           {
             file: 'oxlint.config.ts',
-            replace: 'extends: [{{preset}}, tanstackQueryConfig',
-            with: 'extends: [{{preset}}, noServerFunctionsConfig, tanstackQueryConfig',
+            replace: ', {{preset}}, tanstackQueryConfig',
+            with: ', {{preset}}, noServerFunctionsConfig, tanstackQueryConfig',
           },
           {
             file: 'docs/concepts/architecture.md',

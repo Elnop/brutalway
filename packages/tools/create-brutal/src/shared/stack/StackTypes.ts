@@ -23,11 +23,14 @@ type ToggleOption = OptionRules & {
   independent?: boolean;
 };
 
+type DefaultBy = { id: string; values: Record<string, string> };
+
 export type ChoiceOption = {
   id: string;
   message: string;
   values: OptionValue[];
   default: string;
+  defaultBy?: DefaultBy;
   independent?: boolean;
 };
 

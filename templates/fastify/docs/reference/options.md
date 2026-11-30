@@ -28,6 +28,7 @@ npm create brutal my-api -- --preset fastify.json --yes
 
 | Flag | Values | Default | Cannot be used with |
 |---|---|---|---|
+| `--level` | `permissive`, `rigorous`, `brutal` | `brutal` |  |
 | `--[no-]example` | yes, no | yes |  |
 | `--[no-]swagger` | yes, no | yes |  |
 | `--[no-]database` | yes, no | yes |  |
@@ -39,6 +40,16 @@ npm create brutal my-api -- --preset fastify.json --yes
 Every combination works.
 
 `example`, `claude-hook` and `ci`, along with `git` and `install`, work the same on every stack and are described in the [create-brutal reference](https://github.com/Elnop/brutalway/tree/main/packages/tools/create-brutal#every-stack). Here, without the example, `FEATURES` in `src/app/AppConfig.ts` is empty, so `src/app/buildApp.ts` only creates the server, and the two features of the example, `test/support/` and `docs/reference/endpoints.md` are removed. The Swagger UI, if kept, is titled with the project name.
+
+## level
+
+How strict the lint is. The checks of architecture and dead code, and the rules that catch bugs, are the same at every level:
+
+- `permissive`: no limit of size or style
+- `rigorous`: 50 lines per function, 300 per file, blocks nested 4 levels deep at most, 120 columns
+- `brutal`: 25 lines per function, 5 functions and 5 local variables per file and function, blocks nested 3 levels deep at most, 100 columns
+
+The level is the argument of `typescriptConfig()` in `oxlint.config.ts`, and `docs/reference/verifications.md` lists the limits it applies. Moving up a level later means changing that argument.
 
 ## swagger
 

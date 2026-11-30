@@ -30,6 +30,7 @@ npm create brutal my-app -- --preset react-native.json --yes
 
 | Flag | Values | Default | Cannot be used with |
 |---|---|---|---|
+| `--level` | `permissive`, `rigorous`, `brutal` | `brutal` |  |
 | `--[no-]example` | yes, no | yes | `--example` with `--no-zustand` |
 | `--[no-]zustand` | yes, no | yes | `--no-zustand` with `--example` |
 | `--[no-]dark-theme` | yes, no | no |  |
@@ -51,6 +52,16 @@ A combination from the last column stops the CLI before anything is written, wit
 `example`, `claude-hook` and `ci`, along with `git` and `install`, work the same on every stack and are described in the [create-brutal reference](https://github.com/Elnop/brutalway/tree/main/packages/tools/create-brutal#every-stack). Here, without the example, `src/app/index.tsx` only shows the project name, the theme moves next to the page frame in `src/features/page-layout/`, or stays in `src/shared/theme/` with the `Button` going into the language switch when `i18n` is `en-fr`, and `expo-crypto` is removed, along with `@react-native-async-storage/async-storage` unless `i18n` is `en-fr`.
 
 Tailwind, CSS Modules, shadcn/ui and the security headers are not offered: React Native has no CSS, the styles come from the theme object, and an app sends no HTTP headers of its own. There are no e2e tests either, since they need a simulator.
+
+## level
+
+How strict the lint is. The checks of architecture and dead code, and the rules that catch bugs, are the same at every level:
+
+- `permissive`: no limit of size or style
+- `rigorous`: 50 lines per function, 300 per file, blocks nested 4 levels deep at most, 120 columns
+- `brutal`: 25 lines per function, 5 functions and 5 local variables per file and function, blocks nested 3 levels deep at most, 100 columns
+
+The level is the argument of `typescriptConfig()` in `oxlint.config.ts`, and `docs/reference/verifications.md` lists the limits it applies. Moving up a level later means changing that argument.
 
 ## zustand
 
@@ -77,6 +88,8 @@ It adds `react-hook-form`, `@hookform/resolvers`, `zod` and `@brutalway/oxlint-c
 `none` leaves i18next out, for an app that will only ever speak one language: the components hold their English text, to replace with the language of the app, and there is no `locales/` folder, no `npm run messages` and no lint rule against text written in JSX.
 
 `en-fr` adds French next to English: a `fr/` folder beside each `locales/en/` and a `language-switch` feature under the title. The first language comes from the device through `expo-localization`, added as a dependency, and the choice is saved in AsyncStorage. `i18next-cli status` fails when French misses a key.
+
+The default follows `--level`: `none` for `permissive` and `rigorous`, `en` for `brutal`.
 
 ## react-compiler
 

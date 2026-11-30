@@ -1,3 +1,5 @@
+import { LEVEL_CHANGES } from '#src/features/stacks/configs/levelChangesConfig.ts';
+import { LEVEL_OPTION } from '#src/features/stacks/configs/LevelConfig.ts';
 import { PACKAGE_MANAGER_OPTION } from '#src/shared/stack/configs/PackageManagerConfig.ts';
 import { SERVER_NO_UNIT_TESTS } from '#src/features/stacks/configs/noUnitTestsConfig.ts';
 import type { Stack } from '#src/shared/stack/StackTypes.ts';
@@ -31,6 +33,7 @@ export const fastifyStack: Stack = {
   label: 'Fastify API',
   directory: 'templates/fastify',
   options: [
+    LEVEL_OPTION,
     { id: 'example', message: 'Keep the todo list API example?', default: true },
     { id: 'swagger', message: 'Serve a Swagger UI on /docs?', default: true },
     {
@@ -49,6 +52,7 @@ export const fastifyStack: Stack = {
     PACKAGE_MANAGER_OPTION,
   ],
   changes: [
+    ...LEVEL_CHANGES,
     {
       when: {},
       remove: ['CHANGELOG.md'],

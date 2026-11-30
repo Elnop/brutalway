@@ -28,6 +28,7 @@ npm create brutal my-app -- --preset vite.json --yes
 
 | Flag | Values | Default | Cannot be used with |
 |---|---|---|---|
+| `--level` | `permissive`, `rigorous`, `brutal` | `brutal` |  |
 | `--[no-]example` | yes, no | yes | `--example` with `--no-zustand` |
 | `--[no-]zustand` | yes, no | yes | `--no-zustand` with `--example` |
 | `--styling` | `css`, `css-modules`, `tailwind` | `css` | `--styling css` with `--ui shadcn`, `--styling css-modules` with `--ui shadcn` |
@@ -51,6 +52,16 @@ A combination from the last column stops the CLI before anything is written, wit
 `example`, `claude-hook` and `ci`, along with `git` and `install`, work the same on every stack and are described in the [create-brutal reference](https://github.com/Elnop/brutalway/tree/main/packages/tools/create-brutal#every-stack). Here, without the example, `src/app/App.tsx` only shows the project name, which is also the title of the page, and only the `app` namespace of the messages remains.
 
 Unless `i18n` is `none`, the texts are in the `locales/en/` folder of each feature and the components call `t()` through i18next.
+
+## level
+
+How strict the lint is. The checks of architecture and dead code, and the rules that catch bugs, are the same at every level:
+
+- `permissive`: no limit of size or style
+- `rigorous`: 50 lines per function, 300 per file, blocks nested 4 levels deep at most, 120 columns
+- `brutal`: 25 lines per function, 5 functions and 5 local variables per file and function, blocks nested 3 levels deep at most, 100 columns
+
+The level is the argument of `typescriptConfig()` in `oxlint.config.ts`, and `docs/reference/verifications.md` lists the limits it applies. Moving up a level later means changing that argument.
 
 ## zustand
 
@@ -94,6 +105,8 @@ It adds `react-hook-form`, `@hookform/resolvers`, `zod` and `@brutalway/oxlint-c
 `none` leaves i18next out, for an app that will only ever speak one language: the components hold their English text, to replace with the language of the app, and there is no `locales/` folder, no `npm run messages` and no lint rule against text written in JSX.
 
 `en-fr` adds French next to English: a `fr/` folder beside each `locales/en/`, a `language-switch` feature with English and Français buttons in the header, and the choice saved in `localStorage`. `<html lang>` and the page title follow it, and `i18next-cli status` fails when French misses a key. With `e2e` and the example, `language.spec.ts` in `test/e2e/` runs axe in French.
+
+The default follows `--level`: `none` for `permissive` and `rigorous`, `en` for `brutal`.
 
 ## react-compiler
 

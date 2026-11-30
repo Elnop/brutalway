@@ -265,6 +265,7 @@ export const FRONTEND_FEATURE_OPTIONS: StackOption[] = [
       { id: 'en', label: 'English, through i18next' },
       { id: 'en-fr', label: 'English and French, with a language switch' },
     ],
+    defaultBy: { id: 'level', values: { permissive: 'none', rigorous: 'none', brutal: 'en' } },
   },
   {
     id: 'react-compiler',
@@ -402,8 +403,8 @@ export const FRONTEND_TAILWIND: StackChange[] = [
       },
       {
         file: 'oxlint.config.ts',
-        replace: 'extends: [{{preset}}',
-        with: 'extends: [{{preset}}, tailwindConfig',
+        replace: ', {{preset}}',
+        with: ', {{preset}}, tailwindConfig',
       },
       {
         file: 'package.json',
@@ -527,8 +528,8 @@ export const FRONTEND_UI_AND_STYLING: StackChange[] = [
       },
       {
         file: 'oxlint.config.ts',
-        replace: 'extends: [{{preset}}',
-        with: 'extends: [{{preset}}, shadcnConfig',
+        replace: ', {{preset}}',
+        with: ', {{preset}}, shadcnConfig',
       },
       {
         file: 'docs/reference/verifications.md',
@@ -652,8 +653,8 @@ export const FRONTEND_FORMS: StackChange[] = [
       },
       {
         file: 'oxlint.config.ts',
-        replace: 'extends: [{{preset}}',
-        with: 'extends: [{{preset}}, reactHookFormConfig',
+        replace: ', {{preset}}',
+        with: ', {{preset}}, reactHookFormConfig',
       },
       {
         file: 'docs/reference/verifications.md',
@@ -1275,8 +1276,8 @@ export const FRONTEND_SERVER_STATE: StackChange[] = [
       },
       {
         file: 'oxlint.config.ts',
-        replace: 'extends: [{{preset}}',
-        with: 'extends: [{{preset}}, tanstackQueryConfig',
+        replace: ', {{preset}}',
+        with: ', {{preset}}, tanstackQueryConfig',
       },
       {
         file: 'docs/reference/verifications.md',

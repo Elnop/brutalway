@@ -31,6 +31,7 @@ In a project made with create-brutal:
       exit with 1 when a newer version changes the project
 
 vite
+  --level permissive|rigorous|brutal default: brutal
   --[no-]example                 default: yes
   --[no-]zustand                 default: yes
   --styling css|css-modules|tailwind default: css
@@ -50,6 +51,7 @@ vite
   --package-manager npm|pnpm     default: npm
 
 next
+  --level permissive|rigorous|brutal default: brutal
   --[no-]example                 default: yes
   --[no-]zustand                 default: yes
   --styling css|css-modules|tailwind default: css
@@ -69,6 +71,7 @@ next
   --package-manager npm|pnpm     default: npm
 
 react-native
+  --level permissive|rigorous|brutal default: brutal
   --[no-]example                 default: yes
   --[no-]zustand                 default: yes
   --[no-]dark-theme              default: no
@@ -86,6 +89,7 @@ react-native
   --package-manager npm|pnpm     default: npm
 
 fastify
+  --level permissive|rigorous|brutal default: brutal
   --[no-]example                 default: yes
   --[no-]swagger                 default: yes
   --[no-]database                default: yes
@@ -95,6 +99,7 @@ fastify
   --package-manager npm|pnpm     default: npm
 
 package
+  --level permissive|rigorous|brutal default: brutal
   --[no-]example                 default: yes
   --[no-]bin                     default: yes
   --[no-]release                 default: yes
@@ -261,6 +266,7 @@ describe('create-brutal', () => {
       stack: 'fastify',
       projectName: 'app',
       options: {
+        level: 'brutal',
         example: true,
         swagger: true,
         database: true,

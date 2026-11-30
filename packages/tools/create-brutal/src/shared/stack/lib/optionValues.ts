@@ -1,4 +1,9 @@
-import type { AnswerValue, ChoiceOption, StackOption } from '#src/shared/stack/StackTypes.ts';
+import type {
+  AnswerValue,
+  Answers,
+  ChoiceOption,
+  StackOption,
+} from '#src/shared/stack/StackTypes.ts';
 
 export function isChoice(option: StackOption): option is ChoiceOption {
   return 'values' in option;
@@ -6,4 +11,11 @@ export function isChoice(option: StackOption): option is ChoiceOption {
 
 export function candidateValues(option: StackOption): AnswerValue[] {
   return isChoice(option) ? option.values.map((value) => value.id) : [true, false];
+}
+
+export function withDefaultFrom(option: StackOption, known: Answers): StackOption {
+  if (!isChoice(option) || option.defaultBy === undefined) return option;
+  const chosen = known[option.defaultBy.id];
+  const fromAnswer = typeof chosen === 'string' ? option.defaultBy.values[chosen] : undefined;
+  return { ...option, default: fromAnswer ?? option.default };
 }

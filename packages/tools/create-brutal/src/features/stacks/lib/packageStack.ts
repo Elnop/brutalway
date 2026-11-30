@@ -1,3 +1,5 @@
+import { LEVEL_CHANGES } from '#src/features/stacks/configs/levelChangesConfig.ts';
+import { LEVEL_OPTION } from '#src/features/stacks/configs/LevelConfig.ts';
 import { PACKAGE_MANAGER_OPTION } from '#src/shared/stack/configs/PackageManagerConfig.ts';
 import { SERVER_NO_UNIT_TESTS } from '#src/features/stacks/configs/noUnitTestsConfig.ts';
 import { sharedFolderDocs } from '#src/features/stacks/lib/sharedFolderDocs.ts';
@@ -19,6 +21,7 @@ export const packageStack: Stack = {
   directory: 'templates/package',
   projectVersion: '0.1.0',
   options: [
+    LEVEL_OPTION,
     { id: 'example', message: 'Keep the todo list example?', default: true },
     { id: 'bin', message: 'Ship a command (bin) next to the export?', default: true },
     {
@@ -42,6 +45,7 @@ export const packageStack: Stack = {
     PACKAGE_MANAGER_OPTION,
   ],
   changes: [
+    ...LEVEL_CHANGES,
     {
       when: {},
       remove: ['CHANGELOG.md'],

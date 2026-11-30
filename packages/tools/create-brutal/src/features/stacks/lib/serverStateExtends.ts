@@ -10,42 +10,72 @@ const LOOKS = [
 ];
 
 const LANGUAGES = [
-  { when: { i18n: ['en', 'en-fr'] }, configs: ['i18nextConfig', 'lineWidthConfig'] },
-  { when: { i18n: 'none' }, configs: ['lineWidthConfig'] },
+  { when: { i18n: ['en', 'en-fr'] }, configs: ['i18nextConfig'] },
+  { when: { i18n: 'none' }, configs: [] },
+];
+
+const LEVELS = [
+  { when: { level: 'brutal' }, configs: ['typescriptConfig()'] },
+  { when: { level: 'rigorous' }, configs: ["typescriptConfig('rigorous')"] },
+  { when: { level: 'permissive' }, configs: ["typescriptConfig('permissive')"] },
 ];
 
 type Variant = { when: StackChange['when']; configs: string[] };
 
 type Head = { preset: string; serverState: string[]; looks?: Variant[] };
 
-function extendsChange(
-  head: Head,
-  forms: boolean,
-  look: Variant,
-  languages: Variant,
-): StackChange[] {
-  const configs = [
+type Choice = {
+  forms: boolean;
+  look: Variant;
+  languages: Variant;
+  level: Variant;
+  when: StackChange['when'];
+};
+
+function configsOf(head: Head, choice: Choice): string[] {
+  const { forms, look, languages, level } = choice;
+  return [
+    ...level.configs,
     head.preset,
     ...(forms ? ['reactHookFormConfig'] : []),
     ...head.serverState,
     ...look.configs,
     ...languages.configs,
   ];
+}
+
+function extendsChange(head: Head, choice: Choice): StackChange[] {
+  const configs = configsOf(head, choice);
   const line = `extends: [${configs.join(', ')}],`;
   if (`  ${line}`.length <= PRINT_WIDTH) return [];
   const wrapped = `extends: [\n${configs.map((config) => `    ${config},\n`).join('')}  ],`;
   return [
     {
-      when: { 'server-state': true, forms, ...look.when, ...languages.when },
+      when: choice.when,
       edits: [{ file: 'oxlint.config.ts', replace: line, with: wrapped }],
     },
   ];
 }
 
-export function serverStateExtends(head: Head): StackChange[] {
+function choicesOf(head: Head): Choice[] {
+  const looks = head.looks ?? LOOKS;
   return [true, false].flatMap((forms) =>
-    (head.looks ?? LOOKS).flatMap((look) =>
-      LANGUAGES.flatMap((languages) => extendsChange(head, forms, look, languages)),
-    ),
+    looks.flatMap((look) => crossLanguagesAndLevels(forms, look)),
   );
+}
+
+function crossLanguagesAndLevels(forms: boolean, look: Variant): Choice[] {
+  return LANGUAGES.flatMap((languages) =>
+    LEVELS.map((level) => ({
+      forms,
+      look,
+      languages,
+      level,
+      when: { 'server-state': true, forms, ...look.when, ...languages.when, ...level.when },
+    })),
+  );
+}
+
+export function serverStateExtends(head: Head): StackChange[] {
+  return choicesOf(head).flatMap((choice) => extendsChange(head, choice));
 }

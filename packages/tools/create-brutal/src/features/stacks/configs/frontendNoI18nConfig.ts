@@ -8,7 +8,7 @@ export const FRONTEND_NO_I18N_LINT: StackChange[] = [
     when: { i18n: 'none' },
     edits: [
       { file: 'oxlint.config.ts', dropLines: '@brutalway/oxlint-config-i18next' },
-      { file: 'oxlint.config.ts', replace: ', i18nextConfig,', with: ',' },
+      { file: 'oxlint.config.ts', replace: ', i18nextConfig]', with: ']' },
     ],
     removeDependencies: ['@brutalway/oxlint-config-i18next'],
   },
