@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe, it } from 'node:test';
+import { afterEach, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { lintFixture } from '@brutalway/lint-utils/lintFixture';
 import { typescriptConfig } from '#src/TypescriptConfig.ts';
@@ -55,6 +55,10 @@ describe('typescriptConfig', () => {
       'unchecked.ts:1 typescript(ban-ts-comment)',
     ]);
   });
+});
+
+afterEach(() => {
+  delete process.env['RIGOR_LEVEL'];
 });
 
 const LEVELS_DIRECTORY = fileURLToPath(new URL('../fixtures/levels', import.meta.url));
@@ -122,7 +126,7 @@ describe('typescriptConfig levels', () => {
   it('refuses an unknown level and lists the valid ones', () => {
     assert.throws(
       () => Reflect.apply(typescriptConfig, undefined, ['strict']),
-      /permissive, rigorous, brutal/u,
+      /Unknown rigor level 'strict': choose one of permissive, rigorous, brutal/u,
     );
   });
 

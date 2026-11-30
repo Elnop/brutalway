@@ -9,7 +9,8 @@ import { ownPlugins } from '#src/shared/plugin-path/lib/ownPlugins.ts';
 
 export function typescriptConfig(level: Level = DEFAULT_LEVEL): OxlintConfig {
   if (!LEVEL_NAMES.includes(level)) {
-    throw new Error(messages.unknownLevel.replace('{{levels}}', LEVEL_NAMES.join(', ')));
+    const message = messages.unknownLevel.replace('{{level}}', level);
+    throw new Error(message.replace('{{levels}}', LEVEL_NAMES.join(', ')));
   }
   const own = ownPlugins(import.meta.url);
   return defineConfig({ extends: [basePreset(own), sizeLimitsPreset(LEVELS[level], own)] });

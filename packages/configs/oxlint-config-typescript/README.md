@@ -1,6 +1,6 @@
 # @brutalway/oxlint-config-typescript
 
-Oxlint config for TypeScript projects. The other `@brutalway/oxlint-config-*` packages extend it.
+Oxlint config for TypeScript projects. The other `@brutalway/oxlint-config-*` packages build on it: list `typescriptConfig()` first in `extends`, before them.
 
 ## Install
 
@@ -98,12 +98,12 @@ It turns on the `correctness` and `suspicious` categories, a set of `typescript/
 - no `@ts-ignore` and no `@ts-nocheck`, and a `@ts-expect-error` says why (`// @ts-expect-error: the types of hls.js omit isSupported`): an error silenced without a reason stays silenced after the code changes (`typescript/ban-ts-comment`)
 - no code in a string: `eval`, `new Function('...')`, and `setTimeout('...')` or `setInterval('...')`, which take a function instead (`no-eval`, `no-new-func`, `typescript/no-implied-eval`, the last one needs `--type-aware`)
 - class members never reassigned are `readonly`, deprecated APIs are reported, and a `void` expression is only accepted as the body of an arrow (`() => save()`). These three need `--type-aware`.
-- a function whose cognitive complexity is above 15 is reported, with Sonar's own rule: `sonarjs/cognitive-complexity`, the S3776 rule of `eslint-plugin-sonarjs`
+- from the `rigorous` level, a function whose cognitive complexity is above 15 is reported, with Sonar's own rule: `sonarjs/cognitive-complexity`, the S3776 rule of `eslint-plugin-sonarjs`
 - at the `brutal` level, a function holds 25 lines at most, blank lines and comments not counted (`max-lines-per-function`), and blocks and callbacks nest 3 levels deep at most (`max-depth`, `max-nested-callbacks`). The limits come from the Norminette of 42, which caps a function at 25 lines. Tests have no length limit, since a `describe` block holds all of its cases
-- a function takes 4 parameters at most (`max-params`) and, at the `brutal` level, declares 5 local variables at most (`function-size/max-variables`, a rule of this package). Each name bound by a destructuring counts, a nested function is counted on its own, and tests are exempt. Both limits come from the Norminette
+- from the `rigorous` level, a function takes 4 parameters at most (`max-params`) and, at the `brutal` level, declares 5 local variables at most (`function-size/max-variables`, a rule of this package). Each name bound by a destructuring counts, a nested function is counted on its own, and tests are exempt. Both limits come from the Norminette
 - at the `brutal` level, a file declares 5 top-level functions at most (`function-size/max-functions`): function declarations and functions assigned to a top-level `const`, exported or not. A function nested in another one, a callback and an object method do not count. The limit comes from the Norminette, which caps a `.c` file at 5 functions
 
-Tests (`*.test.ts`, `*.spec.ts`, `test/e2e/`) skip the naming and placement rules, the length limit and the variable limit.
+Tests (`*.test.ts`, `*.spec.ts`, `test/e2e/`) skip the naming and placement rules and the limits of function length, variables and file length.
 
 ## Why
 
