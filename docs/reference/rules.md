@@ -118,6 +118,8 @@ On vite, next and react-native, no text the user can read is written in JSX, nor
 
 Checked by [`@brutalway/oxlint-config-i18next`](../../packages/configs/oxlint-config-i18next), then by `i18next-cli`, which fails on a missing or an unused key.
 
+Known gap: the VS Code extension i18n-ally has not been checked against the per-feature `locales/` folders, and the generated projects ship no `.vscode/settings.json` for it. Tracked in [#155](https://github.com/Elnop/brutalway/issues/155).
+
 ```
 error i18next(no-literal-string): disallow literal string: <p className="todo-stats-chip">{progress}% done</p>
 ```
