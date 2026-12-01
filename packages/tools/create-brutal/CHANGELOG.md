@@ -1,5 +1,15 @@
 # create-brutal
 
+## 0.22.0
+
+### Minor Changes
+
+- 5bcafd2: New `--level permissive|rigorous|brutal` option on every stack, `brutal` by default. It writes the rigor level in the `typescriptConfig()` call of `oxlint.config.ts` and the matching limits in `docs/reference/verifications.md`, and sets the default of `--i18n` (`none` for `permissive` and `rigorous`). The templates call `typescriptConfig()` from `@brutalway/oxlint-config-typescript` first in `extends`, and the line width is part of the level.
+
+### Patch Changes
+
+- d2a3075: `--help` shows that the default of `--i18n` follows `--level`, and its columns are wide enough for `--level`.
+
 ## 0.21.1
 
 ### Patch Changes

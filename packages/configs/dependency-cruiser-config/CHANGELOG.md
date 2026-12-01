@@ -1,5 +1,11 @@
 # @brutalkit/dependency-cruiser-config
 
+## 0.14.2
+
+### Patch Changes
+
+- 5a11273: The depth helpers of `layers.cjs` move to `layersDepth.cjs`, which ships with the package. The rules are unchanged.
+
 ## 0.14.1
 
 ### Patch Changes

@@ -1,5 +1,19 @@
 # @brutalway/oxlint-config-next
 
+## 0.6.1
+
+### Patch Changes
+
+- 48bfffc: The README says what happens without `typescriptConfig()` listed first in `extends`.
+- Updated dependencies [48bfffc]
+- Updated dependencies [788ea85]
+- Updated dependencies [48bfffc]
+- Updated dependencies [48bfffc]
+  - @brutalway/oxlint-config-react@0.7.1
+  - @brutalway/oxlint-config-typescript@0.11.2
+  - @brutalway/oxlint-config-vitest@0.2.2
+  - @brutalway/oxlint-config-zustand@0.4.1
+
 ## 0.6.0
 
 ### Minor Changes

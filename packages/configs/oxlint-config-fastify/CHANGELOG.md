@@ -1,5 +1,13 @@
 # @brutalkit/oxlint-config-fastify
 
+## 0.4.1
+
+### Patch Changes
+
+- 48bfffc: The README says what happens without `typescriptConfig()` listed first in `extends`.
+- Updated dependencies [788ea85]
+  - @brutalway/oxlint-config-typescript@0.11.2
+
 ## 0.4.0
 
 ### Minor Changes

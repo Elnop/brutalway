@@ -1,5 +1,11 @@
 # @brutalkit/oxlint-config-vitest
 
+## 0.2.2
+
+### Patch Changes
+
+- 48bfffc: The README example lists `typescriptConfig()` first in `extends`: the framework configs no longer include the TypeScript base.
+
 ## 0.2.1
 
 ### Patch Changes

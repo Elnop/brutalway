@@ -1,5 +1,11 @@
 # @brutalway/oxlint-config-i18next
 
+## 0.4.2
+
+### Patch Changes
+
+- 48bfffc: The README example lists `typescriptConfig()` first in `extends`: the framework configs no longer include the TypeScript base.
+
 ## 0.4.1
 
 ### Patch Changes

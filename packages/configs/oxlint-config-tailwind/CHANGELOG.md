@@ -1,5 +1,11 @@
 # @brutalway/oxlint-config-tailwind
 
+## 0.1.5
+
+### Patch Changes
+
+- 48bfffc: The README example lists `typescriptConfig()` first in `extends`: the framework configs no longer include the TypeScript base.
+
 ## 0.1.4
 
 ### Patch Changes

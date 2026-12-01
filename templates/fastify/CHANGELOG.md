@@ -1,5 +1,11 @@
 # template-fastify
 
+## 0.13.0
+
+### Minor Changes
+
+- 4cd924c: The lint config calls `typescriptConfig()` from `@brutalway/oxlint-config-typescript` first in `extends`, which now takes a rigor level (Brutal by default, the limits the template had). The line width, a part of Brutal, no longer comes from `lineWidthConfig`.
+
 ## 0.12.3
 
 ### Patch Changes

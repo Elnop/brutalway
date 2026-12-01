@@ -1,5 +1,11 @@
 # @brutalkit/oxlint-config-typescript
 
+## 0.11.2
+
+### Patch Changes
+
+- 788ea85: The error of an unknown rigor level names the level that was passed, and the README says which limits each level has.
+
 ## 0.11.1
 
 ### Patch Changes
