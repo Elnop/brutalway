@@ -6,6 +6,7 @@ export default defineConfig({
     'src/lineWidthPlugin.ts',
     'src/plugin.ts',
     'src/typeDefinitionsPlugin.ts',
+    'src/bannedSyntaxPlugin.ts',
     'src/cognitiveComplexityPlugin.ts',
     'src/functionSizePlugin.ts',
   ],

@@ -6,6 +6,11 @@ import type { OwnPlugins } from '#src/shared/plugin-path/PluginPathTypes.ts';
 export function basePreset(own: OwnPlugins): OxlintConfig {
   return defineConfig({
     ...BASE_CONFIG,
-    jsPlugins: [own.exportPlacement, own.typeDefinitions, ...(BASE_CONFIG.jsPlugins ?? [])],
+    jsPlugins: [
+      own.exportPlacement,
+      own.typeDefinitions,
+      own.bannedSyntax,
+      ...(BASE_CONFIG.jsPlugins ?? []),
+    ],
   });
 }

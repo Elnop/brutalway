@@ -4,5 +4,6 @@
   "schemasExports": "An XSchemas.ts file only exports Zod schemas: move this export out of it, and infer types in an XTypes.ts file.",
   "maxFunctions": "This file declares {{count}} top-level functions, {{max}} at most: move the helpers into files of their own, under lib/.",
   "maxVariables": "This function declares {{count}} variables, {{max}} at most: split it, or group the values that go together in a type.",
-  "unknownLevel": "Unknown rigor level '{{level}}': choose one of {{levels}}."
+  "unknownLevel": "Unknown rigor level '{{level}}': choose one of {{levels}}.",
+  "forInStatement": "Iterate with for...of over Object.keys, Object.values or Object.entries: for...in walks the prototype chain and gives array indices as strings."
 }

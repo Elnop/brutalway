@@ -8,6 +8,10 @@ export function ownPlugins(from: string): OwnPlugins {
       name: 'type-definitions',
       specifier: siblingModule('typeDefinitionsPlugin', from),
     },
+    bannedSyntax: {
+      name: 'banned-syntax',
+      specifier: siblingModule('bannedSyntaxPlugin', from),
+    },
     sonarjs: { name: 'sonarjs', specifier: siblingModule('cognitiveComplexityPlugin', from) },
     functionSize: { name: 'function-size', specifier: siblingModule('functionSizePlugin', from) },
     lineWidth: { name: 'line-width', specifier: siblingModule('lineWidthPlugin', from) },
