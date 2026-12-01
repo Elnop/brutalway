@@ -1,5 +1,15 @@
 # @brutalway/oxlint-config-next
 
+## 0.6.2
+
+### Patch Changes
+
+- 972395f: The typescript config peer range starts at 0.11.1, the first version where the brutal level has no file line cap.
+- Updated dependencies [972395f]
+- Updated dependencies [972395f]
+  - @brutalway/oxlint-config-react@0.7.2
+  - @brutalway/oxlint-config-zustand@0.4.2
+
 ## 0.6.1
 
 ### Patch Changes

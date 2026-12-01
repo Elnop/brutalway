@@ -1,5 +1,11 @@
 # create-brutal
 
+## 0.22.1
+
+### Patch Changes
+
+- 1398450: The vite stack without i18n edits the verifications page again: its replacement matched a sentence that had been reworded.
+
 ## 0.22.0
 
 ### Minor Changes
