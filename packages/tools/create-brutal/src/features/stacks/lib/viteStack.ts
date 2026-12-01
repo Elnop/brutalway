@@ -334,7 +334,7 @@ export const viteStack: Stack = {
           {
             file: 'docs/reference/verifications.md',
             replace: readText('vite/verifications-md-replace-2.txt'),
-            with: 'base and the React, zustand and Vitest configs.',
+            with: '.',
           },
         ],
       },
