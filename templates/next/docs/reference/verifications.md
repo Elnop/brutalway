@@ -96,17 +96,15 @@ The Content Security Policy comes from `src/proxy.ts`, since Next.js writes inli
 
 ## Exceptions
 
-`check-exceptions` (`@brutalway/check-exceptions`) counts the ways around a check: `oxlint-disable` and `@ts-expect-error` comments, `jscpd:ignore-start` blocks, the entries of `oxlint-suppressions.json`, `.check-tree-known-violations.json`, `.alint-baseline.json` and `.gitleaksignore`, the ignore lists of `knip.json` and `.jscpd.json`. It counts them per rule and fails when a count is higher than at the fork point with the main branch, so these lists only shrink and moving code around is not growth. With no main branch to compare with, it checks nothing. CI clones the whole history (`fetch-depth: 0`) so that it finds the fork point.
+`check-exceptions` (`@brutalway/check-exceptions`) counts the ways around a check: `oxlint-disable` and `@ts-expect-error` comments, `jscpd:ignore-start` blocks, the entries of `oxlint-suppressions.json`, `.check-tree-known-violations.json`, `.check-repo-known-violations.json`, `.check-doc-links-known-violations.json` and `.gitleaksignore`, the ignore lists of `knip.json` and `.jscpd.json`. It counts them per rule and fails when a count is higher than at the fork point with the main branch, so these lists only shrink and moving code around is not growth. With no main branch to compare with, it checks nothing. CI clones the whole history (`fetch-depth: 0`) so that it finds the fork point.
 
 ## Repository
 
-alint checks that:
+check-repo (`@brutalway/check-repo`) checks that every dependency in `package.json` is pinned to an exact version, that `package.json` is a valid manifest, and that no loose file or unlisted subfolder sits where only a listed folder may.
 
-- every path in backticks, link and anchor in the README and in `docs/` still exists
-- `styles/`, `types/` and `configs/` only hold what their name says
-- every dependency in `package.json` is pinned to an exact version
+check-doc-links (`@brutalway/check-doc-links`, `npm run docs`) checks, in every Markdown file, that relative links point to an existing file, that anchors match a heading, and that every path in backticks starting with one of `docLinks.pathPrefixes` of `package.json` exists. Those prefixes depend on this repository's folders. Paths are resolved from the repository root, so the docs always write full paths like `src/app/page.tsx`.
 
-The rules come from `@brutalway/alint-config`, except the path check, which `.alint.yml` declares itself because its prefixes depend on this repository's folders. Paths are resolved from the repository root, so the docs always write full paths like `src/app/page.tsx`.
+check-tree (`npm run tree`) also checks that `styles/` only holds CSS files, `types/` only `*Types.ts` files and `configs/` only `*Config.ts` files, so these folders only hold what their name says.
 
 knip (`knip.json`) rejects exports nobody imports, unused files, unused dependencies and packages used without being declared. `@swc/core` is ignored because dependency-cruiser loads it by name. `npm run check` runs it a second time with `--production`, on the code of `src/` alone: a file or an export of `src/` that only a test uses is reported, since the app never reaches it. Delete it, test it through the code that uses it, or move a test helper to `test/support/`.
 

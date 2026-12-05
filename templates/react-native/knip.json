@@ -5,7 +5,6 @@
   "ignoreDependencies": [
     "@swc/core",
     "@brutalway/agent-hook",
-    "@brutalway/alint-config",
     "@brutalway/dependency-cruiser-config"
   ],
   "ignoreBinaries": ["wslpath"]

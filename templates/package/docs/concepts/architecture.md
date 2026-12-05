@@ -18,7 +18,7 @@ A library shares its runtime dependencies with the project that installs it. Exa
 
 We take ranges for `dependencies` and `peerDependencies`, and keep exact versions for `devDependencies`, which only this repository installs. The example needs no runtime dependency.
 
-Enforced by `@brutalway/alint-config/library.yml`.
+Enforced by `check-repo` with `dependencyTypes` set to `devDependencies` in `package.json`.
 
 ## Test the published surface
 

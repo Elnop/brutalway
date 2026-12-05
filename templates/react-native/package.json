@@ -7,6 +7,15 @@
     "node": ">=26"
   },
   "prettier": "@brutalway/prettier-config",
+  "docLinks": {
+    "pathPrefixes": [
+      "src/",
+      "scripts/",
+      "docs/",
+      ".github/",
+      ".claude/"
+    ]
+  },
   "scripts": {
     "start": "expo start",
     "start:go": "expo start --go",
@@ -24,7 +33,7 @@
     "messages": "i18next-cli status && i18next-cli status --unused",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "repo": "alint check",
+    "repo": "check-repo",
     "unused": "knip && knip --production",
     "secrets": "check-secrets",
     "exceptions": "check-exceptions",
@@ -54,16 +63,15 @@
     "zustand": "5.1.0"
   },
   "devDependencies": {
-    "@asamarts/alint": "0.22.0",
-    "@brutalway/agent-hook": "0.5.0",
-    "@brutalway/alint-config": "0.2.4",
+    "@brutalway/agent-hook": "0.6.0",
     "@brutalway/check": "0.3.0",
     "@brutalway/check-doc-length": "0.2.1",
-    "@brutalway/check-doc-links": "0.2.1",
+    "@brutalway/check-doc-links": "0.3.0",
     "@brutalway/check-doc-sources": "0.2.1",
-    "@brutalway/check-exceptions": "0.2.1",
+    "@brutalway/check-exceptions": "0.3.0",
+    "@brutalway/check-repo": "0.1.0",
     "@brutalway/check-secrets": "0.1.1",
-    "@brutalway/check-tree": "0.16.0",
+    "@brutalway/check-tree": "0.17.0",
     "@brutalway/dependency-cruiser-config": "0.14.0",
     "@brutalway/oxlint-config-i18next": "0.4.0",
     "@brutalway/oxlint-config-react-native": "0.4.0",
@@ -88,8 +96,7 @@
     "typescript": "7.0.2"
   },
   "allowScripts": {
-    "@swc/core": false,
-    "@asamarts/alint@0.22.0": true
+    "@swc/core": false
   },
   "overrides": {
     "eslint-plugin-no-comments": {

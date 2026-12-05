@@ -1,9 +1,0 @@
-version: 1
-extends:
-  - ./node_modules/@brutalway/alint-config/base.yml
-rules:
-  - id: doc-paths-resolve
-    kind: markdown_paths_resolve
-    paths: ['README.md', 'AGENTS.md', 'docs/**/*.md']
-    prefixes: ['src/', 'test/e2e/', 'docs/', '.github/', '.claude/']
-    level: error
