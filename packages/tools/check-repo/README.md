@@ -37,10 +37,9 @@ The `check-repo` key of the `package.json` in the folder it runs in:
 | Key | Default | What it does |
 |---|---|---|
 | `dependencyTypes` | `["dependencies", "devDependencies"]` | the sections of each `package.json` that must hold exact versions; `peerDependencies` and `optionalDependencies` hold ranges by design, so they are left out |
+| `allowedSubfolders` | `{}` | maps a folder, relative to the project root, to the only subfolders it may hold |
 
 The `package` template sets `["devDependencies"]`, since a published library lets its users pick the versions of its `dependencies`.
-
-| `allowedSubfolders` | `{}` | maps a folder, relative to the project root, to the only subfolders it may hold |
 
 A key of the wrong shape stops the run with a message naming the file.
 
@@ -54,7 +53,7 @@ A key of the wrong shape stops the run with a message naming the file.
 }
 ```
 
-`third-party/` may then hold `shadcn/` at any depth and nothing else: a file directly in `third-party/` and a folder such as `third-party/other/` are reported. The folder is anchored at the project root, so `src/third-party/` is not affected. The files checked are the ones git tracks or would commit.
+`third-party/` may then hold `shadcn/` at any depth and nothing else: a file directly in `third-party/` and a folder such as `third-party/other/` are reported. The folder key is relative to the project root, without a leading `./` or a trailing slash, and a key written otherwise is rejected as a wrong shape. It is anchored at the root, so `src/third-party/` is not affected. The files checked are the ones git tracks or would commit.
 
 ```
 third-party/other is not an allowed subfolder of third-party/, which only holds shadcn: rename it, remove it or move it into one of them

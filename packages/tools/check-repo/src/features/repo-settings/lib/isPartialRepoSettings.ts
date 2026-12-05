@@ -8,8 +8,16 @@ function isStringList(value: unknown): value is string[] {
   return Array.isArray(value) && value.every((entry) => typeof entry === 'string');
 }
 
+function isPlainFolderKey(key: string): boolean {
+  return key !== '' && !key.startsWith('./') && !key.startsWith('/') && !key.endsWith('/');
+}
+
 function isSubfolderMap(value: unknown): value is Record<string, string[]> {
-  return isRecord(value) && Object.values(value).every(isStringList);
+  return (
+    isRecord(value) &&
+    Object.keys(value).every(isPlainFolderKey) &&
+    Object.values(value).every(isStringList)
+  );
 }
 
 function isIgnoredDependency(value: unknown): value is IgnoredDependency {

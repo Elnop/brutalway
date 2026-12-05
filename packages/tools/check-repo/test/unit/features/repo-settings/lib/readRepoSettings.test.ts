@@ -61,4 +61,13 @@ describe('readRepoSettings', () => {
     writeFileSync(file, '{');
     assert.throws(() => readRepoSettings(file), { message: `${file} is not valid JSON` });
   });
+
+  it('throws on allowedSubfolders keys that are not plain root-relative folders', () => {
+    for (const key of ['third-party/', './third-party', '/third-party']) {
+      const file = manifest('bad-key.json', {
+        'check-repo': { allowedSubfolders: { [key]: ['shadcn'] } },
+      });
+      assert.throws(() => readRepoSettings(file), /wrong shape/u);
+    }
+  });
 });
