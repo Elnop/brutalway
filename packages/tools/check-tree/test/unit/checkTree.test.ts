@@ -281,6 +281,18 @@ moved test/unit/features/old/format.test.ts to test/unit/features/b/lib/format.t
     assert.deepEqual(run(root, ['src']), { status: 0, stdout: '', lines: [] });
   });
 
+  it('reports a file that does not belong in a kind folder, until it is written as known', () => {
+    const root = project(['src/features/a/styles/a.module.css', 'src/features/a/styles/b.css']);
+    assertRun(run(root, ['src']), 1, [
+      [
+        /^src\/features\/a\/styles\/a\.module\.css: A styles\/ folder only holds stylesheets: /u,
+        /move this file next to its code\.$/u,
+      ],
+    ]);
+    run(root, ['src', '--write-known-violations']);
+    assert.deepEqual(run(root, ['src']), { status: 0, stdout: '', lines: [] });
+  });
+
   it('reports a violation missing from the known-violations file, and a fixed entry', () => {
     const root = project(['src/shared/text/lib/a.ts'], ['src/features/empty']);
     writeFileSync(

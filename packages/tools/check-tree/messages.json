@@ -31,5 +31,10 @@
     "sharedRootFiles": "{name} holds {listed}: shared/ holds one folder per shared feature, move each file into the shared feature of its concept",
     "localesRootFile": "{name} holds {file}: {locales}/ holds one folder per language, move it into one",
     "notALanguageFolder": "{path} is not a language folder: {locales}/ holds one folder per language, named like en or fr-CA"
+  },
+  "kindFolderContent": {
+    "styles": "A styles/ folder only holds stylesheets: move this file next to its code.",
+    "types": "A types/ folder only holds XTypes.ts files: move this file or rename it after its domain.",
+    "configs": "A configs/ folder only holds XConfig.ts files and their tests: move this file next to its code, and JSX into a component."
   }
 }

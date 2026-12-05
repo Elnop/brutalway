@@ -12,6 +12,7 @@ import {
   unknownViolations,
   writeKnownViolations,
 } from '#src/features/known-violations/lib/knownViolations.ts';
+import * as kindContent from '#src/features/kind-folder-content/lib/kindFolderContentViolations.ts';
 import { readTreeSettings } from '#src/features/tree-settings/readTreeSettings.ts';
 import { TEST_FOLDER, UNIT_FOLDER } from '#src/features/test-mirror/TestMirrorConfig.ts';
 import { testMirrorViolations } from '#src/features/test-mirror/lib/testMirrorViolations.ts';
@@ -48,6 +49,7 @@ try {
       }),
       ...sharedChecks(folder, await cruiseImports(folder), platforms),
       ...testMirrorViolations(resolve(folder), platforms),
+      ...kindContent.kindFolderContentViolations(resolve(folder), platforms),
     ];
   }
   let violations = await currentViolations();

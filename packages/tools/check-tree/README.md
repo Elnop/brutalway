@@ -83,7 +83,7 @@ After a fix, `--shrink-known-violations` updates the file: it deletes the entrie
 npx check-tree src --shrink-known-violations
 ```
 
-The rules are `empty-folder`, `single-child`, `not-a-layer`, `not-a-kind-folder`, `kind-folder` (files to move into a kind folder, the path being that folder), `locales-file`, `not-a-language-folder`, `not-a-locale-file`, `shared-root-files`, `single-consumer`, `shared-feature-groups`, `test-in-source`, `orphan-test`, `orphan-test-folder`, `not-a-test` and `not-a-test-folder`. Up to 0.12, the file held the printed messages: check-tree now refuses that format, and `--write-known-violations` rewrites it.
+The rules are `empty-folder`, `single-child`, `not-a-layer`, `not-a-kind-folder`, `kind-folder` (files to move into a kind folder, the path being that folder), `locales-file`, `not-a-language-folder`, `not-a-locale-file`, `shared-root-files`, `single-consumer`, `shared-feature-groups`, `test-in-source`, `orphan-test`, `orphan-test-folder`, `not-a-test`, `not-a-test-folder` and `kind-folder-content` (a file that does not belong in a `styles/` folder, which holds `*.css` except `*.module.css`, a `types/` folder, which holds `*Types.ts`, or a `configs/` folder, which holds `*Config.ts` and `*Config.test.ts`; it reads `test/` too, and a platform suffix such as `.native` is ignored). Up to 0.12, the file held the printed messages: check-tree now refuses that format, and `--write-known-violations` rewrites it.
 
 ### Run the check from code
 

@@ -1,0 +1,46 @@
+import { basename, dirname, join } from 'node:path';
+import { KIND_FOLDER_CONTENT } from '#src/features/kind-folder-content/KindFolderContentConfig.ts';
+import { filesUnder } from '#src/features/kind-folder-content/lib/filesUnder.ts';
+import { fillMessage } from '#src/shared/messages/fillMessage.ts';
+import { platformBase } from '#src/shared/platform-variants/platformBase.ts';
+import type { Violation } from '#src/shared/violations/ViolationTypes.ts';
+
+const TEST_FOLDER = 'test';
+
+function folderMessage(folder: keyof typeof KIND_FOLDER_CONTENT): string {
+  const messages = {
+    styles: fillMessage('kindFolderContent.styles'),
+    types: fillMessage('kindFolderContent.types'),
+    configs: fillMessage('kindFolderContent.configs'),
+  };
+  return messages[folder];
+}
+
+function isKindFolder(name: string): name is keyof typeof KIND_FOLDER_CONTENT {
+  return name in KIND_FOLDER_CONTENT;
+}
+
+function violationOf(path: string, platforms?: readonly string[]): Violation | undefined {
+  const folder = basename(dirname(path));
+  if (!isKindFolder(folder)) return undefined;
+  const { allow, exclude } = KIND_FOLDER_CONTENT[folder];
+  const name = platformBase(basename(path), platforms);
+  const belongs =
+    allow.some((pattern) => pattern.test(name)) && !exclude.some((pattern) => pattern.test(name));
+  if (belongs) return undefined;
+  return {
+    rule: 'kind-folder-content',
+    path,
+    message: `${path}: ${folderMessage(folder)}`,
+  };
+}
+
+export function kindFolderContentViolations(
+  sourceRoot: string,
+  platforms?: readonly string[],
+): Violation[] {
+  const base = dirname(sourceRoot);
+  return [sourceRoot, join(base, TEST_FOLDER)]
+    .flatMap((root) => filesUnder(root, base))
+    .flatMap((path) => violationOf(path, platforms) ?? []);
+}
