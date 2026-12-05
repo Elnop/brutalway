@@ -6,11 +6,16 @@ import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 
 const CLI = join(import.meta.dirname, 'agentHook.ts');
-const TOOLS = ['oxlint', 'alint', 'check-tree', 'stylelint'];
+const TOOLS = ['oxlint', 'check-repo', 'check-doc-links', 'check-tree', 'stylelint'];
+
+const APP_MANIFEST = JSON.stringify({
+  name: 'app',
+  devDependencies: { '@brutalway/check-repo': '1.0.0', '@brutalway/check-doc-links': '1.0.0' },
+});
 
 function project(files: Record<string, string>): string {
   const root = mkdtempSync(join(tmpdir(), 'agent-hook-'));
-  const withTools: Record<string, string> = { 'package.json': '{ "name": "app" }', ...files };
+  const withTools: Record<string, string> = { 'package.json': APP_MANIFEST, ...files };
   for (const tool of TOOLS) {
     withTools[`node_modules/.bin/${tool}`] = [
       '#!/bin/sh',
@@ -66,7 +71,7 @@ function edit(file: string, toolName = 'Edit', event = 'PostToolUse'): unknown {
 
 describe('brutal-agent-hook', () => {
   it('says nothing and exits with 0 when the checks pass', () => {
-    const root = project({ 'oxlint.config.ts': '', '.alint.yml': '', 'src/a.ts': '' });
+    const root = project({ 'oxlint.config.ts': '', 'src/a.ts': '' });
     assert.deepEqual(run({ cwd: root, input: edit(join(root, 'src/a.ts'), 'Write') }), {
       status: 0,
       stdout: '',
@@ -91,21 +96,25 @@ oxlint says no`,
     });
   });
 
-  it('runs alint and check-tree on each --tree that holds a created file', () => {
-    const root = project({ 'oxlint.config.ts': '', '.alint.yml': '', 'web/src/a.ts': '' });
+  it('runs check-repo, check-doc-links and check-tree on a created file', () => {
+    const root = project({ 'oxlint.config.ts': '', 'web/src/a.ts': '' });
     assert.deepEqual(
       run({
         cwd: root,
         input: edit(join(root, 'web/src/a.ts'), 'Write'),
         args: ['--tree', 'web/src', '--tree', 'web'],
-        failing: ['alint', 'check-tree'],
+        failing: ['check-repo', 'check-doc-links', 'check-tree'],
       }),
       {
         status: 2,
         stdout: '',
-        stderr: `alint found problems in the repository layout or the docs:
-alint check in 
-alint says no
+        stderr: `check-repo found problems in the repository:
+check-repo  in 
+check-repo says no
+
+check-doc-links found problems in the docs:
+check-doc-links --local in 
+check-doc-links says no
 
 check-tree found problems in web/src:
 check-tree web/src in 
@@ -189,8 +198,8 @@ Fix them before going on.
   });
 
   it('ignores files outside the project, in node_modules, or without a path', () => {
-    const root = project({ 'oxlint.config.ts': '', '.alint.yml': '' });
-    const failing = ['oxlint', 'alint', 'check-tree'];
+    const root = project({ 'oxlint.config.ts': '' });
+    const failing = ['oxlint', 'check-repo', 'check-doc-links', 'check-tree'];
     assert.deepEqual(run({ cwd: root, input: edit('/elsewhere/src/a.ts', 'Write'), failing }), {
       status: 0,
       stdout: '',
@@ -210,11 +219,10 @@ Fix them before going on.
   it('refuses an edit under a vendored folder, and checks nothing there after', () => {
     const root = project({
       'oxlint.config.ts': '',
-      '.alint.yml': '',
       'third-party/shadcn/button.tsx': '',
       'third-party/magic/orb.tsx': '',
     });
-    const failing = ['oxlint', 'alint', 'check-tree'];
+    const failing = ['oxlint', 'check-repo', 'check-doc-links', 'check-tree'];
     const args = ['--vendored', 'third-party'];
     const shadcn = run({
       cwd: root,

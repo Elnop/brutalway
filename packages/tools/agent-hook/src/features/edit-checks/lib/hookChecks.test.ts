@@ -5,13 +5,24 @@ import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { hookChecks } from '#src/features/edit-checks/lib/hookChecks.ts';
 
-function project(files: string[]): string {
+const BOTH_TOOLS = JSON.stringify({
+  devDependencies: { '@brutalway/check-repo': '1.0.0', '@brutalway/check-doc-links': '1.0.0' },
+});
+
+function project(files: string[], manifest?: string): string {
   const root = mkdtempSync(join(tmpdir(), 'hook-'));
   for (const file of files) {
     mkdirSync(dirname(join(root, file)), { recursive: true });
     writeFileSync(join(root, file), '');
   }
+  if (manifest !== undefined) writeFileSync(join(root, 'package.json'), manifest);
   return root;
+}
+
+function commandsOf(root: string, file: string, created: boolean) {
+  return hookChecks(root, { file: join(root, file), created }, { trees: ['web/src'] }).map(
+    (check) => [check.command, ...check.args],
+  );
 }
 
 describe('hookChecks', () => {
@@ -45,8 +56,8 @@ describe('hookChecks', () => {
     });
   });
 
-  it('a created file also runs alint and check-tree on the tree that holds it', () => {
-    const root = project(['oxlint.config.ts', '.alint.yml', 'web/src/a.ts']);
+  it('a created file also runs check-repo, check-doc-links and check-tree', () => {
+    const root = project(['oxlint.config.ts', 'web/src/a.ts'], BOTH_TOOLS);
     const checks = hookChecks(
       root,
       { file: join(root, 'web/src/a.ts'), created: true },
@@ -56,7 +67,8 @@ describe('hookChecks', () => {
       checks.map((check) => [check.command, ...check.args]),
       [
         ['oxlint', '--type-aware', 'web/src/a.ts'],
-        ['alint', 'check'],
+        ['check-repo'],
+        ['check-doc-links', '--local'],
         ['check-tree', 'web/src'],
       ],
     );
@@ -74,25 +86,27 @@ describe('hookChecks', () => {
     assert.deepEqual(commands('test/unit/b.test.ts'), [['src']]);
   });
 
-  it('an edited Markdown file runs alint only, and only when the project has a config', () => {
-    const withAlint = project(['.alint.yml', 'docs/a.md']);
-    assert.deepEqual(
-      hookChecks(
-        withAlint,
-        { file: join(withAlint, 'docs/a.md'), created: false },
-        { trees: ['src'] },
-      ).map((check) => check.command),
-      ['alint'],
-    );
-    const withoutAlint = project(['docs/a.md']);
-    assert.deepEqual(
-      hookChecks(
-        withoutAlint,
-        { file: join(withoutAlint, 'docs/a.md'), created: false },
-        { trees: ['src'] },
-      ),
-      [],
-    );
+  it('an edited Markdown file runs check-doc-links only, a created one runs both', () => {
+    const root = project(['docs/a.md'], BOTH_TOOLS);
+    assert.deepEqual(commandsOf(root, 'docs/a.md', false), [['check-doc-links', '--local']]);
+    assert.deepEqual(commandsOf(root, 'docs/a.md', true), [
+      ['check-repo'],
+      ['check-doc-links', '--local'],
+    ]);
+  });
+
+  it('an edited TypeScript file runs neither check-repo nor check-doc-links', () => {
+    const root = project(['oxlint.config.ts', 'web/src/a.ts'], BOTH_TOOLS);
+    assert.deepEqual(commandsOf(root, 'web/src/a.ts', false), [
+      ['oxlint', '--type-aware', 'web/src/a.ts'],
+    ]);
+  });
+
+  it('check-repo and check-doc-links run only when the project depends on them', () => {
+    const noDependency = project(['docs/a.md'], '{ "name": "app" }');
+    assert.deepEqual(commandsOf(noDependency, 'docs/a.md', true), []);
+    const noManifest = project(['docs/a.md']);
+    assert.deepEqual(commandsOf(noManifest, 'docs/a.md', true), []);
   });
 
   it('an edited stylesheet runs stylelint when the project configures it', () => {
@@ -145,7 +159,7 @@ describe('hookChecks', () => {
   });
 
   it('a file under a vendored folder gets no check', () => {
-    const root = project(['oxlint.config.ts', '.alint.yml', 'third-party/shadcn/button.tsx']);
+    const root = project(['oxlint.config.ts', 'third-party/shadcn/button.tsx'], BOTH_TOOLS);
     assert.deepEqual(
       hookChecks(
         root,
