@@ -12,10 +12,18 @@ function isCountRecord(value: unknown): value is Record<string, number> {
   );
 }
 
+function parseManifest(path: string): unknown {
+  try {
+    return JSON.parse(readFileSync(path, 'utf8'));
+  } catch {
+    throw new Error(fillMessage('invalidManifest'));
+  }
+}
+
 export function readSettings(cwd: string): ExceptionSettings {
   const path = join(cwd, 'package.json');
   if (!existsSync(path)) return { newRules: {} };
-  const manifest: unknown = JSON.parse(readFileSync(path, 'utf8'));
+  const manifest = parseManifest(path);
   const settings: unknown =
     typeof manifest === 'object' && manifest !== null
       ? Reflect.get(manifest, 'check-exceptions')

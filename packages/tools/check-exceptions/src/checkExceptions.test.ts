@@ -30,10 +30,6 @@ function repository(files: Record<string, string>): string {
   return root;
 }
 
-function alintEntry(rule: string, path: string): string {
-  return JSON.stringify({ rule_id: rule, path, fingerprint: path, count: 1, message: '' });
-}
-
 function run(root: string, args: string[] = []): { status: number | null; lines: string[] } {
   const result = spawnSync(process.execPath, [CLI, ...args], { cwd: root, encoding: 'utf8' });
   return { status: result.status, lines: result.stderr.split('\n').filter((line) => line !== '') };
@@ -115,23 +111,83 @@ describe('check-exceptions', () => {
     );
   });
 
-  it('counts the alint baseline per rule, the sum of the counts of its entries', () => {
-    const header = JSON.stringify({ schema_version: 1, alint_version: '0.21.0' });
+  it('counts the known violations of check-repo and check-doc-links per rule', () => {
     const root = repository({
-      '.alint-baseline.json': `${header}\n${alintEntry('styles-only-css', 'src/styles/a.ts')}\n`,
+      '.check-repo-known-violations.json': JSON.stringify([
+        { rule: 'exact-version', path: 'package.json', count: 1 },
+      ]),
     });
     write(root, {
-      '.alint-baseline.json': [
-        header,
-        alintEntry('styles-only-css', 'src/styles/b.ts'),
-        alintEntry('exact-dependency-versions', 'package.json'),
-        '',
-      ].join('\n'),
+      '.check-repo-known-violations.json': JSON.stringify([
+        { rule: 'exact-version', path: 'package.json', count: 3 },
+      ]),
+      '.check-doc-links-known-violations.json': JSON.stringify([
+        { rule: 'broken-link', path: 'README.md', count: 2 },
+      ]),
     });
     const { status, lines } = run(root);
     assert.equal(status, 1);
-    assert.deepEqual(lines.length, 1);
-    assert.match(lines[0] ?? '', /^alint exact-dependency-versions: 1 exceptions now, 0 allowed/u);
+    assert.equal(lines.length, 2);
+    assert.match(lines[0] ?? '', /^check-doc-links broken-link: 2 exceptions now, 0 allowed/u);
+    assert.match(
+      lines[1] ?? '',
+      /^check-repo exact-version: 3 exceptions now, 1 at the fork point/u,
+    );
+  });
+
+  it('counts the ignore lists of check-repo and check-doc-links in package.json', () => {
+    const root = repository({
+      'package.json': JSON.stringify({ 'check-repo': { ignore: [{ path: 'a/package.json' }] } }),
+    });
+    write(root, {
+      'package.json': JSON.stringify({
+        'check-repo': { ignore: [{ path: 'a/package.json' }, { path: 'b/package.json' }] },
+        docLinks: { ignoreTargets: ['https://example.com'] },
+      }),
+    });
+    const { status, lines } = run(root);
+    assert.equal(status, 1);
+    assert.equal(lines.length, 2);
+    assert.match(lines[0] ?? '', /^check-doc-links ignoreTargets: 1 exceptions now, 0 allowed/u);
+    assert.match(lines[1] ?? '', /^check-repo ignore: 2 exceptions now, 1 at the fork point/u);
+    write(root, {
+      'package.json': JSON.stringify({
+        'check-repo': { ignore: [{ path: 'a/package.json' }, { path: 'b/package.json' }] },
+        docLinks: { ignoreTargets: ['https://example.com'] },
+        'check-exceptions': {
+          newRules: { 'check-doc-links ignoreTargets': 1 },
+        },
+      }),
+    });
+    assert.deepEqual(run(root).lines.length, 1);
+  });
+
+  it('lets a first check-repo ignore list land with "newRules"', () => {
+    const root = repository({ 'package.json': '{}' });
+    write(root, {
+      'package.json': JSON.stringify({
+        'check-repo': { ignore: [{ path: 'a/package.json' }] },
+        'check-exceptions': { newRules: { 'check-repo ignore': 1 } },
+      }),
+    });
+    assert.deepEqual(run(root), { status: 0, lines: [] });
+  });
+
+  it('no longer counts the alint baseline', () => {
+    const root = repository({ '.alint-baseline.json': '' });
+    write(root, {
+      '.alint-baseline.json': `${JSON.stringify({ rule_id: 'styles-only-css', count: 4 })}\n`,
+    });
+    assert.deepEqual(run(root), { status: 0, lines: [] });
+  });
+
+  it('stops on a package.json that is not valid JSON', () => {
+    const root = repository({ 'package.json': '{}' });
+    write(root, { 'package.json': '{' });
+    assert.deepEqual(run(root), {
+      status: 1,
+      lines: ['check-exceptions: package.json is not valid JSON'],
+    });
   });
 
   it('lets a first list land with "newRules", an absent file counts 0 at the fork point', () => {

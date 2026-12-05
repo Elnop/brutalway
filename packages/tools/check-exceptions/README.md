@@ -46,8 +46,10 @@ A rule that did not exist at the fork point starts at 0. To turn on a rule that 
 | Source | Count |
 | --- | --- |
 | `oxlint-suppressions.json` | per rule, the sum of the `count` of each file |
-| `.alint-baseline.json` | per rule, the sum of the `count` of each entry |
 | `.check-tree-known-violations.json` | per rule, the sum of the `count` of each entry, 1 for an entry without one |
+| `.check-repo-known-violations.json` | per rule, the sum of the `count` of each entry, 1 for an entry without one |
+| `.check-doc-links-known-violations.json` | per rule, the sum of the `count` of each entry, 1 for an entry without one |
+| `package.json` | the size of `check-repo.ignore`, `docLinks.ignore` and `docLinks.ignoreTargets` |
 | `.dependency-cruiser-known-violations.json` | per rule, one per violation |
 | `knip.json` | the size of `ignore`, `ignoreFiles`, `ignoreDependencies`, `ignoreBinaries`, `ignoreMembers`, `ignoreUnresolved`, `ignoreWorkspaces` and `ignoreIssues` |
 | `.jscpd.json` | the size of `ignore` |
@@ -64,4 +66,4 @@ Exit code 1 when a count grew, 0 otherwise. Without a commit or without a branch
 
 ## Why
 
-`oxlint --suppress-all`, `check-tree --write-known-violations`, `depcruise --baseline`, `alint baseline --accept-new` and the others rewrite their list with every violation of the moment, new ones included. An agent that hits a rule can regenerate the baseline, and every check goes green. Nothing looks at how these files change, so the lists grow and the rules stop mattering.
+`oxlint --suppress-all`, `check-tree --write-known-violations`, `depcruise --baseline`, `check-repo --write-known-violations` and the others rewrite their list with every violation of the moment, new ones included. An agent that hits a rule can regenerate the baseline, and every check goes green. Nothing looks at how these files change, so the lists grow and the rules stop mattering.
