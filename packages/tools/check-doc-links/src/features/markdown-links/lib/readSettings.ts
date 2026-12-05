@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DEFAULT_SETTINGS } from '#src/features/markdown-links/MarkdownLinksConfig.ts';
+import { fillMessage } from '#src/shared/messages/fillMessage.ts';
 import type { DocLinksSettings } from '#src/shared/settings/SettingsTypes.ts';
 
 function fromPackage(cwd: string): Partial<DocLinksSettings> {
@@ -16,8 +17,15 @@ function fromPackage(cwd: string): Partial<DocLinksSettings> {
     : {};
 }
 
+function isStringList(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((item) => typeof item === 'string');
+}
+
 export function readSettings(cwd: string): DocLinksSettings {
   const settings = fromPackage(cwd);
+  if (settings.ignoreTargets !== undefined && !isStringList(settings.ignoreTargets)) {
+    throw new Error(fillMessage('invalidIgnoreTargets'));
+  }
   return {
     ...DEFAULT_SETTINGS,
     ...settings,

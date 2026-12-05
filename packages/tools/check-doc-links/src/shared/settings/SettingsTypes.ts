@@ -3,4 +3,5 @@ export type DocLinksSettings = {
   ignore: string[];
   skip: string[];
   pathPrefixes: string[];
+  ignoreTargets: string[];
 };

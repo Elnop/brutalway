@@ -26,6 +26,14 @@ Add regular expressions under `docLinks.skip` in `package.json`:
 
 They are added to the default ones, so `localhost` and `example.com` stay skipped.
 
+### Skip some targets
+
+List under `docLinks.ignoreTargets` the targets of the offline checks that must not be reported, exactly as written in the doc: the destination of a link (`gone.md`, `docs/a.md#intro`) or the text of an inline code (`` src/generated.ts ``). They are dropped before any check:
+
+```json
+"docLinks": { "ignoreTargets": ["gone.md", "src/generated.ts"] }
+```
+
 ### Check only some files
 
 Give your own `include` or `ignore` list under `docLinks`. A list given for `include` or `ignore` replaces its default.
@@ -49,6 +57,33 @@ An inline-code path that starts with one of the `docLinks.pathPrefixes` must exi
 
 With `--local`, only the offline checks run (relative links, fragments, inline-code paths): no link is requested and the registry is not tried.
 
+### Keep the violations of an existing project
+
+On a project with many missing links, the first run prints a lot. Write the current local findings to `.check-doc-links-known-violations.json` and commit it:
+
+```sh
+npx check-doc-links --write-known-violations
+```
+
+check-doc-links then skips the findings listed in that file, which it reads from the current folder. Each entry names the rule, the Markdown file and the number of findings of that rule in it:
+
+```json
+[
+  { "rule": "broken-link", "path": "README.md", "count": 2 },
+  { "rule": "missing-path", "path": "docs/setup.md", "count": 1 }
+]
+```
+
+An entry stays known while the same rule fires in the same file with a count no higher than the one written. A third missing link in `README.md` reports all three lines of that rule and file. check-doc-links also fails on an entry whose rule no longer fires in its file, and on a count higher than the current one, such as 2 written when 1 is left: the list has to follow each fix. Only the local findings are recorded, a dead external link never is.
+
+After a fix, `--shrink-known-violations` updates the file: it deletes the entries that no longer happen and lowers the counts that went down, then runs the check. It never adds an entry or raises a count.
+
+```sh
+npx check-doc-links --shrink-known-violations
+```
+
+The rules are `broken-link` (a relative link to a missing file), `broken-fragment` (a fragment that matches no heading or anchor) and `missing-path` (an inline-code path with a configured prefix that does not exist). `--write-known-violations` and `--shrink-known-violations` cannot be used together. With `--local`, the known violations are applied too.
+
 ### Links checked without the network
 
 - `https://www.npmjs.com/package/<name>` is requested from `registry.npmjs.org`, since npmjs.com answers `403` to robots. A package of the project itself, the root `package.json` or one of its workspaces, is not requested at all: its page does not exist until it is published.
@@ -59,6 +94,8 @@ With `--local`, only the offline checks run (relative links, fragments, inline-c
 | Option    | Effect |
 | --------- | ------ |
 | `--local` | runs only the checks that need no network |
+| `--write-known-violations` | writes the current local findings to `.check-doc-links-known-violations.json`, without any request |
+| `--shrink-known-violations` | removes the fixed entries of that file and lowers its counts, then runs the check |
 
 ### Settings
 
@@ -70,6 +107,7 @@ Under `docLinks` in `package.json`:
 | `ignore`  | `["**/node_modules/**", "**/dist/**", "**/CHANGELOG.md"]`                                   |
 | `skip`    | links to `localhost`, `127.0.0.1` and `example.com`, `.org`, `.net`, as regular expressions |
 | `pathPrefixes` | `[]`, the prefixes (`["src/", "docs/"]`) of the inline-code paths that must exist |
+| `ignoreTargets` | `[]`, the link destinations and inline-code texts, as written, that the offline checks skip |
 
 ## Why
 

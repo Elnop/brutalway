@@ -3,5 +3,12 @@
   "unsure": "{doc}:{line} links to {url}, which did not answer clearly ({reason}): not counted as broken, open it to check.",
   "brokenLink": "{doc}:{line} links to {target}, which does not exist in the project: fix the link or remove it.",
   "brokenFragment": "{doc}:{line} links to {target}, but {file} has no heading or anchor #{fragment}: fix the fragment.",
-  "missingPath": "{doc}:{line} mentions {target}, which does not exist in the project: fix the path or remove it."
+  "missingPath": "{doc}:{line} mentions {target}, which does not exist in the project: fix the path or remove it.",
+  "bothKnownFlags": "pass either --write-known-violations, which writes every current violation, or --shrink-known-violations, which only removes the fixed ones",
+  "invalidIgnoreTargets": "docLinks.ignoreTargets in package.json must be a list of strings",
+  "knownViolations": {
+    "staleEntry": "{file} lists {rule} for {path}, which no longer happens: delete the entry or {hint}",
+    "staleCount": "{file} lists {rule} for {path} with a count of {written}, which is now {count}: lower it or {hint}",
+    "invalidFile": "{file} holds a JSON array of { \"rule\", \"path\", \"count\" } objects, count being optional: run check-doc-links with --write-known-violations to write it in this format"
+  }
 }

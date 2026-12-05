@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
@@ -46,6 +46,15 @@ function run(
     env: { ...process.env, ...env },
   });
   return { status: result.status, lines: result.stderr.split('\n').filter((line) => line !== '') };
+}
+
+const KNOWN = '.check-doc-links-known-violations.json';
+const WRITE = ['--write-known-violations'];
+const SHRINK = ['--shrink-known-violations'];
+const hint = 'run check-doc-links with --shrink-known-violations';
+
+function twoBroken(): string {
+  return project({ 'README.md': '[a](gone.md)\n[b](gone.md)\n' });
 }
 
 describe('check-doc-links', () => {
@@ -157,5 +166,84 @@ describe('check-doc-links', () => {
     assert.deepEqual(run(project(files), OFFLINE, ['--local']), { status: 1, lines: [message] });
     const present = project({ ...files, 'src/x.ts': '' });
     assert.deepEqual(run(present, OFFLINE, ['--local']), { status: 0, lines: [] });
+  });
+
+  it('known violations: writes the local findings, makes no request and then accepts them', () => {
+    const root = twoBroken();
+    assert.deepEqual(run(root, OFFLINE, WRITE), { status: 0, lines: [] });
+    assert.equal(
+      readFileSync(join(root, KNOWN), 'utf8'),
+      `${JSON.stringify([{ rule: 'broken-link', path: 'README.md', count: 2 }], undefined, 2)}\n`,
+    );
+    assert.deepEqual(run(root, OFFLINE), { status: 0, lines: [] });
+    writeFileSync(join(root, 'README.md'), '[a](gone.md)\n[b](gone.md)\n[c](gone.md)\n');
+    const lines = [1, 2, 3].map((line) => missing(`README.md:${line}`, 'gone.md'));
+    assert.deepEqual(run(root, OFFLINE), { status: 1, lines });
+  });
+
+  it('known violations: fails on a count that went down until it is shrunk', () => {
+    const root = twoBroken();
+    run(root, OFFLINE, WRITE);
+    writeFileSync(join(root, 'README.md'), '[a](gone.md)\n');
+    const stale = `${KNOWN} lists broken-link for README.md with a count of 2, which is now 1`;
+    assert.deepEqual(run(root, OFFLINE), {
+      status: 1,
+      lines: [`${stale}: lower it or ${hint}`],
+    });
+    assert.deepEqual(run(root, OFFLINE, SHRINK), { status: 0, lines: [] });
+    assert.match(readFileSync(join(root, KNOWN), 'utf8'), /"count": 1/u);
+  });
+
+  it('known violations: fails on an entry whose document is gone until it is shrunk', () => {
+    const root = twoBroken();
+    run(root, OFFLINE, WRITE);
+    rmSync(join(root, 'README.md'));
+    const stale = `${KNOWN} lists broken-link for README.md, which no longer happens`;
+    assert.deepEqual(run(root, OFFLINE), {
+      status: 1,
+      lines: [`${stale}: delete the entry or ${hint}`],
+    });
+    assert.deepEqual(run(root, OFFLINE, SHRINK), { status: 0, lines: [] });
+    assert.equal(readFileSync(join(root, KNOWN), 'utf8'), '[]\n');
+  });
+
+  it('known violations: also filters with --local', () => {
+    const root = twoBroken();
+    run(root, OFFLINE, WRITE);
+    assert.deepEqual(run(root, OFFLINE, ['--local']), { status: 0, lines: [] });
+  });
+
+  it('known violations: refuses both flags together', () => {
+    const root = twoBroken();
+    const result = run(root, OFFLINE, [...WRITE, ...SHRINK]);
+    assert.equal(result.status, 1);
+    assert.match(result.lines.join('\n'), /pass either --write-known-violations/u);
+    assert.equal(existsSync(join(root, KNOWN)), false);
+  });
+
+  it('known violations: drops the targets of docLinks.ignoreTargets', () => {
+    const root = project({
+      'package.json': JSON.stringify({ docLinks: { ignoreTargets: ['gone.md'] } }),
+      'README.md': '[a](gone.md) [b](other.md)\n',
+    });
+    assert.deepEqual(run(root, OFFLINE), {
+      status: 1,
+      lines: [missing('README.md:1', 'other.md')],
+    });
+  });
+
+  it('known violations: rejects an ignoreTargets that is not a list of strings', () => {
+    const root = project({ 'package.json': JSON.stringify({ docLinks: { ignoreTargets: 1 } }) });
+    const result = run(root, OFFLINE);
+    assert.equal(result.status, 1);
+    assert.match(result.lines.join('\n'), /ignoreTargets in package.json must be a list/u);
+  });
+
+  it('known violations: skips the local findings of the files matching docLinks.ignore', () => {
+    const root = project({
+      'package.json': JSON.stringify({ docLinks: { ignore: ['docs/**'] } }),
+      'docs/a.md': '[a](gone.md)\n',
+    });
+    assert.deepEqual(run(root, OFFLINE), { status: 0, lines: [] });
   });
 });

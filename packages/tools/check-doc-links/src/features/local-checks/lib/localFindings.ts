@@ -10,9 +10,11 @@ export function localFindings(
   cwd: string,
   settings: DocLinksSettings,
 ): LocalFinding[] {
-  return docs.flatMap((doc) => [
-    ...relativeLinkFindings(doc, cwd),
-    ...fragmentFindings(doc, cwd),
-    ...codePathFindings(doc, cwd, settings.pathPrefixes),
-  ]);
+  return docs
+    .flatMap((doc) => [
+      ...relativeLinkFindings(doc, cwd),
+      ...fragmentFindings(doc, cwd),
+      ...codePathFindings(doc, cwd, settings.pathPrefixes),
+    ])
+    .filter(({ target }) => !settings.ignoreTargets.includes(target));
 }

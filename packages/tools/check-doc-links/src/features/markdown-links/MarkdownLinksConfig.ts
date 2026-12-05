@@ -8,4 +8,5 @@ export const DEFAULT_SETTINGS: DocLinksSettings = {
     '^https?://([^/]+\\.)?example\\.(com|org|net)([:/]|$)',
   ],
   pathPrefixes: [],
+  ignoreTargets: [],
 };
