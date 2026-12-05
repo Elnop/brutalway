@@ -41,7 +41,9 @@ Each link is requested with `HEAD`, then with `GET` when the server refuses `HEA
 - A link that answered is not requested again for 24 hours. The cache is `node_modules/.cache/check-doc-links.json`.
 - Before requesting anything, it tries `https://registry.npmjs.org/`. Without an answer within 3 seconds, it prints how many links it did not check and exits with 0.
 
-A relative link to a file or a folder that does not exist fails the check, with the doc, the line and the link. The target is resolved from the folder of the file that holds the link, or from the root of the project when it starts with `/`. A query and a fragment are ignored, a folder counts, and links with a scheme (`https:`, `mailto:`) or starting with `//` are not relative. This part runs offline.
+A relative link to a file or a folder that does not exist fails the check, with the doc, the line and the link. The target is resolved from the folder of the file that holds the link, or from the root of the project when it starts with `/`. A query is ignored, a folder counts, and links with a scheme (`https:`, `mailto:`) or starting with `//` are not relative. This part runs offline.
+
+A fragment of a link to the same file or to a Markdown file of the project must match a heading or an HTML anchor (`<a id="...">` or `<a name="...">`) of the target. Headings are slugged as GitHub does, so repeated headings get `-1`, `-2` and so on, and the comparison ignores case and decodes percent-encoding. A target that is not a Markdown file, or that does not exist (already reported as a missing file), is not checked for fragments. This part runs offline.
 
 ### Links checked without the network
 

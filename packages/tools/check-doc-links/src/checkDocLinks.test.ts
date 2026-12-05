@@ -126,9 +126,21 @@ describe('check-doc-links', () => {
     });
   });
 
+  it('fails on a fragment that matches no heading of the target, without the network', () => {
+    const root = project({
+      'README.md': '[x](docs/a.md#missing)\n',
+      'docs/a.md': '# A\n',
+    });
+    const where = 'README.md:1 links to docs/a.md#missing';
+    assert.deepEqual(run(root, OFFLINE), {
+      status: 1,
+      lines: [`${where}, but docs/a.md has no heading or anchor #missing: fix the fragment.`],
+    });
+  });
+
   it('passes when every relative link resolves', () => {
     const root = project({
-      'README.md': '[here](docs/here.md) [folder](docs/) [top](#title)\n',
+      'README.md': '# Title\n\n[here](docs/here.md) [folder](docs/) [top](#title)\n',
       'docs/here.md': '[back](../README.md)\n',
     });
     assert.deepEqual(run(root, OFFLINE), { status: 0, lines: [] });
