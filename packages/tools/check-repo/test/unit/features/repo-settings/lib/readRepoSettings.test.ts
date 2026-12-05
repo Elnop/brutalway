@@ -41,4 +41,24 @@ describe('readRepoSettings', () => {
     const file = manifest('wrong.json', { 'check-repo': { dependencyTypes: 'x' } });
     assert.throws(() => readRepoSettings(file), /holds a "check-repo" key of the wrong shape/u);
   });
+
+  it('reads allowedSubfolders', () => {
+    const file = manifest('subfolders.json', {
+      'check-repo': { allowedSubfolders: { 'third-party': ['shadcn'] } },
+    });
+    assert.deepEqual(readRepoSettings(file).allowedSubfolders, { 'third-party': ['shadcn'] });
+  });
+
+  it('throws on allowedSubfolders that is not a map of lists', () => {
+    const file = manifest('bad-subfolders.json', {
+      'check-repo': { allowedSubfolders: { 'third-party': 'shadcn' } },
+    });
+    assert.throws(() => readRepoSettings(file), /wrong shape/u);
+  });
+
+  it('throws a message naming a file that is not valid JSON', () => {
+    const file = join(root, 'broken.json');
+    writeFileSync(file, '{');
+    assert.throws(() => readRepoSettings(file), { message: `${file} is not valid JSON` });
+  });
 });

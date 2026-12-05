@@ -73,6 +73,36 @@ describe('check-repo', () => {
     assert.equal(result.status, 0);
   });
 
+  it('enforces allowedSubfolders', () => {
+    const settings = JSON.stringify({
+      'check-repo': { allowedSubfolders: { 'third-party': ['shadcn'] } },
+    });
+    const failing = run(project({ 'package.json': settings, 'third-party/foo/a.ts': '' }));
+    assert.equal(failing.status, 1);
+    assert.match(failing.stderr, /^third-party\/foo is not an allowed subfolder of third-party\//u);
+    const passing = run(project({ 'package.json': settings, 'third-party/shadcn/a.ts': '' }));
+    assert.equal(passing.status, 0);
+    assert.equal(passing.stderr, '');
+  });
+
+  it('ignores a tracked file deleted from the worktree', () => {
+    const root = project({ 'packages/a/package.json': manifest('^1.0.0') });
+    spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'init'], {
+      cwd: root,
+    });
+    rmSync(join(root, 'packages/a/package.json'));
+    const result = run(root);
+    assert.equal(result.status, 0);
+    assert.equal(result.stderr, '');
+    assert.equal(result.stdout, '');
+  });
+
+  it('names a root package.json that is not valid JSON', () => {
+    const result = run(project({ 'package.json': '{' }));
+    assert.equal(result.status, 1);
+    assert.equal(result.stderr, 'package.json is not valid JSON\n');
+  });
+
   it('fails outside a git repository', () => {
     const root = mkdtempSync(join(tmpdir(), 'check-repo-'));
     roots.push(root);

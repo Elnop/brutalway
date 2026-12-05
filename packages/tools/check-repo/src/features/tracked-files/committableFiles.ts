@@ -1,4 +1,6 @@
 import { spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { fillMessage } from '#src/shared/messages/fillMessage.ts';
 
 export function committableFiles(cwd: string): string[] {
@@ -10,6 +12,6 @@ export function committableFiles(cwd: string): string[] {
   if (run.status !== 0) throw new Error(fillMessage('repo.notGit'));
   return run.stdout
     .split('\n')
-    .filter((line) => line !== '')
+    .filter((line) => line !== '' && existsSync(join(cwd, line)))
     .toSorted();
 }
