@@ -132,7 +132,8 @@ const SHADCN_DRIFT_STEP = readText('frontend/shadcn-drift-step.txt');
 
 const SHADCN_DRIFT_DOC = readText('frontend/shadcn-drift-doc.txt');
 
-const THIRD_PARTY_ALINT = readText('frontend/third-party-alint.txt');
+const THIRD_PARTY_CHECK_REPO =
+  '"check-repo": { "allowedSubfolders": { "third-party": ["shadcn"] } },';
 
 const THIRD_PARTY_REFERENCES = '  "references": [{ "path": "./tsconfig.third-party.json" }],\n';
 
@@ -495,11 +496,15 @@ export const FRONTEND_UI_AND_STYLING: StackChange[] = [
         with: "ignorePatterns: [{{ignorePatterns}}, 'third-party']",
       },
       {
-        file: '.alint.yml',
-        replace: "prefixes: ['src/',",
-        with: "prefixes: ['src/', 'third-party/',",
+        file: 'package.json',
+        replace: '"pathPrefixes": [\n      "src/",',
+        with: '"pathPrefixes": [\n      "src/",\n      "third-party/",',
       },
-      { file: '.alint.yml', after: '    level: error\n', insert: THIRD_PARTY_ALINT },
+      {
+        file: 'package.json',
+        replace: '"docLinks": {',
+        with: `${THIRD_PARTY_CHECK_REPO}\n  "docLinks": {`,
+      },
       { file: 'README.md', before: '## Documentation', insert: SHADCN_README },
       {
         file: 'docs/reference/verifications.md',
