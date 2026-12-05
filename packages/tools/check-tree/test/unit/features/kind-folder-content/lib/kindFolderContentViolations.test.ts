@@ -83,4 +83,21 @@ describe('kindFolderContentViolations', () => {
     const root = tree(['src/features/a/types/aTypes.native.ts']);
     assert.deepEqual(kindContent.kindFolderContentViolations(root, ['native', 'web']), []);
   });
+
+  it('judges a file in a subfolder against the nearest kind folder above it', () => {
+    const root = tree([
+      'src/features/a/styles/foo/bar.ts',
+      'src/features/a/styles/foo/bar.css',
+      'src/features/a/types/x/helper.ts',
+    ]);
+    assert.deepEqual(kindContent.kindFolderContentViolations(root), [
+      violation('src/features/a/styles/foo/bar.ts', STYLES),
+      violation('src/features/a/types/x/helper.ts', TYPES),
+    ]);
+  });
+
+  it('ignores a folder named like an inherited object property', () => {
+    const root = tree(['src/features/a/constructor/a.ts']);
+    assert.deepEqual(kindContent.kindFolderContentViolations(root), []);
+  });
 });

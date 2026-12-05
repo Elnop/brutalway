@@ -17,12 +17,12 @@ function folderMessage(folder: keyof typeof KIND_FOLDER_CONTENT): string {
 }
 
 function isKindFolder(name: string): name is keyof typeof KIND_FOLDER_CONTENT {
-  return name in KIND_FOLDER_CONTENT;
+  return Object.hasOwn(KIND_FOLDER_CONTENT, name);
 }
 
 function violationOf(path: string, platforms?: readonly string[]): Violation | undefined {
-  const folder = basename(dirname(path));
-  if (!isKindFolder(folder)) return undefined;
+  const folder = dirname(path).split('/').findLast(isKindFolder);
+  if (folder === undefined) return undefined;
   const { allow, exclude } = KIND_FOLDER_CONTENT[folder];
   const name = platformBase(basename(path), platforms);
   const belongs =
