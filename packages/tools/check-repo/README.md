@@ -39,12 +39,17 @@ The `check-repo` key of the `package.json` in the folder it runs in:
 | `dependencyTypes` | `["dependencies", "devDependencies"]` | the sections of each `package.json` that must hold exact versions; `peerDependencies` and `optionalDependencies` hold ranges by design, so they are left out |
 | `allowedSubfolders` | `{}` | maps a folder, relative to the project root, to the only subfolders it may hold |
 | `ignore` | `[]` | permanent, deliberate exceptions to the exact-version rule: a list of `{ "path", "dependency" }` entries |
-| `--write-known-violations` | off | writes the current violations to `.check-repo-known-violations.json` |
-| `--shrink-known-violations` | off | removes the fixed entries of that file and lowers its counts, then runs the check |
 
 The `package` template sets `["devDependencies"]`, since a published library lets its users pick the versions of its `dependencies`.
 
 A key of the wrong shape stops the run with a message naming the file.
+
+Flags:
+
+| Flag | What it does |
+|---|---|
+| `--write-known-violations` | writes the current violations to `.check-repo-known-violations.json` |
+| `--shrink-known-violations` | removes the fixed entries of that file and lowers its counts, then runs the check |
 
 ## Allowed subfolders
 
