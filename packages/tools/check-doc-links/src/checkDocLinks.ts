@@ -23,56 +23,61 @@ function report(link: ExternalLink, result: LinkResult): string {
   return fillMessage('unsure', values);
 }
 
-const { values: options } = parseArgs({
-  options: {
-    local: { type: 'boolean' },
-    'write-known-violations': { type: 'boolean' },
-    'shrink-known-violations': { type: 'boolean' },
-  },
-});
-if (options['write-known-violations'] === true && options['shrink-known-violations'] === true) {
-  throw new Error(fillMessage('bothKnownFlags'));
-}
-const cwd = process.cwd();
-const settings = readSettings(cwd);
-const docs = markdownFiles(cwd, settings);
-const violations = findingViolations(localFindings(docs, cwd, settings));
-if (options['write-known-violations'] === true) {
-  writeKnownViolations(violations, KNOWN_VIOLATIONS_FILE);
-  process.exit();
-}
-if (options['shrink-known-violations'] === true) {
-  shrinkKnownViolations(violations, KNOWN_VIOLATIONS_FILE);
-}
-const localProblems = unknownViolations(violations, KNOWN_VIOLATIONS_FILE);
-for (const problem of localProblems) process.stderr.write(`${problem}\n`);
-if (options.local === true) {
-  process.exitCode = localProblems.length === 0 ? 0 : 1;
-  process.exit();
-}
-const links = linksToCheck(docs, settings);
-const context = projectContext(cwd);
-const results = new Map<string, LinkResult>();
-const remote: string[] = [];
-for (const url of new Set(links.map((link) => link.url))) {
-  const local = resolveLocally(url, context);
-  if (local === undefined) remote.push(url);
-  else results.set(url, local);
-}
+try {
+  const { values: options } = parseArgs({
+    options: {
+      local: { type: 'boolean' },
+      'write-known-violations': { type: 'boolean' },
+      'shrink-known-violations': { type: 'boolean' },
+    },
+  });
+  if (options['write-known-violations'] === true && options['shrink-known-violations'] === true) {
+    throw new Error(fillMessage('bothKnownFlags'));
+  }
+  const cwd = process.cwd();
+  const settings = readSettings(cwd);
+  const docs = markdownFiles(cwd, settings);
+  const violations = findingViolations(localFindings(docs, cwd, settings));
+  if (options['write-known-violations'] === true) {
+    writeKnownViolations(violations, KNOWN_VIOLATIONS_FILE);
+    process.exit();
+  }
+  if (options['shrink-known-violations'] === true) {
+    shrinkKnownViolations(violations, KNOWN_VIOLATIONS_FILE);
+  }
+  const localProblems = unknownViolations(violations, KNOWN_VIOLATIONS_FILE);
+  for (const problem of localProblems) process.stderr.write(`${problem}\n`);
+  if (options.local === true) {
+    process.exitCode = localProblems.length === 0 ? 0 : 1;
+    process.exit();
+  }
+  const links = linksToCheck(docs, settings);
+  const context = projectContext(cwd);
+  const results = new Map<string, LinkResult>();
+  const remote: string[] = [];
+  for (const url of new Set(links.map((link) => link.url))) {
+    const local = resolveLocally(url, context);
+    if (local === undefined) remote.push(url);
+    else results.set(url, local);
+  }
 
-const remoteCheck = await checkRemoteLinks(cwd, remote, Date.now());
-if (remoteCheck.unchecked > 0) {
-  process.stderr.write(
-    `check-doc-links: offline, ${remoteCheck.unchecked} external links not checked.\n`,
-  );
-}
-for (const [url, result] of remoteCheck.results) results.set(url, result);
+  const remoteCheck = await checkRemoteLinks(cwd, remote, Date.now());
+  if (remoteCheck.unchecked > 0) {
+    process.stderr.write(
+      `check-doc-links: offline, ${remoteCheck.unchecked} external links not checked.\n`,
+    );
+  }
+  for (const [url, result] of remoteCheck.results) results.set(url, result);
 
-let dead = 0;
-for (const link of links) {
-  const result = results.get(link.url);
-  if (result === undefined || result.verdict === 'alive') continue;
-  if (result.verdict === 'dead') dead += 1;
-  process.stderr.write(`${report(link, result)}\n`);
+  let dead = 0;
+  for (const link of links) {
+    const result = results.get(link.url);
+    if (result === undefined || result.verdict === 'alive') continue;
+    if (result.verdict === 'dead') dead += 1;
+    process.stderr.write(`${report(link, result)}\n`);
+  }
+  process.exitCode = dead === 0 && localProblems.length === 0 ? 0 : 1;
+} catch (error) {
+  process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
+  process.exitCode = 1;
 }
-process.exitCode = dead === 0 && localProblems.length === 0 ? 0 : 1;

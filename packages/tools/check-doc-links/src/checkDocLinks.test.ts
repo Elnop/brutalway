@@ -218,6 +218,8 @@ describe('check-doc-links', () => {
     const result = run(root, OFFLINE, [...WRITE, ...SHRINK]);
     assert.equal(result.status, 1);
     assert.match(result.lines.join('\n'), /pass either --write-known-violations/u);
+    assert.equal(result.lines.length, 1);
+    assert.doesNotMatch(result.lines.join('\n'), /^\s+at /mu);
     assert.equal(existsSync(join(root, KNOWN)), false);
   });
 
