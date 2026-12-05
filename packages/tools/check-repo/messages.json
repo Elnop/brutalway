@@ -1,0 +1,8 @@
+{
+  "repo": {
+    "notGit": "check-repo: this folder is not a git repository, or git failed: run check-repo from a git project"
+  },
+  "repoSettings": {
+    "invalid": "{file} holds a \"check-repo\" key of the wrong shape: it is an object whose dependencyTypes is a list of strings, whose allowedSubfolders maps a folder to a list of strings, and whose ignore is a list of { \"path\", \"dependency\" } objects"
+  }
+}

@@ -44,6 +44,7 @@ const PUBLISHED_PACKAGES = [
   'tools/check-tree',
   'tools/check-exceptions',
   'tools/check-secrets',
+  'tools/check-repo',
   'tools/check-doc-length',
   'tools/check-doc-sources',
   'tools/check-doc-links',

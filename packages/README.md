@@ -26,6 +26,12 @@ Each one installs on its own, in a project that did not start from a template: `
 |---|---|---|
 | [`@brutalway/check-tree`](tools/check-tree) | no folder the layout does not name, no empty folder, no kind folder holding a single file, stylesheets in `styles/`, query key factories in `keys/`, except a CSS Module, which stays next to its component | [npm](https://www.npmjs.com/package/@brutalway/check-tree) |
 
+### Repository
+
+| Package | What it does | npm |
+|---|---|---|
+| [`@brutalway/check-repo`](tools/check-repo) | fails when a dependency of a tracked `package.json` is not pinned to an exact version | [npm](https://www.npmjs.com/package/@brutalway/check-repo) |
+
 ### Exceptions and secrets
 
 | Package | What it does | npm |

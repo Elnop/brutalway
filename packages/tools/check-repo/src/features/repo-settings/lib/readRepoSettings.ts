@@ -1,0 +1,17 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { DEFAULT_REPO_SETTINGS } from '#src/features/repo-settings/RepoSettingsConfig.ts';
+import { isPartialRepoSettings } from '#src/features/repo-settings/lib/isPartialRepoSettings.ts';
+import { isRecord } from '#src/features/repo-settings/lib/isRecord.ts';
+import type { RepoSettings } from '#src/shared/repo-settings/RepoSettingsTypes.ts';
+import { fillMessage } from '#src/shared/messages/fillMessage.ts';
+
+export function readRepoSettings(file: string): RepoSettings {
+  if (!existsSync(file)) return DEFAULT_REPO_SETTINGS;
+  const parsed: unknown = JSON.parse(readFileSync(file, 'utf8'));
+  if (!isRecord(parsed) || !('check-repo' in parsed)) return DEFAULT_REPO_SETTINGS;
+  const config = parsed['check-repo'];
+  if (!isPartialRepoSettings(config)) {
+    throw new Error(fillMessage('repoSettings.invalid', { file }));
+  }
+  return { ...DEFAULT_REPO_SETTINGS, ...config };
+}
