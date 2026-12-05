@@ -1,5 +1,11 @@
 # @brutalkit/oxlint-config-typescript
 
+## 0.12.0
+
+### Minor Changes
+
+- 3b37aa8: The base config rejects the syntax that has a sourced reason to be forbidden, at every level: `==`, `var`, a `let` never reassigned, `eval`, `with`, a `case` that falls through, an assignment in a condition, a chained assignment, a thrown literal, `for...in` and TypeScript namespaces.
+
 ## 0.11.2
 
 ### Patch Changes

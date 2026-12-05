@@ -1,6 +1,6 @@
 {
   "name": "@brutalway/check-doc-links",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "description": "Fails when a Markdown doc links to a page that no longer exists or to a relative path that is missing, and skips the web check when the machine is offline.",
   "keywords": [
     "markdown",

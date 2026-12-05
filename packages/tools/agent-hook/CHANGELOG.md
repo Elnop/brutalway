@@ -1,5 +1,11 @@
 # @brutalkit/agent-hook
 
+## 0.6.0
+
+### Minor Changes
+
+- e6f668b: The hook no longer runs alint: on a created file it runs `check-repo`, and on a created file or an edited Markdown file it runs `check-doc-links --local`, each when the project depends on the tool. The project declares `@brutalway/check-repo` or `@brutalway/check-doc-links` in its `dependencies` or `devDependencies`; without them the hook skips the check.
+
 ## 0.5.1
 
 ### Patch Changes
