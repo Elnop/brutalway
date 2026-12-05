@@ -30,7 +30,7 @@ Each one installs on its own, in a project that did not start from a template: `
 
 | Package | What it does | npm |
 |---|---|---|
-| [`@brutalway/check-repo`](tools/check-repo) | fails when a dependency of a tracked `package.json` is not pinned to an exact version | [npm](https://www.npmjs.com/package/@brutalway/check-repo) |
+| [`@brutalway/check-repo`](tools/check-repo) | fails when a dependency of a tracked `package.json` is not pinned to an exact version | not published yet |
 
 ### Exceptions and secrets
 

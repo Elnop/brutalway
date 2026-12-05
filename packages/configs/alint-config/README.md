@@ -1,6 +1,6 @@
 # @brutalway/alint-config
 
-[alint](https://github.com/asamarts/alint) rules for a repository: links in the docs resolve, a few folders hold only one kind of file, and dependency versions are exact.
+[alint](https://www.npmjs.com/package/@asamarts/alint) rules for a repository: links in the docs resolve, a few folders hold only one kind of file, and dependency versions are exact.
 
 ## Install
 
