@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { exactVersionViolations } from '#src/features/exact-versions/lib/exactVersionViolations.ts';
+import type { IgnoredDependency } from '#src/shared/repo-settings/RepoSettingsTypes.ts';
 import { DEFAULT_REPO_SETTINGS } from '#src/features/repo-settings/RepoSettingsConfig.ts';
 
 function check(content: string, dependencyTypes = DEFAULT_REPO_SETTINGS.dependencyTypes) {
@@ -69,5 +70,32 @@ describe('exactVersionViolations', () => {
       DEFAULT_REPO_SETTINGS,
     );
     assert.deepEqual(violations, []);
+  });
+
+  describe('ignore', () => {
+    const content = '{"dependencies":{"a":"^1.0.0","b":"^2.0.0"}}';
+    function checkIgnoring(ignore: IgnoredDependency[]) {
+      return exactVersionViolations([{ path: 'package.json', content }], {
+        ...DEFAULT_REPO_SETTINGS,
+        ignore,
+      });
+    }
+
+    it('skips one dependency of a manifest', () => {
+      const [violation, ...rest] = checkIgnoring([{ path: 'package.json', dependency: 'a' }]);
+      assert.equal(rest.length, 0);
+      assert.equal(violation?.count, 1);
+      assert.match(violation.message, /pins b /u);
+      assert.doesNotMatch(violation.message, /pins a /u);
+    });
+
+    it('skips every dependency of a manifest', () => {
+      assert.deepEqual(checkIgnoring([{ path: 'package.json' }]), []);
+    });
+
+    it('keeps an entry for another path from changing anything', () => {
+      const [violation] = checkIgnoring([{ path: 'other/package.json' }]);
+      assert.equal(violation?.count, 2);
+    });
   });
 });

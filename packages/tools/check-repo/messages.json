@@ -5,5 +5,13 @@
   "repoSettings": {
     "invalidJson": "{file} is not valid JSON",
     "invalid": "{file} holds a \"check-repo\" key of the wrong shape: it is an object whose dependencyTypes is a list of strings, whose allowedSubfolders maps a folder to a list of strings, and whose ignore is a list of { \"path\", \"dependency\" } objects"
+  },
+  "checkRepo": {
+    "bothKnownFlags": "pass either --write-known-violations, which writes every current violation, or --shrink-known-violations, which only removes the fixed ones"
+  },
+  "knownViolations": {
+    "staleEntry": "{file} lists {rule} for {path}, which no longer happens: delete the entry or {hint}",
+    "staleCount": "{file} lists {rule} for {path} with a count of {written}, which is now {count}: lower it or {hint}",
+    "invalidFile": "{file} holds a JSON array of { \"rule\", \"path\", \"count\" } objects, count being optional: run check-repo with --write-known-violations to write it in this format"
   }
 }

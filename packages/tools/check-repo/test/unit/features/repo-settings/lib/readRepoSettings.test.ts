@@ -42,6 +42,17 @@ describe('readRepoSettings', () => {
     assert.throws(() => readRepoSettings(file), /holds a "check-repo" key of the wrong shape/u);
   });
 
+  it('reads ignore and rejects an entry without a path', () => {
+    const file = manifest('ignore.json', {
+      'check-repo': { ignore: [{ path: 'package.json', dependency: 'a' }] },
+    });
+    assert.deepEqual(readRepoSettings(file).ignore, [{ path: 'package.json', dependency: 'a' }]);
+    const wrong = manifest('ignore-wrong.json', {
+      'check-repo': { ignore: [{ dependency: 'a' }] },
+    });
+    assert.throws(() => readRepoSettings(wrong), /holds a "check-repo" key of the wrong shape/u);
+  });
+
   it('reads allowedSubfolders', () => {
     const file = manifest('subfolders.json', {
       'check-repo': { allowedSubfolders: { 'third-party': ['shadcn'] } },

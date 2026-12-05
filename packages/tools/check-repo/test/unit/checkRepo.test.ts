@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -29,8 +29,11 @@ function project(files: Record<string, string>, tracked: string[] = Object.keys(
   return root;
 }
 
-function run(cwd: string): { status: number | null; stdout: string; stderr: string } {
-  const result = spawnSync(process.execPath, [CLI], { cwd, encoding: 'utf8' });
+function run(
+  cwd: string,
+  ...flags: string[]
+): { status: number | null; stdout: string; stderr: string } {
+  const result = spawnSync(process.execPath, [CLI, ...flags], { cwd, encoding: 'utf8' });
   return { status: result.status, stdout: result.stdout, stderr: result.stderr };
 }
 
@@ -109,5 +112,87 @@ describe('check-repo', () => {
     const result = run(root);
     assert.equal(result.status, 1);
     assert.match(result.stderr, /^check-repo: this folder is not a git repository/u);
+  });
+
+  describe('known violations', () => {
+    const KNOWN = '.check-repo-known-violations.json';
+
+    function twoRanges(): string {
+      return JSON.stringify({ dependencies: { a: '^1.0.0', b: '^1.0.0' } });
+    }
+
+    function setManifest(root: string, dependencies: Record<string, string>): void {
+      writeFileSync(join(root, 'package.json'), JSON.stringify({ dependencies }));
+    }
+
+    it('records, tolerates, reports growth, then shrinks', () => {
+      const root = project({ 'package.json': twoRanges() });
+      const written = run(root, '--write-known-violations');
+      assert.equal(written.status, 0);
+      assert.equal(written.stdout, '');
+      assert.equal(written.stderr, '');
+      const entry = { rule: 'exact-version', path: 'package.json', count: 2 };
+      assert.equal(
+        readFileSync(join(root, KNOWN), 'utf8'),
+        `${JSON.stringify([entry], undefined, 2)}\n`,
+      );
+      assert.equal(run(root).status, 0);
+
+      setManifest(root, { a: '^1.0.0', b: '^1.0.0', c: '^1.0.0' });
+      const grown = run(root);
+      assert.equal(grown.status, 1);
+      assert.equal(grown.stderr.trim().split('\n').length, 3);
+
+      setManifest(root, { a: '1.0.0', b: '^1.0.0' });
+      const stale = run(root);
+      assert.equal(stale.status, 1);
+      const subject = `${KNOWN} lists exact-version for package.json`;
+      const detail = 'with a count of 2, which is now 1: lower it or run';
+      const hint = 'check-repo with --shrink-known-violations';
+      assert.equal(stale.stderr, `${subject} ${detail} ${hint}\n`);
+      assert.equal(run(root, '--shrink-known-violations').status, 0);
+      assert.match(readFileSync(join(root, KNOWN), 'utf8'), /"count": 1/u);
+
+      setManifest(root, { a: '1.0.0', b: '1.0.0' });
+      assert.equal(run(root, '--shrink-known-violations').status, 0);
+      assert.equal(readFileSync(join(root, KNOWN), 'utf8'), '[]\n');
+    });
+
+    it('records a foreign subfolder by its folder', () => {
+      const settings = JSON.stringify({
+        'check-repo': { allowedSubfolders: { 'third-party': ['shadcn'] } },
+      });
+      const root = project({ 'package.json': settings, 'third-party/foo/a.ts': '' });
+      run(root, '--write-known-violations');
+      assert.deepEqual(JSON.parse(readFileSync(join(root, KNOWN), 'utf8')), [
+        { rule: 'not-an-allowed-subfolder', path: 'third-party/foo' },
+      ]);
+      assert.equal(run(root).status, 0);
+      rmSync(join(root, 'third-party/foo'), { recursive: true });
+      const stale = run(root);
+      assert.equal(stale.status, 1);
+      assert.match(
+        stale.stderr,
+        /lists not-an-allowed-subfolder for third-party\/foo, which no longer happens/u,
+      );
+    });
+
+    it('rejects an invalid known violations file without a stack trace', () => {
+      const root = project({ 'package.json': manifest('1.0.0'), [KNOWN]: '{}' });
+      const result = run(root);
+      assert.equal(result.status, 1);
+      assert.match(result.stderr, /^\.check-repo-known-violations\.json holds a JSON array/u);
+      assert.doesNotMatch(result.stderr, /\n\s+at /u);
+    });
+
+    it('rejects both flags together', () => {
+      const result = run(
+        project({ 'package.json': manifest('1.0.0') }),
+        '--write-known-violations',
+        '--shrink-known-violations',
+      );
+      assert.equal(result.status, 1);
+      assert.match(result.stderr, /^pass either --write-known-violations/u);
+    });
   });
 });
