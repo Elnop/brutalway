@@ -1,12 +1,11 @@
 import { externalLinks } from '#src/features/markdown-links/lib/externalLinks.ts';
-import { markdownFiles } from '#src/features/markdown-links/lib/markdownFiles.ts';
-import { readSettings } from '#src/features/markdown-links/lib/readSettings.ts';
+import type { MarkdownFile } from '#src/shared/markdown/MarkdownTypes.ts';
+import type { DocLinksSettings } from '#src/shared/settings/SettingsTypes.ts';
 import type { ExternalLink } from '#src/shared/links/LinksTypes.ts';
 
-export function linksToCheck(cwd: string): ExternalLink[] {
-  const settings = readSettings(cwd);
+export function linksToCheck(docs: MarkdownFile[], settings: DocLinksSettings): ExternalLink[] {
   const skipped = settings.skip.map((pattern) => new RegExp(pattern, 'u'));
-  return markdownFiles(cwd, settings)
+  return docs
     .flatMap((doc) => externalLinks(doc))
     .filter((link) => !skipped.some((pattern) => pattern.test(link.url)));
 }

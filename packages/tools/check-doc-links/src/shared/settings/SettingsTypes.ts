@@ -3,8 +3,3 @@ export type DocLinksSettings = {
   ignore: string[];
   skip: string[];
 };
-
-export type MarkdownFile = {
-  path: string;
-  content: string;
-};

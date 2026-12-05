@@ -1,0 +1,12 @@
+import type { MarkdownFile } from '#src/shared/markdown/MarkdownTypes.ts';
+import type { DocLinksSettings } from '#src/shared/settings/SettingsTypes.ts';
+import { relativeLinkFindings } from '#src/features/local-checks/lib/relativeLinkFindings.ts';
+import type { LocalFinding } from '#src/features/local-checks/LocalChecksTypes.ts';
+
+export function localFindings(
+  docs: MarkdownFile[],
+  cwd: string,
+  _settings: DocLinksSettings,
+): LocalFinding[] {
+  return docs.flatMap((doc) => relativeLinkFindings(doc, cwd));
+}

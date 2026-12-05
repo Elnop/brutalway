@@ -30,6 +30,11 @@ function gone(at: string, url: string, why: string): string {
   return `${at} links to ${url}, which is gone (${why}): fix the link or remove it.`;
 }
 
+function missing(at: string, target: string): string {
+  const where = `${at} links to ${target}`;
+  return `${where}, which does not exist in the project: fix the link or remove it.`;
+}
+
 function run(
   cwd: string,
   env: Record<string, string> = {},
@@ -106,6 +111,25 @@ describe('check-doc-links', () => {
       'package.json': JSON.stringify({ docLinks: { skip: ['^https://internal\\.'] } }),
       'README.md':
         '[l](http://localhost:3000/) [e](https://example.com/p) [i](https://internal.co.dev/)\n',
+    });
+    assert.deepEqual(run(root, OFFLINE), { status: 0, lines: [] });
+  });
+
+  it('fails on a relative link to a missing file, without the network', () => {
+    const root = project({
+      'README.md': '# Title\n\n[gone](docs/gone.md) [here](docs/here.md)\n',
+      'docs/here.md': '# Here\n',
+    });
+    assert.deepEqual(run(root, OFFLINE), {
+      status: 1,
+      lines: [missing('README.md:3', 'docs/gone.md')],
+    });
+  });
+
+  it('passes when every relative link resolves', () => {
+    const root = project({
+      'README.md': '[here](docs/here.md) [folder](docs/) [top](#title)\n',
+      'docs/here.md': '[back](../README.md)\n',
     });
     assert.deepEqual(run(root, OFFLINE), { status: 0, lines: [] });
   });

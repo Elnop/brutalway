@@ -1,7 +1,10 @@
 #!/usr/bin/env node
 import { projectContext } from '#src/features/local-links/lib/projectContext.ts';
 import { resolveLocally } from '#src/features/local-links/lib/resolveLocally.ts';
+import { localFindings } from '#src/features/local-checks/lib/localFindings.ts';
 import { linksToCheck } from '#src/features/markdown-links/lib/linksToCheck.ts';
+import { markdownFiles } from '#src/features/markdown-links/lib/markdownFiles.ts';
+import { readSettings } from '#src/features/markdown-links/lib/readSettings.ts';
 import { checkRemoteLinks } from '#src/features/remote-links/lib/checkRemoteLinks.ts';
 import { fillMessage } from '#src/shared/messages/fillMessage.ts';
 import type { ExternalLink, LinkResult } from '#src/shared/links/LinksTypes.ts';
@@ -13,7 +16,11 @@ function report(link: ExternalLink, result: LinkResult): string {
 }
 
 const cwd = process.cwd();
-const links = linksToCheck(cwd);
+const settings = readSettings(cwd);
+const docs = markdownFiles(cwd, settings);
+const findings = localFindings(docs, cwd, settings);
+for (const finding of findings) process.stderr.write(`${finding.message}\n`);
+const links = linksToCheck(docs, settings);
 const context = projectContext(cwd);
 const results = new Map<string, LinkResult>();
 const remote: string[] = [];
@@ -38,4 +45,4 @@ for (const link of links) {
   if (result.verdict === 'dead') dead += 1;
   process.stderr.write(`${report(link, result)}\n`);
 }
-process.exitCode = dead === 0 ? 0 : 1;
+process.exitCode = dead === 0 && findings.length === 0 ? 0 : 1;

@@ -1,6 +1,6 @@
 # @brutalway/check-doc-links
 
-`check-doc-links` requests every `http` and `https` link of the Markdown files of the project and fails when one of them is gone. It is fast enough for a pre-commit hook, and does nothing when the machine is offline.
+`check-doc-links` requests every `http` and `https` link of the Markdown files of the project and fails when one of them is gone, or when a relative link points to a file that does not exist. It is fast enough for a pre-commit hook, and does nothing when the machine is offline.
 
 ## Install
 
@@ -41,7 +41,7 @@ Each link is requested with `HEAD`, then with `GET` when the server refuses `HEA
 - A link that answered is not requested again for 24 hours. The cache is `node_modules/.cache/check-doc-links.json`.
 - Before requesting anything, it tries `https://registry.npmjs.org/`. Without an answer within 3 seconds, it prints how many links it did not check and exits with 0.
 
-Relative links are left to the tools that check paths in the repository, such as alint's `markdown_links_resolve`.
+A relative link to a file or a folder that does not exist fails the check, with the doc, the line and the link. The target is resolved from the folder of the file that holds the link, or from the root of the project when it starts with `/`. A query and a fragment are ignored, a folder counts, and links with a scheme (`https:`, `mailto:`) or starting with `//` are not relative. This part runs offline.
 
 ### Links checked without the network
 

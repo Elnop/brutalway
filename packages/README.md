@@ -38,7 +38,7 @@ Each one installs on its own, in a project that did not start from a template: `
 | Package | What it does | npm |
 |---|---|---|
 | [`@brutalway/check-doc-length`](tools/check-doc-length) | fails when a Markdown file is longer than 300 lines, and splits it into a folder along its headings, rewriting the links that point into it | [npm](https://www.npmjs.com/package/@brutalway/check-doc-length) |
-| [`@brutalway/check-doc-links`](tools/check-doc-links) | fails when a Markdown doc links to a page that is gone, and skips the check offline | [npm](https://www.npmjs.com/package/@brutalway/check-doc-links) |
+| [`@brutalway/check-doc-links`](tools/check-doc-links) | fails when a Markdown doc links to a page that is gone or a relative link to a missing file, and skips the web check offline | [npm](https://www.npmjs.com/package/@brutalway/check-doc-links) |
 | [`@brutalway/check-doc-sources`](tools/check-doc-sources) | warns when a file cited by a Markdown doc changed and the doc did not | [npm](https://www.npmjs.com/package/@brutalway/check-doc-sources) |
 
 ## Plugins

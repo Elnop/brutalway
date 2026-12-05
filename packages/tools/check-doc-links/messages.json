@@ -1,4 +1,5 @@
 {
   "gone": "{doc}:{line} links to {url}, which is gone ({reason}): fix the link or remove it.",
-  "unsure": "{doc}:{line} links to {url}, which did not answer clearly ({reason}): not counted as broken, open it to check."
+  "unsure": "{doc}:{line} links to {url}, which did not answer clearly ({reason}): not counted as broken, open it to check.",
+  "brokenLink": "{doc}:{line} links to {target}, which does not exist in the project: fix the link or remove it."
 }

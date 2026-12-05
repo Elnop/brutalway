@@ -1,4 +1,4 @@
-import type { DocLinksSettings } from '#src/features/markdown-links/MarkdownLinksTypes.ts';
+import type { DocLinksSettings } from '#src/shared/settings/SettingsTypes.ts';
 
 export const DEFAULT_SETTINGS: DocLinksSettings = {
   include: ['**/*.md'],
