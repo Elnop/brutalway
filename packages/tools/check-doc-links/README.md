@@ -45,10 +45,20 @@ A relative link to a file or a folder that does not exist fails the check, with 
 
 A fragment of a link to the same file or to a Markdown file of the project must match a heading or an HTML anchor (`<a id="...">` or `<a name="...">`) of the target. Headings are slugged as GitHub does, so repeated headings get `-1`, `-2` and so on, and the comparison ignores case and decodes percent-encoding. A target that is not a Markdown file, or that does not exist (already reported as a missing file), is not checked for fragments. This part runs offline.
 
+An inline-code path that starts with one of the `docLinks.pathPrefixes` must exist in the project, resolved from its root: `` `src/a.ts` `` fails when `src/a.ts` is missing. A suffix starting at the first `:` or `#` is dropped (`` `src/a.ts:12` ``, `` `src/a.ts#L3` ``), a folder counts, and the prefix alone is not a path. A value with whitespace, or with one of `* ? { } < > [ ] $` or `...`, is a pattern and is not checked, and neither is a path in a fenced code block. The list is empty by default, which turns this check off. This part runs offline.
+
+With `--local`, only the offline checks run (relative links, fragments, inline-code paths): no link is requested and the registry is not tried.
+
 ### Links checked without the network
 
 - `https://www.npmjs.com/package/<name>` is requested from `registry.npmjs.org`, since npmjs.com answers `403` to robots. A package of the project itself, the root `package.json` or one of its workspaces, is not requested at all: its page does not exist until it is published.
 - A link to a file of this repository on GitHub (`https://github.com/<owner>/<repo>/blob/main/<path>`, or `tree`, on `main`, `master` or `HEAD`) is checked on disk, the repository being the `origin` remote. A file added in the same commit passes, and one that was moved fails before the push.
+
+### Options
+
+| Option    | Effect |
+| --------- | ------ |
+| `--local` | runs only the checks that need no network |
 
 ### Settings
 
@@ -59,6 +69,7 @@ Under `docLinks` in `package.json`:
 | `include` | `["**/*.md"]`                                                                               |
 | `ignore`  | `["**/node_modules/**", "**/dist/**", "**/CHANGELOG.md"]`                                   |
 | `skip`    | links to `localhost`, `127.0.0.1` and `example.com`, `.org`, `.net`, as regular expressions |
+| `pathPrefixes` | `[]`, the prefixes (`["src/", "docs/"]`) of the inline-code paths that must exist |
 
 ## Why
 

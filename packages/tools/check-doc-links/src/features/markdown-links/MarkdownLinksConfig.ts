@@ -7,4 +7,5 @@ export const DEFAULT_SETTINGS: DocLinksSettings = {
     '^https?://(localhost|127\\.0\\.0\\.1)([:/]|$)',
     '^https?://([^/]+\\.)?example\\.(com|org|net)([:/]|$)',
   ],
+  pathPrefixes: [],
 };

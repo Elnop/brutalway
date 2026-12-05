@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { parseArgs } from 'node:util';
 import { projectContext } from '#src/features/local-links/lib/projectContext.ts';
 import { resolveLocally } from '#src/features/local-links/lib/resolveLocally.ts';
 import { localFindings } from '#src/features/local-checks/lib/localFindings.ts';
@@ -15,11 +16,16 @@ function report(link: ExternalLink, result: LinkResult): string {
   return fillMessage('unsure', values);
 }
 
+const { values: options } = parseArgs({ options: { local: { type: 'boolean' } } });
 const cwd = process.cwd();
 const settings = readSettings(cwd);
 const docs = markdownFiles(cwd, settings);
 const findings = localFindings(docs, cwd, settings);
 for (const finding of findings) process.stderr.write(`${finding.message}\n`);
+if (options.local === true) {
+  process.exitCode = findings.length === 0 ? 0 : 1;
+  process.exit();
+}
 const links = linksToCheck(docs, settings);
 const context = projectContext(cwd);
 const results = new Map<string, LinkResult>();

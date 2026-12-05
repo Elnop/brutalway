@@ -38,8 +38,9 @@ function missing(at: string, target: string): string {
 function run(
   cwd: string,
   env: Record<string, string> = {},
+  args: string[] = [],
 ): { status: number | null; lines: string[] } {
-  const result = spawnSync(process.execPath, [CLI], {
+  const result = spawnSync(process.execPath, [CLI, ...args], {
     cwd,
     encoding: 'utf8',
     env: { ...process.env, ...env },
@@ -144,5 +145,17 @@ describe('check-doc-links', () => {
       'docs/here.md': '[back](../README.md)\n',
     });
     assert.deepEqual(run(root, OFFLINE), { status: 0, lines: [] });
+  });
+
+  it('with --local, reports a missing inline-code path and never requests a link', () => {
+    const files = {
+      'package.json': JSON.stringify({ docLinks: { pathPrefixes: ['src/'] } }),
+      'README.md': 'https://gone.invalid/ [a](https://gone.invalid/a) `src/x.ts`\n',
+    };
+    const where = 'README.md:1 mentions src/x.ts';
+    const message = `${where}, which does not exist in the project: fix the path or remove it.`;
+    assert.deepEqual(run(project(files), OFFLINE, ['--local']), { status: 1, lines: [message] });
+    const present = project({ ...files, 'src/x.ts': '' });
+    assert.deepEqual(run(present, OFFLINE, ['--local']), { status: 0, lines: [] });
   });
 });
