@@ -8,16 +8,16 @@ function pathQuery(path: string): string {
 const UNREACHABLE =
   'Serveur brutal-graph injoignable : relancez brutal-graph, puis rechargez la page.';
 
-async function graphResponse(): Promise<Response | null> {
+async function serverResponse(url: string): Promise<Response | null> {
   try {
-    return await fetch('/graph.json');
+    return await fetch(url);
   } catch {
     return null;
   }
 }
 
 export async function fetchGraph(): Promise<ParsedGraph> {
-  const response = await graphResponse();
+  const response = await serverResponse('/graph.json');
   if (response === null) {
     return { error: UNREACHABLE };
   }
@@ -28,8 +28,11 @@ export async function fetchGraph(): Promise<ParsedGraph> {
 }
 
 export async function fetchSource(path: string): Promise<string | null> {
-  const response = await fetch(`/source${pathQuery(path)}`);
-  return response.ok ? response.text() : null;
+  const response = await serverResponse(`/source${pathQuery(path)}`);
+  if (response === null) {
+    return UNREACHABLE;
+  }
+  return response.ok ? response.text().catch(() => UNREACHABLE) : null;
 }
 
 export function requestOpen(path: string): void {
