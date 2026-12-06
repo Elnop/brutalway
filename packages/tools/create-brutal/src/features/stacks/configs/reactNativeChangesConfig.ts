@@ -4,7 +4,7 @@ import { readText } from '#src/features/stacks/lib/readText.ts';
 export const PERSISTENCE_DOC = readText('react-native/persistence-doc.txt');
 
 const ASYNC_STORAGE_MOCK = `jest.mock('@react-native-async-storage/async-storage', () =>
-  jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'),
+  jest.requireActual('@react-native-async-storage/async-storage/jest'),
 );
 
 `;
