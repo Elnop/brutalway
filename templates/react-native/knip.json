@@ -4,7 +4,6 @@
   "project": ["src/**/*.{ts,tsx}!", "{,scripts/**/,test/**/}*.{ts,tsx}"],
   "ignoreDependencies": [
     "@swc/core",
-    "expo-dev-client",
     "@brutalway/agent-hook",
     "@brutalway/dependency-cruiser-config"
   ],

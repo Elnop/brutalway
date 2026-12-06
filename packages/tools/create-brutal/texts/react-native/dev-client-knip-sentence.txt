@@ -1,0 +1,1 @@
+ `expo-dev-client` is a dev dependency listed in the `plugins` of `app.json`, which is how knip sees that the native build loads it.

@@ -557,10 +557,10 @@ export const reactNativeStack: Stack = {
           { file: 'tsconfig.test.json', replace: '    "scripts",\n', with: '' },
           { file: 'knip.json', replace: ', "scripts/*.ts"]', with: ']' },
           { file: 'knip.json', replace: ',\n  "ignoreBinaries": ["wslpath"]\n', with: '\n' },
-          { file: 'knip.json', replace: '    "expo-dev-client",\n', with: '' },
+          { file: 'app.json', replace: ', "expo-dev-client"]', with: ']' },
           {
             file: 'docs/reference/verifications.md',
-            replace: ', and `expo-dev-client` because the native build loads it, not the code',
+            replace: readText('react-native/dev-client-knip-sentence.txt'),
             with: '',
           },
           { file: 'README.md', replace: 'npm run android\n```', with: 'npm start\n```' },
