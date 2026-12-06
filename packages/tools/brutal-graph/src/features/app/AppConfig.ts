@@ -2,6 +2,10 @@ import type { RoleLabels } from '#src/features/app/AppTypes.ts';
 
 export const BUDGET = 60;
 export const MIN_BUDGET = 0;
+export const BUDGET_STEP = 10;
+export const BUDGET_FLOOR = 1;
+export const BUDGET_CEILING = 500;
+export const BUDGET_STORAGE_KEY = 'brutal-graph.budget';
 export const READABLE_ZOOM = 0.6;
 export const PAD = 40;
 export const HGAP = 90;

@@ -19,6 +19,12 @@ describe('fitKey', () => {
     assert.notEqual(fitKey(viewStateOf({ frame })), fitKey(viewStateOf()));
   });
 
+  it('changes with the budget so that the view refits', () => {
+    const base = fitKey(viewStateOf());
+    assert.notEqual(fitKey(viewStateOf({ budget: 80 })), base);
+    assert.notEqual(fitKey(viewStateOf({ budget: 80 })), fitKey(viewStateOf({ budget: 90 })));
+  });
+
   it('ignores the order in which folders were toggled', () => {
     assert.equal(
       fitKey(viewStateOf({ expanded: new Set(['a', 'b']), collapsed: new Set(['c', 'd']) })),

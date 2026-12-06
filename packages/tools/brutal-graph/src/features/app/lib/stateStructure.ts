@@ -1,7 +1,7 @@
 import type { Overrides, Structure, ViewState } from '#src/features/app/AppTypes.ts';
 import { buildStructure } from '#src/features/app/lib/buildStructure.ts';
 import { folderIndex } from '#src/features/app/lib/folderIndex.ts';
-import { readableBudget } from '#src/features/app/lib/readableBudget.ts';
+import { effectiveBudget } from '#src/features/app/lib/effectiveBudget.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 
 export function structureAt(
@@ -10,9 +10,8 @@ export function structureAt(
   cwd: string,
   overrides: Overrides,
 ): Structure {
-  const scope = { cwd, hideTests: state.hideTests };
-  const budget = state.frame === null ? {} : { budget: readableBudget(graph, scope, state.frame) };
-  return buildStructure(graph, folderIndex(graph, state.hideTests), { cwd, overrides, ...budget });
+  const budget = effectiveBudget(graph, state, cwd);
+  return buildStructure(graph, folderIndex(graph, state.hideTests), { cwd, overrides, budget });
 }
 
 export function stateStructure(graph: Graph, state: ViewState): Structure {

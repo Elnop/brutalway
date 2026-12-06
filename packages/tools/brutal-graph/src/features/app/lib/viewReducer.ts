@@ -1,4 +1,5 @@
 import type { ViewAction, ViewState } from '#src/features/app/AppTypes.ts';
+import { budgetState } from '#src/features/app/lib/budgetState.ts';
 import { chromeState } from '#src/features/app/lib/chromeState.ts';
 import { keepVisibleSelection } from '#src/features/app/lib/keepVisibleSelection.ts';
 import { movedState } from '#src/features/app/lib/movedState.ts';
@@ -18,6 +19,7 @@ export function initialViewState(): ViewState {
     showTree: true,
     showInfo: true,
     frame: null,
+    budget: null,
   };
 }
 
@@ -30,6 +32,8 @@ export function viewReducer(graph: Graph, state: ViewState, action: ViewAction):
     case 'panel':
     case 'stage':
       return chromeState(state, action);
+    case 'budget':
+      return budgetState(graph, state, action.value);
     case 'depth':
       return { ...state, depth: action.depth };
     case 'toggleInactive':

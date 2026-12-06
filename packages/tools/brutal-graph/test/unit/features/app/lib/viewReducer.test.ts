@@ -5,6 +5,7 @@ import { initialViewState, viewReducer } from '#src/features/app/lib/viewReducer
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 import { chainedFolders } from '#test/support/lib/chainedFolders.ts';
 import { largeTree } from '#test/support/lib/largeTree.ts';
+import { stateStructureOf } from '#test/support/lib/stateStructureOf.ts';
 import { syntheticGraph } from '#test/support/lib/syntheticGraph.ts';
 import { viewOf } from '#test/support/lib/viewOf.ts';
 
@@ -273,5 +274,88 @@ describe('viewReducer', () => {
     assert.deepEqual(state.treeOpen, new Set(['a']));
     assert.equal(state.showTree, false);
     assert.equal(state.showInfo, true);
+  });
+});
+
+const BUDGET_FRAME = {
+  size: { w: 1200, h: 800 },
+  insets: { top: 24, bottom: 150, left: 24, right: 24 },
+};
+
+describe('viewReducer budget', () => {
+  it('starts in auto mode', () => {
+    assert.equal(initialViewState().budget, null);
+  });
+
+  it('a manual budget replaces the automatic one', () => {
+    const graph = largeTree();
+    const auto = run(graph, [
+      { type: 'go', cwd: 'pkg0' },
+      { type: 'stage', frame: BUDGET_FRAME },
+    ]);
+    const manual = viewReducer(graph, auto, { type: 'budget', value: 500 });
+    assert.equal(manual.budget, 500);
+    assert.ok(stateStructureOf(graph, manual).leaves > stateStructureOf(graph, auto).leaves);
+  });
+
+  it('applies a manual budget before the stage is measured', () => {
+    const graph = largeTree();
+    const start = run(graph, [{ type: 'go', cwd: 'pkg0' }]);
+    const manual = viewReducer(graph, start, { type: 'budget', value: 500 });
+    assert.ok(stateStructureOf(graph, manual).leaves > stateStructureOf(graph, start).leaves);
+  });
+
+  it('clamps the budget to 1..500', () => {
+    assert.equal(viewReducer(GRAPH, initialViewState(), { type: 'budget', value: 0 }).budget, 1);
+    assert.equal(
+      viewReducer(GRAPH, initialViewState(), { type: 'budget', value: 9000 }).budget,
+      500,
+    );
+  });
+
+  it('null goes back to the automatic budget', () => {
+    const graph = largeTree();
+    const auto = run(graph, [{ type: 'stage', frame: BUDGET_FRAME }]);
+    const back = run(
+      graph,
+      [
+        { type: 'budget', value: 500 },
+        { type: 'budget', value: null },
+      ],
+      auto,
+    );
+    assert.equal(back.budget, null);
+    assert.deepEqual(stateStructureOf(graph, back), stateStructureOf(graph, auto));
+  });
+
+  it('keeps explicit expand and collapse over the budget', () => {
+    const graph = largeTree();
+    const state = run(graph, [
+      { type: 'collapse', path: 'pkg0' },
+      { type: 'budget', value: 500 },
+    ]);
+    const structure = stateStructureOf(graph, state);
+    const pkg0 = structure.root.children.find((child) => child.key === 'd:pkg0');
+    assert.equal(pkg0?.kind === 'dir' && pkg0.open, false);
+  });
+
+  it('reveals a file with the same manual budget as the screen', () => {
+    const graph = largeTree();
+    const file = graph.files.findIndex((entry) => entry.path === 'pkg0/mod5/f7.ts');
+    const wide = run(graph, [
+      { type: 'go', cwd: 'pkg0' },
+      { type: 'budget', value: 500 },
+      { type: 'revealFile', file },
+    ]);
+    assert.equal(wide.selected, `f:${file}`);
+    assert.deepEqual(wide.expanded, new Set());
+    assert.equal(stateStructureOf(graph, wide).leafOf.get(file), `f:${file}`);
+    const narrow = run(graph, [
+      { type: 'go', cwd: 'pkg0' },
+      { type: 'budget', value: 1 },
+      { type: 'revealFile', file },
+    ]);
+    assert.notDeepEqual(narrow.expanded, new Set());
+    assert.equal(stateStructureOf(graph, narrow).leafOf.get(file), `f:${file}`);
   });
 });

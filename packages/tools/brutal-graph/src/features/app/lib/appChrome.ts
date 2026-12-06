@@ -1,5 +1,6 @@
 import { NO_SEARCH_RESULT } from '#src/features/app/AppConfig.ts';
 import type { AppChrome, SceneView, TreeModel, ViewState } from '#src/features/app/AppTypes.ts';
+import { budgetControl } from '#src/features/app/lib/budgetControl.ts';
 import { crumbsOf } from '#src/features/app/lib/crumbsOf.ts';
 import { depthBar } from '#src/features/app/lib/depthBar.ts';
 import { folderIndex } from '#src/features/app/lib/folderIndex.ts';
@@ -43,6 +44,7 @@ export function appChrome(
     tree: treeModel(graph, state),
     info: infoPanel(graph, view.structure, view.focus, state),
     depth: view.focus === null ? null : depthBar(view.focus, state.depth),
+    budget: budgetControl(graph, state),
     legend: legendEntries(graph, view.structure),
   };
 }

@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { chromium } from 'playwright';
 import type { Browser, Page } from 'playwright';
+import { boxCountBelow } from '#test/support/lib/boxCountBelow.ts';
 import { openMain } from '#test/support/lib/openMain.ts';
 import { startCli } from '#test/support/lib/startCli.ts';
 
@@ -114,6 +115,34 @@ describe('brutal-graph ui', () => {
     assert.equal(await page.locator('.bg-tree-row').count(), 0);
     await page.locator('.bg-search').fill('main');
     await page.getByText('Aucun résultat', { exact: true }).waitFor({ state: 'detached' });
+  });
+
+  it('the element budget input changes the opened folders and survives a reload', async () => {
+    const page = await openApp();
+    const input = page.getByRole('textbox', { name: 'Nombre d’éléments affichés' });
+    const auto = page.getByRole('button', { name: 'Auto', exact: true });
+    assert.equal(await auto.getAttribute('aria-pressed'), 'true');
+    const automatic = await page.locator('.bg-box').count();
+    const shown = Number(await input.inputValue());
+    await page.getByRole('button', { name: 'Moins d’éléments' }).click();
+    assert.equal(await input.inputValue(), String(Math.max(1, shown - 10)));
+    assert.equal(await auto.getAttribute('aria-pressed'), 'false');
+    await input.fill('1');
+    await input.blur();
+    await boxCountBelow(page, automatic);
+    await page.reload();
+    await page.locator('.bg-box').first().waitFor();
+    assert.equal(await input.inputValue(), '1');
+    await input.fill('abc');
+    await input.blur();
+    assert.equal(await input.inputValue(), '1');
+    await page.getByRole('button', { name: 'Plus d’éléments' }).click();
+    assert.equal(await input.inputValue(), '11');
+    await auto.click();
+    assert.equal(await auto.getAttribute('aria-pressed'), 'true');
+    await page.reload();
+    await page.locator('.bg-box').first().waitFor();
+    assert.equal(await auto.getAttribute('aria-pressed'), 'true');
   });
 
   it('explains in French when the graph cannot be fetched', async () => {

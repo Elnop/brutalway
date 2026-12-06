@@ -162,6 +162,7 @@ export type ViewState = {
   showTree: boolean;
   showInfo: boolean;
   frame: FitFrame | null;
+  budget: number | null;
 };
 
 export type ViewAction =
@@ -177,7 +178,8 @@ export type ViewAction =
   | { type: 'toggleTreeDir'; path: string }
   | { type: 'revealFile'; file: number }
   | { type: 'panel'; side: 'tree' | 'info'; open: boolean }
-  | { type: 'stage'; frame: FitFrame };
+  | { type: 'stage'; frame: FitFrame }
+  | { type: 'budget'; value: number | null };
 
 export type TreeRow = {
   kind: 'dir' | 'file';
@@ -332,6 +334,13 @@ export type SceneActions = {
 
 export type FitFrame = { size: Size; insets: Insets };
 
+export type BudgetControl = { auto: boolean; value: number };
+
+export type BudgetStorage = {
+  getItem: (key: string) => string | null;
+  setItem: (key: string, value: string) => void;
+};
+
 export type BudgetScope = { cwd: string; hideTests: boolean };
 
 export type BudgetProbe = { graph: Graph; index: FolderIndex; cwd: string; frame: FitFrame };
@@ -398,6 +407,7 @@ export type AppChrome = {
   tree: TreeModel;
   info: InfoPanelModel;
   depth: DepthBar | null;
+  budget: BudgetControl;
   legend: LegendEntry[];
 };
 

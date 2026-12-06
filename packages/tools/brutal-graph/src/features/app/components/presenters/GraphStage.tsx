@@ -41,9 +41,8 @@ export function GraphStage({
       <FloatingToggles showTree={state.showTree} showInfo={state.showInfo} onAction={onAction} />
       <ControlOverlay
         overlayRef={overlay}
-        depth={chrome.depth}
+        chrome={chrome}
         zoom={zoomState(scene, pan.view, pan.controls)}
-        legend={chrome.legend}
         onAction={onAction}
       />
     </section>

@@ -1,4 +1,4 @@
-import { useMemo, useReducer } from 'react';
+import { useEffect, useMemo, useReducer } from 'react';
 import type { ActionDispatch } from 'react';
 import type {
   AppChrome,
@@ -9,6 +9,7 @@ import type {
 } from '#src/features/app/AppTypes.ts';
 import { appChrome } from '#src/features/app/lib/appChrome.ts';
 import { sceneView } from '#src/features/app/lib/sceneView.ts';
+import { readStoredBudget, storeBudget } from '#src/features/app/lib/budgetStorage.ts';
 import { initialViewState, viewReducer } from '#src/features/app/lib/viewReducer.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 
@@ -33,8 +34,9 @@ export function useGraphView(graph: Graph, title: string): GraphViewModel {
   const [state, dispatch] = useReducer(
     (current: ViewState, action: ViewAction) => viewReducer(graph, current, action),
     undefined,
-    initialViewState,
+    () => ({ ...initialViewState(), budget: readStoredBudget() }),
   );
+  useEffect(() => storeBudget(state.budget), [state.budget]);
   const scene = useMemo(() => sceneView(graph, state), [graph, state]);
   const chrome = useMemo(() => appChrome(graph, state, scene, title), [graph, state, scene, title]);
   const actions = useMemo(() => sceneActions(dispatch), []);
