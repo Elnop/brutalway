@@ -1,0 +1,5 @@
+{
+  "extends": "@brutalway/tsconfig/node.json",
+  "include": ["src", "test", "oxlint.config.ts", "tsdown.config.ts"],
+  "exclude": ["src/features/app", "src/ui-main.tsx", "test/support/fixtures"]
+}

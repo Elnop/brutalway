@@ -1,0 +1,16 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "ignore": ["test/support/fixtures/**"],
+  "ignoreDependencies": [
+    "@brutalway/dependency-cruiser-config",
+    "@swc/core",
+    "oxc-parser",
+    "oxc-resolver",
+    "@types/react",
+    "@types/react-dom",
+    "@vitejs/plugin-react",
+    "react",
+    "react-dom",
+    "vite"
+  ]
+}
