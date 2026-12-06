@@ -1,6 +1,6 @@
 # @brutalway/check-doc-links
 
-`check-doc-links` requests every `http` and `https` link of the Markdown files of the project and fails when one of them is gone, or when a relative link points to a file that does not exist. It is fast enough for a pre-commit hook, and does nothing when the machine is offline.
+`check-doc-links` checks the Markdown files of the project: it fails when a relative link points to a file that does not exist, when a fragment matches no heading or anchor, when an inline-code path with a configured prefix does not exist, and when an `http` or `https` link is gone. The local checks always run, offline too; only the remote links are skipped when the machine is offline. It is fast enough for a pre-commit hook.
 
 ## Install
 
