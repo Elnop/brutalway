@@ -4,6 +4,7 @@ import { resolveImport } from '#src/features/analysis/lib/resolveImport.ts';
 import type { RawImport } from '#src/features/analysis/types/ImportsTypes.ts';
 import type { ImportContext } from '#src/features/analysis/types/ResolutionTypes.ts';
 import { fixtureImportContext } from '#test/support/lib/fixtureImportContext.ts';
+import { stubImportContext } from '#test/support/lib/stubImportContext.ts';
 
 const MAIN = 'apps/web/src/main.tsx';
 
@@ -78,6 +79,52 @@ describe('resolveImport', () => {
     assert.deepEqual(resolveImport(context, MAIN, staticImport('@scope/lib/deep/file.js')), {
       kind: 'external',
       name: '@scope/lib',
+    });
+  });
+
+  it('resolves a subpath import through the closest package.json', async () => {
+    const stub = await stubImportContext({
+      'package.json': JSON.stringify({ imports: { '#x': './root.ts', '#y': './root.ts' } }),
+      'root.ts': '',
+      'pkg/package.json': JSON.stringify({ name: 'pkg', imports: { '#x': './near.ts' } }),
+      'pkg/near.ts': '',
+      'pkg/src/a.ts': '',
+    });
+    assert.deepEqual(resolveImport(stub, 'pkg/src/a.ts', staticImport('#x')), {
+      kind: 'file',
+      path: 'pkg/near.ts',
+    });
+    assert.deepEqual(resolveImport(stub, 'pkg/src/a.ts', staticImport('#y')), {
+      kind: 'unresolved',
+    });
+    assert.deepEqual(resolveImport(stub, 'root.ts', staticImport('#x')), {
+      kind: 'file',
+      path: 'root.ts',
+    });
+  });
+
+  it('classifies an unknown subpath import as unresolved, never external', () => {
+    assert.deepEqual(resolveImport(context, MAIN, staticImport('#unknown/thing')), {
+      kind: 'unresolved',
+    });
+  });
+
+  it('drops the query before resolving', async () => {
+    const stub = await stubImportContext({
+      'src/main.ts': '',
+      'src/logo.svg': '',
+      'src/worker.ts': '',
+    });
+    assert.deepEqual(resolveImport(stub, 'src/main.ts', staticImport('./logo.svg?url')), {
+      kind: 'asset',
+      path: 'src/logo.svg',
+    });
+    assert.deepEqual(resolveImport(stub, 'src/main.ts', staticImport('./worker.ts?worker')), {
+      kind: 'file',
+      path: 'src/worker.ts',
+    });
+    assert.deepEqual(resolveImport(stub, 'src/main.ts', staticImport('./gone.svg?raw')), {
+      kind: 'unresolved',
     });
   });
 });

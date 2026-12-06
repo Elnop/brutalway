@@ -12,7 +12,12 @@ export type AnalyzeOptions = {
 
 export type LinkDraft = { from: number; to: number; kind: ImportKind };
 
-export type FileScan = { links: LinkDraft[]; externals: string[]; unresolved: number };
+export type FileScan = {
+  links: LinkDraft[];
+  externals: string[];
+  unresolved: number;
+  assets: number;
+};
 
 export type RepoScan = {
   paths: string[];

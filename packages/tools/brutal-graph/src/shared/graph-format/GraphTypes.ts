@@ -16,6 +16,7 @@ export type Graph = {
   edges: GraphEdge[];
   externals: GraphExternal[];
   unresolved: number;
+  assets?: number;
 };
 export type VersionCheck = 'ok' | 'newer-minor' | 'newer-major' | 'invalid';
 export type ParsedGraph = { graph: Graph; warning: string | null } | { error: string };
@@ -40,6 +41,7 @@ export type FieldName =
   | 'repo'
   | 'createdAt'
   | 'unresolved'
+  | 'assets'
   | 'formatVersion'
   | 'projects'
   | 'files'

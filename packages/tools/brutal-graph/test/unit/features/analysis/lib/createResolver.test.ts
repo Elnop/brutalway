@@ -27,6 +27,7 @@ const FILES = {
   'app/src/config/main.ts': '',
   'app/src/data.json': '',
   'node_modules/pkg/index.js': '',
+  'node_modules/pkg/package.json': '',
 };
 
 async function resolve(specifier: string, from = 'app/src/main.ts', project = APP) {
@@ -59,11 +60,18 @@ describe('createResolver', () => {
     assert.deepEqual(await resolve('~/missing'), { kind: 'external', name: '~' });
   });
 
-  it('never resolves into node_modules, outside the root, or to a non-source file', async () => {
+  it('never resolves into node_modules or outside the root', async () => {
     assert.deepEqual(await resolve('../../node_modules/pkg/index.js'), { kind: 'unresolved' });
     assert.deepEqual(await resolve('../../../outside'), { kind: 'unresolved' });
     assert.deepEqual(await resolve('/app/src/util.ts'), { kind: 'unresolved' });
-    assert.deepEqual(await resolve('./data.json'), { kind: 'unresolved' });
+  });
+
+  it('classifies an existing non-source file as an asset, else unresolved', async () => {
+    assert.deepEqual(await resolve('./data.json'), { kind: 'asset', path: 'app/src/data.json' });
+    assert.deepEqual(await resolve('./missing.svg'), { kind: 'unresolved' });
+    assert.deepEqual(await resolve('../../node_modules/pkg/package.json'), {
+      kind: 'unresolved',
+    });
   });
 
   it('resolves aliases declared in an extended base config', async () => {
@@ -86,5 +94,93 @@ describe('createResolver', () => {
       kind: 'file',
       path: 'shared/y.ts',
     });
+  });
+
+  it('tries the paths of every tsconfig variant, the chosen one first', async () => {
+    const fs = stubSourceFs({
+      'web/tsconfig.app.json': JSON.stringify({
+        compilerOptions: { paths: { '@/*': ['./src/*'], '~/*': ['./src/*'] } },
+      }),
+      'web/tsconfig.test.json': JSON.stringify({
+        compilerOptions: { paths: { '@e2e/*': ['./e2e/*'], '~/*': ['./test/*'] } },
+      }),
+      'web/src/main.ts': '',
+      'web/src/shared.ts': '',
+      'web/test/only.ts': '',
+      'web/test/shared.ts': '',
+      'web/e2e/page.ts': '',
+    });
+    const project: Project = {
+      path: 'web',
+      name: 'web',
+      tsconfigPath: 'web/tsconfig.app.json',
+      packageJson: {},
+    };
+    const resolver = await createResolver(fs, [ROOT, project]);
+    const from = 'web/src/main.ts';
+    assert.deepEqual(resolver.resolve(from, '@/shared', project), {
+      kind: 'file',
+      path: 'web/src/shared.ts',
+    });
+    assert.deepEqual(resolver.resolve(from, '@e2e/page', project), {
+      kind: 'file',
+      path: 'web/e2e/page.ts',
+    });
+    assert.deepEqual(resolver.resolve(from, '~/shared', project), {
+      kind: 'file',
+      path: 'web/src/shared.ts',
+    });
+    assert.deepEqual(resolver.resolve(from, '~/only', project), {
+      kind: 'file',
+      path: 'web/test/only.ts',
+    });
+  });
+
+  it('resolves subpath imports through the imports field of the package', async () => {
+    const fs = stubSourceFs({
+      'pkg/src/util.ts': '',
+      'pkg/src/deep/x.ts': '',
+      'pkg/src/built.ts': '',
+      'pkg/messages.json': '',
+    });
+    const project: Project = {
+      path: 'pkg',
+      name: 'pkg',
+      tsconfigPath: null,
+      packageJson: {
+        imports: {
+          '#src/*': './src/*',
+          '#x': {
+            types: './types/x.d.ts',
+            import: { node: './nope.js', default: './src/deep/x.js' },
+          },
+          '#built': { require: './dist/built.cjs' },
+          '#messages': './messages.json',
+        },
+      },
+    };
+    const resolver = await createResolver(fs, [ROOT, project]);
+    const from = 'pkg/src/util.ts';
+    assert.deepEqual(resolver.resolve(from, '#src/util.ts', project), {
+      kind: 'file',
+      path: 'pkg/src/util.ts',
+    });
+    assert.deepEqual(resolver.resolve(from, '#src/deep/x.ts', project), {
+      kind: 'file',
+      path: 'pkg/src/deep/x.ts',
+    });
+    assert.deepEqual(resolver.resolve(from, '#x', project), {
+      kind: 'file',
+      path: 'pkg/src/deep/x.ts',
+    });
+    assert.deepEqual(resolver.resolve(from, '#built', project), {
+      kind: 'file',
+      path: 'pkg/src/built.ts',
+    });
+    assert.deepEqual(resolver.resolve(from, '#messages', project), {
+      kind: 'asset',
+      path: 'pkg/messages.json',
+    });
+    assert.deepEqual(resolver.resolve(from, '#unknown', project), { kind: 'unresolved' });
   });
 });

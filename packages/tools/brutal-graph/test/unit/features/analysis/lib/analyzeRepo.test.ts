@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 import { analyzeRepo } from '#src/features/analysis/lib/analyzeRepo.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 import { fixtureFs } from '#test/support/lib/fixtureFs.ts';
+import { stubSourceFs } from '#test/support/lib/stubSourceFs.ts';
 
 const NOW = new Date('2026-01-02T03:04:05.000Z');
 
@@ -75,6 +76,18 @@ describe('analyzeRepo on the fixture', () => {
   it('counts externals and unresolved imports', async () => {
     const graph = await analyzeFixture();
     assert.deepEqual(graph.externals, [{ name: 'react', count: 1 }]);
+    assert.equal(graph.unresolved, 1);
+    assert.equal(graph.assets, 0);
+  });
+
+  it('counts existing non-source targets as assets, apart from unresolved', async () => {
+    const fs = stubSourceFs({
+      'src/main.ts': "import './data.json';\nimport './logo.svg?url';\nimport './gone.svg';\n",
+      'src/data.json': '{}',
+      'src/logo.svg': '',
+    });
+    const graph = await analyzeRepo(fs, { label: 'stub', toolVersion: '9.9.9', now: () => NOW });
+    assert.equal(graph.assets, 2);
     assert.equal(graph.unresolved, 1);
   });
 

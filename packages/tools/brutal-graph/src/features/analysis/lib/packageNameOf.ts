@@ -1,7 +1,7 @@
 import { isPathSpecifier } from '#src/features/analysis/lib/isPathSpecifier.ts';
 
 export function packageNameOf(specifier: string): string | null {
-  if (specifier === '' || isPathSpecifier(specifier)) {
+  if (specifier === '' || specifier.startsWith('#') || isPathSpecifier(specifier)) {
     return null;
   }
   const segments = specifier.split('/');

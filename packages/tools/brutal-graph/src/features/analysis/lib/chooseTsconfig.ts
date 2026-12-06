@@ -1,10 +1,7 @@
-import { baseName } from '#src/features/analysis/lib/baseName.ts';
-import { folderOf } from '#src/features/analysis/lib/folderOf.ts';
 import { joinPath } from '#src/features/analysis/lib/joinPath.ts';
 import { readTsconfig } from '#src/features/analysis/lib/readTsconfig.ts';
+import { tsconfigVariants } from '#src/features/analysis/lib/tsconfigVariants.ts';
 import type { SourceFs } from '#src/shared/source-fs/SourceFsTypes.ts';
-
-const TSCONFIG_VARIANT = /^tsconfig\..+\.json$/u;
 
 async function declaresPaths(fs: SourceFs, tsconfigPath: string): Promise<boolean> {
   const tsconfig = await readTsconfig(fs, tsconfigPath);
@@ -13,10 +10,9 @@ async function declaresPaths(fs: SourceFs, tsconfigPath: string): Promise<boolea
 
 export async function chooseTsconfig(fs: SourceFs, folder: string): Promise<string | null> {
   const base = joinPath(folder, 'tsconfig.json');
-  const hasBase = fs.paths.includes(base);
-  const variants = fs.paths
-    .filter((path) => folderOf(path) === folder && TSCONFIG_VARIANT.test(baseName(path)))
-    .toSorted();
+  const all = tsconfigVariants(fs.paths, folder);
+  const hasBase = all.includes(base);
+  const variants = all.filter((path) => path !== base);
   for (const candidate of hasBase ? [base, ...variants] : variants) {
     if (await declaresPaths(fs, candidate)) {
       return candidate;

@@ -9,7 +9,7 @@ export function scanFile(
   path: string,
   code: string,
 ): FileScan {
-  const scan: FileScan = { links: [], externals: [], unresolved: 0 };
+  const scan: FileScan = { links: [], externals: [], unresolved: 0, assets: 0 };
   const from = indexOf.get(path);
   for (const raw of readImports(path, code)) {
     const resolution = resolveImport(context, path, raw);
@@ -18,6 +18,8 @@ export function scanFile(
       scan.links.push({ from, to, kind: raw.kind });
     } else if (resolution.kind === 'external') {
       scan.externals.push(resolution.name);
+    } else if (resolution.kind === 'asset') {
+      scan.assets += 1;
     } else {
       scan.unresolved += 1;
     }

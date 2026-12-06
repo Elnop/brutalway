@@ -71,4 +71,15 @@ describe('parseGraphJson', () => {
     const parsed = parseGraphJson('[]');
     assert.ok('error' in parsed);
   });
+
+  it('accepts the optional assets count', () => {
+    const graph = buildGraph({ assets: 3 });
+    assert.deepEqual(parseGraphJson(JSON.stringify(graph)), { graph, warning: null });
+  });
+
+  it('rejects an assets count that is not a non-negative integer', () => {
+    const parsed = parseGraphJson(JSON.stringify(buildGraph({ assets: -1 })));
+    assert.ok('error' in parsed);
+    assert.match(parsed.error, /assets/u);
+  });
 });

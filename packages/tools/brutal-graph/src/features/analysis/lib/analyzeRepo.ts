@@ -68,5 +68,6 @@ export async function analyzeRepo(fs: SourceFs, options: AnalyzeOptions): Promis
     edges: links.map((link, index) => ({ ...link, cycle: cycles[index] ?? false })),
     externals: countExternals(repo.scans.flatMap((scan) => scan.externals)),
     unresolved: repo.scans.reduce((total, scan) => total + scan.unresolved, 0),
+    assets: repo.scans.reduce((total, scan) => total + scan.assets, 0),
   };
 }

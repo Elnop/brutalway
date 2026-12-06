@@ -1,7 +1,10 @@
 import type { Project } from '#src/features/analysis/types/ProjectsTypes.ts';
 
 export type Resolution =
-  { kind: 'file'; path: string } | { kind: 'external'; name: string } | { kind: 'unresolved' };
+  | { kind: 'file'; path: string }
+  | { kind: 'asset'; path: string }
+  | { kind: 'external'; name: string }
+  | { kind: 'unresolved' };
 
 export type Resolver = {
   resolve: (fromPath: string, specifier: string, project: Project) => Resolution;

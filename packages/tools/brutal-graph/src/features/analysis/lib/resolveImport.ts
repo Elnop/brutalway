@@ -4,6 +4,7 @@ import { joinPath } from '#src/features/analysis/lib/joinPath.ts';
 import { packageNameOf } from '#src/features/analysis/lib/packageNameOf.ts';
 import { projectOf } from '#src/features/analysis/lib/projectOf.ts';
 import { sourceOfBuild } from '#src/features/analysis/lib/sourceOfBuild.ts';
+import { withoutQuery } from '#src/features/analysis/lib/withoutQuery.ts';
 import type { RawImport } from '#src/features/analysis/types/ImportsTypes.ts';
 import type { Project } from '#src/features/analysis/types/ProjectsTypes.ts';
 import type { ImportContext, Resolution } from '#src/features/analysis/types/ResolutionTypes.ts';
@@ -49,8 +50,9 @@ function stylesheetSibling(
 export function resolveImport(
   context: ImportContext,
   fromPath: string,
-  raw: RawImport,
+  queried: RawImport,
 ): Resolution {
+  const raw = { ...queried, specifier: withoutQuery(queried.specifier) };
   const sibling = stylesheetSibling(context, fromPath, raw);
   if (sibling) {
     return sibling;

@@ -10,6 +10,12 @@ describe('packageNameOf', () => {
     assert.equal(packageNameOf('@acme/core/math'), '@acme/core');
   });
 
+  it('returns null for a subpath import, which is never a package', () => {
+    for (const specifier of ['#src/a.ts', '#x', '#']) {
+      assert.equal(packageNameOf(specifier), null, specifier);
+    }
+  });
+
   it('returns null for relative, absolute, empty or scope-only specifiers', () => {
     for (const specifier of ['./a', '../a', '.', '..', '/abs', '', '@acme', '@acme/']) {
       assert.equal(packageNameOf(specifier), null, specifier);

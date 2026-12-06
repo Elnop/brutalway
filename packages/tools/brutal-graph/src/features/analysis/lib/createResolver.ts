@@ -1,10 +1,14 @@
 import { aliasTargets } from '#src/features/analysis/lib/aliasTargets.ts';
-import { fileCandidates } from '#src/features/analysis/lib/fileCandidates.ts';
+import { findFile } from '#src/features/analysis/lib/findFile.ts';
 import { folderOf } from '#src/features/analysis/lib/folderOf.ts';
+import { importsTarget } from '#src/features/analysis/lib/importsTarget.ts';
 import { isPathSpecifier } from '#src/features/analysis/lib/isPathSpecifier.ts';
+import { joinPath } from '#src/features/analysis/lib/joinPath.ts';
 import { normalizePath } from '#src/features/analysis/lib/normalizePath.ts';
 import { packageNameOf } from '#src/features/analysis/lib/packageNameOf.ts';
-import { readTsconfig } from '#src/features/analysis/lib/readTsconfig.ts';
+import { readProjectTsconfigs } from '#src/features/analysis/lib/readProjectTsconfigs.ts';
+import { resolvePath } from '#src/features/analysis/lib/resolvePath.ts';
+import { sourceOfBuild } from '#src/features/analysis/lib/sourceOfBuild.ts';
 import type { Project } from '#src/features/analysis/types/ProjectsTypes.ts';
 import type {
   Resolution,
@@ -13,51 +17,50 @@ import type {
 } from '#src/features/analysis/types/ResolutionTypes.ts';
 import type { SourceFs } from '#src/shared/source-fs/SourceFsTypes.ts';
 
-const UNRESOLVED: Resolution = { kind: 'unresolved' };
-
-async function readTsconfigs(
-  fs: SourceFs,
-  projects: Project[],
-): Promise<Map<string, TsconfigPaths>> {
-  const tsconfigs = new Map<string, TsconfigPaths>();
-  for (const project of projects) {
-    const tsconfig =
-      project.tsconfigPath === null ? null : await readTsconfig(fs, project.tsconfigPath);
-    if (tsconfig) {
-      tsconfigs.set(project.path, tsconfig);
-    }
-  }
-  return tsconfigs;
-}
-
 function pathBase(fromPath: string, specifier: string): string | null {
   return specifier.startsWith('/') ? null : normalizePath(folderOf(fromPath), specifier);
 }
 
-function asResolution(path: string | undefined): Resolution {
-  return path === undefined ? UNRESOLVED : { kind: 'file', path };
+function subpathImport(files: Set<string>, specifier: string, project: Project): Resolution {
+  const target = specifier.startsWith('#') ? importsTarget(project.packageJson, specifier) : null;
+  const source = target === null ? null : sourceOfBuild(target);
+  return resolvePath(files, source === null ? null : joinPath(project.path, source));
 }
 
-function findFile(files: Set<string>, base: string | null): string | undefined {
-  return base === null ? undefined : fileCandidates(base).find((candidate) => files.has(candidate));
+function aliasedFile(
+  tsconfigs: TsconfigPaths[],
+  files: Set<string>,
+  specifier: string,
+): string | undefined {
+  for (const tsconfig of tsconfigs) {
+    const path = aliasTargets(tsconfig, specifier)
+      .map((base) => findFile(files, base))
+      .find((found) => found !== undefined);
+    if (path !== undefined) {
+      return path;
+    }
+  }
+  return undefined;
 }
 
 export async function createResolver(fs: SourceFs, projects: Project[]): Promise<Resolver> {
   const files = new Set(fs.paths);
-  const tsconfigs = await readTsconfigs(fs, projects);
+  const tsconfigs = await readProjectTsconfigs(fs, projects);
   return {
     resolve: (fromPath, specifier, project) => {
       if (isPathSpecifier(specifier)) {
-        return asResolution(findFile(files, pathBase(fromPath, specifier)));
+        return resolvePath(files, pathBase(fromPath, specifier));
       }
-      const aliased = aliasTargets(tsconfigs.get(project.path), specifier)
-        .map((base) => findFile(files, base))
-        .find((path) => path !== undefined);
+      const subpath = subpathImport(files, specifier, project);
+      if (subpath.kind !== 'unresolved') {
+        return subpath;
+      }
+      const path = aliasedFile(tsconfigs.get(project.path) ?? [], files, specifier);
+      if (path !== undefined) {
+        return { kind: 'file', path };
+      }
       const name = packageNameOf(specifier);
-      if (aliased !== undefined || name === null) {
-        return asResolution(aliased);
-      }
-      return { kind: 'external', name };
+      return name === null ? { kind: 'unresolved' } : { kind: 'external', name };
     },
   };
 }

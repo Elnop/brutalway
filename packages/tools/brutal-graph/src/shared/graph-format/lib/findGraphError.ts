@@ -48,6 +48,9 @@ function findHeaderError(document: JsonObject): string | null {
   if (!isCount(document.unresolved)) {
     return 'Invalid brutal-graph file: "unresolved" must be a non-negative integer.';
   }
+  if (document.assets !== undefined && !isCount(document.assets)) {
+    return 'Invalid brutal-graph file: "assets" must be a non-negative integer.';
+  }
   return findRepoError(document.repo);
 }
 
