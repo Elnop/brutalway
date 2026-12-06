@@ -66,6 +66,14 @@
     "react": ">=19",
     "react-dom": ">=19"
   },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
+  },
   "dependencies": {
     "@oxc-parser/binding-wasm32-wasip1": "0.161.0",
     "oxc-parser": "0.161.0"
