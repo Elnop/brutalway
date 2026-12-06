@@ -18,4 +18,9 @@ describe('readTsconfigPaths', () => {
     assert.equal(readTsconfigPaths('{ "compilerOptions": {} }'), null);
     assert.equal(readTsconfigPaths('not json'), null);
   });
+
+  it('reads a tsconfig that starts with a byte order mark', () => {
+    const text = '\uFEFF{ "compilerOptions": { "paths": { "@/*": ["./src/*"] } } }';
+    assert.deepEqual(readTsconfigPaths(text), { '@/*': ['./src/*'] });
+  });
 });

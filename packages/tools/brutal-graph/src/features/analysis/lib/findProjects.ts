@@ -1,4 +1,4 @@
-import { IGNORED_FOLDERS } from '#src/features/analysis/IgnoreConfig.ts';
+import { IGNORED_FOLDERS } from '#src/features/analysis/configs/IgnoreConfig.ts';
 import type { SourceFs } from '#src/features/analysis/types/SourceFsTypes.ts';
 import type { Project } from '#src/features/analysis/types/ProjectsTypes.ts';
 import { baseName } from '#src/features/analysis/lib/baseName.ts';

@@ -1,24 +1,12 @@
-import { stripJsonComments } from '#src/features/analysis/lib/stripJsonComments.ts';
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
+import { isRecord } from '#src/features/analysis/lib/isRecord.ts';
+import { readCompilerOptions } from '#src/features/analysis/lib/readCompilerOptions.ts';
 
 function isStringArray(value: unknown): value is string[] {
   return Array.isArray(value) && value.every((item) => typeof item === 'string');
 }
 
 export function readTsconfigPaths(text: string): Record<string, string[]> | null {
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(stripJsonComments(text));
-  } catch {
-    return null;
-  }
-  if (!isRecord(parsed) || !isRecord(parsed['compilerOptions'])) {
-    return null;
-  }
-  const paths = parsed['compilerOptions']['paths'];
+  const paths = readCompilerOptions(text)?.['paths'];
   if (!isRecord(paths)) {
     return null;
   }

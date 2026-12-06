@@ -65,8 +65,8 @@
     "react-dom": ">=19"
   },
   "dependencies": {
-    "oxc-parser": "0.161.0",
-    "oxc-resolver": "11.25.0"
+    "@oxc-parser/binding-wasm32-wasip1": "0.161.0",
+    "oxc-parser": "0.161.0"
   },
   "devDependencies": {
     "@brutalway/check-tree": "0.18.2",

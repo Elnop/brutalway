@@ -1,4 +1,4 @@
-import { IGNORED_FOLDERS, SOURCE_EXTENSIONS } from '#src/features/analysis/IgnoreConfig.ts';
+import { IGNORED_FOLDERS, SOURCE_EXTENSIONS } from '#src/features/analysis/configs/IgnoreConfig.ts';
 import type { SourceFs } from '#src/features/analysis/types/SourceFsTypes.ts';
 
 function isSourcePath(path: string): boolean {

@@ -5,7 +5,7 @@
   "ignoreDependencies": [
     "@brutalway/dependency-cruiser-config",
     "@swc/core",
-    "oxc-resolver",
+    "@oxc-parser/binding-wasm32-wasip1",
     "@types/react",
     "@types/react-dom",
     "@vitejs/plugin-react",
