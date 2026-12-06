@@ -80,6 +80,16 @@ describe('analyzeRepo on the fixture', () => {
     assert.equal(graph.assets, 0);
   });
 
+  it('lists a missing import once, whatever the number of statements naming it', async () => {
+    const fs = stubSourceFs({
+      'src/main.ts':
+        "import type { A } from './gone';\nimport { b } from './gone';\nexport * from './gone';\n",
+    });
+    const graph = await analyzeRepo(fs, { label: 'stub', toolVersion: '9.9.9', now: () => NOW });
+    assert.deepEqual(graph.unresolvedImports, [{ from: 0, specifier: './gone' }]);
+    assert.equal(graph.unresolved, 1);
+  });
+
   it('lists each unresolved import with its source file and raw specifier', async () => {
     const fs = stubSourceFs({
       'src/main.ts': "import './gone.svg?url';\nimport './there.ts';\nimport './nope';\n",

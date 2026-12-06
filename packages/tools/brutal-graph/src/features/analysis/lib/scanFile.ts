@@ -21,7 +21,9 @@ export function scanFile(
     } else if (resolution.kind === 'asset') {
       scan.assets += 1;
     } else {
-      scan.unresolved.push(raw.specifier);
+      if (!scan.unresolved.includes(raw.specifier)) {
+        scan.unresolved.push(raw.specifier);
+      }
     }
   }
   return scan;
