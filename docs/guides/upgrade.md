@@ -17,11 +17,17 @@ When a new rule rejects code you think is right, do not disable it in silence. O
 
 ## Moving off alint
 
-`@brutalway/alint-config` and `@asamarts/alint` are gone: [`check-repo`](../../packages/tools/check-repo) checks the pinned versions and the allowed subfolders, [`check-doc-links`](../../packages/tools/check-doc-links) the links, anchors and cited paths of the docs, and check-tree the content of kind folders (`kind-folder-content`). A project made with `npm create brutal` gets all of it from `npx create-brutal@latest update`. For any other project:
+`@brutalway/alint-config` and `@asamarts/alint` are gone: [`check-repo`](../../packages/tools/check-repo) checks the pinned versions and the allowed subfolders, [`check-doc-links`](../../packages/tools/check-doc-links) the links, anchors and cited paths of the docs, and check-tree the content of kind folders (`kind-folder-content`). In a project made with `npm create brutal`, `npx create-brutal@latest update` brings the new configuration, and an existing `.alint-baseline.json` still has to be replaced with steps 3 and 4. For any other project:
 
 1. Install `@brutalway/check-repo` and a `@brutalway/check-doc-links` that has `docLinks.pathPrefixes` (0.3.0 or later), and set `"repo": "check-repo"` in the scripts.
 2. Move the `prefixes` of the `doc-paths-resolve` rule into `docLinks.pathPrefixes` in `package.json`, and the rules that allowed the shadcn subfolders into `check-repo.allowedSubfolders` (`{ "third-party": ["shadcn"] }`). A published library sets `check-repo.dependencyTypes` to `["devDependencies"]`.
 3. Regenerate the exceptions with `npx check-repo --write-known-violations`, `npx check-doc-links --write-known-violations` and `npx check-tree src --write-known-violations`, which writes `.check-repo-known-violations.json`, `.check-doc-links-known-violations.json` and `.check-tree-known-violations.json`. Check in the diff that nothing grew more than the alint baseline held. Permanent exceptions go under `check-repo.ignore`, `docLinks.ignore` and `docLinks.ignoreTargets`: check-exceptions counts them.
+
+   The keys `check-repo <rule>`, `check-doc-links <rule>` and `check-tree kind-folder-content` are absent from the main branch, so check-exceptions fails on the migration branch until you write the counts it prints under `check-exceptions.newRules` in `package.json`:
+
+   ```json
+   "check-exceptions": { "newRules": { "check-repo exact-version": 3, "check-doc-links broken-link": 2 } }
+   ```
 4. Delete `.alint.yml` and `.alint-baseline.json`, and any `alint ...` entry of `check-exceptions.newRules`.
 5. Remove `@asamarts/alint` and `@brutalway/alint-config` from the dependencies, and the `@asamarts/alint` entry of `allowScripts`.
 6. Run `npm run check`.
