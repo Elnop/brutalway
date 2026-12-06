@@ -245,6 +245,16 @@ export const packageStack: Stack = {
     },
     ...SERVER_NO_UNIT_TESTS,
     {
+      when: { example: false, 'unit-tests': false },
+      edits: [
+        {
+          file: 'package.json',
+          replace: '  "imports": {\n    "#src/*": "./src/*"\n  },\n',
+          with: '',
+        },
+      ],
+    },
+    {
       when: { 'unit-tests': false, release: true },
       edits: [
         { file: '.github/workflows/release.yml', dropLines: '      - run: npm test' },

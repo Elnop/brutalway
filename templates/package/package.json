@@ -21,8 +21,7 @@
     }
   },
   "imports": {
-    "#src/*": "./src/*",
-    "#test-support/*": "./test/support/*"
+    "#src/*": "./src/*"
   },
   "prettier": "@brutalway/prettier-config",
   "check-tree": {
@@ -91,7 +90,7 @@
     "@types/node": "26.6.6",
     "dependency-cruiser": "18.7.2",
     "jscpd": "5.4.3",
-    "knip": "6.44.2",
+    "knip": "6.50.0",
     "oxlint": "1.92.0",
     "oxlint-tsgolint": "7.0.2006",
     "prettier": "3.9.10",

@@ -13,7 +13,7 @@ Run `npm run check`: `brutal-check` runs every check that `docs/reference/verifi
 - Each entry point has a test that uses it end to end, the way a user does.
 - A change worth a release comes with a changeset (`npx changeset`).
 - `devDependencies` are pinned to exact versions, `dependencies` and `peerDependencies` keep ranges.
-- A unit test sits in `test/unit/`, at the path of its source under `src/`, and imports from `src/` only that source and `xConfig.ts` or `xTypes.ts` files. A helper that several tests share goes in `test/support/` and is imported through `#test-support/`: code in `src/` that only a test uses fails `knip --production`.
+- A unit test sits in `test/unit/`, at the path of its source under `src/`, and imports from `src/` only that source and `xConfig.ts` or `xTypes.ts` files. A helper that several tests share goes in `test/support/` and is imported through a `#test-support/*` entry that you add to `imports` in `package.json` (`"#test-support/*": "./test/support/*"`): code in `src/` that only a test uses fails `knip --production`.
 - No comments, no relative imports (`#src/` instead), no `index.ts`.
 
 ## Updating from the template

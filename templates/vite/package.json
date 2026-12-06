@@ -82,7 +82,7 @@
     "dependency-cruiser": "18.7.2",
     "i18next-cli": "1.87.0",
     "jscpd": "5.4.3",
-    "knip": "6.44.2",
+    "knip": "6.50.0",
     "oxlint": "1.92.0",
     "oxlint-tsgolint": "7.0.2006",
     "prettier": "3.9.10",
