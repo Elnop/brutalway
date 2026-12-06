@@ -15,6 +15,13 @@ const TEST_SUPPORT_ALIAS: FileEdit = {
   replace: '"#src/*": "./src/*",\n    "#test-support/*": "./test/support/*"',
   with: '"#src/*": "./src/*"',
 };
+const ADD_WITH_FIRST_HELPER = readText('fastify/add-with-first-helper.txt');
+const VERIFICATIONS = 'docs/reference/verifications.md';
+const TEST_SUPPORT_ALIAS_DOC: FileEdit = {
+  file: VERIFICATIONS,
+  replace: ', and `#test-support/` in `test/support/`)',
+  with: ', and `#test-support/` once you add it for `test/support/`)',
+};
 const TEST_FILES_OPENING_A_DATABASE = ['test/unit/shared/todos/todosQueries.test.ts', MEMORY_TODOS];
 const HTTP_SERVER = 'src/features/http-server/createHttpServer.ts';
 const APP_CONFIG = 'src/app/AppConfig.ts';
@@ -64,7 +71,25 @@ export const fastifyStack: Stack = {
       edits: [{ file: 'README.md', replace: '# template-fastify\n', with: '# __PROJECT_NAME__\n' }],
     },
     TEMPLATE_ONLY_DOCS,
-    { when: { example: true, 'unit-tests': false }, edits: [TEST_SUPPORT_ALIAS] },
+    {
+      when: { example: true, 'unit-tests': false },
+      edits: [TEST_SUPPORT_ALIAS, TEST_SUPPORT_ALIAS_DOC],
+    },
+    {
+      when: { example: false, 'unit-tests': true },
+      edits: [
+        {
+          file: 'AGENTS.md',
+          replace: 'is imported through `#test-support/`:',
+          with: `is imported through a \`#test-support/*\` ${ADD_WITH_FIRST_HELPER}:`,
+        },
+        {
+          file: VERIFICATIONS,
+          replace: 'import it through `#test-support/`.',
+          with: `import it through \`#test-support/\`, ${ADD_WITH_FIRST_HELPER}.`,
+        },
+      ],
+    },
     {
       when: { example: false },
       remove: [
@@ -76,6 +101,7 @@ export const fastifyStack: Stack = {
       ],
       edits: [
         TEST_SUPPORT_ALIAS,
+        TEST_SUPPORT_ALIAS_DOC,
         { file: APP_CONFIG, dropLines: '#src/features/todo-' },
         { file: APP_CONFIG, dropLines: 'Routes(create' },
         { file: APP_CONFIG, replace: '= [\n];', with: '= [];' },

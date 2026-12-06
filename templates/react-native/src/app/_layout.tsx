@@ -1,8 +1,5 @@
-import {
-  SpaceGrotesk_400Regular,
-  SpaceGrotesk_700Bold,
-  useFonts,
-} from '@expo-google-fonts/space-grotesk';
+import { SpaceGrotesk_400Regular, SpaceGrotesk_700Bold } from '@expo-google-fonts/space-grotesk';
+import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { I18nProvider } from '@/I18nProvider.tsx';
 import { STACK_SCREEN_OPTIONS } from '@/features/page-layout/StackConfig.ts';

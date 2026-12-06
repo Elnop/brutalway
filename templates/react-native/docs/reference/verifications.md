@@ -95,7 +95,7 @@ check-doc-links (`@brutalway/check-doc-links`, `npm run docs`) checks, in every 
 
 check-tree (`npm run tree`) also checks that `styles/` only holds CSS files, `types/` only `*Types.ts` files and `configs/` only `*Config.ts` files and their `*Config.test.ts` tests, so these folders only hold what their name says.
 
-knip (`knip.json`) rejects exports nobody imports, unused files, unused dependencies and packages used without being declared. `@swc/core` is ignored because dependency-cruiser loads it by name. `app.json` turns off `updates`, since the template does not set up EAS Update: knip would otherwise ask for `expo-updates`. `npm run check` runs it a second time with `--production`, on the code of `src/` alone: a file or an export of `src/` that only a test uses is reported, since the app never reaches it. Delete it, test it through the code that uses it, or move a test helper to `test/support/`.
+knip (`knip.json`) rejects exports nobody imports, unused files, unused dependencies and packages used without being declared. `@swc/core` is ignored because dependency-cruiser loads it by name, and `expo-dev-client` because the native build loads it, not the code. `app.json` turns off `updates`, since the template does not set up EAS Update: knip would otherwise ask for `expo-updates`. `npm run check` runs it a second time with `--production`, on the code of `src/` alone: a file or an export of `src/` that only a test uses is reported, since the app never reaches it. Delete it, test it through the code that uses it, or move a test helper to `test/support/`.
 
 ## Tests
 
