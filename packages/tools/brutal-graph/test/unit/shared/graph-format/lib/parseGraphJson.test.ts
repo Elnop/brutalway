@@ -52,6 +52,28 @@ describe('parseGraphJson', () => {
     assert.match(parsed.warning ?? '', /1\.3/u);
   });
 
+  it('replaces unknown enum values of a newer minor with fallbacks and keeps the warning', () => {
+    const graph = JSON.parse(JSON.stringify(buildGraph({ formatVersion: '1.3' })));
+    graph.files[0].role = 'worker';
+    graph.files[1].lang = 'rs';
+    graph.edges[0].kind = 'macro';
+    const parsed = parseGraphJson(JSON.stringify(graph));
+    assert.ok('graph' in parsed);
+    assert.match(parsed.warning ?? '', /1\.3/u);
+    assert.equal(parsed.graph.files[0]?.role, 'module');
+    assert.equal(parsed.graph.files[1]?.lang, 'ts');
+    assert.equal(parsed.graph.edges[0]?.kind, 'static');
+  });
+
+  it('rejects an unknown edge kind or lang with the supported version', () => {
+    const unknownKind = JSON.parse(JSON.stringify(buildGraph()));
+    unknownKind.edges[0].kind = 'macro';
+    const unknownLang = JSON.parse(JSON.stringify(buildGraph()));
+    unknownLang.files[0].lang = 'rs';
+    assert.ok('error' in parseGraphJson(JSON.stringify(unknownKind)));
+    assert.ok('error' in parseGraphJson(JSON.stringify(unknownLang)));
+  });
+
   it('rejects an edge index outside files', () => {
     const graph = buildGraph({ edges: [{ from: 0, to: 5, kind: 'static', cycle: false }] });
     const parsed = parseGraphJson(JSON.stringify(graph));

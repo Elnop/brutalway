@@ -3,6 +3,7 @@ import type { Graph, JsonObject, ParsedGraph } from '#src/shared/graph-format/Gr
 import { checkFormatVersion } from '#src/shared/graph-format/lib/checkFormatVersion.ts';
 import { findGraphError } from '#src/shared/graph-format/lib/findGraphError.ts';
 import { isRecord, isString } from '#src/shared/graph-format/lib/jsonGuards.ts';
+import { withEnumFallbacks } from '#src/shared/graph-format/lib/withEnumFallbacks.ts';
 
 function isGraph(document: JsonObject): document is Graph {
   return findGraphError(document) === null;
@@ -46,9 +47,10 @@ export function parseGraphJson(text: string): ParsedGraph {
   if ('error' in versionResult) {
     return versionResult;
   }
-  const shapeError = findGraphError(document);
-  if (shapeError !== null || !isGraph(document)) {
+  const candidate = versionResult.warning === null ? document : withEnumFallbacks(document);
+  const shapeError = findGraphError(candidate);
+  if (shapeError !== null || !isGraph(candidate)) {
     return { error: shapeError ?? 'This file is not a valid brutal-graph graph.' };
   }
-  return { graph: document, warning: versionResult.warning };
+  return { graph: candidate, warning: versionResult.warning };
 }
