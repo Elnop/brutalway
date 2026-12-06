@@ -36,14 +36,18 @@ function revealedInside(graph: Graph, state: ViewState, file: number, own: strin
 }
 
 export function revealedState(graph: Graph, state: ViewState, file: number): ViewState {
-  const path = graph.files[file]?.path;
-  if (path === undefined) {
+  const entry = graph.files[file];
+  if (entry === undefined) {
     return state;
   }
-  const own = parentOf(path);
-  const opened = { ...state, treeOpen: new Set([...state.treeOpen, ...ancestorsOf(own)]) };
-  if (isInside(state.cwd, path)) {
+  const own = parentOf(entry.path);
+  const opened = {
+    ...state,
+    hideTests: state.hideTests && entry.role !== 'test',
+    treeOpen: new Set([...state.treeOpen, ...ancestorsOf(own)]),
+  };
+  if (isInside(state.cwd, entry.path)) {
     return revealedInside(graph, opened, file, own);
   }
-  return goState(opened, shownFolder(graph, state, file, own), `f:${file}`);
+  return goState(opened, shownFolder(graph, opened, file, own), `f:${file}`);
 }

@@ -156,6 +156,29 @@ describe('viewReducer', () => {
     assert.equal(state.selected, `f:${file}`);
   });
 
+  it('revealFile shows tests to select a test file inside cwd', () => {
+    const state = run(GRAPH, [{ type: 'revealFile', file: 3 }]);
+    assert.equal(state.cwd, '');
+    assert.equal(state.selected, 'f:3');
+    assert.equal(state.hideTests, false);
+    assert.deepEqual(state.expanded, new Set());
+  });
+
+  it('revealFile shows tests to select a test file outside cwd', () => {
+    const state = run(GRAPH, [
+      { type: 'go', cwd: 'x' },
+      { type: 'revealFile', file: 3 },
+    ]);
+    assert.equal(state.cwd, '');
+    assert.equal(state.selected, 'f:3');
+    assert.equal(state.hideTests, false);
+  });
+
+  it('revealFile on an unknown file changes nothing', () => {
+    const start = run(GRAPH, [{ type: 'select', key: 'f:0' }]);
+    assert.deepEqual(viewReducer(GRAPH, start, { type: 'revealFile', file: 99 }), start);
+  });
+
   it('collapse clears a selection inside the folder', () => {
     const state = run(GRAPH, [
       { type: 'select', key: 'f:1' },
