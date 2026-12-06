@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
@@ -49,5 +49,17 @@ describe('nodeSourceFs', () => {
     execFileSync('git', ['add', 'a.ts', '.gitignore'], { cwd: root });
     const fs = await nodeSourceFs(root);
     assert.deepEqual(fs.paths.toSorted(), ['.gitignore', 'a.ts', 'untracked.ts']);
+  });
+
+  it('refuses to list or read a symlink whose target leaves the root', async () => {
+    const outside = await makeFolder({ 'secret.ts': 'export const secret = 1;' });
+    const root = await makeFolder({ 'a.ts': 'export const a = 1;' });
+    await symlink(join(outside, 'secret.ts'), join(root, 'leak.ts'));
+    await symlink(join(root, 'a.ts'), join(root, 'alias.ts'));
+    execFileSync('git', ['init', '--quiet'], { cwd: root });
+    const fs = await nodeSourceFs(root);
+    assert.deepEqual(fs.paths.toSorted(), ['a.ts', 'alias.ts']);
+    assert.equal(await fs.read('leak.ts'), null);
+    assert.equal(await fs.read('alias.ts'), 'export const a = 1;');
   });
 });
