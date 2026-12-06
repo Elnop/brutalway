@@ -1,40 +1,26 @@
 #!/usr/bin/env node
-import { stat } from 'node:fs/promises';
 import { basename, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { CliArgs } from '#src/features/cli/CliTypes.ts';
 import { analyzeRepo } from '#src/features/analysis/lib/analyzeRepo.ts';
+import { errorMessage } from '#src/features/cli/lib/errorMessage.ts';
+import { isDirectory } from '#src/features/cli/lib/isDirectory.ts';
 import { nodeSourceFs } from '#src/features/cli/lib/nodeSourceFs.ts';
 import { openBrowser } from '#src/features/cli/lib/openBrowser.ts';
 import { readArgs } from '#src/features/cli/lib/readArgs.ts';
 import { readToolVersion } from '#src/features/cli/lib/readToolVersion.ts';
+import { reportFailure } from '#src/features/cli/lib/reportFailure.ts';
 import { serveGraph } from '#src/features/cli/lib/serveGraph.ts';
 import { writeJsonGraph } from '#src/features/cli/lib/writeJsonGraph.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 import type { SourceFs } from '#src/shared/source-fs/SourceFsTypes.ts';
-
-function messageOf(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
-
-function fail(message: string): number {
-  process.stderr.write(`brutal-graph: ${message}\n`);
-  return 1;
-}
-
-async function isDirectory(path: string): Promise<boolean> {
-  return stat(path).then(
-    (found) => found.isDirectory(),
-    () => false,
-  );
-}
 
 async function startServer(graph: Graph, fs: SourceFs, port: number) {
   const uiDir = fileURLToPath(new URL('ui', import.meta.url));
   try {
     return await serveGraph({ graph, fs, uiDir, port });
   } catch (error) {
-    fail(messageOf(error));
+    reportFailure(errorMessage(error));
     return null;
   }
 }
@@ -44,7 +30,7 @@ async function writeJson(graph: Graph, file: string): Promise<number> {
     process.stdout.write(`${await writeJsonGraph(graph, file)}\n`);
     return 0;
   } catch (error) {
-    return fail(`cannot write ${file}: ${messageOf(error)}`);
+    return reportFailure(`cannot write ${file}: ${errorMessage(error)}`);
   }
 }
 
@@ -71,7 +57,7 @@ async function main(argv: string[]): Promise<number> {
   }
   const root = resolve(args.dir);
   if (!(await isDirectory(root))) {
-    return fail(`${root} is not a directory`);
+    return reportFailure(`${root} is not a directory`);
   }
   const fs = await nodeSourceFs(root);
   const graph = await analyzeRepo(fs, {
