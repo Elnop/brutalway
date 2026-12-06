@@ -1,4 +1,4 @@
 {
   "extends": "@brutalway/tsconfig/react-vite.json",
-  "include": ["src/app.ts", "src/ui-main.tsx", "src/features/app", "src/shared/graph-format"]
+  "include": ["src/app.ts", "src/uiMain.tsx", "src/features/app", "src/shared/graph-format"]
 }

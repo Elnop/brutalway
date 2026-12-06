@@ -1,12 +1,11 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": ["index.html"],
   "ignore": ["test/support/fixtures/**"],
   "ignoreExportsUsedInFile": true,
   "ignoreDependencies": [
     "@brutalway/dependency-cruiser-config",
     "@swc/core",
-    "@oxc-parser/binding-wasm32-wasip1",
-    "@vitejs/plugin-react",
-    "vite"
+    "@oxc-parser/binding-wasm32-wasip1"
   ]
 }
