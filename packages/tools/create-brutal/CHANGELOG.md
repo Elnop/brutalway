@@ -1,5 +1,13 @@
 # create-brutal
 
+## 0.23.4
+
+### Patch Changes
+
+- 6c530f4: A fastify project without the example or without unit tests no longer declares the `#test-support/*` entry in `imports`, which knip 6.50 reports as unused once `test/support/` is gone.
+- f60ec77: A fastify project that drops the `#test-support/*` entry of `imports` also words its docs as "add it with the first helper", like template-package does.
+- f60ec77: An Expo Go project drops the `expo-dev-client` entry of the `plugins` in `app.json` along with the dependency, and the sentence of `docs/reference/verifications.md` that explains it.
+
 ## 0.23.3
 
 ### Patch Changes

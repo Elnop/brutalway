@@ -1,5 +1,11 @@
 # @brutalway/lint-utils
 
+## 0.2.3
+
+### Patch Changes
+
+- f02c619: @oxlint/plugins 1.96, tested against oxlint 1.96: the two must stay on the same version, or the Rule types of rule tests no longer match
+
 ## 0.2.2
 
 ### Patch Changes

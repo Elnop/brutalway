@@ -1,6 +1,6 @@
 {
   "name": "@brutalway/playwright-fixtures",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Playwright fixtures: fail a test when the page throws, list axe-core violations.",
   "keywords": [
     "playwright",

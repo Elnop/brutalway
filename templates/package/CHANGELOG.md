@@ -1,5 +1,11 @@
 # template-package
 
+## 0.12.4
+
+### Patch Changes
+
+- 6c530f4: knip 6.50, which reports an `imports` entry that nothing imports through: template-package no longer declares `#test-support/*` before it has a `test/support/` helper, and its docs say to add the entry with the first helper.
+
 ## 0.12.3
 
 ### Patch Changes

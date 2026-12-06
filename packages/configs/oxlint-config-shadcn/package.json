@@ -1,6 +1,6 @@
 {
   "name": "@brutalway/oxlint-config-shadcn",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "Oxlint config for an app built on shadcn/ui primitives vendored in third-party/shadcn/: no raw button, input, select or textarea, and one icon library.",
   "keywords": [
     "oxlint",

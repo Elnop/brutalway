@@ -1,5 +1,13 @@
 # @brutalkit/oxlint-config-typescript
 
+## 0.12.3
+
+### Patch Changes
+
+- f02c619: @oxlint/plugins 1.96, tested against oxlint 1.96: the two must stay on the same version, or the Rule types of rule tests no longer match
+- Updated dependencies [f02c619]
+  - @brutalway/eslint-plugin-file-named-after-export@0.2.4
+
 ## 0.12.2
 
 ### Patch Changes
