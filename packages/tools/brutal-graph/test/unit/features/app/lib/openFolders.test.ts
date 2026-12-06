@@ -20,7 +20,7 @@ const INDEX: FolderIndex = {
     ['tools/guardrails', dir(1, [])],
     ['backend', dir(4, ['backend/src'])],
     ['backend/src', dir(3, [])],
-    ['mobile', dir(15, [])],
+    ['mobile', dir(10, [])],
   ]),
 };
 
@@ -36,8 +36,12 @@ function opened(expanded: string[], collapsed: string[], budget: number): string
 }
 
 describe('openFolders', () => {
-  it('opens nothing deeper by budget once a folder was refused', () => {
-    assert.deepEqual(opened([], [], 10), ['', 'backend', 'tools']);
+  it('opens none of a level when the whole level does not fit', () => {
+    assert.deepEqual(opened([], [], 10), ['']);
+  });
+
+  it('opens the whole level when it fits and stops when the next does not', () => {
+    assert.deepEqual(opened([], [], 16), ['', 'backend', 'mobile', 'tools']);
   });
 
   it('opens everything when the budget is large', () => {
@@ -52,9 +56,10 @@ describe('openFolders', () => {
   });
 
   it('still opens an explicit expansion deep below the stop', () => {
-    assert.deepEqual(opened(['tools/guardrails'], [], 10), [
+    assert.deepEqual(opened(['tools/guardrails'], [], 16), [
       '',
       'backend',
+      'mobile',
       'tools',
       'tools/guardrails',
     ]);

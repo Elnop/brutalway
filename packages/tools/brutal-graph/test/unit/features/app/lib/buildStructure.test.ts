@@ -59,19 +59,18 @@ function parentKeyOf(structure: Structure, key: string): string | undefined {
 }
 
 describe('buildStructure', () => {
-  it('opens breadth-first smallest-first under the budget', () => {
+  it('opens none of a level whose total does not fit the budget', () => {
     const structure = structureOf(syntheticGraph(TREE, []), '', [], []);
-    assert.deepEqual(openPaths(structure), ['', 'a']);
-    assert.equal(structure.leaves, 4);
-    assert.equal(structure.leafOf.get(1), 'd:a/x');
-    assert.equal(structure.leafOf.get(15), 'd:a/x');
+    assert.deepEqual(openPaths(structure), ['']);
+    assert.equal(structure.leaves, 3);
+    assert.equal(structure.leafOf.get(1), 'd:a');
     assert.equal(structure.leafOf.get(14), 'd:b');
   });
 
   it('respects expanded beyond the budget', () => {
     const structure = structureOf(syntheticGraph(TREE, []), '', ['b'], []);
-    assert.deepEqual(openPaths(structure), ['', 'a', 'b']);
-    assert.equal(structure.leaves, 7);
+    assert.deepEqual(openPaths(structure), ['', 'b']);
+    assert.equal(structure.leaves, 6);
   });
 
   it('never opens a collapsed folder', () => {

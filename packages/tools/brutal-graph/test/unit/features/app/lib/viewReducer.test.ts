@@ -167,14 +167,14 @@ describe('viewReducer', () => {
     assert.deepEqual(state.collapsed, new Set(['x']));
   });
 
-  it('revealFile outside cwd goes to the deepest ancestor showing the file', () => {
+  it('revealFile outside cwd goes to the file folder when the ancestor level does not fit', () => {
     const graph = largeTree();
     const file = graph.files.findIndex((entry) => entry.path === 'pkg0/mod0/f3.ts');
     const state = run(graph, [
       { type: 'go', cwd: 'pkg1' },
       { type: 'revealFile', file },
     ]);
-    assert.equal(state.cwd, 'pkg0');
+    assert.equal(state.cwd, 'pkg0/mod0');
     assert.equal(state.selected, `f:${file}`);
     assert.deepEqual(state.treeOpen, new Set(['pkg1', 'pkg0', 'pkg0/mod0']));
   });
