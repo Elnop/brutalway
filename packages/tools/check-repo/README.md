@@ -14,13 +14,13 @@ npm install --save-dev @brutalway/check-repo
 check-repo
 ```
 
-Run it in `npm run check`. It reads every `package.json` that git tracks or would commit, at any depth, and skips the ones under `node_modules/`. Each dependency that is not exact gets a line, and a `package.json` that is not valid JSON is reported too:
+Run it in `npm run check`. It reads every `package.json` that git tracks or would commit, at any depth, and skips the ones under `node_modules/`. When the folder is not a git repository, it reads every file outside `node_modules/` and `.git/` instead. Each dependency that is not exact gets a line, and a `package.json` that is not valid JSON is reported too:
 
 ```
 packages/a/package.json pins react to "^19.0.0": use an exact version like 1.2.3
 ```
 
-A tracked file that was deleted from the disk without `git rm` is skipped. Outside a git repository it fails with a message saying so.
+A tracked file that was deleted from the disk without `git rm` is skipped.
 
 ## Options
 
@@ -61,7 +61,7 @@ Flags:
 }
 ```
 
-`third-party/` may then hold `shadcn/` at any depth and nothing else: a file directly in `third-party/` and a folder such as `third-party/other/` are reported. The folder key is relative to the project root, without a leading `./` or a trailing slash, and a key written otherwise is rejected as a wrong shape. It is anchored at the root, so `src/third-party/` is not affected. The files checked are the ones git tracks or would commit.
+`third-party/` may then hold `shadcn/` at any depth and nothing else: a file directly in `third-party/` and a folder such as `third-party/other/` are reported. The folder key is relative to the project root, without a leading `./` or a trailing slash, and a key written otherwise is rejected as a wrong shape. It is anchored at the root, so `src/third-party/` is not affected. The files checked are the ones git would commit, or every file outside `node_modules/` and `.git/` when the folder is not a git repository.
 
 ```
 third-party/other is not an allowed subfolder of third-party/, which only holds shadcn: rename it, remove it or move it into one of them
@@ -115,4 +115,4 @@ An exception that hides a convention a framework imposes means the rule is wrong
 
 ## Exit code
 
-`0` when every checked dependency is exact, `1` when a dependency is not, a `package.json` is not valid JSON, a folder holds a subfolder it does not allow (known violations left out), the settings or the known violations file are invalid, or the folder is not a git repository.
+`0` when every checked dependency is exact, `1` when a dependency is not, a `package.json` is not valid JSON, a folder holds a subfolder it does not allow (known violations left out), the settings or the known violations file are invalid.

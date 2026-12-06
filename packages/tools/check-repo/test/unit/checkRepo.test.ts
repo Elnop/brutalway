@@ -106,12 +106,33 @@ describe('check-repo', () => {
     assert.equal(result.stderr, 'package.json is not valid JSON\n');
   });
 
-  it('fails outside a git repository', () => {
-    const root = mkdtempSync(join(tmpdir(), 'check-repo-'));
-    roots.push(root);
-    const result = run(root);
-    assert.equal(result.status, 1);
-    assert.match(result.stderr, /^check-repo: this folder is not a git repository/u);
+  describe('outside a git repository', () => {
+    function plainFolder(files: Record<string, string>): string {
+      const root = mkdtempSync(join(tmpdir(), 'check-repo-'));
+      roots.push(root);
+      for (const [file, content] of Object.entries(files)) {
+        mkdirSync(dirname(join(root, file)), { recursive: true });
+        writeFileSync(join(root, file), content);
+      }
+      return root;
+    }
+
+    it('reports an unpinned package.json', () => {
+      const result = run(plainFolder({ 'package.json': manifest('^1.0.0') }));
+      assert.equal(result.status, 1);
+      assert.match(result.stderr, /\^1\.0\.0/u);
+    });
+
+    it('passes a pinned package.json and skips node_modules', () => {
+      const result = run(
+        plainFolder({
+          'package.json': manifest('1.0.0'),
+          'node_modules/dep/package.json': manifest('^1.0.0'),
+        }),
+      );
+      assert.equal(result.status, 0);
+      assert.equal(result.stderr, '');
+    });
   });
 
   describe('known violations', () => {
