@@ -3,11 +3,11 @@ import { SiteFooter } from '@/features/site/features/footer/SiteFooter.tsx';
 import { SiteHeader } from '@/features/site/features/header/SiteHeader.tsx';
 import { ThemeSwitch } from '@/features/site/features/theme-switch/ThemeSwitch.tsx';
 
-type SiteFrameProps = {
+type SiteLayoutProps = {
   children: ReactNode;
 };
 
-export function SiteFrame({ children }: SiteFrameProps) {
+export function SiteLayout({ children }: SiteLayoutProps) {
   return (
     <>
       <SiteHeader actions={<ThemeSwitch />} />
