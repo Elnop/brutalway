@@ -1,0 +1,22 @@
+import type { ChromeAction, ViewState } from '#src/features/app/AppTypes.ts';
+
+function toggled(set: ReadonlySet<string>, path: string): Set<string> {
+  return set.has(path)
+    ? new Set([...set].filter((entry) => entry !== path))
+    : new Set([...set, path]);
+}
+
+export function chromeState(state: ViewState, action: ChromeAction): ViewState {
+  switch (action.type) {
+    case 'query':
+      return { ...state, query: action.text };
+    case 'toggleTreeDir':
+      return { ...state, treeOpen: toggled(state.treeOpen, action.path) };
+    case 'stage':
+      return state.frame === null ? { ...state, frame: action.frame } : state;
+    case 'panel':
+      return action.side === 'tree'
+        ? { ...state, showTree: action.open }
+        : { ...state, showInfo: action.open };
+  }
+}

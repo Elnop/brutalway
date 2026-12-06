@@ -11,6 +11,8 @@ import { ControlOverlay } from '#src/features/app/components/presenters/ControlO
 import { FloatingToggles } from '#src/features/app/components/presenters/FloatingToggles.tsx';
 import { SceneViewport } from '#src/features/app/components/presenters/SceneViewport.tsx';
 import { usePanZoom } from '#src/features/app/hooks/usePanZoom.ts';
+import { useStageFrame } from '#src/features/app/hooks/useStageFrame.ts';
+import { isFloating } from '#src/features/app/lib/isFloating.ts';
 import { fitKey } from '#src/features/app/lib/fitKey.ts';
 import { zoomState } from '#src/features/app/lib/zoomState.ts';
 
@@ -30,10 +32,11 @@ export function GraphStage({
   onAction,
 }: GraphStageProps): ReactElement {
   const overlay = useRef<HTMLDivElement>(null);
-  const floating = !state.showTree || !state.showInfo;
-  const pan = usePanZoom(scene.fit, fitKey(state), { overlay, floating });
+  const section = useRef<HTMLElement>(null);
+  const pan = usePanZoom(scene.fit, fitKey(state), { overlay, floating: isFloating(state) });
+  useStageFrame({ stage: section, overlay }, state, onAction);
   return (
-    <section aria-label="Graphe" className="bg-graph">
+    <section ref={section} aria-label="Graphe" className="bg-graph">
       <SceneViewport model={scene.model} pan={pan} actions={actions} />
       <FloatingToggles showTree={state.showTree} showInfo={state.showInfo} onAction={onAction} />
       <ControlOverlay

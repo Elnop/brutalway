@@ -47,6 +47,10 @@ The server only listens on `127.0.0.1`. It answers a request only when its `Host
 
 The editor is the command in `VISUAL`, then `EDITOR`, then `code`; an empty or blank variable is skipped. It is run without a shell, with the absolute path of the file as its last argument. On Windows, `VISUAL` or `EDITOR` must point to an executable (`.exe`): a `.cmd` launcher such as the `code` of VS Code cannot start without a shell.
 
+## The view
+
+The first view of a folder opens its sub-folders only while the whole stays readable, at a fit zoom of 60 % or more in the stage measured when the page loads. The other folders stay collapsed boxes that show their file count: double-click one to enter it, or press ▸ to open it in place. Opening or closing a folder, the depth buttons and a selection work as usual, and « Tout voir » fits the structure on screen. A folder whose own files and sub-folders are too many for 60 % still opens them all, since nothing can be collapsed.
+
 ## The JSON format
 
 `--json` and `analyzeRepo` produce a graph with a `formatVersion`, currently `"1.0"`:

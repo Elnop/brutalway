@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { SceneView, ViewState } from '#src/features/app/AppTypes.ts';
+import type { FitFrame, SceneView, ViewState } from '#src/features/app/AppTypes.ts';
 import { sceneView } from '#src/features/app/lib/sceneView.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
+import { fitZoomOf } from '#test/support/lib/fitZoomOf.ts';
 import { fixtureGraph } from '#test/support/lib/fixtureGraph.ts';
 import { largeTree } from '#test/support/lib/largeTree.ts';
 import { syntheticGraph } from '#test/support/lib/syntheticGraph.ts';
@@ -56,7 +57,27 @@ function strokesOf(view: SceneView, edge: string): string[] {
   return [...new Set(edgeSegments(view, edge).map((s) => `${s.tone} ${s.width}`))];
 }
 
+const STAGE: FitFrame = {
+  size: { w: 1600, h: 1000 },
+  insets: { top: 24, bottom: 150, left: 24, right: 24 },
+};
+
 describe('sceneView', () => {
+  it('opens only the folders that stay readable once the stage is known', () => {
+    const tree = largeTree();
+    const crowded = viewOf({}, tree);
+    assert.ok(fitZoomOf(crowded, STAGE) < 0.6);
+    const root = viewOf({ frame: STAGE }, tree);
+    assert.ok(fitZoomOf(root, STAGE) >= 0.6);
+    assert.ok(root.structure.leaves < crowded.structure.leaves);
+    assert.ok(root.model.nodes.every((node) => node.key.startsWith('d:')));
+  });
+
+  it('keeps a folder the user expanded open on a known stage', () => {
+    const view = viewOf({ frame: STAGE, expanded: new Set(['pkg0', 'pkg0/mod0']) }, largeTree());
+    assert.ok(view.model.boxes.some((box) => box.key === 'd:pkg0/mod0'));
+  });
+
   it('names every box and node of the scene', async () => {
     const fixture = await fixtureGraph();
     const views = [

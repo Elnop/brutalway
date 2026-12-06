@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { chromium } from 'playwright';
 import type { Browser, Page } from 'playwright';
+import { openMain } from '#test/support/lib/openMain.ts';
 import { startCli } from '#test/support/lib/startCli.ts';
 
 type RunningCli = Awaited<ReturnType<typeof startCli>>;
@@ -74,6 +75,7 @@ describe('brutal-graph ui', () => {
 
   it('a click on main.tsx adds an orange edge and keeps the boxes', async () => {
     const page = await openApp();
+    await openMain(page);
     const boxes = await page.locator('.bg-box').count();
     const orange = page.locator('.bg-edge-direct');
     assert.equal(await orange.count(), 0);
@@ -96,6 +98,7 @@ describe('brutal-graph ui', () => {
 
   it('« Ouvrir » asks the server to open the selected file in the editor', async () => {
     const page = await openApp();
+    await openMain(page);
     await page.locator('.bg-node').filter({ hasText: 'main.tsx' }).first().click();
     await page.getByRole('button', { name: 'Ouvrir', exact: true }).click();
     assert.equal(

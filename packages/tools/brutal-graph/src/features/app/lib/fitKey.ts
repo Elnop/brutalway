@@ -7,6 +7,7 @@ export function fitKey(state: ViewState): string {
     ...focus,
     state.hideInactive,
     state.hideTests,
+    state.frame === null,
     [...state.expanded].toSorted(),
     [...state.collapsed].toSorted(),
   ]);

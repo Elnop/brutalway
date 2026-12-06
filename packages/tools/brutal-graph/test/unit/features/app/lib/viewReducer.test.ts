@@ -104,6 +104,17 @@ describe('viewReducer', () => {
     assert.equal(state.selected, 'f:1');
   });
 
+  it('stage records the first measured frame and ignores the next ones', () => {
+    const first = { size: { w: 1600, h: 1000 }, insets: { top: 1, bottom: 2, left: 3, right: 4 } };
+    const second = { ...first, size: { w: 800, h: 600 } };
+    const state = run(GRAPH, [
+      { type: 'stage', frame: first },
+      { type: 'stage', frame: second },
+    ]);
+    assert.deepEqual(state.frame, first);
+    assert.equal(initialViewState().frame, null);
+  });
+
   it('enter on the current folder changes nothing', () => {
     const start = run(GRAPH, [
       { type: 'go', cwd: 'a' },

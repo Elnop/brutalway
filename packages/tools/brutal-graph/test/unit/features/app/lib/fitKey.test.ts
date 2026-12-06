@@ -14,6 +14,11 @@ describe('fitKey', () => {
     );
   });
 
+  it('changes once the stage is measured', () => {
+    const frame = { size: { w: 1, h: 1 }, insets: { top: 0, bottom: 0, left: 0, right: 0 } };
+    assert.notEqual(fitKey(viewStateOf({ frame })), fitKey(viewStateOf()));
+  });
+
   it('ignores the order in which folders were toggled', () => {
     assert.equal(
       fitKey(viewStateOf({ expanded: new Set(['a', 'b']), collapsed: new Set(['c', 'd']) })),

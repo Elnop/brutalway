@@ -1,6 +1,8 @@
 import type { RoleLabels } from '#src/features/app/AppTypes.ts';
 
 export const BUDGET = 60;
+export const MIN_BUDGET = 0;
+export const READABLE_ZOOM = 0.6;
 export const PAD = 40;
 export const HGAP = 90;
 export const RANK_GAP = 60;

@@ -161,6 +161,7 @@ export type ViewState = {
   treeOpen: Set<string>;
   showTree: boolean;
   showInfo: boolean;
+  frame: FitFrame | null;
 };
 
 export type ViewAction =
@@ -175,7 +176,8 @@ export type ViewAction =
   | { type: 'query'; text: string }
   | { type: 'toggleTreeDir'; path: string }
   | { type: 'revealFile'; file: number }
-  | { type: 'panel'; side: 'tree' | 'info'; open: boolean };
+  | { type: 'panel'; side: 'tree' | 'info'; open: boolean }
+  | { type: 'stage'; frame: FitFrame };
 
 export type TreeRow = {
   kind: 'dir' | 'file';
@@ -186,6 +188,11 @@ export type TreeRow = {
   isSelected: boolean;
   open: boolean;
 };
+
+export type ChromeAction = Extract<
+  ViewAction,
+  { type: 'query' | 'toggleTreeDir' | 'panel' | 'stage' }
+>;
 
 export type MoveAction = Extract<
   ViewAction,
@@ -323,7 +330,13 @@ export type SceneActions = {
   onCollapse: (path: string) => void;
 };
 
-export type FitSnapshot = { key: string; size: Size; insets: Insets };
+export type FitFrame = { size: Size; insets: Insets };
+
+export type BudgetScope = { cwd: string; hideTests: boolean };
+
+export type BudgetProbe = { graph: Graph; index: FolderIndex; cwd: string; frame: FitFrame };
+
+export type FitSnapshot = FitFrame & { key: string };
 
 export type DepthChoice = { depth: Depth; label: string; title: string; pressed: boolean };
 
