@@ -1,5 +1,14 @@
 # @brutalway/oxlint-config-next
 
+## 0.6.3
+
+### Patch Changes
+
+- dc9f249: Accept @brutalway/oxlint-config-typescript 0.12 as a peer
+- Updated dependencies [dc9f249]
+  - @brutalway/oxlint-config-react@0.7.3
+  - @brutalway/oxlint-config-zustand@0.4.3
+
 ## 0.6.2
 
 ### Patch Changes

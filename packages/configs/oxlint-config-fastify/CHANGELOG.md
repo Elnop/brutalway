@@ -1,5 +1,13 @@
 # @brutalkit/oxlint-config-fastify
 
+## 0.4.3
+
+### Patch Changes
+
+- dc9f249: Accept @brutalway/oxlint-config-typescript 0.12 as a peer
+- Updated dependencies [dc9f249]
+  - @brutalway/oxlint-config-node@0.4.2
+
 ## 0.4.2
 
 ### Patch Changes
