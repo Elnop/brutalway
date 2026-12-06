@@ -5,8 +5,13 @@ function isFile(path: string): boolean {
   return statSync(path, { throwIfNoEntry: false })?.isFile() === true;
 }
 
+function configuredEditor(): string {
+  const candidates = [process.env['VISUAL'], process.env['EDITOR']].map((value) => value?.trim());
+  return candidates.find((value) => value !== undefined && value !== '') ?? 'code';
+}
+
 function editorCommand(): string[] {
-  const value = (process.env['VISUAL'] ?? process.env['EDITOR'] ?? 'code').trim();
+  const value = configuredEditor();
   if (isFile(value)) {
     return [value];
   }

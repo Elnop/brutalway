@@ -45,7 +45,7 @@ The server only listens on `127.0.0.1`. It answers a request only when its `Host
 | `GET /source?path=...` | the text of a file, only if the path is listed in the graph. An absolute path or a `..` segment is refused with 404 |
 | `POST /open` | opens a listed file in your editor, from a JSON body `{ "path": "..." }`. The `Origin` must be the server itself and the content type `application/json`, otherwise 403 |
 
-The editor is the command in `VISUAL`, then `EDITOR`, then `code`. It is run with the absolute path of the file as its last argument.
+The editor is the command in `VISUAL`, then `EDITOR`, then `code`; an empty or blank variable is skipped. It is run without a shell, with the absolute path of the file as its last argument. On Windows, `VISUAL` or `EDITOR` must point to an executable (`.exe`): a `.cmd` launcher such as the `code` of VS Code cannot start without a shell.
 
 ## The JSON format
 

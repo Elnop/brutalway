@@ -73,4 +73,12 @@ describe('openInEditor', () => {
     openInEditor('/repo/b.ts');
     assert.deepEqual(await recorded(), ['1', '/repo/b.ts']);
   });
+
+  it('falls back to EDITOR when VISUAL is empty or blank', async () => {
+    record = join(folder, 'blank.txt');
+    process.env['VISUAL'] = '  ';
+    process.env['EDITOR'] = await recordingEditor(join(folder, 'blank'));
+    openInEditor('/repo/c.ts');
+    assert.deepEqual(await recorded(), ['1', '/repo/c.ts']);
+  });
 });
