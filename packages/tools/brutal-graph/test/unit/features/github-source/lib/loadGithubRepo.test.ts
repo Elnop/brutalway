@@ -130,4 +130,61 @@ describe('loadGithubRepo', () => {
     assert.ok('error' in result);
     assert.equal(result.error.code, 'not-found');
   });
+
+  it('keeps manifests of ancestor folders when targeting a subdir', async () => {
+    const fake = fakeGithubFetch({
+      [`${API}/commits/main`]: { body: { sha: 'abc' } },
+      [`${API}/git/trees/abc?recursive=1`]: {
+        body: treeOf([
+          'package.json',
+          'tsconfig.base.json',
+          'other/package.json',
+          'other/x.ts',
+          'packages/package.json',
+          'packages/a/package.json',
+          'packages/a/tsconfig.json',
+          'packages/a/src/i.ts',
+          'packages/ab/y.ts',
+          'root.ts',
+        ]),
+      },
+      [`${RAW}/package.json`]: { body: '{}' },
+      [`${RAW}/tsconfig.base.json`]: { body: '{}' },
+      [`${RAW}/packages/package.json`]: { body: '{}' },
+      [`${RAW}/packages/a/package.json`]: { body: '{}' },
+      [`${RAW}/packages/a/tsconfig.json`]: { body: '{}' },
+      [`${RAW}/packages/a/src/i.ts`]: { body: 'i' },
+    });
+    const result = await loadGithubRepo(
+      { ...repository, ref: 'main', subdir: 'packages/a' },
+      { fetch: fake.fetch },
+    );
+    assert.ok('fs' in result);
+    assert.deepEqual(result.fs.paths.toSorted(), [
+      'package.json',
+      'packages/a/package.json',
+      'packages/a/src/i.ts',
+      'packages/a/tsconfig.json',
+      'packages/package.json',
+      'tsconfig.base.json',
+    ]);
+  });
+
+  it('maps 429 without any header to rate-limited', async () => {
+    const fake = fakeGithubFetch({ [API]: { status: 429, body: {} } });
+    const result = await loadGithubRepo(repository, { fetch: fake.fetch });
+    assert.ok('error' in result);
+    assert.equal(result.error.code, 'rate-limited');
+    assert.doesNotMatch(result.error.message, /inconnue/u);
+  });
+
+  it('maps 403 with retry-after to rate-limited', async () => {
+    const fake = fakeGithubFetch({
+      [API]: { status: 403, headers: { 'retry-after': '60' }, body: {} },
+    });
+    const result = await loadGithubRepo(repository, { fetch: fake.fetch });
+    assert.ok('error' in result);
+    assert.equal(result.error.code, 'rate-limited');
+    assert.match(result.error.message, /60/u);
+  });
 });
