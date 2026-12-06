@@ -7,7 +7,8 @@ type ItemNodeProps = { node: SceneNode; actions: SceneActions };
 export function ItemNode({ node, actions }: ItemNodeProps): ReactElement {
   const { rect } = node;
   const role = node.role === null ? '' : ` bg-role-${node.role}`;
-  const flags = `${node.dim ? ' bg-dim' : ''}${node.selected ? ' bg-selected' : ''}`;
+  const shown = `${node.dim ? ' bg-dim' : ''}${node.selected ? ' bg-selected' : ''}`;
+  const flags = `${shown}${node.match ? ' bg-match' : ''}`;
   return (
     <button
       type="button"

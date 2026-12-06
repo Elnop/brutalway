@@ -143,6 +143,26 @@ describe('sceneView', () => {
     );
   });
 
+  it('marks the items holding a file whose path matches the search', () => {
+    const view = viewOf({ ...DEEP_COLLAPSED, query: ' DEEP/C ' });
+    const matched = [...view.model.boxes, ...view.model.nodes]
+      .filter((item) => item.match)
+      .map((item) => item.key)
+      .toSorted();
+    assert.deepEqual(matched, ['d:', 'd:lib', 'd:lib/deep']);
+    const outside = viewOf({ cwd: 'lib', query: 'button' }).model.nodes;
+    assert.equal(found(outside, 'i:app').match, true);
+    assert.equal(found(outside, 'f:3').match, false);
+  });
+
+  it('marks nothing without a search', () => {
+    const view = viewOf(DEEP_COLLAPSED);
+    assert.equal(
+      [...view.model.boxes, ...view.model.nodes].some((item) => item.match),
+      false,
+    );
+  });
+
   it('draws plain edges as wide as min(5, 1 + log2(n)) without a selection', () => {
     const view = viewOf({ collapsed: new Set(['app/ui']) });
     assert.deepEqual(strokesOf(view, 'd:app/ui|f:4'), ['plain 2']);

@@ -125,6 +125,7 @@ export type Styled = { style: { setProperty: (name: string, value: string) => vo
 export type LiveView = {
   view: View;
   timer: ReturnType<typeof setTimeout> | undefined;
+  manual: boolean;
   setView: (view: View) => void;
   viewport: { current: Styled | null };
   stage: { current: Styled | null };
@@ -217,7 +218,12 @@ export type RoleLabels = Record<Role, string>;
 export type SourceProvider = {
   read: (path: string) => Promise<string | null>;
   openUrl: (path: string) => string | null;
+  open?: (path: string) => void;
 };
+
+export type SourceOpener = { kind: 'call'; open: () => void } | { kind: 'link'; url: string };
+
+export type Drag = { x: number; y: number; from: View; moved: boolean; pointer: number };
 
 export type GraphAppProps = { graph: Graph; sources?: SourceProvider; title?: string };
 
@@ -235,6 +241,7 @@ export type SceneBox = {
   root: boolean;
   selected: boolean;
   dim: boolean;
+  match: boolean;
 };
 
 export type SceneNode = {
@@ -249,6 +256,7 @@ export type SceneNode = {
   sub: string | null;
   selected: boolean;
   dim: boolean;
+  match: boolean;
 };
 
 export type SceneCaret = {
@@ -291,10 +299,12 @@ export type SceneInput = {
   focus: Focus | null;
   scene: Scene;
   selected: ItemKey | null;
+  query: string;
 };
 
 export type SceneContext = SceneInput & {
   held: ReadonlySet<ItemKey> | null;
+  matched: ReadonlySet<ItemKey>;
   degrees: { out: number[]; in: number[] };
 };
 

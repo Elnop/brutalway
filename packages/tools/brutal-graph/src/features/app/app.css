@@ -523,6 +523,18 @@
   font-size: 12.5px;
 }
 
+.bg-source-open {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #c2410c;
+  text-decoration: underline;
+}
+
+.bg-source-open:hover {
+  color: #7c2d12;
+}
+
 .bg-source-missing {
   margin: 0;
   color: #57534a;
@@ -750,6 +762,13 @@
 
 .bg-role-test {
   background: #cfcbc2;
+}
+
+.bg-box.bg-match:not(.bg-selected),
+.bg-box-head.bg-match:not(.bg-selected),
+.bg-node.bg-match:not(.bg-selected) {
+  border-color: #c2410c;
+  border-style: dashed;
 }
 
 .bg-node.bg-selected {

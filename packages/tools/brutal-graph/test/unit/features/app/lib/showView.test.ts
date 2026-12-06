@@ -14,6 +14,7 @@ function recorded(): Recorded {
   const live: LiveView = {
     view: { zoom: 1, panX: 0, panY: 0 },
     timer: undefined,
+    manual: false,
     setView: (view) => committed.push(view),
     viewport: { current: element },
     stage: { current: element },

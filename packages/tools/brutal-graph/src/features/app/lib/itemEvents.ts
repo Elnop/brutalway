@@ -10,7 +10,7 @@ type ItemEvents = {
   onKeyDown: (event: KeyPress) => void;
 };
 
-export function itemEvents(key: ItemKey, actions: SceneActions): ItemEvents {
+export function itemEvents(key: ItemKey, actions: SceneActions, root = false): ItemEvents {
   return {
     onClick: (event) => {
       event.stopPropagation();
@@ -21,7 +21,7 @@ export function itemEvents(key: ItemKey, actions: SceneActions): ItemEvents {
       actions.onEnter(key);
     },
     onKeyDown: (event) => {
-      if (event.key === 'Enter' && !key.startsWith('f:')) {
+      if (event.key === 'Enter' && !root && !key.startsWith('f:')) {
         event.preventDefault();
         event.stopPropagation();
         actions.onEnter(key);

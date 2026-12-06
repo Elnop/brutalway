@@ -10,9 +10,7 @@ import type {
 import { ControlOverlay } from '#src/features/app/components/presenters/ControlOverlay.tsx';
 import { FloatingToggles } from '#src/features/app/components/presenters/FloatingToggles.tsx';
 import { SceneViewport } from '#src/features/app/components/presenters/SceneViewport.tsx';
-import { useElementSize } from '#src/features/app/hooks/useElementSize.ts';
 import { usePanZoom } from '#src/features/app/hooks/usePanZoom.ts';
-import { fitInsets } from '#src/features/app/lib/fitInsets.ts';
 import { fitKey } from '#src/features/app/lib/fitKey.ts';
 import { zoomState } from '#src/features/app/lib/zoomState.ts';
 
@@ -32,9 +30,8 @@ export function GraphStage({
   onAction,
 }: GraphStageProps): ReactElement {
   const overlay = useRef<HTMLDivElement>(null);
-  const overlayHeight = useElementSize(overlay).h;
-  const insets = fitInsets(overlayHeight, !state.showTree || !state.showInfo);
-  const pan = usePanZoom(scene.fit, fitKey(state), insets);
+  const floating = !state.showTree || !state.showInfo;
+  const pan = usePanZoom(scene.fit, fitKey(state), { overlay, floating });
   return (
     <section aria-label="Graphe" className="bg-graph">
       <SceneViewport model={scene.model} pan={pan} actions={actions} />

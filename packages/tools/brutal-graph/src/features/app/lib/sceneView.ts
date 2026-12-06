@@ -17,6 +17,14 @@ export function sceneView(graph: Graph, state: ViewState): SceneView {
     state.hideInactive ? filterInactive(structure, focus) : structure,
     edges,
   );
-  const model = sceneModel({ graph, structure, edges, focus, scene, selected: state.selected });
+  const model = sceneModel({
+    graph,
+    structure,
+    edges,
+    focus,
+    scene,
+    selected: state.selected,
+    query: state.query,
+  });
   return { structure, focus, scene, model, fit: fitTarget(scene, focus, state.hideInactive) };
 }

@@ -8,22 +8,35 @@ const SNAPSHOT: FitSnapshot = { key: 'k', size: { w: 800, h: 600 }, insets: INSE
 
 describe('shouldFit', () => {
   it('fits a first time once the viewport has a size', () => {
-    assert.equal(shouldFit(null, SNAPSHOT), true);
+    assert.equal(shouldFit(null, SNAPSHOT, false), true);
   });
 
   it('waits while the viewport measures zero, without consuming the key', () => {
-    assert.equal(shouldFit(null, { ...SNAPSHOT, size: { w: 0, h: 600 } }), false);
-    assert.equal(shouldFit(null, { ...SNAPSHOT, size: { w: 800, h: 0 } }), false);
+    assert.equal(shouldFit(null, { ...SNAPSHOT, size: { w: 0, h: 600 } }, false), false);
+    assert.equal(shouldFit(null, { ...SNAPSHOT, size: { w: 800, h: 0 } }, false), false);
   });
 
   it('does not refit the same view', () => {
-    assert.equal(shouldFit(SNAPSHOT, { ...SNAPSHOT, size: { w: 800, h: 600 } }), false);
+    assert.equal(shouldFit(SNAPSHOT, { ...SNAPSHOT, size: { w: 800, h: 600 } }, false), false);
   });
 
   it('refits when the key, the viewport size or the insets change', () => {
-    assert.equal(shouldFit(SNAPSHOT, { ...SNAPSHOT, key: 'other' }), true);
-    assert.equal(shouldFit(SNAPSHOT, { ...SNAPSHOT, size: { w: 900, h: 600 } }), true);
-    assert.equal(shouldFit(SNAPSHOT, { ...SNAPSHOT, insets: { ...INSETS, bottom: 200 } }), true);
-    assert.equal(shouldFit(SNAPSHOT, { ...SNAPSHOT, insets: { ...INSETS, top: 68 } }), true);
+    assert.equal(shouldFit(SNAPSHOT, { ...SNAPSHOT, key: 'other' }, false), true);
+    assert.equal(shouldFit(SNAPSHOT, { ...SNAPSHOT, size: { w: 900, h: 600 } }, false), true);
+    assert.equal(
+      shouldFit(SNAPSHOT, { ...SNAPSHOT, insets: { ...INSETS, bottom: 200 } }, false),
+      true,
+    );
+    assert.equal(shouldFit(SNAPSHOT, { ...SNAPSHOT, insets: { ...INSETS, top: 68 } }, false), true);
+  });
+
+  it('keeps a manual view on resize but not on a new key', () => {
+    const resized = { ...SNAPSHOT, size: { w: 900, h: 600 } };
+    assert.equal(shouldFit(SNAPSHOT, resized, true), false);
+    assert.equal(
+      shouldFit(SNAPSHOT, { ...SNAPSHOT, insets: { ...INSETS, bottom: 9 } }, true),
+      false,
+    );
+    assert.equal(shouldFit(SNAPSHOT, { ...resized, key: 'other' }, true), true);
   });
 });

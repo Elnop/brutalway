@@ -9,15 +9,20 @@ function sameInsets(left: Insets, right: Insets): boolean {
   );
 }
 
-export function shouldFit(last: FitSnapshot | null, next: FitSnapshot): boolean {
+function sameFrame(last: FitSnapshot, next: FitSnapshot): boolean {
+  return (
+    last.size.w === next.size.w &&
+    last.size.h === next.size.h &&
+    sameInsets(last.insets, next.insets)
+  );
+}
+
+export function shouldFit(last: FitSnapshot | null, next: FitSnapshot, manual: boolean): boolean {
   if (next.size.w <= 0 || next.size.h <= 0) {
     return false;
   }
-  return (
-    last === null ||
-    last.key !== next.key ||
-    last.size.w !== next.size.w ||
-    last.size.h !== next.size.h ||
-    !sameInsets(last.insets, next.insets)
-  );
+  if (last === null || last.key !== next.key) {
+    return true;
+  }
+  return !manual && !sameFrame(last, next);
 }

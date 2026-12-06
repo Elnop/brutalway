@@ -35,6 +35,13 @@ describe('itemEvents', () => {
     assert.equal(calls.prevented, 2);
   });
 
+  it('leaves Enter on the current folder box to the button', () => {
+    const { calls, actions } = recording();
+    itemEvents('d:', actions, true).onKeyDown(keyEvent('Enter', calls));
+    assert.deepEqual(calls.entered, []);
+    assert.equal(calls.prevented, 0);
+  });
+
   it('leaves Enter on a file and other keys to the button', () => {
     const { calls, actions } = recording();
     itemEvents('f:1', actions).onKeyDown(keyEvent('Enter', calls));

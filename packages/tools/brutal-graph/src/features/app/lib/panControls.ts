@@ -8,8 +8,12 @@ export function panControls(live: LiveView, size: Size, insets: Insets): PanZoom
   return {
     zoomBy: (factor) => {
       const centre = { x: size.w / 2, y: size.h / 2 };
+      live.manual = true;
       showView(live, zoomAt(live.view, centre, live.view.zoom * factor), 0);
     },
-    fitTo: (target) => showView(live, fitView(target, size, insets, ZOOM_RANGE), 0),
+    fitTo: (target) => {
+      live.manual = false;
+      showView(live, fitView(target, size, insets, ZOOM_RANGE), 0);
+    },
   };
 }

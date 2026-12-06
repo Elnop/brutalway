@@ -1,13 +1,12 @@
 import { createRef, useEffect, useMemo, useState } from 'react';
 import type { MouseEvent, PointerEvent, RefObject } from 'react';
 import { DRAG_THRESHOLD, WHEEL_COMMIT_MS, WHEEL_SPEED } from '#src/features/app/AppConfig.ts';
-import type { Insets, LiveView, Rect, View } from '#src/features/app/AppTypes.ts';
+import type { Drag, LiveView, Rect, View } from '#src/features/app/AppTypes.ts';
 import { useAutoFit } from '#src/features/app/hooks/useAutoFit.ts';
+import { draggedView, rebasedDrag } from '#src/features/app/lib/dragView.ts';
 import { panControls } from '#src/features/app/lib/panControls.ts';
 import { showView } from '#src/features/app/lib/showView.ts';
 import { zoomAt } from '#src/features/app/lib/zoomAt.ts';
-
-type Drag = { x: number; y: number; from: View; moved: boolean; pointer: number };
 
 type Live = LiveView & {
   viewport: RefObject<HTMLDivElement | null>;
@@ -27,7 +26,11 @@ function attachWheel(live: Live): () => void {
     const bounds = element?.getBoundingClientRect();
     const point = { x: event.clientX - (bounds?.left ?? 0), y: event.clientY - (bounds?.top ?? 0) };
     const zoom = live.view.zoom * Math.exp(-event.deltaY * WHEEL_SPEED);
+    live.manual = true;
     showView(live, zoomAt(live.view, point, zoom), WHEEL_COMMIT_MS);
+    if (live.drag?.moved === true) {
+      live.drag = rebasedDrag(live.drag, live.view, { x: event.clientX, y: event.clientY });
+    }
   }
   element?.addEventListener('wheel', zoomOnWheel, { passive: false });
   return () => {
@@ -50,8 +53,8 @@ function dragTo(live: Live, event: DivPointer): void {
     event.currentTarget.setPointerCapture(event.pointerId);
     event.currentTarget.style.setProperty('cursor', 'grabbing');
   }
-  const { panX, panY } = drag.from;
-  showView(live, { zoom: live.view.zoom, panX: panX + delta.x, panY: panY + delta.y }, null);
+  live.manual = true;
+  showView(live, draggedView(drag, { x: event.clientX, y: event.clientY }), null);
 }
 
 function release(live: Live, event: DivPointer): void {
@@ -86,11 +89,14 @@ function pointerHandlers(live: Live) {
   };
 }
 
-export function usePanZoom(fit: Rect, key: string, insets: Insets) {
+type FitLayout = { overlay: RefObject<HTMLDivElement | null>; floating: boolean };
+
+export function usePanZoom(fit: Rect, key: string, layout: FitLayout) {
   const [view, setView] = useState<View>(START_VIEW);
   const [live] = useState<Live>(() => ({
     view: START_VIEW,
     timer: undefined,
+    manual: false,
     setView,
     viewport: createRef<HTMLDivElement>(),
     stage: createRef<HTMLDivElement>(),
@@ -98,13 +104,13 @@ export function usePanZoom(fit: Rect, key: string, insets: Insets) {
     dragged: false,
   }));
   useEffect(() => attachWheel(live), [live]);
-  const size = useAutoFit(live, { fit, key, insets });
+  const frame = useAutoFit(live, { fit, key, ...layout });
   const handlers = useMemo(() => pointerHandlers(live), [live]);
   return {
     view,
     viewport: live.viewport,
     stage: live.stage,
     handlers,
-    controls: panControls(live, size, insets),
+    controls: panControls(live, frame.size, frame.insets),
   };
 }
