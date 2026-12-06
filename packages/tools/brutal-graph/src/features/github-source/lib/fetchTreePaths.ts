@@ -6,14 +6,15 @@ import type {
 } from '#src/features/github-source/GithubSourceTypes.ts';
 import { fetchJson } from '#src/features/github-source/lib/fetchJson.ts';
 import { parseTreePayload } from '#src/features/github-source/lib/parseTreePayload.ts';
+import { encodedRepo } from '#src/features/github-source/lib/encodedPath.ts';
 
 export async function fetchTreePaths(
   repository: GithubRepoRef,
   commit: string,
   fetcher: GithubFetch,
 ): Promise<Fetched<string[]>> {
-  const repoUrl = `${GITHUB_API_ORIGIN}/repos/${repository.owner}/${repository.repo}`;
-  const url = `${repoUrl}/git/trees/${commit}?recursive=1`;
+  const repoUrl = `${GITHUB_API_ORIGIN}/repos/${encodedRepo(repository)}`;
+  const url = `${repoUrl}/git/trees/${encodeURIComponent(commit)}?recursive=1`;
   const payload = await fetchJson(fetcher, url);
   return 'error' in payload ? payload : parseTreePayload(payload.value, url);
 }

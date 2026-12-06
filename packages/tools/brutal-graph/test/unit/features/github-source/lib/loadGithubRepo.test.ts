@@ -71,6 +71,23 @@ describe('loadGithubRepo', () => {
     assert.equal(fake.calls.filter((call) => call.startsWith('https://api.github.com')).length, 2);
   });
 
+  it('encodes owner, repo, ref and every raw path segment', async () => {
+    const api = 'https://api.github.com/repos/o%23w/r%3Fp';
+    const fake = fakeGithubFetch({
+      [`${api}/commits/feat%2Fx%231`]: { body: { sha: 'abc' } },
+      [`${api}/git/trees/abc?recursive=1`]: { body: treeOf(['s#1/a?b%c.ts']) },
+      ['https://raw.githubusercontent.com/o%23w/r%3Fp/abc/s%231/a%3Fb%25c.ts']: {
+        body: 'export {};',
+      },
+    });
+    const result = await loadGithubRepo(
+      { owner: 'o#w', repo: 'r?p', ref: 'feat/x#1', subdir: null },
+      { fetch: fake.fetch },
+    );
+    assert.ok('fs' in result, JSON.stringify(fake.calls));
+    assert.equal(await result.fs.read('s#1/a?b%c.ts'), 'export {};');
+  });
+
   it('refuses a truncated tree', async () => {
     const fake = fakeGithubFetch({
       [`${API}/commits/main`]: { body: { sha: 'abc' } },

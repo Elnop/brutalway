@@ -6,6 +6,7 @@ import type {
 } from '#src/features/github-source/GithubSourceTypes.ts';
 import { fetchJson } from '#src/features/github-source/lib/fetchJson.ts';
 import { readJsonString } from '#src/features/github-source/lib/readJsonString.ts';
+import { encodedRepo } from '#src/features/github-source/lib/encodedPath.ts';
 
 async function fetchStringField(
   fetcher: GithubFetch,
@@ -20,7 +21,7 @@ export async function resolveCommit(
   repository: GithubRepoRef,
   fetcher: GithubFetch,
 ): Promise<Fetched<string>> {
-  const base = `${GITHUB_API_ORIGIN}/repos/${repository.owner}/${repository.repo}`;
+  const base = `${GITHUB_API_ORIGIN}/repos/${encodedRepo(repository)}`;
   let ref = repository.ref;
   if (ref === null) {
     const branch = await fetchStringField(fetcher, base, 'default_branch');
@@ -29,5 +30,5 @@ export async function resolveCommit(
     }
     ref = branch.value;
   }
-  return fetchStringField(fetcher, `${base}/commits/${ref}`, 'sha');
+  return fetchStringField(fetcher, `${base}/commits/${encodeURIComponent(ref)}`, 'sha');
 }
