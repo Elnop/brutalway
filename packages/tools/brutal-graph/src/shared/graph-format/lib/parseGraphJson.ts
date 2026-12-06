@@ -47,7 +47,8 @@ export function parseGraphJson(text: string): ParsedGraph {
   if ('error' in versionResult) {
     return versionResult;
   }
-  const candidate = versionResult.warning === null ? document : withEnumFallbacks(document);
+  const checked = versionResult.warning === null ? document : withEnumFallbacks(document);
+  const candidate = { ...checked, unresolvedImports: checked.unresolvedImports ?? [] };
   const shapeError = findGraphError(candidate);
   if (shapeError !== null || !isGraph(candidate)) {
     return { error: shapeError ?? 'This file is not a valid brutal-graph graph.' };

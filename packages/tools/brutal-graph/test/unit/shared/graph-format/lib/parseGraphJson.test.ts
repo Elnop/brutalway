@@ -75,13 +75,18 @@ describe('parseGraphJson', () => {
     assert.ok('error' in parseGraphJson(JSON.stringify(unknownLang)));
   });
 
+  it('reads a missing unresolvedImports as an empty list', () => {
+    const older = JSON.parse(JSON.stringify(buildGraph()));
+    delete older.unresolvedImports;
+    const parsed = parseGraphJson(JSON.stringify(older));
+    assert.ok('graph' in parsed);
+    assert.deepEqual(parsed.graph.unresolvedImports, []);
+  });
+
   it('rejects a graph without a valid unresolvedImports list', () => {
-    const missing = JSON.parse(JSON.stringify(buildGraph()));
-    delete missing.unresolvedImports;
     const outside = buildGraph({ unresolvedImports: [{ from: 9, specifier: './x' }] });
     const unnamed = JSON.parse(JSON.stringify(buildGraph()));
     unnamed.unresolvedImports[0].specifier = 3;
-    assert.ok('error' in parseGraphJson(JSON.stringify(missing)));
     assert.ok('error' in parseGraphJson(JSON.stringify(outside)));
     assert.ok('error' in parseGraphJson(JSON.stringify(unnamed)));
   });

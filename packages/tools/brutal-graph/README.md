@@ -74,7 +74,7 @@ The first view of a folder opens its sub-folders only while the whole stays read
 - `from` and `to` are indexes into `files`.
 - `kind` is `static`, `dynamic`, `require`, `reexport`, `type` or `css`.
 - `role` is `entry`, `component`, `hook`, `module`, `types`, `config`, `style`, `content` or `test`.
-- `unresolvedImports` lists each import that resolves to nothing: `from` is an index into `files` and `specifier` is the text as written in the source, query included. `unresolved` is the length of that list.
+- `unresolvedImports` is read as an empty list when a file does not have it. It lists each import that resolves to nothing: `from` is an index into `files` and `specifier` is the text as written in the source, query included. `unresolved` is the length of that list.
 - `assets` is optional: a file written before it existed does not have it.
 - `content` appears on a file only with `--embed-sources`.
 
