@@ -143,7 +143,7 @@ So a feature with two components puts them in `components/`, and a `components/`
 
 - the unit tests sit in `test/unit/`, the folder `test/` next to the checked folder:
   - a `.test.ts` or `.test.tsx` file under the checked folder moves to the same path under `test/unit/` (`test-in-source`)
-  - a test of `test/unit/` has a source of the same name at the mirrored path, `X.test.tsx` testing `X.ts`, `X.tsx` or a platform variant of them (`orphan-test`)
+  - a test of `test/unit/` has a source of the same name at the mirrored path, `X.test.ts` or `X.test.tsx` testing `X.ts`, `X.tsx`, `X.json` (such as `messages.test.ts` testing `messages.json`) or a platform variant of them (`orphan-test`)
   - a folder of `test/unit/` has its counterpart in the checked folder, reported once at the highest missing level (`orphan-test-folder`), and is not empty
   - `test/unit/` holds tests only, `__snapshots__/` folders aside (`not-a-test`)
   - `test/` holds `unit/`, `e2e/` and `support/`, and nothing else (`not-a-test-folder`)
