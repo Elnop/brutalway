@@ -19,8 +19,10 @@ export { analyzeRepo } from '#src/features/analysis/lib/analyzeRepo.ts';
 export type { AnalyzeOptions } from '#src/features/analysis/types/AnalyzeTypes.ts';
 export { MAX_GITHUB_FILES } from '#src/features/github-source/GithubSourceConfig.ts';
 export type {
+  GithubFetch,
   GithubLoad,
   GithubLoadError,
+  GithubLoadOptions,
   GithubRepoRef,
 } from '#src/features/github-source/GithubSourceTypes.ts';
 export { loadGithubRepo } from '#src/features/github-source/lib/loadGithubRepo.ts';
