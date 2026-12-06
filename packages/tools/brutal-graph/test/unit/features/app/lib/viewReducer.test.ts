@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 import type { ViewAction, ViewState } from '#src/features/app/AppTypes.ts';
 import { initialViewState, viewReducer } from '#src/features/app/lib/viewReducer.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
+import { chainedFolders } from '#test/support/lib/chainedFolders.ts';
 import { largeTree } from '#test/support/lib/largeTree.ts';
 import { syntheticGraph } from '#test/support/lib/syntheticGraph.ts';
 import { viewOf } from '#test/support/lib/viewOf.ts';
@@ -113,6 +114,21 @@ describe('viewReducer', () => {
     ]);
     assert.deepEqual(state.frame, first);
     assert.equal(initialViewState().frame, null);
+  });
+
+  it('revealFile keeps the selection on a known stage', () => {
+    const graph = chainedFolders();
+    const frame = {
+      size: { w: 1200, h: 800 },
+      insets: { top: 24, bottom: 150, left: 24, right: 24 },
+    };
+    const file = graph.files.findIndex((entry) => entry.path === 'a/c/f3.ts');
+    const state = run(graph, [
+      { type: 'stage', frame },
+      { type: 'go', cwd: 'z' },
+      { type: 'revealFile', file },
+    ]);
+    assert.equal(state.selected, `f:${file}`);
   });
 
   it('enter on the current folder changes nothing', () => {

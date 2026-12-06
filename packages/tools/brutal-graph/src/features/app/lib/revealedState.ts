@@ -1,22 +1,20 @@
-import type { FolderIndex, ViewState } from '#src/features/app/AppTypes.ts';
+import type { Overrides, ViewState } from '#src/features/app/AppTypes.ts';
 import { ancestorsOf } from '#src/features/app/lib/ancestorsOf.ts';
-import { buildStructure } from '#src/features/app/lib/buildStructure.ts';
-import { folderIndex } from '#src/features/app/lib/folderIndex.ts';
 import { goState } from '#src/features/app/lib/goState.ts';
 import { isInside } from '#src/features/app/lib/isInside.ts';
 import { parentOf } from '#src/features/app/lib/parentOf.ts';
-import { stateStructure } from '#src/features/app/lib/stateStructure.ts';
+import { stateStructure, structureAt } from '#src/features/app/lib/stateStructure.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 
-function showsFile(graph: Graph, index: FolderIndex, cwd: string, file: number): boolean {
-  const overrides = { expanded: new Set<string>(), collapsed: new Set<string>() };
-  return buildStructure(graph, index, { cwd, overrides }).leafOf.get(file) === `f:${file}`;
+const NO_OVERRIDES: Overrides = { expanded: new Set(), collapsed: new Set() };
+
+function showsFile(graph: Graph, state: ViewState, cwd: string, file: number): boolean {
+  return structureAt(graph, state, cwd, NO_OVERRIDES).leafOf.get(file) === `f:${file}`;
 }
 
 function shownFolder(graph: Graph, state: ViewState, file: number, own: string): string {
-  const index = folderIndex(graph, state.hideTests);
   const candidates = own === '' ? [] : [...ancestorsOf(parentOf(own)).toReversed(), ''];
-  return candidates.find((cwd) => showsFile(graph, index, cwd, file)) ?? own;
+  return candidates.find((cwd) => showsFile(graph, state, cwd, file)) ?? own;
 }
 
 function revealedInside(graph: Graph, state: ViewState, file: number, own: string): ViewState {
