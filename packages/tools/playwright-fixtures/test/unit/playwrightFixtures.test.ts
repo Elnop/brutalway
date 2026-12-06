@@ -35,6 +35,6 @@ describe('playwrightFixtures', () => {
   it('lets a quiet page pass and names each axe violation with its nodes', () => {
     const { status, output } = runSpec('axe.spec.ts');
     assert.equal(status, 0, output);
-    assert.match(output, /2 passed/u);
+    assert.match(output, /3 passed/u);
   });
 });
