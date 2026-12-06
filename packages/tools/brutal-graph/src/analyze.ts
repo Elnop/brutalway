@@ -15,3 +15,5 @@ export { checkFormatVersion } from '#src/shared/graph-format/lib/checkFormatVers
 export { parseGraphJson } from '#src/shared/graph-format/lib/parseGraphJson.ts';
 export { memorySourceFs } from '#src/features/analysis/lib/memorySourceFs.ts';
 export type { SourceFs } from '#src/features/analysis/types/SourceFsTypes.ts';
+export { analyzeRepo } from '#src/features/analysis/lib/analyzeRepo.ts';
+export type { AnalyzeOptions } from '#src/features/analysis/types/AnalyzeTypes.ts';
