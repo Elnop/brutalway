@@ -1,6 +1,7 @@
 export const RESOLUTION_EXTENSIONS: string[] = [
   '.ts',
   '.tsx',
+  '.d.ts',
   '.mts',
   '.cts',
   '.js',
@@ -10,7 +11,7 @@ export const RESOLUTION_EXTENSIONS: string[] = [
   '.css',
 ];
 export const TYPESCRIPT_SOURCES_OF: Record<string, string[]> = {
-  '.js': ['.ts', '.tsx'],
+  '.js': ['.ts', '.tsx', '.d.ts'],
   '.jsx': ['.tsx'],
   '.mjs': ['.mts'],
   '.cjs': ['.cts'],

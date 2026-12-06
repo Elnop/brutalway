@@ -26,6 +26,10 @@ const FILES = {
   'app/src/shared/b.ts': '',
   'app/src/config/main.ts': '',
   'app/src/data.json': '',
+  'app/src/decl.d.ts': '',
+  'app/src/both.ts': '',
+  'app/src/both.d.ts': '',
+  'app/src/pack/index.d.ts': '',
   'app/src/lib/doc.md': '',
   'app/src/lib/theme.css': '',
   'app/src/lib/locales/en.json': '',
@@ -45,6 +49,14 @@ describe('createResolver', () => {
   it('tries the extensions, then index files', async () => {
     assert.deepEqual(await resolve('./util'), { kind: 'file', path: 'app/src/util.ts' });
     assert.deepEqual(await resolve('./widget'), { kind: 'file', path: 'app/src/widget/index.tsx' });
+  });
+
+  it('resolves declaration files after the TypeScript sources', async () => {
+    assert.deepEqual(await resolve('./decl'), { kind: 'file', path: 'app/src/decl.d.ts' });
+    assert.deepEqual(await resolve('./decl.js'), { kind: 'file', path: 'app/src/decl.d.ts' });
+    assert.deepEqual(await resolve('./decl.d'), { kind: 'file', path: 'app/src/decl.d.ts' });
+    assert.deepEqual(await resolve('./pack'), { kind: 'file', path: 'app/src/pack/index.d.ts' });
+    assert.deepEqual(await resolve('./both'), { kind: 'file', path: 'app/src/both.ts' });
   });
 
   it('maps a .js specifier to its TypeScript source', async () => {

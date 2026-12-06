@@ -28,7 +28,7 @@ The analysis covers `.ts`, `.tsx`, `.mts`, `.cts`, `.js`, `.jsx`, `.mjs`, `.cjs`
 
 An import is resolved through:
 
-- relative paths, with extensions, `index` files and the `.js` to `.ts` mapping of TypeScript;
+- relative paths, with extensions, `index` files and the `.js` to `.ts` mapping of TypeScript. Declaration files (`types.d.ts`, `index.d.ts`) come after `.ts` and `.tsx`;
 - the `paths` and `extends` of every `tsconfig*.json` in the repository, across every variant of a project (`tsconfig.app.json`, `tsconfig.node.json`, and so on): an alias is tried against each of them;
 - the `exports`, `main` and `imports` (`#...` specifiers) of `package.json`;
 - packages of the same repository, where a path into `dist` is mapped back to its `src`.

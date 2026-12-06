@@ -31,6 +31,7 @@ export function fileCandidates(base: string): string[] {
   ];
   return candidates.filter(
     (candidate) =>
-      RESOLUTION_EXTENSIONS.includes(extensionOf(candidate)) && !isInsideIgnoredFolder(candidate),
+      RESOLUTION_EXTENSIONS.some((extension) => candidate.endsWith(extension)) &&
+      !isInsideIgnoredFolder(candidate),
   );
 }
