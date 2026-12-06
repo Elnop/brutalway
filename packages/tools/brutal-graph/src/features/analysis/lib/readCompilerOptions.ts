@@ -1,15 +1,7 @@
 import { isRecord } from '#src/features/analysis/lib/isRecord.ts';
-import { stripJsonComments } from '#src/features/analysis/lib/stripJsonComments.ts';
+import { parseJsonc } from '#src/features/analysis/lib/parseJsonc.ts';
 
 export function readCompilerOptions(text: string): Record<string, unknown> | null {
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(stripJsonComments(text));
-  } catch {
-    return null;
-  }
-  if (!isRecord(parsed) || !isRecord(parsed['compilerOptions'])) {
-    return null;
-  }
-  return parsed['compilerOptions'];
+  const options = parseJsonc(text)?.['compilerOptions'];
+  return isRecord(options) ? options : null;
 }

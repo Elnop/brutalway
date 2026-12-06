@@ -9,6 +9,11 @@ export type Resolver = {
 
 export type TsconfigPaths = { baseFolder: string; paths: Record<string, string[]> };
 
+export type TsconfigLayer = {
+  paths: { value: Record<string, string[]>; folder: string } | null;
+  baseFolder: string | null;
+};
+
 export type PatternMatch = { pattern: string; captured: string };
 
 export type ImportContext = {

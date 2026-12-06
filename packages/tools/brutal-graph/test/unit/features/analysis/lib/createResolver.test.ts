@@ -65,4 +65,26 @@ describe('createResolver', () => {
     assert.deepEqual(await resolve('/app/src/util.ts'), { kind: 'unresolved' });
     assert.deepEqual(await resolve('./data.json'), { kind: 'unresolved' });
   });
+
+  it('resolves aliases declared in an extended base config', async () => {
+    const fs = stubSourceFs({
+      'tsconfig.base.json': JSON.stringify({
+        compilerOptions: { paths: { '@shared/*': ['./shared/*'] } },
+      }),
+      'a/tsconfig.json': JSON.stringify({ extends: '../tsconfig.base.json' }),
+      'a/main.ts': '',
+      'shared/y.ts': '',
+    });
+    const project: Project = {
+      path: 'a',
+      name: 'a',
+      tsconfigPath: 'a/tsconfig.json',
+      packageJson: {},
+    };
+    const resolver = await createResolver(fs, [ROOT, project]);
+    assert.deepEqual(resolver.resolve('a/main.ts', '@shared/y', project), {
+      kind: 'file',
+      path: 'shared/y.ts',
+    });
+  });
 });
