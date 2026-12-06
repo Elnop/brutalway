@@ -1,0 +1,220 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import type { ViewAction, ViewState } from '#src/features/app/AppTypes.ts';
+import { initialViewState, viewReducer } from '#src/features/app/lib/viewReducer.ts';
+import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
+import { largeTree } from '#test/support/lib/largeTree.ts';
+import { syntheticGraph } from '#test/support/lib/syntheticGraph.ts';
+import { viewOf } from '#test/support/lib/viewOf.ts';
+
+const GRAPH = syntheticGraph(
+  ['main.ts', 'a/b/c.ts', 'a/d.ts', 'a/d.test.ts', 'x/y.ts'],
+  [
+    ['main.ts', 'a/b/c.ts'],
+    ['a/b/c.ts', 'a/d.ts'],
+    ['a/d.test.ts', 'a/d.ts'],
+    ['x/y.ts', 'a/d.ts'],
+  ],
+);
+
+function run(graph: Graph, actions: ViewAction[], start = initialViewState()): ViewState {
+  return actions.reduce((state, action) => viewReducer(graph, state, action), start);
+}
+
+function structureOf(graph: Graph, state: ViewState): ReturnType<typeof viewOf>['structure'] {
+  return viewOf(graph, {
+    cwd: state.cwd,
+    hideTests: state.hideTests,
+    overrides: { expanded: state.expanded, collapsed: state.collapsed },
+  }).structure;
+}
+
+describe('viewReducer', () => {
+  it('initial state hides tests and shows inactive items', () => {
+    const state = initialViewState();
+    assert.equal(state.cwd, '');
+    assert.equal(state.selected, null);
+    assert.equal(state.depth, 2);
+    assert.equal(state.hideTests, true);
+    assert.equal(state.hideInactive, false);
+    assert.equal(state.showTree, true);
+    assert.equal(state.showInfo, true);
+    assert.equal(state.query, '');
+    assert.deepEqual(state.expanded, new Set());
+    assert.deepEqual(state.collapsed, new Set());
+  });
+
+  it('select leaves the structure identical', () => {
+    const before = run(GRAPH, [{ type: 'collapse', path: 'a/b' }]);
+    const after = viewReducer(GRAPH, before, { type: 'select', key: 'f:0' });
+    assert.equal(after.selected, 'f:0');
+    assert.deepEqual(after.expanded, before.expanded);
+    assert.deepEqual(after.collapsed, before.collapsed);
+    assert.deepEqual(structureOf(GRAPH, after), structureOf(GRAPH, before));
+  });
+
+  it('go resets overrides', () => {
+    const state = run(GRAPH, [
+      { type: 'expand', path: 'x' },
+      { type: 'collapse', path: 'a/b' },
+      { type: 'select', key: 'f:0' },
+      { type: 'go', cwd: 'a/b' },
+    ]);
+    assert.equal(state.cwd, 'a/b');
+    assert.equal(state.selected, null);
+    assert.deepEqual(state.expanded, new Set());
+    assert.deepEqual(state.collapsed, new Set());
+    assert.deepEqual(state.treeOpen, new Set(['a', 'a/b']));
+  });
+
+  it('go selects the requested item', () => {
+    const state = run(GRAPH, [{ type: 'go', cwd: 'a', select: 'f:2' }]);
+    assert.equal(state.cwd, 'a');
+    assert.equal(state.selected, 'f:2');
+  });
+
+  it('enter on a folder goes there', () => {
+    const state = run(GRAPH, [{ type: 'enter', key: 'd:a' }]);
+    assert.equal(state.cwd, 'a');
+    assert.equal(state.selected, null);
+  });
+
+  it('enter on a dir ext group goes there', () => {
+    const state = run(GRAPH, [
+      { type: 'go', cwd: 'a' },
+      { type: 'enter', key: 'i:x' },
+    ]);
+    assert.equal(state.cwd, 'x');
+  });
+
+  it('enter on a file ext selects the file in its folder', () => {
+    const graph = syntheticGraph(['a/b/main.ts', 'a/x.ts'], [['a/b/main.ts', 'a/x.ts']]);
+    const state = run(graph, [
+      { type: 'go', cwd: 'a/b' },
+      { type: 'enter', key: 'o:a/x.ts' },
+    ]);
+    assert.equal(state.cwd, 'a');
+    assert.equal(state.selected, 'f:1');
+  });
+
+  it('enter on the current folder changes nothing', () => {
+    const start = run(GRAPH, [
+      { type: 'go', cwd: 'a' },
+      { type: 'select', key: 'f:2' },
+    ]);
+    assert.deepEqual(viewReducer(GRAPH, start, { type: 'enter', key: 'd:a' }), start);
+  });
+
+  it('revealFile expands the path inside cwd', () => {
+    const graph = largeTree();
+    const file = graph.files.findIndex((entry) => entry.path === 'pkg0/mod5/f7.ts');
+    const state = run(graph, [{ type: 'revealFile', file }]);
+    assert.equal(state.cwd, '');
+    assert.equal(state.selected, `f:${file}`);
+    assert.deepEqual(state.expanded, new Set(['pkg0/mod5', 'pkg0']));
+    assert.equal(structureOf(graph, state).leafOf.get(file), `f:${file}`);
+  });
+
+  it('revealFile reopens a collapsed ancestor inside cwd', () => {
+    const state = run(GRAPH, [
+      { type: 'collapse', path: 'a' },
+      { type: 'revealFile', file: 1 },
+    ]);
+    assert.equal(state.selected, 'f:1');
+    assert.deepEqual(state.collapsed, new Set());
+    assert.equal(structureOf(GRAPH, state).leafOf.get(1), 'f:1');
+  });
+
+  it('revealFile only selects a file already shown', () => {
+    const start = run(GRAPH, [{ type: 'collapse', path: 'x' }]);
+    const state = viewReducer(GRAPH, start, { type: 'revealFile', file: 1 });
+    assert.equal(state.selected, 'f:1');
+    assert.deepEqual(state.expanded, new Set());
+    assert.deepEqual(state.collapsed, new Set(['x']));
+  });
+
+  it('revealFile outside cwd goes to the deepest ancestor showing the file', () => {
+    const graph = largeTree();
+    const file = graph.files.findIndex((entry) => entry.path === 'pkg0/mod0/f3.ts');
+    const state = run(graph, [
+      { type: 'go', cwd: 'pkg1' },
+      { type: 'revealFile', file },
+    ]);
+    assert.equal(state.cwd, 'pkg0');
+    assert.equal(state.selected, `f:${file}`);
+    assert.deepEqual(state.treeOpen, new Set(['pkg1', 'pkg0', 'pkg0/mod0']));
+  });
+
+  it('revealFile outside cwd falls back on the folder of the file', () => {
+    const graph = largeTree();
+    const file = graph.files.findIndex((entry) => entry.path === 'pkg0/mod5/f3.ts');
+    const state = run(graph, [
+      { type: 'go', cwd: 'pkg1' },
+      { type: 'revealFile', file },
+    ]);
+    assert.equal(state.cwd, 'pkg0/mod5');
+    assert.equal(state.selected, `f:${file}`);
+  });
+
+  it('collapse clears a selection inside the folder', () => {
+    const state = run(GRAPH, [
+      { type: 'select', key: 'f:1' },
+      { type: 'collapse', path: 'a' },
+    ]);
+    assert.equal(state.selected, null);
+    assert.deepEqual(state.collapsed, new Set(['a']));
+  });
+
+  it('collapse keeps the selected folder itself', () => {
+    const state = run(GRAPH, [
+      { type: 'select', key: 'd:a' },
+      { type: 'collapse', path: 'a' },
+    ]);
+    assert.equal(state.selected, 'd:a');
+  });
+
+  it('expand undoes a collapse', () => {
+    const state = run(GRAPH, [
+      { type: 'collapse', path: 'a' },
+      { type: 'expand', path: 'a' },
+    ]);
+    assert.deepEqual(state.collapsed, new Set());
+    assert.deepEqual(state.expanded, new Set(['a']));
+  });
+
+  it('toggleTests clears a selection that becomes hidden', () => {
+    const state = run(GRAPH, [
+      { type: 'toggleTests' },
+      { type: 'select', key: 'f:3' },
+      { type: 'toggleTests' },
+    ]);
+    assert.equal(state.hideTests, true);
+    assert.equal(state.selected, null);
+  });
+
+  it('toggleTests keeps a selection that stays visible', () => {
+    const state = run(GRAPH, [{ type: 'select', key: 'f:2' }, { type: 'toggleTests' }]);
+    assert.equal(state.hideTests, false);
+    assert.equal(state.selected, 'f:2');
+  });
+
+  it('display actions leave the selection and the structure alone', () => {
+    const state = run(GRAPH, [
+      { type: 'select', key: 'f:0' },
+      { type: 'depth', depth: 'all' },
+      { type: 'toggleInactive' },
+      { type: 'query', text: 'Util' },
+      { type: 'toggleTreeDir', path: 'a' },
+      { type: 'toggleTreeDir', path: 'x' },
+      { type: 'toggleTreeDir', path: 'x' },
+      { type: 'panel', side: 'tree', open: false },
+    ]);
+    assert.equal(state.selected, 'f:0');
+    assert.equal(state.depth, 'all');
+    assert.equal(state.hideInactive, true);
+    assert.equal(state.query, 'Util');
+    assert.deepEqual(state.treeOpen, new Set(['a']));
+    assert.equal(state.showTree, false);
+    assert.equal(state.showInfo, true);
+  });
+});

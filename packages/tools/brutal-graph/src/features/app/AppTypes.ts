@@ -1,4 +1,4 @@
-import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
+import type { Graph, Role } from '#src/shared/graph-format/GraphTypes.ts';
 
 export type FolderEntry = {
   files: number[];
@@ -133,3 +133,69 @@ export type BoxContent = {
   sizes: Map<ItemKey, Size>;
   boxes: Map<ItemKey, BoxLayout>;
 };
+
+export type ViewState = {
+  cwd: string;
+  selected: ItemKey | null;
+  depth: Depth;
+  hideTests: boolean;
+  hideInactive: boolean;
+  expanded: Set<string>;
+  collapsed: Set<string>;
+  query: string;
+  treeOpen: Set<string>;
+  showTree: boolean;
+  showInfo: boolean;
+};
+
+export type ViewAction =
+  | { type: 'go'; cwd: string; select?: ItemKey }
+  | { type: 'select'; key: ItemKey | null }
+  | { type: 'enter'; key: ItemKey }
+  | { type: 'expand'; path: string }
+  | { type: 'collapse'; path: string }
+  | { type: 'depth'; depth: Depth }
+  | { type: 'toggleTests' }
+  | { type: 'toggleInactive' }
+  | { type: 'query'; text: string }
+  | { type: 'toggleTreeDir'; path: string }
+  | { type: 'revealFile'; file: number }
+  | { type: 'panel'; side: 'tree' | 'info'; open: boolean };
+
+export type TreeRow = {
+  kind: 'dir' | 'file';
+  path: string;
+  file: number | null;
+  depth: number;
+  isCwd: boolean;
+  isSelected: boolean;
+  open: boolean;
+};
+
+export type MoveAction = Extract<
+  ViewAction,
+  { type: 'go' | 'enter' | 'expand' | 'collapse' | 'toggleTests' | 'revealFile' }
+>;
+
+export type TreeWalk = { graph: Graph; state: ViewState; index: FolderIndex; query: string };
+
+export type InfoItem = { label: string; key: ItemKey | null; file: number | null };
+
+export type InfoList = { label: string; items: InfoItem[] };
+
+export type InfoModel = {
+  title: string;
+  subtitle: string;
+  facts: Array<[string, string]>;
+  lists: InfoList[];
+  file: number | null;
+};
+
+export type InfoScope = {
+  graph: Graph;
+  structure: Structure;
+  edges: VisibleEdge[];
+  state: ViewState;
+};
+
+export type RoleLabels = Record<Role, string>;

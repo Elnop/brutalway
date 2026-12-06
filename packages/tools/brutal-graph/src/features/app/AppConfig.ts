@@ -1,3 +1,5 @@
+import type { RoleLabels } from '#src/features/app/AppTypes.ts';
+
 export const BUDGET = 60;
 export const PAD = 40;
 export const HGAP = 90;
@@ -20,3 +22,14 @@ export const NAME_CHAR_WIDTH = 8.5;
 export const EXT_COLUMN_HEIGHT = 240;
 export const FIT_ZOOM = 1.2;
 export const FIT_MIN_HEIGHT = 120;
+export const ROLE_LABELS: RoleLabels = {
+  entry: 'entrée · page · route',
+  component: 'composant',
+  hook: 'hook',
+  module: 'logique',
+  types: 'types',
+  config: 'config',
+  style: 'styles',
+  content: 'contenu',
+  test: 'test',
+};

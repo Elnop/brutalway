@@ -1,0 +1,141 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import { infoModel } from '#src/features/app/lib/infoModel.ts';
+import { syntheticGraph } from '#test/support/lib/syntheticGraph.ts';
+import { viewOf } from '#test/support/lib/viewOf.ts';
+import { viewStateOf } from '#test/support/lib/viewStateOf.ts';
+
+const GRAPH = syntheticGraph(
+  ['main.ts', 'lib/a.ts', 'lib/b.ts', 'lib/a.test.ts', 'ext/z.ts'],
+  [
+    ['main.ts', 'lib/a.ts'],
+    ['lib/a.ts', 'lib/b.ts'],
+    ['lib/b.ts', 'ext/z.ts'],
+    ['lib/a.test.ts', 'lib/a.ts'],
+  ],
+);
+
+function infoOf(cwd: string, selected?: string): ReturnType<typeof infoModel> {
+  const view = viewOf(GRAPH, { cwd, ...(selected === undefined ? {} : { selected }) });
+  return infoModel(
+    GRAPH,
+    view.structure,
+    view.focus,
+    viewStateOf({ cwd, selected: selected ?? null }),
+  );
+}
+
+describe('infoModel', () => {
+  it('infoModel describes cwd when nothing is selected', () => {
+    assert.deepEqual(infoOf(''), {
+      title: 'synthetic',
+      subtitle: 'Dossier courant',
+      facts: [
+        ['fichiers', '4'],
+        ['sous-dossiers', '2'],
+        ['fichiers directs', '1'],
+        ['imports vers l’extérieur', '0'],
+        ['imports depuis l’extérieur', '0'],
+      ],
+      lists: [
+        {
+          label: 'Sous-dossiers',
+          items: [
+            { label: 'lib/', key: 'd:lib', file: null },
+            { label: 'ext/', key: 'd:ext', file: null },
+          ],
+        },
+        { label: 'Dépendances extérieures', items: [] },
+        { label: 'Utilisé depuis l’extérieur par', items: [] },
+      ],
+      file: null,
+    });
+  });
+
+  it('lists the outside groups of a nested cwd', () => {
+    const info = infoOf('lib');
+    assert.equal(info.title, 'lib');
+    assert.deepEqual(info.facts, [
+      ['fichiers', '2'],
+      ['sous-dossiers', '0'],
+      ['fichiers directs', '2'],
+      ['imports vers l’extérieur', '1'],
+      ['imports depuis l’extérieur', '1'],
+    ]);
+    assert.deepEqual(info.lists.slice(1), [
+      { label: 'Dépendances extérieures', items: [{ label: 'ext/', key: 'o:ext', file: null }] },
+      {
+        label: 'Utilisé depuis l’extérieur par',
+        items: [{ label: 'main.ts', key: 'i:main.ts', file: null }],
+      },
+    ]);
+  });
+
+  it('infoModel lists imports and importers of a file', () => {
+    assert.deepEqual(infoOf('', 'f:1'), {
+      title: 'lib/a.ts',
+      subtitle: 'Fichier · logique',
+      facts: [
+        ['octets', '1'],
+        ['importe', '1'],
+        ['importé par', '1'],
+        ['niveaux en avant ↓', '2'],
+        ['niveaux en arrière ↑', '1'],
+      ],
+      lists: [
+        { label: 'Importe ↓', items: [{ label: 'lib/b.ts', key: null, file: 2 }] },
+        { label: 'Importé par ↑', items: [{ label: 'main.ts', key: null, file: 0 }] },
+      ],
+      file: 1,
+    });
+  });
+
+  it('describes a selected folder through its neighbours at this level', () => {
+    assert.deepEqual(infoOf('', 'd:lib'), {
+      title: 'lib',
+      subtitle: 'Dossier ouvert',
+      facts: [
+        ['fichiers', '2'],
+        ['éléments utilisés', '1'],
+        ['éléments clients', '1'],
+        ['niveaux en avant ↓', '1'],
+        ['niveaux en arrière ↑', '1'],
+      ],
+      lists: [
+        { label: 'Utilise (à ce niveau)', items: [{ label: 'z.ts', key: 'f:4', file: null }] },
+        {
+          label: 'Utilisé par (à ce niveau)',
+          items: [{ label: 'main.ts', key: 'f:0', file: null }],
+        },
+        {
+          label: 'Fichiers',
+          items: [
+            { label: 'a.ts', key: null, file: 1 },
+            { label: 'b.ts', key: null, file: 2 },
+          ],
+        },
+      ],
+      file: null,
+    });
+  });
+
+  it('describes a selected outside group', () => {
+    assert.deepEqual(infoOf('lib', 'o:ext'), {
+      title: 'ext',
+      subtitle: 'Hors du dossier courant',
+      facts: [
+        ['fichiers concernés', '1'],
+        ['éléments utilisés', '0'],
+        ['éléments clients', '1'],
+        ['niveaux en avant ↓', '0'],
+        ['niveaux en arrière ↑', '3'],
+      ],
+      lists: [
+        { label: 'Utilise (à ce niveau)', items: [] },
+        { label: 'Utilisé par (à ce niveau)', items: [{ label: 'b.ts', key: 'f:2', file: null }] },
+        { label: 'Fichiers concernés', items: [{ label: 'ext/z.ts', key: null, file: 4 }] },
+      ],
+      file: null,
+    });
+  });
+});
