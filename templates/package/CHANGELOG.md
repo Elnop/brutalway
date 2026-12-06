@@ -1,5 +1,11 @@
 # template-package
 
+## 0.12.3
+
+### Patch Changes
+
+- 47c16e7: `deps` scans `src` and `test` without walking `node_modules`, which could fail while check-secrets installs gitleaks.
+
 ## 0.12.2
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # create-brutal
 
+## 0.23.3
+
+### Patch Changes
+
+- 47c16e7: The `deps` script of a generated project lists `src` and `test` as directories: it drops `test` when the project has no `test/` folder (no unit tests, no e2e tests), and the shadcn stack adds `third-party`.
+
 ## 0.23.2
 
 ### Patch Changes
