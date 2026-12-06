@@ -428,7 +428,7 @@ export const FRONTEND_TAILWIND: StackChange[] = [
     removeScripts: ['styles'],
     removeDependencies: ['stylelint', '@brutalway/stylelint-config'],
     addDevDependencies: {
-      '@brutalway/oxlint-config-tailwind': '0.1.5',
+      '@brutalway/oxlint-config-tailwind': '0.1.6',
       '@brutalway/prettier-config': '0.3.0',
       'prettier-plugin-tailwindcss': '0.8.1',
       tailwindcss: '4.3.5',
@@ -549,7 +549,7 @@ export const FRONTEND_UI_AND_STYLING: StackChange[] = [
     ],
     addDependencies: SHADCN_DEPENDENCIES,
     addDevDependencies: {
-      '@brutalway/oxlint-config-shadcn': '0.2.2',
+      '@brutalway/oxlint-config-shadcn': '0.2.3',
       '@brutalway/tsconfig': '0.4.0',
       shadcn: SHADCN_VERSION,
     },
@@ -667,11 +667,11 @@ export const FRONTEND_FORMS: StackChange[] = [
       },
     ],
     addDependencies: {
-      '@hookform/resolvers': '7.0.3',
-      'react-hook-form': '7.91.0',
+      '@hookform/resolvers': '7.0.10',
+      'react-hook-form': '7.92.0',
       zod: '4.6.7',
     },
-    addDevDependencies: { '@brutalway/oxlint-config-react-hook-form': '0.2.2' },
+    addDevDependencies: { '@brutalway/oxlint-config-react-hook-form': '0.2.3' },
   },
 ];
 
@@ -783,7 +783,7 @@ const FRONTEND_I18N_E2E_AND_COVERAGE: StackChange[] = [
         with: 'Vitest: unit tests in Node, component tests in headless Chromium, 90 % coverage',
       },
     ],
-    addDevDependencies: { '@vitest/coverage-v8': '5.1.0' },
+    addDevDependencies: { '@vitest/coverage-v8': '5.1.2' },
   },
   {
     when: { i18n: 'en-fr', 'component-tests': true },
@@ -1066,7 +1066,7 @@ export const FRONTEND_ANALYTICS: StackChange[] = [
         with: `"connect-src 'self' https://*.posthog.com",`,
       },
     ],
-    addDependencies: { 'posthog-js': '1.447.3' },
+    addDependencies: { 'posthog-js': '1.457.5' },
   },
 ];
 
@@ -1300,8 +1300,8 @@ export const FRONTEND_SERVER_STATE: StackChange[] = [
         insert: SERVER_STATE_ARCHITECTURE,
       },
     ],
-    addDependencies: { '@tanstack/react-query': '5.107.1' },
-    addDevDependencies: { '@brutalway/oxlint-config-tanstack-query': '0.2.2' },
+    addDependencies: { '@tanstack/react-query': '5.108.4' },
+    addDevDependencies: { '@brutalway/oxlint-config-tanstack-query': '0.2.3' },
   },
 ];
 
