@@ -63,3 +63,33 @@ export type StructureDraft = {
   open: ReadonlySet<string>;
   leafOf: Map<number, ItemKey>;
 };
+
+export type VisibleEdge = { a: ItemKey; b: ItemKey; n: number };
+
+export type Depth = 1 | 2 | 3 | 'all';
+
+export type Focus = {
+  lit: Set<ItemKey>;
+  direct: Set<string>;
+  chain: Set<string>;
+  forward: number;
+  backward: number;
+};
+
+export type Reached = {
+  sources: ReadonlySet<ItemKey>;
+  ahead: ReadonlyMap<ItemKey, number>;
+  behind: ReadonlyMap<ItemKey, number>;
+};
+
+export type LevelWalk = {
+  next: ReadonlyMap<ItemKey, ItemKey[]>;
+  sources: ReadonlySet<ItemKey>;
+  levels: Map<ItemKey, number>;
+};
+
+export type GraphEnds = {
+  graph: Graph;
+  structure: Structure;
+  extFiles: ReadonlyMap<ItemKey, ReadonlySet<number>>;
+};
