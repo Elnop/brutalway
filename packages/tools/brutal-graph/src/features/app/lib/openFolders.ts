@@ -12,19 +12,23 @@ function bySizeThenPath(index: FolderIndex): (left: string, right: string) => nu
     left.localeCompare(right);
 }
 
-function openLevel(walk: BudgetWalk, level: string[]): string[] {
-  const next: string[] = [];
+type Level = { next: string[]; refused: boolean };
+
+function openLevel(walk: BudgetWalk, level: string[], stopped: boolean): Level {
+  const result: Level = { next: [], refused: false };
   for (const path of level.toSorted(bySizeThenPath(walk.index))) {
     const entry = walk.index.dirs.get(path) ?? EMPTY;
     const grown = walk.leaves - 1 + childCount(entry);
-    const wanted = walk.overrides.expanded.has(path) || grown <= walk.budget;
-    if (wanted && !walk.overrides.collapsed.has(path)) {
+    const fits = !stopped && grown <= walk.budget;
+    result.refused ||=
+      !walk.overrides.collapsed.has(path) && !fits && !walk.overrides.expanded.has(path);
+    if (!walk.overrides.collapsed.has(path) && (fits || walk.overrides.expanded.has(path))) {
       walk.open.add(path);
       walk.leaves = grown;
-      next.push(...entry.dirs);
+      result.next.push(...entry.dirs);
     }
   }
-  return next;
+  return result;
 }
 
 export function openFolders(walk: BudgetWalk, cwd: string): BudgetWalk {
@@ -32,8 +36,11 @@ export function openFolders(walk: BudgetWalk, cwd: string): BudgetWalk {
   walk.open.add(cwd);
   walk.leaves = childCount(root);
   let level = root.dirs;
+  let stopped = false;
   while (level.length > 0) {
-    level = openLevel(walk, level);
+    const opened = openLevel(walk, level, stopped);
+    level = opened.next;
+    stopped ||= opened.refused;
   }
   return walk;
 }
