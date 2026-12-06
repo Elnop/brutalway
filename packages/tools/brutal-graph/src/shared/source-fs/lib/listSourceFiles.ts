@@ -1,5 +1,5 @@
-import { IGNORED_FOLDERS, SOURCE_EXTENSIONS } from '#src/features/analysis/configs/IgnoreConfig.ts';
-import type { SourceFs } from '#src/features/analysis/types/SourceFsTypes.ts';
+import { IGNORED_FOLDERS, SOURCE_EXTENSIONS } from '#src/shared/source-fs/IgnoreConfig.ts';
+import type { SourceFs } from '#src/shared/source-fs/SourceFsTypes.ts';
 
 function isSourcePath(path: string): boolean {
   const segments = path.split('/');

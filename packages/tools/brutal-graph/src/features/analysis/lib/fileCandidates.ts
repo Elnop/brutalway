@@ -1,4 +1,4 @@
-import { IGNORED_FOLDERS } from '#src/features/analysis/configs/IgnoreConfig.ts';
+import { IGNORED_FOLDERS } from '#src/shared/source-fs/IgnoreConfig.ts';
 import {
   INDEX_NAMES,
   RESOLUTION_EXTENSIONS,

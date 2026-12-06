@@ -2,7 +2,7 @@ import { baseName } from '#src/features/analysis/lib/baseName.ts';
 import { folderOf } from '#src/features/analysis/lib/folderOf.ts';
 import { joinPath } from '#src/features/analysis/lib/joinPath.ts';
 import { readTsconfig } from '#src/features/analysis/lib/readTsconfig.ts';
-import type { SourceFs } from '#src/features/analysis/types/SourceFsTypes.ts';
+import type { SourceFs } from '#src/shared/source-fs/SourceFsTypes.ts';
 
 const TSCONFIG_VARIANT = /^tsconfig\..+\.json$/u;
 

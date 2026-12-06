@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { listSourceFiles } from '#src/features/analysis/lib/listSourceFiles.ts';
+import { listSourceFiles } from '#src/shared/source-fs/lib/listSourceFiles.ts';
 import { stubSourceFs } from '#test/support/lib/stubSourceFs.ts';
 import { fixtureFs } from '#test/support/lib/fixtureFs.ts';
 

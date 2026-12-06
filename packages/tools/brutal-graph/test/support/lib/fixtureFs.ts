@@ -1,6 +1,6 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import type { SourceFs } from '#src/features/analysis/types/SourceFsTypes.ts';
+import type { SourceFs } from '#src/shared/source-fs/SourceFsTypes.ts';
 
 const FIXTURE_ROOT = join(import.meta.dirname, '..', 'fixtures', 'monorepo');
 

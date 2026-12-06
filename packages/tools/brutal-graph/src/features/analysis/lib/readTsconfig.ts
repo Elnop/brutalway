@@ -3,7 +3,7 @@ import { normalizePath } from '#src/features/analysis/lib/normalizePath.ts';
 import { parseJsonc } from '#src/features/analysis/lib/parseJsonc.ts';
 import { readCompilerOptions } from '#src/features/analysis/lib/readCompilerOptions.ts';
 import { readTsconfigPaths } from '#src/features/analysis/lib/readTsconfigPaths.ts';
-import type { SourceFs } from '#src/features/analysis/types/SourceFsTypes.ts';
+import type { SourceFs } from '#src/shared/source-fs/SourceFsTypes.ts';
 import type { TsconfigLayer, TsconfigPaths } from '#src/features/analysis/types/ResolutionTypes.ts';
 
 function parentPaths(fs: SourceFs, configPath: string, extendsField: unknown): string[] {

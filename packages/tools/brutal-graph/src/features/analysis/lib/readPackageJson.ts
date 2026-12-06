@@ -1,6 +1,6 @@
 import { isRecord } from '#src/shared/graph-format/lib/jsonGuards.ts';
 import { joinPath } from '#src/features/analysis/lib/joinPath.ts';
-import type { SourceFs } from '#src/features/analysis/types/SourceFsTypes.ts';
+import type { SourceFs } from '#src/shared/source-fs/SourceFsTypes.ts';
 
 export async function readPackageJson(
   fs: SourceFs,

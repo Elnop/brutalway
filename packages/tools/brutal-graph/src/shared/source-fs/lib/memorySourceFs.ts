@@ -1,4 +1,4 @@
-import type { SourceFs } from '#src/features/analysis/types/SourceFsTypes.ts';
+import type { SourceFs } from '#src/shared/source-fs/SourceFsTypes.ts';
 
 export function memorySourceFs(root: string, files: Record<string, string>): SourceFs {
   return {

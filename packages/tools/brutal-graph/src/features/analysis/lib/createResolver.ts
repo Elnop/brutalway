@@ -11,7 +11,7 @@ import type {
   Resolver,
   TsconfigPaths,
 } from '#src/features/analysis/types/ResolutionTypes.ts';
-import type { SourceFs } from '#src/features/analysis/types/SourceFsTypes.ts';
+import type { SourceFs } from '#src/shared/source-fs/SourceFsTypes.ts';
 
 const UNRESOLVED: Resolution = { kind: 'unresolved' };
 

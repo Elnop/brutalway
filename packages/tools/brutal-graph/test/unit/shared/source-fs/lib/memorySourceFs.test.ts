@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { memorySourceFs } from '#src/features/analysis/lib/memorySourceFs.ts';
+import { memorySourceFs } from '#src/shared/source-fs/lib/memorySourceFs.ts';
 
 describe('memorySourceFs', () => {
   it('lists paths and reads content', async () => {

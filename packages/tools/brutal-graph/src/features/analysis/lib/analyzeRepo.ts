@@ -6,14 +6,14 @@ import { fileRole } from '#src/features/analysis/lib/fileRole.ts';
 import { findProjects } from '#src/features/analysis/lib/findProjects.ts';
 import { internalPackages } from '#src/features/analysis/lib/internalPackages.ts';
 import { langOfFile } from '#src/features/analysis/lib/langOfFile.ts';
-import { listSourceFiles } from '#src/features/analysis/lib/listSourceFiles.ts';
+import { listSourceFiles } from '#src/shared/source-fs/lib/listSourceFiles.ts';
 import { markCycles } from '#src/features/analysis/lib/markCycles.ts';
 import { projectOf } from '#src/features/analysis/lib/projectOf.ts';
 import { scanFiles } from '#src/features/analysis/lib/scanFiles.ts';
 import type { AnalyzeOptions, RepoScan } from '#src/features/analysis/types/AnalyzeTypes.ts';
 import type { ImportContext } from '#src/features/analysis/types/ResolutionTypes.ts';
 import type { Project } from '#src/features/analysis/types/ProjectsTypes.ts';
-import type { SourceFs } from '#src/features/analysis/types/SourceFsTypes.ts';
+import type { SourceFs } from '#src/shared/source-fs/SourceFsTypes.ts';
 import type { Graph, GraphFile } from '#src/shared/graph-format/GraphTypes.ts';
 
 function relativeToProject(projects: Project[], path: string): string {
