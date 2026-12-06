@@ -6,7 +6,7 @@ import { LEVEL_CHANGES } from '#src/features/stacks/configs/levelChangesConfig.t
 import { stacks } from '#src/features/stacks/configs/stacksConfig.ts';
 import type { FileEdit } from '#src/shared/stack/StackTypes.ts';
 
-const REPOSITORY_ROOT = join(import.meta.dirname, '..', '..', '..', '..', '..', '..', '..');
+const REPOSITORY_ROOT = join(import.meta.dirname, ...Array<string>(8).fill('..'));
 
 function replaced(text: string, edit: FileEdit): string {
   assert.ok('replace' in edit, 'a level edit replaces text');

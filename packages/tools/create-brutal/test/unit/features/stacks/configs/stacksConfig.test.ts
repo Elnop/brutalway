@@ -3,12 +3,12 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { stacks } from '#src/features/stacks/configs/stacksConfig.ts';
-import { satisfiesRules } from '#src/shared/stack/lib/optionRules.ts';
-import { candidateValues, isChoice } from '#src/shared/stack/lib/optionValues.ts';
+import { satisfiesRules } from '#test-support/satisfiesRules.ts';
+import { candidateValues, isChoice } from '#test-support/optionValues.ts';
 import type { AnswerValue, StackOption } from '#src/shared/stack/StackTypes.ts';
 
 const OPTIONS_DOC = 'docs/reference/options.md';
-const REPOSITORY_ROOT = join(import.meta.dirname, '..', '..', '..', '..', '..', '..', '..');
+const REPOSITORY_ROOT = join(import.meta.dirname, ...Array<string>(8).fill('..'));
 
 function shownValue(value: AnswerValue): string {
   if (typeof value === 'string') return `\`${value}\``;

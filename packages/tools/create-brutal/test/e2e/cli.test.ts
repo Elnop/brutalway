@@ -3,9 +3,11 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, it } from 'node:test';
 
-const CLI = join(import.meta.dirname, 'cli.ts');
+const CLI = fileURLToPath(import.meta.resolve('#src/cli.ts'));
+const PACKAGE_ROOT = join(import.meta.dirname, '..', '..');
 const SHOW_CURSOR = '\u001B[?25h';
 const HIDE_CURSOR = '\u001B[?25l';
 
@@ -262,7 +264,7 @@ describe('create-brutal', () => {
     const state: unknown = JSON.parse(readFileSync(join(project, '.brutalway.json'), 'utf8'));
     assert.deepEqual(state, {
       schemaVersion: 1,
-      createBrutal: manifest(join(import.meta.dirname, '..')).version,
+      createBrutal: manifest(PACKAGE_ROOT).version,
       stack: 'fastify',
       projectName: 'app',
       options: {
