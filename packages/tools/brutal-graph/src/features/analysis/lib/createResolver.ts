@@ -1,5 +1,4 @@
 import { aliasTargets } from '#src/features/analysis/lib/aliasTargets.ts';
-import { findFile } from '#src/features/analysis/lib/findFile.ts';
 import { folderOf } from '#src/features/analysis/lib/folderOf.ts';
 import { importsTarget } from '#src/features/analysis/lib/importsTarget.ts';
 import { isPathSpecifier } from '#src/features/analysis/lib/isPathSpecifier.ts';
@@ -27,20 +26,20 @@ function subpathImport(files: Set<string>, specifier: string, project: Project):
   return resolvePath(files, source === null ? null : joinPath(project.path, source));
 }
 
-function aliasedFile(
+function aliasedResolution(
   tsconfigs: TsconfigPaths[],
   files: Set<string>,
   specifier: string,
-): string | undefined {
+): Resolution {
   for (const tsconfig of tsconfigs) {
-    const path = aliasTargets(tsconfig, specifier)
-      .map((base) => findFile(files, base))
-      .find((found) => found !== undefined);
-    if (path !== undefined) {
-      return path;
+    const found = aliasTargets(tsconfig, specifier)
+      .map((base) => resolvePath(files, base))
+      .find((resolution) => resolution.kind !== 'unresolved');
+    if (found !== undefined) {
+      return found;
     }
   }
-  return undefined;
+  return { kind: 'unresolved' };
 }
 
 export async function createResolver(fs: SourceFs, projects: Project[]): Promise<Resolver> {
@@ -55,9 +54,9 @@ export async function createResolver(fs: SourceFs, projects: Project[]): Promise
       if (subpath.kind !== 'unresolved') {
         return subpath;
       }
-      const path = aliasedFile(tsconfigs.get(project.path) ?? [], files, specifier);
-      if (path !== undefined) {
-        return { kind: 'file', path };
+      const aliased = aliasedResolution(tsconfigs.get(project.path) ?? [], files, specifier);
+      if (aliased.kind !== 'unresolved') {
+        return aliased;
       }
       const name = packageNameOf(specifier);
       return name === null ? { kind: 'unresolved' } : { kind: 'external', name };

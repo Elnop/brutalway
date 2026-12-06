@@ -26,6 +26,9 @@ const FILES = {
   'app/src/shared/b.ts': '',
   'app/src/config/main.ts': '',
   'app/src/data.json': '',
+  'app/src/lib/doc.md': '',
+  'app/src/lib/theme.css': '',
+  'app/src/lib/locales/en.json': '',
   'app/src/build.ts': '',
   'app/src/dist.ts': '',
   'app/src/coverage/index.ts': '',
@@ -81,6 +84,16 @@ describe('createResolver', () => {
     assert.deepEqual(await resolve('../../node_modules/pkg/package.json'), {
       kind: 'unresolved',
     });
+  });
+
+  it('classifies an existing non-source file behind an alias as an asset', async () => {
+    assert.deepEqual(await resolve('~/doc.md'), { kind: 'asset', path: 'app/src/lib/doc.md' });
+    assert.deepEqual(await resolve('~/locales/en.json'), {
+      kind: 'asset',
+      path: 'app/src/lib/locales/en.json',
+    });
+    assert.deepEqual(await resolve('~/theme.css'), { kind: 'file', path: 'app/src/lib/theme.css' });
+    assert.deepEqual(await resolve('~/locales/fr.json'), { kind: 'external', name: '~' });
   });
 
   it('resolves aliases declared in an extended base config', async () => {
