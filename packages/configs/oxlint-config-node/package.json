@@ -41,7 +41,7 @@
     "unused": "knip"
   },
   "peerDependencies": {
-    "@brutalway/oxlint-config-typescript": "^0.11.1",
+    "@brutalway/oxlint-config-typescript": "^0.11.1 || ^0.12.0",
     "oxlint": "^1.91.0"
   },
   "devDependencies": {
