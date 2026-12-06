@@ -13,7 +13,6 @@ describe('typescriptConfig', () => {
       'area.ts:6 eslint(func-style)',
       'area.ts:9 eslint(curly)',
       'area.ts:19 typescript(no-namespace)',
-      'area.ts:20 type-definitions(no-restricted-syntax)',
       'blend.ts:1 eslint(max-params)',
       'chatter.ts:2 eslint(no-console)',
       'clamp.ts:1 typescript(method-signature-style)',

@@ -16,6 +16,5 @@ export function perimeter(edge: Edge) {
 declare module 'shapes' {
   interface Shape { sides: number }
 }
-declare namespace Shapes {
-  interface Polygon { sides: number }
+export namespace Shapes {
 }

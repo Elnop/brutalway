@@ -92,7 +92,7 @@ export const BASE_CONFIG: OxlintConfig = defineConfig({
     'no-cond-assign': 'error',
     'no-multi-assign': 'error',
     'no-throw-literal': 'error',
-    'typescript/no-namespace': 'error',
+    'typescript/no-namespace': ['error', { allowDeclarations: true }],
     'banned-syntax/no-restricted-syntax': [
       'error',
       { selector: 'ForInStatement', message: messages.forInStatement },
