@@ -1,18 +1,18 @@
-import { useMemo, useReducer } from 'react';
-import type { ActionDispatch, ReactElement } from 'react';
-import type {
-  GraphAppProps,
-  SceneActions,
-  ViewAction,
-  ViewState,
-} from '#src/features/app/AppTypes.ts';
-import { SceneViewport } from '#src/features/app/components/presenters/SceneViewport.tsx';
-import { fitKey } from '#src/features/app/lib/fitKey.ts';
-import { sceneView } from '#src/features/app/lib/sceneView.ts';
-import { initialViewState, viewReducer } from '#src/features/app/lib/viewReducer.ts';
+import type { ReactElement } from 'react';
+import type { GraphAppProps, SourceProvider } from '#src/features/app/AppTypes.ts';
+import { AppHeader } from '#src/features/app/components/presenters/AppHeader.tsx';
+import { FolderTrail } from '#src/features/app/components/presenters/FolderTrail.tsx';
+import { GraphStage } from '#src/features/app/components/presenters/GraphStage.tsx';
+import { InfoPanel } from '#src/features/app/components/presenters/InfoPanel.tsx';
+import { TreePanel } from '#src/features/app/components/presenters/TreePanel.tsx';
+import { useGraphView } from '#src/features/app/hooks/useGraphView.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 
-type GraphViewProps = { graph: Graph };
+type GraphViewProps = {
+  graph: Graph;
+  sources: SourceProvider | undefined;
+  title: string | undefined;
+};
 
 const graphKeys = new WeakMap<Graph, number>();
 const graphCount = { last: 0 };
@@ -27,30 +27,27 @@ function keyOf(graph: Graph): string {
   return String(graphCount.last);
 }
 
-function sceneActions(dispatch: ActionDispatch<[ViewAction]>): SceneActions {
-  return {
-    onSelect: (key) => dispatch({ type: 'select', key }),
-    onEnter: (key) => dispatch({ type: 'enter', key }),
-    onExpand: (path) => dispatch({ type: 'expand', path }),
-    onCollapse: (path) => dispatch({ type: 'collapse', path }),
-  };
-}
-
-function GraphView({ graph }: GraphViewProps): ReactElement {
-  const [state, dispatch] = useReducer(
-    (current: ViewState, action: ViewAction) => viewReducer(graph, current, action),
-    undefined,
-    initialViewState,
-  );
-  const scene = useMemo(() => sceneView(graph, state), [graph, state]);
-  const actions = useMemo(() => sceneActions(dispatch), []);
+function GraphView({ graph, sources, title }: GraphViewProps): ReactElement {
+  const { state, dispatch, scene, chrome, actions } = useGraphView(graph, title ?? graph.tool.name);
   return (
-    <section aria-label="Graphe" className="bg-app">
-      <SceneViewport scene={scene} fitKey={fitKey(state)} actions={actions} />
-    </section>
+    <div className="bg-app">
+      <AppHeader header={chrome.header} onAction={dispatch} />
+      <FolderTrail trail={chrome.trail} onAction={dispatch} />
+      <div className="bg-body">
+        {state.showTree && <TreePanel tree={chrome.tree} onAction={dispatch} />}
+        <GraphStage
+          scene={scene}
+          chrome={chrome}
+          state={state}
+          actions={actions}
+          onAction={dispatch}
+        />
+        {state.showInfo && <InfoPanel info={chrome.info} sources={sources} onAction={dispatch} />}
+      </div>
+    </div>
   );
 }
 
-export function GraphAppContainer({ graph }: GraphAppProps): ReactElement {
-  return <GraphView key={keyOf(graph)} graph={graph} />;
+export function GraphAppContainer({ graph, sources, title }: GraphAppProps): ReactElement {
+  return <GraphView key={keyOf(graph)} graph={graph} sources={sources} title={title} />;
 }

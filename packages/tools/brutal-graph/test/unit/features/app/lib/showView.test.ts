@@ -34,11 +34,12 @@ describe('showView', () => {
     assert.deepEqual(committed, []);
   });
 
-  it('commits at once with a zero delay', () => {
+  it('writes the DOM and commits at once with a zero delay', () => {
     const { live, styles, committed } = recorded();
     showView(live, VIEW, 0);
     assert.deepEqual(committed, [VIEW]);
-    assert.equal(styles.size, 0);
+    assert.equal(styles.get('transform'), 'translate(12px, -4px) scale(0.5)');
+    assert.equal(styles.get('background-position'), '12px -4px');
   });
 
   it('commits the last view once the delay has passed without a new one', async () => {

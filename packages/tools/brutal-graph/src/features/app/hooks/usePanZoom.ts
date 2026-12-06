@@ -1,8 +1,9 @@
 import { createRef, useEffect, useMemo, useState } from 'react';
 import type { MouseEvent, PointerEvent, RefObject } from 'react';
 import { DRAG_THRESHOLD, WHEEL_COMMIT_MS, WHEEL_SPEED } from '#src/features/app/AppConfig.ts';
-import type { LiveView, Rect, View } from '#src/features/app/AppTypes.ts';
+import type { Insets, LiveView, Rect, View } from '#src/features/app/AppTypes.ts';
 import { useAutoFit } from '#src/features/app/hooks/useAutoFit.ts';
+import { panControls } from '#src/features/app/lib/panControls.ts';
 import { showView } from '#src/features/app/lib/showView.ts';
 import { zoomAt } from '#src/features/app/lib/zoomAt.ts';
 
@@ -49,8 +50,8 @@ function dragTo(live: Live, event: DivPointer): void {
     event.currentTarget.setPointerCapture(event.pointerId);
     event.currentTarget.style.setProperty('cursor', 'grabbing');
   }
-  const { zoom, panX, panY } = drag.from;
-  showView(live, { zoom, panX: panX + delta.x, panY: panY + delta.y }, null);
+  const { panX, panY } = drag.from;
+  showView(live, { zoom: live.view.zoom, panX: panX + delta.x, panY: panY + delta.y }, null);
 }
 
 function release(live: Live, event: DivPointer): void {
@@ -85,7 +86,7 @@ function pointerHandlers(live: Live) {
   };
 }
 
-export function usePanZoom(fit: Rect, fitKey: string) {
+export function usePanZoom(fit: Rect, key: string, insets: Insets) {
   const [view, setView] = useState<View>(START_VIEW);
   const [live] = useState<Live>(() => ({
     view: START_VIEW,
@@ -97,7 +98,13 @@ export function usePanZoom(fit: Rect, fitKey: string) {
     dragged: false,
   }));
   useEffect(() => attachWheel(live), [live]);
-  useAutoFit(live, { fit, key: fitKey });
+  const size = useAutoFit(live, { fit, key, insets });
   const handlers = useMemo(() => pointerHandlers(live), [live]);
-  return { view, viewport: live.viewport, stage: live.stage, handlers };
+  return {
+    view,
+    viewport: live.viewport,
+    stage: live.stage,
+    handlers,
+    controls: panControls(live, size, insets),
+  };
 }

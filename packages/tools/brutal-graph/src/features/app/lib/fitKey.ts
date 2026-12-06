@@ -7,5 +7,7 @@ export function fitKey(state: ViewState): string {
     state.depth,
     state.hideInactive,
     state.hideTests,
+    [...state.expanded].toSorted(),
+    [...state.collapsed].toSorted(),
   ]);
 }

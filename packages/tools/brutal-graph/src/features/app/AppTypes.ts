@@ -74,6 +74,8 @@ export type Focus = {
   chain: Set<string>;
   forward: number;
   backward: number;
+  forwardCount: number;
+  backwardCount: number;
 };
 
 export type Reached = {
@@ -309,4 +311,77 @@ export type SceneActions = {
   onEnter: (key: ItemKey) => void;
   onExpand: (path: string) => void;
   onCollapse: (path: string) => void;
+};
+
+export type FitSnapshot = { key: string; size: Size; insets: Insets };
+
+export type DepthChoice = { depth: Depth; label: string; title: string; pressed: boolean };
+
+export type DepthBar = { choices: DepthChoice[]; text: string };
+
+export type Crumb = { path: string; label: string; current: boolean };
+
+export type LegendEntry = { label: string; swatch: string };
+
+export type TreeEntry = {
+  key: string;
+  label: string;
+  title: string;
+  indent: number;
+  caret: string;
+  expanded: boolean | null;
+  swatch: string | null;
+  tone: 'cwd' | 'selected' | 'plain';
+  action: ViewAction;
+};
+
+export type InfoAction = { label: string; action: ViewAction; primary: boolean };
+
+export type PanelItem = { id: string; label: string; swatch: string; action: ViewAction };
+
+export type PanelList = { label: string; empty: string; items: PanelItem[] };
+
+export type HeaderModel = {
+  title: string;
+  project: string;
+  stats: string;
+  hideInactive: boolean;
+  hideTests: boolean;
+};
+
+export type TrailModel = { crumbs: Crumb[]; parent: string | null };
+
+export type TreeModel = { label: string; query: string; entries: TreeEntry[] };
+
+export type SourceFile = { path: string; content: string | null };
+
+export type InfoPanelModel = {
+  kind: string;
+  title: string;
+  facts: Array<[string, string]>;
+  actions: InfoAction[];
+  lists: PanelList[];
+  source: SourceFile | null;
+};
+
+export type AppChrome = {
+  header: HeaderModel;
+  trail: TrailModel;
+  tree: TreeModel;
+  info: InfoPanelModel;
+  depth: DepthBar | null;
+  legend: LegendEntry[];
+};
+
+export type PanZoomControls = {
+  zoomBy: (factor: number) => void;
+  fitTo: (target: Rect) => void;
+};
+
+export type ZoomState = {
+  percent: string;
+  refocus: boolean;
+  controls: PanZoomControls;
+  focus: Rect;
+  whole: Rect;
 };

@@ -39,6 +39,13 @@ describe('reach', () => {
     assert.equal(focus.backward, 1);
   });
 
+  it('counts every item reached forward and backward whatever the depth', () => {
+    const { structure, edges } = viewOf(CHAIN);
+    const focus = reach(edges, 'f:1', structure, 1);
+    assert.equal(focus.forwardCount, 2);
+    assert.equal(focus.backwardCount, 1);
+  });
+
   it('reach on an open box uses its descendants', () => {
     const graph = syntheticGraph(
       ['x.ts', 'box/a.ts', 'box/b.ts', 'y.ts', 'z.ts'],

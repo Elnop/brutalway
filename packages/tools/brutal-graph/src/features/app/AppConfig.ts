@@ -23,7 +23,13 @@ export const EXT_COLUMN_HEIGHT = 240;
 export const FIT_ZOOM = 1.2;
 export const FIT_MIN_HEIGHT = 120;
 export const FIT_PAD = 30;
-export const FIT_INSETS = { top: 24, bottom: 152, left: 24, right: 24 };
+export const FIT_MARGIN = 24;
+export const FIT_TOP_FLOATING = 68;
+export const OVERLAY_GAP = 32;
+export const ZOOM_IN = 1.25;
+export const ZOOM_OUT = 0.8;
+export const TREE_INDENT = 10;
+export const TREE_STEP = 14;
 export const ZOOM_RANGE: [number, number] = [0.05, 2.5];
 export const WHEEL_SPEED = 0.0015;
 export const WHEEL_COMMIT_MS = 120;
@@ -47,4 +53,13 @@ export const ROLE_LABELS: RoleLabels = {
   style: 'styles',
   content: 'contenu',
   test: 'test',
+};
+export const EMPTY_TEXTS: Record<string, string> = {
+  'Importe ↓': 'N’importe aucun fichier du projet.',
+  'Importé par ↑': 'Aucun fichier ne l’importe.',
+  'Utilise (à ce niveau)': 'Rien à ce niveau.',
+  'Utilisé par (à ce niveau)': 'Rien à ce niveau.',
+  'Sous-dossiers': 'Aucun sous-dossier.',
+  'Dépendances extérieures': 'Aucune.',
+  'Utilisé depuis l’extérieur par': 'Personne.',
 };

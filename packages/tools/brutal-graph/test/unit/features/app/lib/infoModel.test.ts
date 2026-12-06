@@ -79,8 +79,8 @@ describe('infoModel', () => {
         ['octets', '1'],
         ['importe', '1'],
         ['importé par', '1'],
-        ['niveaux en avant ↓', '2'],
-        ['niveaux en arrière ↑', '1'],
+        ['niveaux en avant ↓ (2 éléments)', '2'],
+        ['niveaux en arrière ↑ (1 élément)', '1'],
       ],
       lists: [
         { label: 'Importe ↓', items: [{ label: 'lib/b.ts', key: null, file: 2 }] },
@@ -98,8 +98,8 @@ describe('infoModel', () => {
         ['fichiers', '2'],
         ['éléments utilisés', '1'],
         ['éléments clients', '1'],
-        ['niveaux en avant ↓', '1'],
-        ['niveaux en arrière ↑', '1'],
+        ['niveaux en avant ↓ (1 élément)', '1'],
+        ['niveaux en arrière ↑ (1 élément)', '1'],
       ],
       lists: [
         { label: 'Utilise (à ce niveau)', items: [{ label: 'z.ts', key: 'f:4', file: null }] },
@@ -127,8 +127,8 @@ describe('infoModel', () => {
         ['fichiers concernés', '1'],
         ['éléments utilisés', '0'],
         ['éléments clients', '1'],
-        ['niveaux en avant ↓', '0'],
-        ['niveaux en arrière ↑', '3'],
+        ['niveaux en avant ↓ (0 élément)', '0'],
+        ['niveaux en arrière ↑ (3 éléments)', '3'],
       ],
       lists: [
         { label: 'Utilise (à ce niveau)', items: [] },

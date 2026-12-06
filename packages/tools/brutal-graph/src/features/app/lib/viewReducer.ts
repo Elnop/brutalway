@@ -28,7 +28,7 @@ export function initialViewState(): ViewState {
 export function viewReducer(graph: Graph, state: ViewState, action: ViewAction): ViewState {
   switch (action.type) {
     case 'select':
-      return { ...state, selected: action.key };
+      return action.key === state.selected ? state : { ...state, selected: action.key };
     case 'depth':
       return { ...state, depth: action.depth };
     case 'toggleInactive':

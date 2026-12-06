@@ -44,6 +44,13 @@ describe('viewReducer', () => {
     assert.deepEqual(state.collapsed, new Set());
   });
 
+  it('select of the current selection keeps the same state', () => {
+    const empty = initialViewState();
+    assert.equal(viewReducer(GRAPH, empty, { type: 'select', key: null }), empty);
+    const selected = viewReducer(GRAPH, empty, { type: 'select', key: 'f:0' });
+    assert.equal(viewReducer(GRAPH, selected, { type: 'select', key: 'f:0' }), selected);
+  });
+
   it('select leaves the structure identical', () => {
     const before = run(GRAPH, [{ type: 'collapse', path: 'a/b' }]);
     const after = viewReducer(GRAPH, before, { type: 'select', key: 'f:0' });

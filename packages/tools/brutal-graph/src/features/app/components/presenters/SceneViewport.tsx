@@ -1,13 +1,17 @@
 import type { ReactElement } from 'react';
-import type { SceneActions, SceneView } from '#src/features/app/AppTypes.ts';
+import type { SceneActions, SceneModel } from '#src/features/app/AppTypes.ts';
 import { GraphScene } from '#src/features/app/components/presenters/GraphScene.tsx';
-import { usePanZoom } from '#src/features/app/hooks/usePanZoom.ts';
+import type { usePanZoom } from '#src/features/app/hooks/usePanZoom.ts';
 import { dotSize } from '#src/features/app/lib/dotSize.ts';
 
-type SceneViewportProps = { scene: SceneView; fitKey: string; actions: SceneActions };
+type SceneViewportProps = {
+  model: SceneModel;
+  pan: ReturnType<typeof usePanZoom>;
+  actions: SceneActions;
+};
 
-export function SceneViewport({ scene, fitKey, actions }: SceneViewportProps): ReactElement {
-  const { view, viewport, stage, handlers } = usePanZoom(scene.fit, fitKey);
+export function SceneViewport({ model, pan, actions }: SceneViewportProps): ReactElement {
+  const { view, viewport, stage, handlers } = pan;
   const dot = `${dotSize(view.zoom)}px`;
   return (
     <div
@@ -20,7 +24,7 @@ export function SceneViewport({ scene, fitKey, actions }: SceneViewportProps): R
       onClick={() => actions.onSelect(null)}
       {...handlers}
     >
-      <GraphScene model={scene.model} view={view} stageRef={stage} actions={actions} />
+      <GraphScene model={model} view={view} stageRef={stage} actions={actions} />
     </div>
   );
 }
