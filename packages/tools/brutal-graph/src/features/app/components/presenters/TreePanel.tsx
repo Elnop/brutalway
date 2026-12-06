@@ -4,6 +4,8 @@ import type { TreeEntry, TreeModel, ViewAction } from '#src/features/app/AppType
 
 type TreePanelProps = { tree: TreeModel; onAction: (action: ViewAction) => void };
 
+type TreeEmptyProps = { text: string | null };
+
 type TreeSearchProps = { query: string; onAction: (action: ViewAction) => void };
 
 type TreeEntryRowProps = { entry: TreeEntry; onAction: (action: ViewAction) => void };
@@ -52,6 +54,14 @@ function TreeSearch({ query, onAction }: TreeSearchProps): ReactElement {
   );
 }
 
+function TreeEmpty({ text }: TreeEmptyProps): ReactElement | null {
+  return text === null ? null : (
+    <p role="status" className="bg-tree-empty">
+      {text}
+    </p>
+  );
+}
+
 export function TreePanel({ tree, onAction }: TreePanelProps): ReactElement {
   return (
     <nav aria-label="Arborescence des sources" className="bg-side bg-side-left">
@@ -67,6 +77,7 @@ export function TreePanel({ tree, onAction }: TreePanelProps): ReactElement {
         </button>
       </div>
       <TreeSearch query={tree.query} onAction={onAction} />
+      <TreeEmpty text={tree.emptyText} />
       {tree.entries.map((entry) => (
         <TreeEntryRow key={entry.key} entry={entry} onAction={onAction} />
       ))}

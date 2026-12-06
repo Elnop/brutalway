@@ -43,6 +43,13 @@ describe('appChrome', () => {
     );
   });
 
+  it('tells when the search matches nothing, and only then', () => {
+    assert.equal(chromeOf({ query: 'zzz' }).tree.emptyText, 'Aucun résultat');
+    assert.equal(chromeOf({ query: '  ' }).tree.emptyText, null);
+    assert.equal(chromeOf({ query: 'a.ts' }).tree.emptyText, null);
+    assert.equal(chromeOf({}).tree.emptyText, null);
+  });
+
   it('shows the depth bar and the file source only for a selection', () => {
     const idle = chromeOf({});
     assert.equal(idle.depth, null);

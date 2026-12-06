@@ -54,6 +54,7 @@ export const ROLE_LABELS: RoleLabels = {
   content: 'contenu',
   test: 'test',
 };
+export const NO_SEARCH_RESULT = 'Aucun résultat';
 export const EMPTY_TEXTS: Record<string, string> = {
   'Importe ↓': 'N’importe aucun fichier du projet.',
   'Importé par ↑': 'Aucun fichier ne l’importe.',

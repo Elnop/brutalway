@@ -361,7 +361,12 @@ export type HeaderModel = {
 
 export type TrailModel = { crumbs: Crumb[]; parent: string | null };
 
-export type TreeModel = { label: string; query: string; entries: TreeEntry[] };
+export type TreeModel = {
+  label: string;
+  query: string;
+  entries: TreeEntry[];
+  emptyText: string | null;
+};
 
 export type SourceFile = { path: string; content: string | null };
 

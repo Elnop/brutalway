@@ -104,6 +104,15 @@ describe('brutal-graph ui', () => {
     );
   });
 
+  it('a search with no match says « Aucun résultat » in the sidebar', async () => {
+    const page = await openApp();
+    await page.locator('.bg-search').fill('zzzz-no-such-file');
+    await page.getByText('Aucun résultat', { exact: true }).waitFor({ timeout: 5000 });
+    assert.equal(await page.locator('.bg-tree-row').count(), 0);
+    await page.locator('.bg-search').fill('main');
+    await page.getByText('Aucun résultat', { exact: true }).waitFor({ state: 'detached' });
+  });
+
   it('explains in French when the graph cannot be fetched', async () => {
     assert.ok(cli !== null && browser !== null);
     const page = await browser.newPage();

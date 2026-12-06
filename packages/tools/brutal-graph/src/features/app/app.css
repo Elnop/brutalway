@@ -196,6 +196,13 @@
   font-size: 13px;
 }
 
+.bg-tree-empty {
+  margin: 0;
+  padding: 12px;
+  color: #57534a;
+  font-size: 12.5px;
+}
+
 .bg-tree-row {
   display: flex;
   align-items: center;

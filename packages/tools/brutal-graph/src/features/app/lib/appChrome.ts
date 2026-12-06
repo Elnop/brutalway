@@ -1,3 +1,4 @@
+import { NO_SEARCH_RESULT } from '#src/features/app/AppConfig.ts';
 import type { AppChrome, SceneView, TreeModel, ViewState } from '#src/features/app/AppTypes.ts';
 import { crumbsOf } from '#src/features/app/lib/crumbsOf.ts';
 import { depthBar } from '#src/features/app/lib/depthBar.ts';
@@ -12,7 +13,13 @@ import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 
 function treeModel(graph: Graph, state: ViewState): TreeModel {
   const rows = treeRows(graph, state, folderIndex(graph, state.hideTests));
-  return { label: graph.repo.label, query: state.query, entries: treeEntries(graph, rows) };
+  const noMatch = rows.length === 0 && state.query.trim() !== '';
+  return {
+    label: graph.repo.label,
+    query: state.query,
+    entries: treeEntries(graph, rows),
+    emptyText: noMatch ? NO_SEARCH_RESULT : null,
+  };
 }
 
 export function appChrome(
