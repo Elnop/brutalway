@@ -4,8 +4,8 @@ Every tool `npm run check` runs in a project created with `npm create brutal`, t
 
 ```mermaid
 flowchart LR
-  edit["Claude Code edits a file"] --> onEdit["agent-hook: Oxlint, stylelint"]
-  create["Claude Code creates a file"] --> onCreate["agent-hook: check-repo, check-doc-links, check-tree"]
+  edit["Claude Code edits a file"] --> onEdit["agent-hook: Oxlint, stylelint, check-doc-links --local on Markdown"]
+  create["Claude Code creates a file"] --> onCreate["agent-hook: check-repo, check-doc-links --local, check-tree"]
   commit["git commit"] --> check["npm run check"]
   push["push or pull request"] --> ci["CI"] --> check
   ci --> tests["npm test, npm run build"]
@@ -94,4 +94,4 @@ The options of the front-end stacks add their own Oxlint config:
 
 ## With Claude Code
 
-With the `claude-hook` option, [`@brutalway/agent-hook`](../../packages/tools/agent-hook) runs Oxlint and stylelint on each file Claude Code edits, check-repo, check-doc-links and check-tree on each file it creates, and sends the errors back before the agent moves on.
+With the `claude-hook` option, [`@brutalway/agent-hook`](../../packages/tools/agent-hook) runs Oxlint and stylelint on each file Claude Code edits, check-repo and check-tree on each file it creates, check-doc-links `--local` on each file it creates and each Markdown file it edits, and sends the errors back before the agent moves on.

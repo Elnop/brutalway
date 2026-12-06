@@ -139,4 +139,4 @@ The docs also have their own tools: [`check-doc-length`](../../packages/tools/ch
 
 ## With an AI agent
 
-[`@brutalway/agent-hook`](../../packages/tools/agent-hook) runs Oxlint and stylelint on each file Claude Code edits, check-repo, check-doc-links and check-tree on each file it creates, and sends the errors back to the agent before it moves on. The templates install it with the `claude-hook` option. In any other project where `@brutalway/agent-hook` is installed, the `brutal-checks` Claude Code plugin runs it without editing `.claude/settings.json`.
+[`@brutalway/agent-hook`](../../packages/tools/agent-hook) runs Oxlint and stylelint on each file Claude Code edits, check-repo and check-tree on each file it creates, check-doc-links `--local` on each file it creates and each Markdown file it edits, and sends the errors back to the agent before it moves on. The templates install it with the `claude-hook` option. In any other project where `@brutalway/agent-hook` is installed, the `brutal-checks` Claude Code plugin runs it without editing `.claude/settings.json`.

@@ -1,6 +1,6 @@
 # Work with Claude Code
 
-[`@brutalway/agent-hook`](../../packages/tools/agent-hook) runs the checks on each file Claude Code edits and sends the errors back to the agent, which fixes them before going on. It runs Oxlint on an edited `.ts` or `.tsx` file, stylelint on an edited `.css` file, check-repo and check-doc-links on a created file and check-tree on a created file under `src/`.
+[`@brutalway/agent-hook`](../../packages/tools/agent-hook) runs the checks on each file Claude Code edits and sends the errors back to the agent, which fixes them before going on. It runs Oxlint on an edited `.ts` or `.tsx` file, stylelint on an edited `.css` file, check-repo on a created file, check-doc-links `--local` on a created file or an edited Markdown file, and check-tree on a created file under `src/`.
 
 ## In a project created from a template
 

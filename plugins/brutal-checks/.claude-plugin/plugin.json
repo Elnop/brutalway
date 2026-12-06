@@ -1,7 +1,7 @@
 {
   "name": "brutal-checks",
   "version": "0.1.0",
-  "description": "Runs @brutalway/agent-hook after each Edit or Write: oxlint on the edited file, check-repo, check-doc-links and check-tree when a file is created. Errors go back to Claude.",
+  "description": "Runs @brutalway/agent-hook after each Edit or Write: oxlint on the edited file, check-repo and check-tree when a file is created, check-doc-links --local when a file is created or a Markdown file is edited. Errors go back to Claude.",
   "author": { "name": "elnop" },
   "homepage": "https://github.com/Elnop/brutalway/tree/main/plugins/brutal-checks",
   "license": "MIT"
