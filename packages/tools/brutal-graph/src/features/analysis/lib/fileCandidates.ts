@@ -13,10 +13,14 @@ function typescriptSources(base: string): string[] {
   return (TYPESCRIPT_SOURCES_OF[extension] ?? []).map((source) => `${stem}${source}`);
 }
 
+function isInsideIgnoredFolder(path: string): boolean {
+  return path
+    .split('/')
+    .slice(0, -1)
+    .some((folder) => IGNORED_FOLDERS.includes(folder));
+}
+
 export function fileCandidates(base: string): string[] {
-  if (base.split('/').some((segment) => IGNORED_FOLDERS.includes(segment))) {
-    return [];
-  }
   const candidates = [
     base,
     ...typescriptSources(base),
@@ -25,5 +29,8 @@ export function fileCandidates(base: string): string[] {
       RESOLUTION_EXTENSIONS.map((extension) => joinPath(base, `${index}${extension}`)),
     ),
   ];
-  return candidates.filter((candidate) => RESOLUTION_EXTENSIONS.includes(extensionOf(candidate)));
+  return candidates.filter(
+    (candidate) =>
+      RESOLUTION_EXTENSIONS.includes(extensionOf(candidate)) && !isInsideIgnoredFolder(candidate),
+  );
 }

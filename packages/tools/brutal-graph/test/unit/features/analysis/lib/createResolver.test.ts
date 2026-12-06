@@ -26,6 +26,9 @@ const FILES = {
   'app/src/shared/b.ts': '',
   'app/src/config/main.ts': '',
   'app/src/data.json': '',
+  'app/src/build.ts': '',
+  'app/src/dist.ts': '',
+  'app/src/coverage/index.ts': '',
   'node_modules/pkg/index.js': '',
   'node_modules/pkg/package.json': '',
 };
@@ -64,6 +67,12 @@ describe('createResolver', () => {
     assert.deepEqual(await resolve('../../node_modules/pkg/index.js'), { kind: 'unresolved' });
     assert.deepEqual(await resolve('../../../outside'), { kind: 'unresolved' });
     assert.deepEqual(await resolve('/app/src/util.ts'), { kind: 'unresolved' });
+  });
+
+  it('resolves a file named like an ignored folder, never one inside it', async () => {
+    assert.deepEqual(await resolve('./build'), { kind: 'file', path: 'app/src/build.ts' });
+    assert.deepEqual(await resolve('./dist.ts'), { kind: 'file', path: 'app/src/dist.ts' });
+    assert.deepEqual(await resolve('./coverage'), { kind: 'unresolved' });
   });
 
   it('classifies an existing non-source file as an asset, else unresolved', async () => {
