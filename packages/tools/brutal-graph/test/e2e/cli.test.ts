@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { createServer } from 'node:net';
+import type { Server } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
@@ -21,6 +23,21 @@ after(async () => {
     await rm(output, { recursive: true, force: true });
   }
 });
+
+function listen(port: number): Promise<Server | null> {
+  const server = createServer();
+  return new Promise((resolve) => {
+    server.once('error', () => resolve(null));
+    server.listen(port, '127.0.0.1', () => resolve(server));
+  });
+}
+
+async function blockRange(first: number, count: number): Promise<Server[]> {
+  const servers = await Promise.all(
+    Array.from({ length: count }, (_unused, index) => listen(first + index)),
+  );
+  return servers.filter((server) => server !== null);
+}
 
 describe('brutal-graph cli', () => {
   it('brutal-graph --json writes the fixture graph', async () => {
@@ -60,5 +77,27 @@ describe('brutal-graph cli', () => {
     await assert.rejects(run('node', ['dist/cli.js', '--nope'], { cwd: PACKAGE_ROOT }), {
       code: 2,
     });
+  });
+
+  it('exits 1 with a one-line message when every port near the asked one is taken', async () => {
+    const first = 47000 + Math.floor(Math.random() * 1000);
+    const blockers = await blockRange(first, 11);
+    try {
+      assert.equal(blockers.length, 11);
+      const failure = await run(
+        'node',
+        ['dist/cli.js', FIXTURE, '--no-open', '--port', String(first)],
+        { cwd: PACKAGE_ROOT },
+      ).then(
+        () => null,
+        (error: unknown) => error,
+      );
+      assert.ok(failure !== null && typeof failure === 'object');
+      assert.ok('code' in failure && 'stderr' in failure);
+      assert.equal(failure.code, 1);
+      assert.equal(failure.stderr, `brutal-graph: ports ${first} to ${first + 10} are all taken\n`);
+    } finally {
+      await Promise.all(blockers.map((server) => new Promise((done) => server.close(done))));
+    }
   });
 });

@@ -5,10 +5,24 @@ function pathQuery(path: string): string {
   return `?${new URLSearchParams({ path }).toString()}`;
 }
 
+const UNREACHABLE =
+  'Serveur brutal-graph injoignable : relancez brutal-graph, puis rechargez la page.';
+
+async function graphResponse(): Promise<Response | null> {
+  try {
+    return await fetch('/graph.json');
+  } catch {
+    return null;
+  }
+}
+
 export async function fetchGraph(): Promise<ParsedGraph> {
-  const response = await fetch('/graph.json');
+  const response = await graphResponse();
+  if (response === null) {
+    return { error: UNREACHABLE };
+  }
   if (!response.ok) {
-    return { error: `The server answered ${response.status} for /graph.json.` };
+    return { error: `Le serveur a répondu ${response.status} pour /graph.json.` };
   }
   return parseGraphJson(await response.text());
 }

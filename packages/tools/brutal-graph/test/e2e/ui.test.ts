@@ -103,4 +103,14 @@ describe('brutal-graph ui', () => {
       join(import.meta.dirname, '..', '..', FIXTURE, 'apps/web/src/main.tsx'),
     );
   });
+
+  it('explains in French when the graph cannot be fetched', async () => {
+    assert.ok(cli !== null && browser !== null);
+    const page = await browser.newPage();
+    await page.route('**/graph.json', (route) => route.abort());
+    await page.goto(cli.url);
+    const message = page.locator('.bg-load-error');
+    await message.waitFor();
+    assert.match((await message.textContent()) ?? '', /injoignable/u);
+  });
 });

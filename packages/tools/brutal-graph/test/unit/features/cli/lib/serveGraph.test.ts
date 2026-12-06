@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { request } from 'node:http';
-import { createServer } from 'node:net';
+import type { IncomingHttpHeaders } from 'node:http';
+import { connect, createServer } from 'node:net';
 import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -9,7 +10,12 @@ import { serveGraph } from '#src/features/cli/lib/serveGraph.ts';
 import { stubSourceFs } from '#test/support/lib/stubSourceFs.ts';
 import { syntheticGraph } from '#test/support/lib/syntheticGraph.ts';
 
-type Reply = { status: number; body: string; type: string | undefined };
+type Reply = {
+  status: number;
+  body: string;
+  type: string | undefined;
+  headers: IncomingHttpHeaders;
+};
 
 type Call = { method?: string; host?: string; headers?: Record<string, string>; body?: string };
 
@@ -37,12 +43,26 @@ function call(url: string, path: string, options: Call = {}): Promise<Reply> {
             status: response.statusCode ?? 0,
             body: Buffer.concat(chunks).toString('utf8'),
             type: response.headers['content-type'],
+            headers: response.headers,
           }),
         );
       },
     );
     outgoing.on('error', reject);
     outgoing.end(options.body);
+  });
+}
+
+function rawCall(url: string, target: string): Promise<string> {
+  const { hostname, port, host } = new URL(url);
+  return new Promise((resolve, reject) => {
+    const socket = connect(Number(port), hostname, () => {
+      socket.end(`GET ${target} HTTP/1.1\r\nHost: ${host}\r\nConnection: close\r\n\r\n`);
+    });
+    const chunks: Buffer[] = [];
+    socket.on('data', (chunk: Buffer) => chunks.push(chunk));
+    socket.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
+    socket.on('error', reject);
   });
 }
 
@@ -164,6 +184,49 @@ describe('serveGraph', () => {
       (await openCall(url, 'src/missing.ts', { origin: 'http://localhost:1' })).status,
       403,
     );
+  });
+
+  it('sends nosniff and a same-origin resource policy on every response', async () => {
+    const url = await start();
+    const { port } = new URL(url);
+    const replies = [
+      await call(url, '/graph.json'),
+      await call(url, '/source?path=src/a.ts'),
+      await call(url, '/source?path=nope.ts'),
+      await call(url, '/'),
+      await call(url, '/missing.js'),
+      await call(url, '/open'),
+      await call(url, '/graph.json', { host: `evil.test:${port}` }),
+    ];
+    for (const reply of replies) {
+      assert.equal(reply.headers['x-content-type-options'], 'nosniff');
+      assert.equal(reply.headers['cross-origin-resource-policy'], 'same-origin');
+    }
+  });
+
+  it('refuses a cross-site fetch of a source or of the graph', async () => {
+    const url = await start();
+    for (const path of ['/source?path=src/a.ts', '/graph.json']) {
+      const cross = await call(url, path, { headers: { 'sec-fetch-site': 'cross-site' } });
+      assert.equal(cross.status, 403);
+      const sameSite = await call(url, path, { headers: { 'sec-fetch-site': 'same-site' } });
+      assert.equal(sameSite.status, 403);
+      const own = await call(url, path, { headers: { 'sec-fetch-site': 'same-origin' } });
+      assert.equal(own.status, 200);
+      const typed = await call(url, path, { headers: { 'sec-fetch-site': 'none' } });
+      assert.equal(typed.status, 200);
+    }
+    const source = await call(url, '/source?path=src/a.ts');
+    assert.equal(source.type, 'text/plain; charset=utf-8');
+  });
+
+  it('answers 400 to a malformed request target and keeps serving', async () => {
+    const url = await start();
+    const reply = await rawCall(url, 'http://[');
+    assert.match(reply, /^HTTP\/1\.1 400 /u);
+    assert.doesNotMatch(reply, new RegExp(folder.replaceAll('/', '\\/'), 'u'));
+    assert.doesNotMatch(reply, /\/home\/|node:internal/u);
+    assert.equal((await call(url, '/graph.json')).status, 200);
   });
 
   it('refuses an /open POST that is not JSON', async () => {

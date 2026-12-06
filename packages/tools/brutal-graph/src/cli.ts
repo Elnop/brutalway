@@ -12,9 +12,23 @@ import { writeJsonGraph } from '#src/features/cli/lib/writeJsonGraph.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 import type { SourceFs } from '#src/shared/source-fs/SourceFsTypes.ts';
 
-async function serve(graph: Graph, fs: SourceFs, args: CliArgs): Promise<void> {
+async function startServer(graph: Graph, fs: SourceFs, port: number) {
   const uiDir = fileURLToPath(new URL('ui', import.meta.url));
-  const served = await serveGraph({ graph, fs, uiDir, port: args.port });
+  try {
+    return await serveGraph({ graph, fs, uiDir, port });
+  } catch (error) {
+    process.stderr.write(
+      `brutal-graph: ${error instanceof Error ? error.message : String(error)}\n`,
+    );
+    return null;
+  }
+}
+
+async function serve(graph: Graph, fs: SourceFs, args: CliArgs): Promise<number> {
+  const served = await startServer(graph, fs, args.port);
+  if (served === null) {
+    return 1;
+  }
   process.stdout.write(`${served.url}\n`);
   for (const signal of ['SIGINT', 'SIGTERM'] as const) {
     process.once(signal, () => void served.close());
@@ -22,6 +36,7 @@ async function serve(graph: Graph, fs: SourceFs, args: CliArgs): Promise<void> {
   if (args.open) {
     openBrowser(served.url);
   }
+  return 0;
 }
 
 async function main(argv: string[]): Promise<number> {
@@ -41,8 +56,7 @@ async function main(argv: string[]): Promise<number> {
     process.stdout.write(`${await writeJsonGraph(graph, args.json)}\n`);
     return 0;
   }
-  await serve(graph, fs, args);
-  return 0;
+  return serve(graph, fs, args);
 }
 
 process.exitCode = await main(process.argv.slice(2));
