@@ -1,42 +1,55 @@
 import type { ReactElement } from 'react';
-import type { EdgeHead, EdgeLines, EdgeSegment } from '#src/features/app/AppTypes.ts';
+import type { EdgeLines, EdgeStroke, EdgeTone } from '#src/features/app/AppTypes.ts';
 
-type EdgeLayerProps = { lines: EdgeLines };
+type EdgeLayerProps = { lines: EdgeLines; width: number; height: number };
 
-type EdgeStrokeProps = { segment: EdgeSegment };
+type EdgeLineProps = { stroke: EdgeStroke };
 
-type EdgeArrowProps = { head: EdgeHead };
+const TONES: EdgeTone[] = ['plain', 'direct', 'chain', 'dim'];
 
-function EdgeStroke({ segment }: EdgeStrokeProps): ReactElement {
-  const { x, y, length, width, angle } = segment;
+type ArrowMarkerProps = { tone: EdgeTone };
+
+function ArrowMarker({ tone }: ArrowMarkerProps): ReactElement {
   return (
-    <div
-      aria-hidden="true"
-      className={`bg-edge bg-edge-${segment.tone}`}
-      style={{ left: x, top: y, width: length, height: width, transform: `rotate(${angle}deg)` }}
+    <marker
+      id={`bg-arrow-${tone}`}
+      viewBox="0 0 12 9"
+      refX="12"
+      refY="4.5"
+      markerWidth="12"
+      markerHeight="9"
+      markerUnits="userSpaceOnUse"
+      orient="auto"
+    >
+      <path className={`bg-arrow bg-arrow-${tone}`} d="M0,0 L12,4.5 L0,9 Z" />
+    </marker>
+  );
+}
+
+function EdgeLine({ stroke }: EdgeLineProps): ReactElement {
+  return (
+    <line
+      className={`bg-edge bg-edge-${stroke.tone}`}
+      x1={stroke.from.x}
+      y1={stroke.from.y}
+      x2={stroke.to.x}
+      y2={stroke.to.y}
+      markerEnd={`url(#bg-arrow-${stroke.tone})`}
     />
   );
 }
 
-function EdgeArrow({ head }: EdgeArrowProps): ReactElement {
+export function EdgeLayer({ lines, width, height }: EdgeLayerProps): ReactElement {
   return (
-    <div
-      aria-hidden="true"
-      className={`bg-head bg-head-${head.tone}`}
-      style={{ left: head.x, top: head.y, transform: `rotate(${head.angle}deg)` }}
-    />
-  );
-}
-
-export function EdgeLayer({ lines }: EdgeLayerProps): ReactElement {
-  return (
-    <>
-      {lines.segments.map((segment) => (
-        <EdgeStroke key={segment.key} segment={segment} />
+    <svg aria-hidden="true" className="bg-edges" width={width} height={height}>
+      <defs>
+        {TONES.map((tone) => (
+          <ArrowMarker key={tone} tone={tone} />
+        ))}
+      </defs>
+      {lines.edges.map((stroke) => (
+        <EdgeLine key={stroke.edge} stroke={stroke} />
       ))}
-      {lines.heads.map((head) => (
-        <EdgeArrow key={head.edge} head={head} />
-      ))}
-    </>
+    </svg>
   );
 }

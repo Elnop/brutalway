@@ -44,11 +44,6 @@ export const DOT_STEP = 18;
 export const DOT_MIN = 9;
 export const BOX_FILLS = 4;
 export const CARET_INSET = 32;
-export const HEAD_LENGTH = 9;
-export const HEAD_HALF = 5;
-export const HEAD_CUT = 8;
-export const DETOUR = 16;
-export const MAX_EDGE_WIDTH = 5;
 export const ROLE_LABELS: RoleLabels = {
   entry: 'entrée · page · route',
   component: 'composant',

@@ -820,60 +820,60 @@
   color: #ffffff;
 }
 
+.bg-edges {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
 .bg-edge {
-  position: absolute;
-  transform-origin: 0 50%;
-  pointer-events: none;
-}
-
-.bg-head {
-  position: absolute;
-  width: 0;
-  height: 0;
-  border-top: 5px solid transparent;
-  border-bottom: 5px solid transparent;
-  border-left: 9px solid #8a857a;
-  transform-origin: 9px 5px;
-  pointer-events: none;
-}
-
-.bg-edge-plain,
-.bg-edge-dim {
-  background: #8a857a;
+  fill: none;
+  stroke-width: 1.25px;
+  vector-effect: non-scaling-stroke;
 }
 
 .bg-edge-direct {
-  background: #c2410c;
-}
-
-.bg-edge-chain {
-  background: #57534a;
-}
-
-.bg-head-direct {
-  border-left-color: #c2410c;
-}
-
-.bg-head-chain {
-  border-left-color: #57534a;
+  stroke-width: 2px;
 }
 
 .bg-edge-plain,
-.bg-head-plain {
-  opacity: 0.6;
+.bg-edge-dim,
+.bg-arrow-plain,
+.bg-arrow-dim {
+  stroke: #8a857a;
+  fill: #8a857a;
 }
 
 .bg-edge-direct,
-.bg-head-direct {
-  opacity: 1;
+.bg-arrow-direct {
+  stroke: #c2410c;
+  fill: #c2410c;
 }
 
 .bg-edge-chain,
-.bg-head-chain {
+.bg-arrow-chain {
+  stroke: #57534a;
+  fill: #57534a;
+}
+
+.bg-edge-plain {
+  opacity: 0.6;
+}
+
+.bg-edge-direct {
+  opacity: 1;
+}
+
+.bg-edge-chain {
   opacity: 0.85;
 }
 
-.bg-edge-dim,
-.bg-head-dim {
+.bg-edge-dim {
   opacity: 0.07;
+}
+
+.bg-arrow {
+  stroke: none;
 }

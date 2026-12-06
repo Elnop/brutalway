@@ -278,20 +278,11 @@ export type SceneCaret = {
   selected: boolean;
 };
 
-export type EdgeSegment = {
-  key: string;
-  edge: string;
-  x: number;
-  y: number;
-  length: number;
-  angle: number;
-  width: number;
-  tone: EdgeTone;
-};
+export type EdgeEnds = { from: Point; to: Point };
 
-export type EdgeHead = { edge: string; x: number; y: number; angle: number; tone: EdgeTone };
+export type EdgeStroke = EdgeEnds & { edge: string; tone: EdgeTone };
 
-export type EdgeLines = { segments: EdgeSegment[]; heads: EdgeHead[] };
+export type EdgeLines = { edges: EdgeStroke[] };
 
 export type SceneModel = EdgeLines & {
   width: number;

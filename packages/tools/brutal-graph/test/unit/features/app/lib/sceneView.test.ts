@@ -49,12 +49,8 @@ function found<T extends { key: string }>(items: T[], key: string): T {
   return item;
 }
 
-function edgeSegments(view: SceneView, edge: string) {
-  return view.model.segments.filter((segment) => segment.edge === edge);
-}
-
-function strokesOf(view: SceneView, edge: string): string[] {
-  return [...new Set(edgeSegments(view, edge).map((s) => `${s.tone} ${s.width}`))];
+function toneOfEdge(view: SceneView, edge: string): string | undefined {
+  return view.model.edges.find((stroke) => stroke.edge === edge)?.tone;
 }
 
 const STAGE: FitFrame = {
@@ -184,19 +180,21 @@ describe('sceneView', () => {
     );
   });
 
-  it('draws plain edges as wide as min(5, 1 + log2(n)) without a selection', () => {
+  it('draws one plain edge per visible link without a selection', () => {
     const view = viewOf({ collapsed: new Set(['app/ui']) });
-    assert.deepEqual(strokesOf(view, 'd:app/ui|f:4'), ['plain 2']);
-    assert.deepEqual(strokesOf(view, 'f:3|f:4'), ['plain 1']);
-    assert.equal(view.model.heads.length, new Set(view.model.segments.map((s) => s.edge)).size);
+    assert.equal(toneOfEdge(view, 'd:app/ui|f:4'), 'plain');
+    assert.equal(toneOfEdge(view, 'f:3|f:4'), 'plain');
+    assert.equal(
+      new Set(view.model.edges.map((stroke) => stroke.edge)).size,
+      view.model.edges.length,
+    );
   });
 
   it('colours direct edges, chain edges and dims the rest around a selection', () => {
     const view = viewOf({ ...DEEP_COLLAPSED, selected: 'f:3', depth: 2 });
-    assert.deepEqual(strokesOf(view, 'f:3|f:4'), ['direct 2']);
-    assert.deepEqual(strokesOf(view, 'f:4|d:lib/deep'), ['chain 1']);
-    assert.deepEqual(strokesOf(view, 'f:1|f:4'), ['dim 1']);
-    assert.equal(view.model.heads.find((head) => head.edge === 'f:3|f:4')?.tone, 'direct');
+    assert.equal(toneOfEdge(view, 'f:3|f:4'), 'direct');
+    assert.equal(toneOfEdge(view, 'f:4|d:lib/deep'), 'chain');
+    assert.equal(toneOfEdge(view, 'f:1|f:4'), 'dim');
   });
 
   it('dims items outside the focus but keeps the boxes that hold a lit item', () => {
@@ -218,8 +216,8 @@ describe('sceneView', () => {
       view.model.nodes.some((node) => node.key === 'f:2'),
       false,
     );
-    assert.deepEqual(edgeSegments(view, 'f:4|d:lib/deep'), []);
-    assert.ok(edgeSegments(view, 'f:3|f:4').length > 0);
+    assert.equal(toneOfEdge(view, 'f:4|d:lib/deep'), undefined);
+    assert.notEqual(toneOfEdge(view, 'f:3|f:4'), undefined);
   });
 
   it('fits the whole scene without a focus and the padded lit items with one', () => {

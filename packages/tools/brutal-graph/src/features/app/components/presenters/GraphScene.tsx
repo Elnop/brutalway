@@ -23,7 +23,7 @@ export function GraphScene({ model, view, stageRef, actions }: GraphSceneProps):
       {model.boxes.map((box) => (
         <FolderBox key={box.key} box={box} actions={actions} />
       ))}
-      <EdgeLayer lines={model} />
+      <EdgeLayer lines={model} width={model.width} height={model.height} />
       {model.nodes.map((node) => (
         <ItemNode key={node.key} node={node} actions={actions} />
       ))}

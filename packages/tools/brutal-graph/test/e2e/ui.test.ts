@@ -81,7 +81,7 @@ describe('brutal-graph ui', () => {
     const orange = page.locator('.bg-edge-direct');
     assert.equal(await orange.count(), 0);
     await page.locator('.bg-node').filter({ hasText: 'main.tsx' }).first().click();
-    await orange.first().waitFor();
+    await orange.first().waitFor({ state: 'attached' });
     assert.ok((await orange.count()) > 0);
     assert.equal(await page.locator('.bg-box').count(), boxes);
   });
