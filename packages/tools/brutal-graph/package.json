@@ -40,12 +40,13 @@
     "tree": "check-tree src",
     "duplicates": "jscpd src",
     "check": "prettier --check . && npm run typecheck && npm run lint && npm run deps && npm run tree && npm run duplicates && npm run unused",
-    "test": "node --test 'test/**/*.test.ts'",
+    "test": "node --test 'test/unit/**/*.test.ts' 'test/e2e/**/*.test.ts'",
     "format": "prettier --write .",
     "unused": "knip"
   },
   "imports": {
-    "#src/*": "./src/*"
+    "#src/*": "./src/*",
+    "#test/*": "./test/*"
   },
   "prettier": "@brutalway/prettier-config",
   "check-tree": {
