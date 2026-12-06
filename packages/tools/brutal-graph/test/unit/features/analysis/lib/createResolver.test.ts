@@ -26,6 +26,7 @@ const FILES = {
   'app/src/shared/b.ts': '',
   'app/src/config/main.ts': '',
   'app/src/data.json': '',
+  'app/src/test-results': '',
   'app/src/decl.d.ts': '',
   'app/src/both.ts': '',
   'app/src/both.d.ts': '',
@@ -95,6 +96,13 @@ describe('createResolver', () => {
     assert.deepEqual(await resolve('./missing.svg'), { kind: 'unresolved' });
     assert.deepEqual(await resolve('../../node_modules/pkg/package.json'), {
       kind: 'unresolved',
+    });
+  });
+
+  it('classifies an existing file named like an ignored folder as an asset', async () => {
+    assert.deepEqual(await resolve('./test-results'), {
+      kind: 'asset',
+      path: 'app/src/test-results',
     });
   });
 
