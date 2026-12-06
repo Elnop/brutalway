@@ -137,6 +137,17 @@ src/features/todo-stats/useTodoProgress.ts
 
 The docs also have their own tools: [`check-doc-length`](../../packages/tools/check-doc-length), [`check-doc-sources`](../../packages/tools/check-doc-sources) and [`check-doc-links`](../../packages/tools/check-doc-links).
 
+## Secrets and exceptions
+
+No secret is committed: an API key, a token, a private key or a connection string with a password in a file git would commit fails the check, a `.env` that `.gitignore` lists excepted. A value that is public by design goes in `.gitleaksignore`. The ways around a check, disable directives, `@ts-expect-error`, the known-violations files, the ignore lists of knip and jscpd and `.gitleaksignore`, only shrink: a count higher than at the fork point with the main branch fails, and a rule that is new starts at 0, or at the number under `newRules` in `package.json`.
+
+Checked by [`@brutalway/check-secrets`](../../packages/tools/check-secrets), which runs gitleaks, and by [`@brutalway/check-exceptions`](../../packages/tools/check-exceptions).
+
+```
+src/features/sync/syncClient.ts:4 github-pat: Uncovered a GitHub Personal Access Token, potentially leading to unauthorized repository access and sensitive content exposure. Remove it and revoke it, or, if it is public by design, add src/features/sync/syncClient.ts:github-pat:4 to .gitleaksignore
+oxlint-disable no-console: 3 exceptions now, 2 at the fork point 1bc47e5: fix the code instead of adding an exception
+```
+
 ## With an AI agent
 
 [`@brutalway/agent-hook`](../../packages/tools/agent-hook) runs Oxlint and stylelint on each file Claude Code edits, check-repo and check-tree on each file it creates, check-doc-links `--local` on each file it creates and each Markdown file it edits, and sends the errors back to the agent before it moves on. The templates install it with the `claude-hook` option. In any other project where `@brutalway/agent-hook` is installed, the `brutal-checks` Claude Code plugin runs it without editing `.claude/settings.json`.

@@ -1,6 +1,6 @@
 # Checkers by stack
 
-Every tool `npm run check` runs in a project created with `npm create brutal`, the stacks that run it and what it rejects. The pre-commit hook and CI run the same command. The details and the messages are in each template's `verifications.md`: [vite](../../templates/vite/docs/reference/verifications.md), [next](../../templates/next/docs/reference/verifications.md), [react-native](../../templates/react-native/docs/reference/verifications.md), [fastify](../../templates/fastify/docs/reference/verifications.md), [package](../../templates/package/docs/reference/verifications.md). The rules themselves, grouped by theme, are in [Common rules](rules.md).
+Every tool `npm run check` runs, with `brutal-check` ([`@brutalway/check`](../../packages/tools/check)), in a project created with `npm create brutal`, the stacks that run it and what it rejects. The pre-commit hook and CI run the same command. The details and the messages are in each template's `verifications.md`: [vite](../../templates/vite/docs/reference/verifications.md), [next](../../templates/next/docs/reference/verifications.md), [react-native](../../templates/react-native/docs/reference/verifications.md), [fastify](../../templates/fastify/docs/reference/verifications.md), [package](../../templates/package/docs/reference/verifications.md). The rules themselves, grouped by theme, are in [Common rules](rules.md).
 
 ```mermaid
 flowchart LR
@@ -9,7 +9,7 @@ flowchart LR
   commit["git commit"] --> check["npm run check"]
   push["push or pull request"] --> ci["CI"] --> check
   ci --> tests["npm test, npm run build"]
-  check --> tools["Prettier, tsc, Oxlint, dependency-cruiser, check-tree, jscpd, check-doc-*, check-repo, knip"]
+  check --> tools["Prettier, tsc, Oxlint, dependency-cruiser, check-tree, jscpd, check-doc-*, check-repo, knip, check-secrets, check-exceptions"]
 ```
 
 The agent hook only reads the file it was given, and only with the `claude-hook` option. The pre-commit hook and CI run the whole project.
@@ -29,6 +29,8 @@ The agent hook only reads the file it was given, and only with the `claude-hook`
 | check-doc-links | [`@brutalway/check-doc-links`](../../packages/tools/check-doc-links) | yes | yes | yes | yes | yes | an external link that answers `404` or `410`, or whose domain is gone, a relative link to a missing file, a fragment that matches no heading, an inline-code path starting with one of `docLinks.pathPrefixes` that does not exist (`--local` skips the web check) |
 | check-repo | [`@brutalway/check-repo`](../../packages/tools/check-repo) | yes | yes | yes | yes | `"dependencyTypes": ["devDependencies"]` | a dependency not pinned to an exact version, a folder holding a subfolder `allowedSubfolders` does not name |
 | knip | `knip.json` | yes | yes | yes | yes | yes | an unused export, file or dependency, a package used without being declared, and with `--production` a file or an export of `src/` that only a test uses |
+| check-secrets | [`@brutalway/check-secrets`](../../packages/tools/check-secrets) | yes | yes | yes | yes | yes | a secret in a file git would commit, found by gitleaks: an API key, a token, a private key, a connection string with a password. A `.gitignore`d `.env` is not read |
+| check-exceptions | [`@brutalway/check-exceptions`](../../packages/tools/check-exceptions) | yes | yes | yes | yes | yes | a list of exceptions that grew since the fork point with the main branch: disable directives, `@ts-expect-error`, the known-violations files, `oxlint-suppressions.json`, the ignore lists of knip and jscpd, `.gitleaksignore`. A new rule starts at 0, or at its `newRules` count |
 
 The package stack pins only its devDependencies: `dependencies` and `peerDependencies` keep their ranges.
 
@@ -58,7 +60,7 @@ flowchart BT
   templatePackage["template-package"] --> typescript & node & nodeTest
 ```
 
-The options of the front-end stacks add the configs of the last table. Every template also installs dependency-cruiser-config, check-tree, check-repo and the check-doc tools.
+The options of the front-end stacks add the configs of the last table. Every template also installs dependency-cruiser-config, check-tree, check-repo, check-secrets, check-exceptions and the check-doc tools.
 
 | Stack | Config | What it adds to the TypeScript base |
 |---|---|---|
