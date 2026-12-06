@@ -56,6 +56,9 @@ function dragTo(live: Live, event: DivPointer): void {
 function release(live: Live, event: DivPointer): void {
   if (live.drag?.moved === true) {
     live.dragged = true;
+    setTimeout(() => {
+      live.dragged = false;
+    }, 0);
     event.currentTarget.style.removeProperty('cursor');
     showView(live, live.view, 0);
   }

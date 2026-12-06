@@ -9,21 +9,21 @@
   font-family: 'Space Grotesk', system-ui, sans-serif;
 }
 
-.bg-app a {
+:where(.bg-app) a {
   color: #c2410c;
 }
 
-.bg-app a:hover {
+:where(.bg-app) a:hover {
   color: #7c2d12;
 }
 
-.bg-app button {
+:where(.bg-app) button {
   font: inherit;
   cursor: pointer;
 }
 
-.bg-app button:focus-visible,
-.bg-app input:focus-visible {
+:where(.bg-app) button:focus-visible,
+:where(.bg-app) input:focus-visible {
   outline: 3px solid #c2410c;
   outline-offset: 2px;
 }
