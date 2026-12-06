@@ -1,5 +1,11 @@
 # @brutalway/check-repo
 
+## 0.1.4
+
+### Patch Changes
+
+- 4cd390d: Unit tests move to test/unit, mirroring src; latest @brutalway tools
+
 ## 0.1.3
 
 ### Patch Changes

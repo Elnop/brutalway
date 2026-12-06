@@ -1,5 +1,11 @@
 # @brutalway/oxlint-config-i18next
 
+## 0.4.3
+
+### Patch Changes
+
+- 4cd390d: Unit tests move to test/unit, mirroring src; latest @brutalway tools
+
 ## 0.4.2
 
 ### Patch Changes

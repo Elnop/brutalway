@@ -1,5 +1,11 @@
 # @brutalkit/oxlint-config-node-test
 
+## 0.1.1
+
+### Patch Changes
+
+- 4cd390d: Unit tests move to test/unit, mirroring src; latest @brutalway tools
+
 ## 0.1.0
 
 ### Minor Changes

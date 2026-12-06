@@ -1,5 +1,15 @@
 # @brutalway/oxlint-config-react-native
 
+## 0.4.4
+
+### Patch Changes
+
+- 4cd390d: Unit tests move to test/unit, mirroring src; latest @brutalway tools
+- Updated dependencies [4cd390d]
+  - @brutalway/oxlint-config-react@0.7.4
+  - @brutalway/oxlint-config-typescript@0.12.2
+  - @brutalway/oxlint-config-zustand@0.4.4
+
 ## 0.4.3
 
 ### Patch Changes

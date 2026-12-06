@@ -1,5 +1,13 @@
 # @brutalkit/oxlint-config-typescript
 
+## 0.12.2
+
+### Patch Changes
+
+- 4cd390d: Unit tests move to test/unit, mirroring src; latest @brutalway tools
+- Updated dependencies [282f7b3]
+  - @brutalway/eslint-plugin-file-named-after-export@0.2.3
+
 ## 0.12.1
 
 ### Patch Changes

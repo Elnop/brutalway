@@ -1,5 +1,11 @@
 # @brutalkit/eslint-plugin-store-layout
 
+## 0.1.4
+
+### Patch Changes
+
+- 282f7b3: Unit tests move to test/unit, mirroring src; latest @brutalway tools
+
 ## 0.1.3
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # create-brutal
 
+## 0.23.2
+
+### Patch Changes
+
+- 8bdaea3: Unit tests move to test/unit, mirroring src; latest @brutalway tools
+
 ## 0.23.1
 
 ### Patch Changes

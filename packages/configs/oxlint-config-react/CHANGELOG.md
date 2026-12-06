@@ -1,5 +1,13 @@
 # @brutalkit/oxlint-config-react
 
+## 0.7.4
+
+### Patch Changes
+
+- 4cd390d: Unit tests move to test/unit, mirroring src; latest @brutalway tools
+- Updated dependencies [4cd390d]
+  - @brutalway/oxlint-config-typescript@0.12.2
+
 ## 0.7.3
 
 ### Patch Changes

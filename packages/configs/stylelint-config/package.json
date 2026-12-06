@@ -1,6 +1,6 @@
 {
   "name": "@brutalway/stylelint-config",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "Stylelint config: colors only from the tokens of one stylesheet, CSS Modules named after their component, with every class used and written in camelCase.",
   "keywords": [
     "stylelint",

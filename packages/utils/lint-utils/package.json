@@ -1,6 +1,6 @@
 {
   "name": "@brutalway/lint-utils",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Helpers shared by the @brutalway lint configs and plugins: export listing, file base name, oxlint rule and fixture testers, oklab colors and color token reading.",
   "keywords": [
     "oxlint",

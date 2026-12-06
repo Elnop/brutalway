@@ -1,5 +1,11 @@
 # @brutalway/oxlint-config-tailwind
 
+## 0.1.6
+
+### Patch Changes
+
+- 4cd390d: Unit tests move to test/unit, mirroring src; latest @brutalway tools
+
 ## 0.1.5
 
 ### Patch Changes

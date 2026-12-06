@@ -1,6 +1,6 @@
 {
   "name": "@brutalway/oxlint-config-vitest",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Oxlint config for Vitest tests: it() inside describe, test() outside, typed mocks, explicit expectations.",
   "keywords": [
     "oxlint",

@@ -1,6 +1,6 @@
 {
   "name": "@brutalway/oxlint-config-node-test",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Oxlint config for node:test suites: it() inside describe(), both from node:test, and node:assert/strict.",
   "keywords": [
     "oxlint",

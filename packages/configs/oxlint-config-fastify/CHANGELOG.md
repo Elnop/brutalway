@@ -1,5 +1,14 @@
 # @brutalkit/oxlint-config-fastify
 
+## 0.4.4
+
+### Patch Changes
+
+- 4cd390d: Unit tests move to test/unit, mirroring src; latest @brutalway tools
+- Updated dependencies [4cd390d]
+  - @brutalway/oxlint-config-node@0.4.3
+  - @brutalway/oxlint-config-typescript@0.12.2
+
 ## 0.4.3
 
 ### Patch Changes
