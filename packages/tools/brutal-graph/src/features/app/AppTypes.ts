@@ -1,0 +1,416 @@
+import type { Graph, Role } from '#src/shared/graph-format/GraphTypes.ts';
+
+export type FolderEntry = {
+  files: number[];
+  dirs: string[];
+  totalFiles: number;
+  totalDirs: number;
+};
+
+export type FolderIndex = { dirs: Map<string, FolderEntry>; dirOf: string[] };
+
+export type ItemKey = string;
+
+export type OpenDir = {
+  kind: 'dir';
+  key: ItemKey;
+  path: string;
+  open: true;
+  children: StructNode[];
+};
+
+export type ExtGroup = {
+  kind: 'ext';
+  key: ItemKey;
+  group: string;
+  side: 'in' | 'out';
+  isFile: boolean;
+};
+
+export type ExtNode = ExtGroup & { files: number[] };
+
+export type StructNode =
+  | { kind: 'file'; key: ItemKey; file: number }
+  | OpenDir
+  | { kind: 'dir'; key: ItemKey; path: string; open: false; files: number; dirs: number }
+  | ExtNode;
+
+export type Overrides = { expanded: ReadonlySet<string>; collapsed: ReadonlySet<string> };
+
+export type Structure = {
+  cwd: string;
+  root: OpenDir;
+  ext: ExtNode[];
+  leafOf: Map<number, ItemKey>;
+  leaves: number;
+};
+
+export type StructureScope = { cwd: string; overrides: Overrides; budget?: number };
+
+export type BudgetWalk = {
+  index: FolderIndex;
+  overrides: Overrides;
+  budget: number;
+  open: Set<string>;
+  leaves: number;
+};
+
+export type Crossing = { file: number; group: ExtGroup };
+
+export type StructureDraft = {
+  graph: Graph;
+  index: FolderIndex;
+  open: ReadonlySet<string>;
+  leafOf: Map<number, ItemKey>;
+};
+
+export type VisibleEdge = { a: ItemKey; b: ItemKey; n: number };
+
+export type Depth = 1 | 2 | 3 | 'all';
+
+export type Focus = {
+  lit: Set<ItemKey>;
+  direct: Set<string>;
+  chain: Set<string>;
+  forward: number;
+  backward: number;
+  forwardCount: number;
+  backwardCount: number;
+};
+
+export type Reached = {
+  sources: ReadonlySet<ItemKey>;
+  ahead: ReadonlyMap<ItemKey, number>;
+  behind: ReadonlyMap<ItemKey, number>;
+};
+
+export type LevelWalk = {
+  next: ReadonlyMap<ItemKey, ItemKey[]>;
+  sources: ReadonlySet<ItemKey>;
+  levels: Map<ItemKey, number>;
+};
+
+export type GraphEnds = {
+  graph: Graph;
+  structure: Structure;
+  extFiles: ReadonlyMap<ItemKey, ReadonlySet<number>>;
+};
+
+export type Rect = { x: number; y: number; w: number; h: number };
+
+export type Size = { w: number; h: number };
+
+export type PlacedItem = {
+  key: ItemKey;
+  rect: Rect;
+  depth: number;
+  kind: StructNode['kind'];
+  open: boolean;
+  parent: ItemKey | null;
+};
+
+export type Scene = {
+  items: PlacedItem[];
+  byKey: Map<ItemKey, PlacedItem>;
+  width: number;
+  height: number;
+};
+
+export type View = { zoom: number; panX: number; panY: number };
+
+export type Point = { x: number; y: number };
+
+export type Styled = { style: { setProperty: (name: string, value: string) => void } };
+
+export type LiveView = {
+  view: View;
+  timer: ReturnType<typeof setTimeout> | undefined;
+  manual: boolean;
+  setView: (view: View) => void;
+  viewport: { current: Styled | null };
+  stage: { current: Styled | null };
+};
+
+export type Insets = { top: number; bottom: number; left: number; right: number };
+
+export type Lineage = Map<ItemKey, { parent: ItemKey | null; depth: number }>;
+
+export type BoxLayout = { w: number; h: number; slots: BoxSlot[] };
+
+export type BoxSlot = { node: StructNode; x: number; y: number; size: Size; box: BoxLayout | null };
+
+export type Column<T> = { items: T[]; h: number };
+
+export type Arrangement = { slots: BoxSlot[]; width: number; height: number; miss: number };
+
+export type BoxContent = {
+  ranked: StructNode[][];
+  sizes: Map<ItemKey, Size>;
+  boxes: Map<ItemKey, BoxLayout>;
+};
+
+export type ViewState = {
+  cwd: string;
+  selected: ItemKey | null;
+  depth: Depth;
+  hideTests: boolean;
+  hideInactive: boolean;
+  expanded: Set<string>;
+  collapsed: Set<string>;
+  query: string;
+  treeOpen: Set<string>;
+  showTree: boolean;
+  showInfo: boolean;
+  frame: FitFrame | null;
+  budget: number | null;
+};
+
+export type ViewAction =
+  | { type: 'go'; cwd: string; select?: ItemKey }
+  | { type: 'select'; key: ItemKey | null }
+  | { type: 'enter'; key: ItemKey }
+  | { type: 'expand'; path: string }
+  | { type: 'collapse'; path: string }
+  | { type: 'depth'; depth: Depth }
+  | { type: 'toggleTests' }
+  | { type: 'toggleInactive' }
+  | { type: 'query'; text: string }
+  | { type: 'toggleTreeDir'; path: string }
+  | { type: 'revealFile'; file: number }
+  | { type: 'panel'; side: 'tree' | 'info'; open: boolean }
+  | { type: 'stage'; frame: FitFrame }
+  | { type: 'budget'; value: number | null };
+
+export type TreeRow = {
+  kind: 'dir' | 'file';
+  path: string;
+  file: number | null;
+  depth: number;
+  isCwd: boolean;
+  isSelected: boolean;
+  open: boolean;
+};
+
+export type ChromeAction = Extract<
+  ViewAction,
+  { type: 'query' | 'toggleTreeDir' | 'panel' | 'stage' }
+>;
+
+export type MoveAction = Extract<
+  ViewAction,
+  { type: 'go' | 'enter' | 'expand' | 'collapse' | 'toggleTests' | 'revealFile' }
+>;
+
+export type TreeWalk = { graph: Graph; state: ViewState; index: FolderIndex; query: string };
+
+export type InfoItem = { label: string; key: ItemKey | null; file: number | null };
+
+export type InfoList = { label: string; items: InfoItem[] };
+
+export type InfoModel = {
+  title: string;
+  subtitle: string;
+  facts: Array<[string, string]>;
+  lists: InfoList[];
+  file: number | null;
+};
+
+export type InfoScope = {
+  graph: Graph;
+  structure: Structure;
+  edges: VisibleEdge[];
+  state: ViewState;
+};
+
+export type RoleLabels = Record<Role, string>;
+
+export type SourceProvider = {
+  read: (path: string) => Promise<string | null>;
+  openUrl: (path: string) => string | null;
+  open?: (path: string) => void;
+};
+
+export type SourceOpener = { kind: 'call'; open: () => void } | { kind: 'link'; url: string };
+
+export type Drag = { x: number; y: number; from: View; moved: boolean; pointer: number };
+
+export type GraphAppProps = { graph: Graph; sources?: SourceProvider; title?: string };
+
+export type EdgeTone = 'plain' | 'direct' | 'chain' | 'dim';
+
+export type SceneBox = {
+  key: ItemKey;
+  path: string;
+  rect: Rect;
+  fill: number;
+  label: string;
+  count: string;
+  title: string;
+  headTitle: string;
+  root: boolean;
+  selected: boolean;
+  dim: boolean;
+  match: boolean;
+};
+
+export type SceneNode = {
+  key: ItemKey;
+  rect: Rect;
+  kind: 'file' | 'dir' | 'ext';
+  folder: boolean;
+  role: Role | null;
+  label: string;
+  title: string;
+  meta: string;
+  sub: string | null;
+  selected: boolean;
+  dim: boolean;
+  match: boolean;
+};
+
+export type SceneCaret = {
+  key: ItemKey;
+  path: string;
+  open: boolean;
+  label: string;
+  x: number;
+  y: number;
+  selected: boolean;
+};
+
+export type EdgeEnds = { from: Point; to: Point };
+
+export type EdgeStroke = EdgeEnds & { edge: string; tone: EdgeTone };
+
+export type EdgeLines = { edges: EdgeStroke[] };
+
+export type SceneModel = EdgeLines & {
+  width: number;
+  height: number;
+  boxes: SceneBox[];
+  nodes: SceneNode[];
+  carets: SceneCaret[];
+};
+
+export type SceneInput = {
+  graph: Graph;
+  structure: Structure;
+  edges: VisibleEdge[];
+  focus: Focus | null;
+  scene: Scene;
+  selected: ItemKey | null;
+  query: string;
+};
+
+export type SceneContext = SceneInput & {
+  held: ReadonlySet<ItemKey> | null;
+  matched: ReadonlySet<ItemKey>;
+  degrees: { out: number[]; in: number[] };
+};
+
+export type SceneView = {
+  structure: Structure;
+  focus: Focus | null;
+  scene: Scene;
+  model: SceneModel;
+  fit: Rect;
+};
+
+export type SceneActions = {
+  onSelect: (key: ItemKey | null) => void;
+  onEnter: (key: ItemKey) => void;
+  onExpand: (path: string) => void;
+  onCollapse: (path: string) => void;
+};
+
+export type FitFrame = { size: Size; insets: Insets };
+
+export type BudgetControl = { auto: boolean; value: number };
+
+export type BudgetStorage = {
+  getItem: (key: string) => string | null;
+  setItem: (key: string, value: string) => void;
+};
+
+export type BudgetScope = { cwd: string; hideTests: boolean };
+
+export type BudgetProbe = { graph: Graph; index: FolderIndex; cwd: string; frame: FitFrame };
+
+export type FitSnapshot = FitFrame & { key: string };
+
+export type DepthChoice = { depth: Depth; label: string; title: string; pressed: boolean };
+
+export type DepthBar = { choices: DepthChoice[]; text: string };
+
+export type Crumb = { path: string; label: string; current: boolean };
+
+export type LegendEntry = { label: string; swatch: string };
+
+export type TreeEntry = {
+  key: string;
+  label: string;
+  title: string;
+  indent: number;
+  caret: string;
+  expanded: boolean | null;
+  swatch: string | null;
+  tone: 'cwd' | 'selected' | 'plain';
+  action: ViewAction;
+};
+
+export type InfoAction = { label: string; action: ViewAction; primary: boolean };
+
+export type PanelItem = { id: string; label: string; swatch: string; action: ViewAction };
+
+export type PanelList = { label: string; empty: string; items: PanelItem[] };
+
+export type HeaderModel = {
+  title: string;
+  project: string;
+  stats: string;
+  hideInactive: boolean;
+  hideTests: boolean;
+};
+
+export type TrailModel = { crumbs: Crumb[]; parent: string | null };
+
+export type TreeModel = {
+  label: string;
+  query: string;
+  entries: TreeEntry[];
+  emptyText: string | null;
+};
+
+export type SourceFile = { path: string; content: string | null };
+
+export type InfoPanelModel = {
+  kind: string;
+  title: string;
+  facts: Array<[string, string]>;
+  actions: InfoAction[];
+  lists: PanelList[];
+  source: SourceFile | null;
+};
+
+export type AppChrome = {
+  header: HeaderModel;
+  trail: TrailModel;
+  tree: TreeModel;
+  info: InfoPanelModel;
+  depth: DepthBar | null;
+  budget: BudgetControl;
+  legend: LegendEntry[];
+};
+
+export type PanZoomControls = {
+  zoomBy: (factor: number) => void;
+  fitTo: (target: Rect) => void;
+};
+
+export type ZoomState = {
+  percent: string;
+  refocus: boolean;
+  controls: PanZoomControls;
+  focus: Rect;
+  whole: Rect;
+};

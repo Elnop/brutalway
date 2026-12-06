@@ -1,0 +1,108 @@
+{
+  "name": "brutal-graph",
+  "version": "0.0.0",
+  "description": "Analyzes the import graph of a JS/TS/CSS repository and shows it as a navigable map of nested folders.",
+  "keywords": [
+    "import-graph",
+    "dependency-graph",
+    "visualization",
+    "cli"
+  ],
+  "homepage": "https://github.com/Elnop/brutalway/tree/main/packages/tools/brutal-graph#readme",
+  "bugs": "https://github.com/Elnop/brutalway/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Elnop/brutalway.git",
+    "directory": "packages/tools/brutal-graph"
+  },
+  "license": "MIT",
+  "author": "elnop",
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "files": [
+    "dist"
+  ],
+  "bin": {
+    "brutal-graph": "./dist/cli.js"
+  },
+  "exports": {
+    "./analyze": "./dist/analyze.js",
+    "./app": "./dist/app.js",
+    "./app.css": "./dist/app.css"
+  },
+  "scripts": {
+    "build": "tsdown && node -e \"require('node:fs').copyFileSync('src/features/app/app.css', 'dist/app.css')\" && vite build",
+    "prepack": "npm run build",
+    "typecheck": "tsc -p . && tsc -p tsconfig.app.json",
+    "lint": "oxlint --type-aware src test oxlint.config.ts tsdown.config.ts vite.config.ts",
+    "deps": "depcruise --output-type err-long src test",
+    "tree": "check-tree src",
+    "duplicates": "jscpd src",
+    "check": "prettier --check . && npm run typecheck && npm run lint && npm run deps && npm run tree && npm run duplicates && npm run unused",
+    "pretest": "npm run build",
+    "test": "node --test 'test/unit/**/*.test.ts' 'test/e2e/**/*.test.ts'",
+    "format": "prettier --write .",
+    "unused": "knip"
+  },
+  "imports": {
+    "#src/*": "./src/*",
+    "#test/*": "./test/*"
+  },
+  "prettier": "@brutalway/prettier-config",
+  "check-tree": {
+    "rootEntries": true
+  },
+  "allowScripts": {
+    "@swc/core": false
+  },
+  "overrides": {
+    "eslint-plugin-no-comments": {
+      "minimatch": "^11.0.1"
+    }
+  },
+  "peerDependencies": {
+    "react": ">=19",
+    "react-dom": ">=19"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "@oxc-parser/binding-wasm32-wasip1": "0.161.0",
+    "oxc-parser": "0.161.0"
+  },
+  "devDependencies": {
+    "@brutalway/check-tree": "0.18.2",
+    "@brutalway/dependency-cruiser-config": "0.14.3",
+    "@brutalway/oxlint-config-node": "0.4.2",
+    "@brutalway/oxlint-config-node-test": "0.1.0",
+    "@brutalway/oxlint-config-react": "0.7.4",
+    "@brutalway/oxlint-config-typescript": "0.12.1",
+    "@brutalway/prettier-config": "0.3.0",
+    "@brutalway/tsconfig": "0.4.0",
+    "@swc/core": "1.16.22",
+    "@types/node": "26.6.6",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.2.1",
+    "dependency-cruiser": "18.7.2",
+    "jscpd": "5.4.3",
+    "knip": "6.44.2",
+    "oxlint": "1.92.0",
+    "oxlint-tsgolint": "7.0.2006",
+    "playwright": "1.65.2",
+    "prettier": "3.9.10",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tsdown": "0.23.7",
+    "typescript": "7.0.2",
+    "vite": "8.3.6"
+  }
+}

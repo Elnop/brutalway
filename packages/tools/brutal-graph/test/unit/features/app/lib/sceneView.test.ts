@@ -1,0 +1,241 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import type { FitFrame, SceneView, ViewState } from '#src/features/app/AppTypes.ts';
+import { sceneView } from '#src/features/app/lib/sceneView.ts';
+import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
+import { fitZoomOf } from '#test/support/lib/fitZoomOf.ts';
+import { fixtureGraph } from '#test/support/lib/fixtureGraph.ts';
+import { largeTree } from '#test/support/lib/largeTree.ts';
+import { syntheticGraph } from '#test/support/lib/syntheticGraph.ts';
+import { viewStateOf } from '#test/support/lib/viewStateOf.ts';
+
+const GRAPH = syntheticGraph(
+  [
+    'app/main.ts',
+    'app/ui/Button.tsx',
+    'app/ui/Card.tsx',
+    'lib/a.ts',
+    'lib/b.ts',
+    'lib/deep/c.ts',
+    'other/x.ts',
+  ],
+  [
+    ['app/main.ts', 'app/ui/Button.tsx'],
+    ['app/main.ts', 'lib/a.ts'],
+    ['lib/a.ts', 'lib/b.ts'],
+    ['lib/b.ts', 'lib/deep/c.ts'],
+    ['other/x.ts', 'lib/a.ts'],
+    ['app/ui/Button.tsx', 'lib/b.ts'],
+    ['app/ui/Card.tsx', 'lib/b.ts'],
+  ],
+);
+
+const DEEP_COLLAPSED: Partial<ViewState> = { collapsed: new Set(['lib/deep']) };
+
+function viewOf(changes: Partial<ViewState>, graph: Graph = GRAPH): SceneView {
+  return sceneView(graph, viewStateOf(changes));
+}
+
+function unnamed(view: SceneView): string[] {
+  return [
+    ...view.model.boxes.filter((box) => box.label.replace('/', '').trim() === ''),
+    ...view.model.nodes.filter((node) => node.label.trim() === ''),
+  ].map((item) => item.key);
+}
+
+function found<T extends { key: string }>(items: T[], key: string): T {
+  const item = items.find((candidate) => candidate.key === key);
+  assert.ok(item, `no item ${key}`);
+  return item;
+}
+
+function toneOfEdge(view: SceneView, edge: string): string | undefined {
+  return view.model.edges.find((stroke) => stroke.edge === edge)?.tone;
+}
+
+const STAGE: FitFrame = {
+  size: { w: 1600, h: 1000 },
+  insets: { top: 24, bottom: 150, left: 24, right: 24 },
+};
+
+describe('sceneView', () => {
+  it('opens only the folders that stay readable once the stage is known', () => {
+    const tree = largeTree();
+    const crowded = viewOf({}, tree);
+    assert.ok(fitZoomOf(crowded, STAGE) < 0.6);
+    const root = viewOf({ frame: STAGE }, tree);
+    assert.ok(fitZoomOf(root, STAGE) >= 0.6);
+    assert.ok(root.structure.leaves < crowded.structure.leaves);
+    assert.ok(root.model.nodes.every((node) => node.key.startsWith('d:')));
+  });
+
+  it('keeps a folder the user expanded open on a known stage', () => {
+    const view = viewOf({ frame: STAGE, expanded: new Set(['pkg0', 'pkg0/mod0']) }, largeTree());
+    assert.ok(view.model.boxes.some((box) => box.key === 'd:pkg0/mod0'));
+  });
+
+  it('names every box and node of the scene', async () => {
+    const fixture = await fixtureGraph();
+    const views = [
+      ...['', 'lib', 'app/ui', 'other'].map((cwd) => viewOf({ cwd, ...DEEP_COLLAPSED })),
+      ...['', 'apps/web', 'libs/core'].map((cwd) => viewOf({ cwd }, fixture)),
+      ...['', 'pkg2', 'pkg2/mod3'].map((cwd) => viewOf({ cwd }, largeTree())),
+    ];
+    for (const view of views) {
+      assert.ok(view.model.boxes.length + view.model.nodes.length > 0);
+      assert.deepEqual(unnamed(view), []);
+    }
+  });
+
+  it('labels the root box at the repository root with the repository label', () => {
+    const root = found(viewOf({}).model.boxes, 'd:');
+    assert.equal(root.label, 'synthetic/');
+    assert.equal(root.root, true);
+    assert.equal(root.headTitle, 'Dossier courant');
+    assert.equal(root.title, 'synthetic/ — 7 fichiers');
+  });
+
+  it('describes a sub-folder box with its count and its titles', () => {
+    const box = found(viewOf(DEEP_COLLAPSED).model.boxes, 'd:lib');
+    assert.equal(box.label, 'lib/');
+    assert.equal(box.count, '3');
+    assert.equal(box.root, false);
+    assert.equal(box.title, 'synthetic/lib/ — 3 fichiers');
+    assert.equal(
+      box.headTitle,
+      'Clic pour sélectionner · ▾ pour replier · double-clic pour entrer',
+    );
+  });
+
+  it('gives open sub-folders a ▾ caret and collapsed folders a ▸ caret', () => {
+    const view = viewOf(DEEP_COLLAPSED);
+    const carets = new Map(view.model.carets.map((caret) => [caret.key, caret]));
+    assert.equal(carets.has('d:'), false);
+    assert.deepEqual(
+      { open: carets.get('d:lib')?.open, label: carets.get('d:lib')?.label },
+      { open: true, label: 'Replier lib/' },
+    );
+    const deep = view.scene.byKey.get('d:lib/deep');
+    assert.ok(deep);
+    assert.deepEqual(carets.get('d:lib/deep'), {
+      key: 'd:lib/deep',
+      path: 'lib/deep',
+      open: false,
+      label: 'Ouvrir deep/',
+      x: deep.rect.x + deep.rect.w - 32,
+      y: deep.rect.y + 4,
+      selected: false,
+    });
+  });
+
+  it('describes files, collapsed folders and outside groups', () => {
+    const view = viewOf(DEEP_COLLAPSED);
+    const file = found(view.model.nodes, 'f:3');
+    assert.deepEqual(
+      [file.kind, file.label, file.meta, file.sub, file.role, file.title],
+      ['file', 'a.ts', '↓1 ↑2', null, 'module', 'synthetic/lib/a.ts'],
+    );
+    const deep = found(view.model.nodes, 'd:lib/deep');
+    assert.deepEqual(
+      [deep.kind, deep.label, deep.sub, deep.folder, deep.title],
+      [
+        'dir',
+        'deep/',
+        '1 fichier',
+        true,
+        'synthetic/lib/deep/ — ▸ pour ouvrir · double-clic pour entrer',
+      ],
+    );
+    const outside = found(viewOf({ cwd: 'lib' }).model.nodes, 'i:app');
+    assert.deepEqual(
+      [outside.kind, outside.label, outside.meta, outside.sub, outside.folder, outside.title],
+      [
+        'ext',
+        'app/',
+        'utilise ↑',
+        'extérieur · 3 fichiers',
+        true,
+        'synthetic/app/ — hors du dossier courant',
+      ],
+    );
+  });
+
+  it('marks the items holding a file whose path matches the search', () => {
+    const view = viewOf({ ...DEEP_COLLAPSED, query: ' DEEP/C ' });
+    const matched = [...view.model.boxes, ...view.model.nodes]
+      .filter((item) => item.match)
+      .map((item) => item.key)
+      .toSorted();
+    assert.deepEqual(matched, ['d:', 'd:lib', 'd:lib/deep']);
+    const outside = viewOf({ cwd: 'lib', query: 'button' }).model.nodes;
+    assert.equal(found(outside, 'i:app').match, true);
+    assert.equal(found(outside, 'f:3').match, false);
+  });
+
+  it('marks nothing without a search', () => {
+    const view = viewOf(DEEP_COLLAPSED);
+    assert.equal(
+      [...view.model.boxes, ...view.model.nodes].some((item) => item.match),
+      false,
+    );
+  });
+
+  it('draws one plain edge per visible link without a selection', () => {
+    const view = viewOf({ collapsed: new Set(['app/ui']) });
+    assert.equal(toneOfEdge(view, 'd:app/ui|f:4'), 'plain');
+    assert.equal(toneOfEdge(view, 'f:3|f:4'), 'plain');
+    assert.equal(
+      new Set(view.model.edges.map((stroke) => stroke.edge)).size,
+      view.model.edges.length,
+    );
+  });
+
+  it('colours direct edges, chain edges and dims the rest around a selection', () => {
+    const view = viewOf({ ...DEEP_COLLAPSED, selected: 'f:3', depth: 2 });
+    assert.equal(toneOfEdge(view, 'f:3|f:4'), 'direct');
+    assert.equal(toneOfEdge(view, 'f:4|d:lib/deep'), 'chain');
+    assert.equal(toneOfEdge(view, 'f:1|f:4'), 'dim');
+  });
+
+  it('dims items outside the focus but keeps the boxes that hold a lit item', () => {
+    const view = viewOf({ ...DEEP_COLLAPSED, selected: 'f:3', depth: 1 });
+    assert.equal(found(view.model.nodes, 'f:3').selected, true);
+    assert.equal(found(view.model.nodes, 'f:3').dim, false);
+    assert.equal(found(view.model.nodes, 'f:4').dim, false);
+    assert.equal(found(view.model.nodes, 'd:lib/deep').dim, true);
+    assert.equal(found(view.model.nodes, 'f:2').dim, true);
+    assert.equal(found(view.model.boxes, 'd:lib').dim, false);
+    assert.equal(found(view.model.boxes, 'd:app/ui').dim, true);
+    assert.equal(found(viewOf(DEEP_COLLAPSED).model.nodes, 'f:2').dim, false);
+  });
+
+  it('hides inactive items and their edges when asked', () => {
+    const view = viewOf({ ...DEEP_COLLAPSED, selected: 'f:3', depth: 1, hideInactive: true });
+    assert.equal(view.scene.byKey.has('f:2'), false);
+    assert.equal(
+      view.model.nodes.some((node) => node.key === 'f:2'),
+      false,
+    );
+    assert.equal(toneOfEdge(view, 'f:4|d:lib/deep'), undefined);
+    assert.notEqual(toneOfEdge(view, 'f:3|f:4'), undefined);
+  });
+
+  it('fits the whole scene without a focus and the padded lit items with one', () => {
+    const plain = viewOf(DEEP_COLLAPSED);
+    assert.deepEqual(plain.fit, { x: 0, y: 0, w: plain.scene.width, h: plain.scene.height });
+    const focused = viewOf({ ...DEEP_COLLAPSED, selected: 'd:lib/deep', depth: 1 });
+    const lit = ['d:lib/deep', 'f:4'].map((key) => focused.scene.byKey.get(key)?.rect);
+    const [deep, file] = lit;
+    assert.ok(deep && file);
+    const left = Math.min(deep.x, file.x);
+    const top = Math.min(deep.y, file.y);
+    assert.deepEqual(focused.fit, {
+      x: left - 30,
+      y: top - 30,
+      w: Math.max(deep.x + deep.w, file.x + file.w) - left + 60,
+      h: Math.max(deep.y + deep.h, file.y + file.h) - top + 60,
+    });
+    const hidden = viewOf({ ...DEEP_COLLAPSED, selected: 'f:3', hideInactive: true });
+    assert.deepEqual(hidden.fit, { x: 0, y: 0, w: hidden.scene.width, h: hidden.scene.height });
+  });
+});
