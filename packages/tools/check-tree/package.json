@@ -36,7 +36,7 @@
     "build": "tsdown",
     "typecheck": "tsc -p .",
     "lint": "oxlint --type-aware src test oxlint.config.ts tsdown.config.ts",
-    "deps": "depcruise --output-type err-long src",
+    "deps": "depcruise --output-type err-long src test",
     "tree": "node src/checkTree.ts src",
     "duplicates": "jscpd src",
     "check": "prettier --check . && npm run typecheck && npm run lint && npm run deps && npm run tree && npm run duplicates && npm run unused",
@@ -45,7 +45,7 @@
     "unused": "knip"
   },
   "devDependencies": {
-    "@brutalway/dependency-cruiser-config": "0.14.2",
+    "@brutalway/dependency-cruiser-config": "0.14.3",
     "@brutalway/oxlint-config-node": "0.4.2",
     "@brutalway/oxlint-config-node-test": "0.1.0",
     "@brutalway/oxlint-config-typescript": "0.12.1",
