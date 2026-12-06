@@ -24,6 +24,12 @@ describe('extractImports', () => {
     ]);
   });
 
+  it('finds a require after a 200,000-element array literal', () => {
+    const items = Array.from({ length: 200_000 }, (_unused, index) => index).join(',');
+    const code = `const big = [${items}];\nconst x = require('./x');`;
+    assert.deepEqual(extractImports('src/big.js', code), [{ specifier: './x', kind: 'require' }]);
+  });
+
   it('keeps a mixed type and value import static', () => {
     const code = "import { type A, b } from './mixed';";
     assert.deepEqual(extractImports('src/main.ts', code), [

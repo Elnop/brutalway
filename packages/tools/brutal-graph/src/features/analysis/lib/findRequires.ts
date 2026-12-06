@@ -29,6 +29,15 @@ function requiredSpecifier(node: Node): string | null {
   return null;
 }
 
+function pushReversed(pending: Node[], children: Node[]): void {
+  for (let index = children.length - 1; index >= 0; index -= 1) {
+    const child = children[index];
+    if (child !== undefined) {
+      pending.push(child);
+    }
+  }
+}
+
 export function findRequires(program: Program): RawImport[] {
   const requires: RawImport[] = [];
   const pending: Node[] = [program];
@@ -37,7 +46,7 @@ export function findRequires(program: Program): RawImport[] {
     if (specifier !== null) {
       requires.push({ specifier, kind: 'require' });
     }
-    pending.push(...childNodes(node).toReversed());
+    pushReversed(pending, childNodes(node));
   }
   return requires;
 }
