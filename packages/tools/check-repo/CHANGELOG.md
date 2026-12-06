@@ -1,5 +1,11 @@
 # @brutalway/check-repo
 
+## 0.1.2
+
+### Patch Changes
+
+- d4157fd: The README follows the layout of the other checkers: Usage, Reference and Why
+
 ## 0.1.1
 
 ### Patch Changes
