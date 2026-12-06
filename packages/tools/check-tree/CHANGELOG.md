@@ -1,5 +1,11 @@
 # @brutalkit/check-tree
 
+## 0.18.1
+
+### Patch Changes
+
+- 460bb1f: Unit tests move to test/unit, mirroring src; latest @brutalway tools
+
 ## 0.18.0
 
 ### Minor Changes
