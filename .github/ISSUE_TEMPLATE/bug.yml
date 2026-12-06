@@ -14,6 +14,8 @@ body:
         - a config package (oxlint, stylelint, dependency-cruiser, tsconfig, prettier)
         - an ESLint plugin
         - check-tree
+        - check-repo
+        - check-exceptions or check-secrets
         - check-doc-length, check-doc-sources or check-doc-links
         - agent-hook or the brutal-checks Claude Code plugin
         - playwright-fixtures

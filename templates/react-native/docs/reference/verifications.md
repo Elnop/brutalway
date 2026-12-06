@@ -89,11 +89,11 @@ jscpd (`.jscpd.json`) fails on any block of 8 lines or 120 tokens that appears t
 
 ## Repository
 
-check-repo (`@brutalway/check-repo`) checks that every dependency in `package.json` is pinned to an exact version, that `package.json` is a valid manifest, and that no loose file or unlisted subfolder sits where only a listed folder may.
+check-repo (`@brutalway/check-repo`) checks that every dependency in `package.json` is pinned to an exact version, that `package.json` is a valid manifest, and, for the folders listed in `check-repo.allowedSubfolders` (the shadcn option sets `third-party/`), that no loose file or unlisted subfolder sits there.
 
 check-doc-links (`@brutalway/check-doc-links`, `npm run docs`) checks, in every Markdown file, that relative links point to an existing file, that anchors match a heading, and that every path in backticks starting with one of `docLinks.pathPrefixes` of `package.json` exists. Those prefixes depend on this repository's folders. Paths are resolved from the repository root, so the docs always write full paths like `src/app/index.tsx`.
 
-check-tree (`npm run tree`) also checks that `styles/` only holds CSS files, `types/` only `*Types.ts` files and `configs/` only `*Config.ts` files, so these folders only hold what their name says.
+check-tree (`npm run tree`) also checks that `styles/` only holds CSS files, `types/` only `*Types.ts` files and `configs/` only `*Config.ts` files and their `*Config.test.ts` tests, so these folders only hold what their name says.
 
 knip (`knip.json`) rejects exports nobody imports, unused files, unused dependencies and packages used without being declared. `@swc/core` is ignored because dependency-cruiser loads it by name. `app.json` turns off `updates`, since the template does not set up EAS Update: knip would otherwise ask for `expo-updates`. `npm run check` runs it a second time with `--production`, on the code of `src/` alone: a file or an export of `src/` that only a test uses is reported, since the app never reaches it. Delete it, test it through the code that uses it, or move a test helper to `test/support/`.
 
