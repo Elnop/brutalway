@@ -1,6 +1,6 @@
 import { defineRule } from '@oxlint/plugins';
 import { exportsOf } from '#src/exportsOf.ts';
-import { ruleTester } from '#test/support/ruleTester.ts';
+import { ruleTester } from '#test-support/ruleTester.ts';
 
 const listExports = defineRule({
   meta: { type: 'suggestion', messages: { exported: '{{name}} on {{type}}' }, schema: [] },
