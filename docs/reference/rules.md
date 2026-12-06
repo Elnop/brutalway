@@ -105,7 +105,9 @@ Files are placed by kind. One file of a kind stays at the root of its folder. Tw
 
 On react-native, code that differs on one platform goes in a variant next to its base, `useScreenTitle.web.ts` beside `useScreenTitle.ts`, when the two versions import different modules, so that a native build never bundles a web-only package. When only a value changes, `Platform.select` stays in the file. A variant has the kind of its base and counts as one file with it.
 
-Checked by [`@brutalway/eslint-plugin-file-named-after-export`](../../packages/plugins/eslint-plugin-file-named-after-export) for the names and by [`@brutalway/check-tree`](../../packages/tools/check-tree) for the tree.
+A store file named `xStore` exports `xStore` and, optionally, `xActions`, and nothing else, and an `xSelectors.ts` file only exports functions named `selectX`.
+
+Checked by [`@brutalway/eslint-plugin-file-named-after-export`](../../packages/plugins/eslint-plugin-file-named-after-export) for the names, by [`@brutalway/eslint-plugin-store-layout`](../../packages/plugins/eslint-plugin-store-layout) for the store files and by [`@brutalway/check-tree`](../../packages/tools/check-tree) for the tree. On vite, next and react-native, the store rule comes with [`@brutalway/oxlint-config-zustand`](../../packages/configs/oxlint-config-zustand), which loads the plugin as an Oxlint JS plugin and adds the selector rules.
 
 ```
 src/features/todo-stats/hooks holds a single child: move it up one level and delete the folder
@@ -124,18 +126,27 @@ Known gap: the VS Code extension i18n-ally has not been checked against the per-
 error i18next(no-literal-string): disallow literal string: <p className="todo-stats-chip">{progress}% done</p>
 ```
 
-## Dependencies, docs and dead code
+## Dependencies and dead code
 
-Every dependency in `package.json` is pinned to an exact version. Every path in backticks, link and anchor of the README and of `docs/` exists. No export, file or dependency goes unused.
+Every dependency in `package.json` is pinned to an exact version. No export, file or dependency goes unused.
 
-Checked by [`@brutalway/check-repo`](../../packages/tools/check-repo) for the versions, by [`@brutalway/check-doc-links`](../../packages/tools/check-doc-links) for the paths, links and anchors, and by knip for the dead code. knip runs twice, the second time with `--production`, which leaves the tests out: a file or an export that only tests use is reported too.
+Checked by [`@brutalway/check-repo`](../../packages/tools/check-repo) for the versions and by knip for the dead code. knip runs twice, the second time with `--production`, which leaves the tests out: a file or an export that only tests use is reported too.
 
 ```
 Unused files (1)
 src/features/todo-stats/useTodoProgress.ts
 ```
 
-The docs also have their own tools: [`check-doc-length`](../../packages/tools/check-doc-length), [`check-doc-sources`](../../packages/tools/check-doc-sources) and [`check-doc-links`](../../packages/tools/check-doc-links).
+## Docs
+
+Every path in backticks, link and anchor of the README and of `docs/` exists. A Markdown file holds 300 lines at most. A doc that cites a file you changed, when the doc did not change too, is reported so you read it again before it says something false.
+
+Checked by [`@brutalway/check-doc-links`](../../packages/tools/check-doc-links) for the paths, links and anchors, by [`@brutalway/check-doc-length`](../../packages/tools/check-doc-length) for the length and by [`@brutalway/check-doc-sources`](../../packages/tools/check-doc-sources) for the citations. check-doc-length fails above `docLength.maxLines` in `package.json`, and its `split` command cuts a long doc into a folder along its headings and rewrites the links that point into it. check-doc-sources only warns and always exits with 0, since a file can change without making its doc false: a doc cites a file by a path in inline code or by a relative link, and `docSources.ignoreSources` lists the cited files that change too often to warn about, `package.json` and `package-lock.json` by default.
+
+```
+docs/roadmap.md has 412 lines, more than 300: run check-doc-length split docs/roadmap.md to see how it would be split along its headings, then add --write.
+src/app/App.tsx changed, and docs/architecture.md:12 cites it but did not change: check that what it says about it still holds.
+```
 
 ## Secrets and exceptions
 
