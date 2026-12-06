@@ -39,6 +39,16 @@ async function blockRange(first: number, count: number): Promise<Server[]> {
   return servers.filter((server) => server !== null);
 }
 
+async function failureOf(args: string[]): Promise<{ code: unknown; stderr: unknown }> {
+  const failure = await run('node', ['dist/cli.js', ...args], { cwd: PACKAGE_ROOT }).then(
+    () => null,
+    (error: unknown) => error,
+  );
+  assert.ok(failure !== null && typeof failure === 'object');
+  assert.ok('code' in failure && 'stderr' in failure);
+  return { code: failure.code, stderr: failure.stderr };
+}
+
 describe('brutal-graph cli', () => {
   it('brutal-graph --json writes the fixture graph', async () => {
     const folder = await mkdtemp(join(tmpdir(), 'brutal-graph-e2e-'));
@@ -71,6 +81,20 @@ describe('brutal-graph cli', () => {
     } finally {
       await cli.stop();
     }
+  });
+
+  it('exits 1 with a one-line message when the directory does not exist', async () => {
+    const missing = join(tmpdir(), 'brutal-graph-missing-folder');
+    const { code, stderr } = await failureOf([missing, '--no-open']);
+    assert.equal(code, 1);
+    assert.equal(stderr, `brutal-graph: ${missing} is not a directory\n`);
+  });
+
+  it('exits 1 with a one-line message when the --json file cannot be written', async () => {
+    const file = join(tmpdir(), 'brutal-graph-missing-folder', 'graph.json');
+    const { code, stderr } = await failureOf([FIXTURE, '--json', file]);
+    assert.equal(code, 1);
+    assert.match(String(stderr), /^brutal-graph: cannot write .*graph\.json: [^\n]+\n$/u);
   });
 
   it('exits 2 on an unknown flag', async () => {

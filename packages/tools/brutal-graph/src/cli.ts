@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { stat } from 'node:fs/promises';
 import { basename, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { CliArgs } from '#src/features/cli/CliTypes.ts';
@@ -12,15 +13,38 @@ import { writeJsonGraph } from '#src/features/cli/lib/writeJsonGraph.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 import type { SourceFs } from '#src/shared/source-fs/SourceFsTypes.ts';
 
+function messageOf(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+function fail(message: string): number {
+  process.stderr.write(`brutal-graph: ${message}\n`);
+  return 1;
+}
+
+async function isDirectory(path: string): Promise<boolean> {
+  return stat(path).then(
+    (found) => found.isDirectory(),
+    () => false,
+  );
+}
+
 async function startServer(graph: Graph, fs: SourceFs, port: number) {
   const uiDir = fileURLToPath(new URL('ui', import.meta.url));
   try {
     return await serveGraph({ graph, fs, uiDir, port });
   } catch (error) {
-    process.stderr.write(
-      `brutal-graph: ${error instanceof Error ? error.message : String(error)}\n`,
-    );
+    fail(messageOf(error));
     return null;
+  }
+}
+
+async function writeJson(graph: Graph, file: string): Promise<number> {
+  try {
+    process.stdout.write(`${await writeJsonGraph(graph, file)}\n`);
+    return 0;
+  } catch (error) {
+    return fail(`cannot write ${file}: ${messageOf(error)}`);
   }
 }
 
@@ -46,6 +70,9 @@ async function main(argv: string[]): Promise<number> {
     return 2;
   }
   const root = resolve(args.dir);
+  if (!(await isDirectory(root))) {
+    return fail(`${root} is not a directory`);
+  }
   const fs = await nodeSourceFs(root);
   const graph = await analyzeRepo(fs, {
     label: basename(root),
@@ -53,8 +80,7 @@ async function main(argv: string[]): Promise<number> {
     embedSources: args.embedSources,
   });
   if (args.json !== null) {
-    process.stdout.write(`${await writeJsonGraph(graph, args.json)}\n`);
-    return 0;
+    return writeJson(graph, args.json);
   }
   return serve(graph, fs, args);
 }
