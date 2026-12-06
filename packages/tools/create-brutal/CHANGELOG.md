@@ -1,5 +1,11 @@
 # create-brutal
 
+## 0.23.1
+
+### Patch Changes
+
+- 3e2ea01: The tailwind, shadcn, react-hook-form and tanstack-query options add the latest @brutalway oxlint configs.
+
 ## 0.23.0
 
 ### Minor Changes

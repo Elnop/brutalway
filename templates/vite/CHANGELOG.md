@@ -1,5 +1,11 @@
 # template-vite
 
+## 0.16.2
+
+### Patch Changes
+
+- 3e2ea01: The templates use the latest @brutalway configs and checkers, including @brutalway/oxlint-config-typescript 0.12.1.
+
 ## 0.16.1
 
 ### Patch Changes
