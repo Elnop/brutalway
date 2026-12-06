@@ -39,13 +39,15 @@ dependency-cruiser checks the direction of imports. The rules come from `@brutal
 
 ## Repository
 
-alint checks that:
+`check-repo` (`@brutalway/check-repo`) checks that every dependency of every tracked `package.json` is pinned to an exact version.
 
-- every path in backticks, link and anchor in the README and in `docs/` still exists
-- `styles/`, `types/` and `configs/` only hold what their name says
-- every dependency in `package.json` is pinned to an exact version
+`check-doc-links --local` (`@brutalway/check-doc-links`) runs the offline checks on every Markdown file of the repository, without any request:
 
-The rules come from `@brutalway/alint-config`, except the path check, which `.alint.yml` declares itself because its prefixes depend on this repository's folders. Paths are resolved from the repository root, so the docs always write full paths like `src/app/App.tsx`.
+- every relative link in a doc still points to an existing file
+- every fragment of a link matches a heading or an anchor of its target
+- every path in backticks that starts with one of the `docLinks.pathPrefixes` of `package.json` still exists
+
+The prefixes are `src/`, `e2e/`, `docs/`, `.github/` and `.claude/`, because they depend on this repository's folders. Paths are resolved from the repository root, so the docs always write full paths like `src/app/App.tsx`.
 
 knip (`knip.json`) rejects exports nobody imports, unused files, unused dependencies and packages used without being declared. `@swc/core` is ignored because dependency-cruiser loads it by name.
 

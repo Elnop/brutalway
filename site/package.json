@@ -6,6 +6,15 @@
     "node": ">=26"
   },
   "prettier": "@brutalway/prettier-config",
+  "docLinks": {
+    "pathPrefixes": [
+      "src/",
+      "e2e/",
+      "docs/",
+      ".github/",
+      ".claude/"
+    ]
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -15,7 +24,7 @@
     "deps": "depcruise --output-type err-long src",
     "tree": "check-tree src",
     "format": "prettier --write .",
-    "check": "prettier --check . && npm run typecheck && npm run lint && npm run deps && npm run tree && alint check && knip && knip --production",
+    "check": "prettier --check . && npm run typecheck && npm run lint && npm run deps && npm run tree && check-repo && check-doc-links --local && knip && knip --production",
     "test": "vitest run",
     "test:unit": "vitest run --project unit",
     "test:watch": "vitest"
@@ -36,8 +45,8 @@
     "unified": "11.0.5"
   },
   "devDependencies": {
-    "@asamarts/alint": "0.22.0",
-    "@brutalway/alint-config": "0.2.2",
+    "@brutalway/check-doc-links": "0.3.0",
+    "@brutalway/check-repo": "0.1.0",
     "@brutalway/check-tree": "0.8.0",
     "@brutalway/dependency-cruiser-config": "0.11.0",
     "@brutalway/oxlint-config-react-vite": "0.7.0",
@@ -60,8 +69,7 @@
     "vitest": "5.1.0"
   },
   "allowScripts": {
-    "@swc/core": false,
-    "@asamarts/alint@0.22.0": true
+    "@swc/core": false
   },
   "overrides": {
     "eslint-plugin-no-comments": {
