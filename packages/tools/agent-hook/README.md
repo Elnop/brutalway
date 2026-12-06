@@ -25,7 +25,7 @@ In `.claude/settings.json`:
 
 The tools are run with `npx --no-install`, so they must be dependencies of the project.
 
-Without touching `.claude/settings.json`, the `brutal-checks` plugin from this repository runs the same hook in any project that has the package installed. See the [repository README](../../../README.md#claude-code-plugin).
+Without touching `.claude/settings.json`, the `brutal-checks` plugin from this repository runs the same hook in any project that has the package installed. See the [repository README](../../../README.md#claude-code-plugins).
 
 ## Usage
 
