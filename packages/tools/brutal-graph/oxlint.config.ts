@@ -9,7 +9,7 @@ export default defineConfig({
   ignorePatterns: ['test/support/fixtures/**'],
   overrides: [
     {
-      files: ['src/features/app/**', 'src/ui-main.tsx'],
+      files: ['src/features/app/components/**', 'src/features/app/use*.ts', 'src/ui-main.tsx'],
       plugins: reactConfig.plugins ?? [],
       jsPlugins: reactConfig.jsPlugins ?? [],
       env: reactConfig.env ?? {},

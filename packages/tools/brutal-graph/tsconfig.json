@@ -1,5 +1,11 @@
 {
   "extends": "@brutalway/tsconfig/node.json",
   "include": ["src", "test", "oxlint.config.ts", "tsdown.config.ts"],
-  "exclude": ["src/features/app", "src/ui-main.tsx", "test/support/fixtures"]
+  "exclude": [
+    "src/features/app/components",
+    "src/features/app/usePanZoom.ts",
+    "src/app.ts",
+    "src/ui-main.tsx",
+    "test/support/fixtures"
+  ]
 }
