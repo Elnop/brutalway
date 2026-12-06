@@ -523,8 +523,8 @@ export const FRONTEND_UI_AND_STYLING: StackChange[] = [
       },
       {
         file: 'package.json',
-        replace: "'{src,test}/**/*.{ts,tsx}'",
-        with: "'{src,test,third-party}/**/*.{ts,tsx}'",
+        replace: 'err-long src test',
+        with: 'err-long src test third-party',
       },
       {
         file: 'oxlint.config.ts',
