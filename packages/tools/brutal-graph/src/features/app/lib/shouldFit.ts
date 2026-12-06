@@ -1,20 +1,7 @@
-import type { FitSnapshot, Insets } from '#src/features/app/AppTypes.ts';
+import type { FitSnapshot } from '#src/features/app/AppTypes.ts';
 
-function sameInsets(left: Insets, right: Insets): boolean {
-  return (
-    left.top === right.top &&
-    left.bottom === right.bottom &&
-    left.left === right.left &&
-    left.right === right.right
-  );
-}
-
-function sameFrame(last: FitSnapshot, next: FitSnapshot): boolean {
-  return (
-    last.size.w === next.size.w &&
-    last.size.h === next.size.h &&
-    sameInsets(last.insets, next.insets)
-  );
+function sameSize(last: FitSnapshot, next: FitSnapshot): boolean {
+  return last.size.w === next.size.w && last.size.h === next.size.h;
 }
 
 export function shouldFit(last: FitSnapshot | null, next: FitSnapshot, manual: boolean): boolean {
@@ -24,5 +11,5 @@ export function shouldFit(last: FitSnapshot | null, next: FitSnapshot, manual: b
   if (last === null || last.key !== next.key) {
     return true;
   }
-  return !manual && !sameFrame(last, next);
+  return !manual && !sameSize(last, next);
 }

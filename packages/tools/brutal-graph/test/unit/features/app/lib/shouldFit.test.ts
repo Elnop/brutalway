@@ -20,14 +20,20 @@ describe('shouldFit', () => {
     assert.equal(shouldFit(SNAPSHOT, { ...SNAPSHOT, size: { w: 800, h: 600 } }, false), false);
   });
 
-  it('refits when the key, the viewport size or the insets change', () => {
+  it('refits when the key or the viewport size change', () => {
     assert.equal(shouldFit(SNAPSHOT, { ...SNAPSHOT, key: 'other' }, false), true);
     assert.equal(shouldFit(SNAPSHOT, { ...SNAPSHOT, size: { w: 900, h: 600 } }, false), true);
+  });
+
+  it('keeps the view when only the insets change, as when a selection grows the controls', () => {
     assert.equal(
       shouldFit(SNAPSHOT, { ...SNAPSHOT, insets: { ...INSETS, bottom: 200 } }, false),
-      true,
+      false,
     );
-    assert.equal(shouldFit(SNAPSHOT, { ...SNAPSHOT, insets: { ...INSETS, top: 68 } }, false), true);
+    assert.equal(
+      shouldFit(SNAPSHOT, { ...SNAPSHOT, insets: { ...INSETS, top: 68 } }, false),
+      false,
+    );
   });
 
   it('keeps a manual view on resize but not on a new key', () => {

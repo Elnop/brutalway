@@ -18,10 +18,10 @@ export async function fetchSource(path: string): Promise<string | null> {
   return response.ok ? response.text() : null;
 }
 
-export function openSourceUrl(path: string): string {
-  return `/open${pathQuery(path)}`;
-}
-
 export function requestOpen(path: string): void {
-  fetch(openSourceUrl(path), { method: 'POST' }).catch(() => undefined);
+  fetch('/open', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ path }),
+  }).catch(() => undefined);
 }

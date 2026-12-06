@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { chmod, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { chromium } from 'playwright';
@@ -12,6 +14,7 @@ const ROOT_BOXES = ['apps', 'libs', 'same', 'my comp'];
 
 let cli: RunningCli | null = null;
 let browser: Browser | null = null;
+let folder = '';
 
 function boxName(page: Page, name: string) {
   return page
@@ -31,14 +34,34 @@ async function lastCrumb(page: Page): Promise<string> {
   return (await page.locator('.bg-trail .bg-crumb').last().textContent()) ?? '';
 }
 
+async function recordingEditor(): Promise<string> {
+  folder = await mkdtemp(join(tmpdir(), 'brutal-graph-ui-'));
+  const editor = join(folder, 'editor.sh');
+  await writeFile(editor, `#!/bin/sh\nprintf '%s\\n' "$1" > '${join(folder, 'opened.txt')}'\n`);
+  await chmod(editor, 0o755);
+  return editor;
+}
+
+async function openedPath(): Promise<string> {
+  for (let attempt = 0; attempt < 50; attempt += 1) {
+    const text = await readFile(join(folder, 'opened.txt'), 'utf8').catch(() => null);
+    if (text?.endsWith('\n') === true) {
+      return text.trim();
+    }
+    await new Promise((done) => setTimeout(done, 50));
+  }
+  return '';
+}
+
 before(async () => {
-  cli = await startCli([FIXTURE, '--no-open', '--port', '0']);
+  cli = await startCli([FIXTURE, '--no-open', '--port', '0'], { VISUAL: await recordingEditor() });
   browser = await chromium.launch();
 });
 
 after(async () => {
   await browser?.close();
   await cli?.stop();
+  await rm(folder, { recursive: true, force: true });
 });
 
 describe('brutal-graph ui', () => {
@@ -60,20 +83,24 @@ describe('brutal-graph ui', () => {
     assert.equal(await page.locator('.bg-box').count(), boxes);
   });
 
-  it('a double click on the selected libs enters it and the parent button goes back', async () => {
+  it('a double click on libs enters it and the parent button goes back', async () => {
     const page = await openApp();
-    const libs = boxName(page, 'libs');
-    await libs.click();
-    await page
-      .locator('.bg-box-head.bg-selected')
-      .filter({ has: page.locator('.bg-ellipsis', { hasText: /^libs\/$/u }) })
-      .waitFor();
-    await libs.dblclick();
-    await page.locator('.bg-trail-up').waitFor();
+    await boxName(page, 'libs').dblclick();
+    await page.locator('.bg-trail-up').waitFor({ timeout: 5000 });
     assert.equal(await lastCrumb(page), 'libs');
     await page.locator('.bg-trail-up', { hasText: '↑ Dossier parent' }).click();
     await page.locator('.bg-trail-up').waitFor({ state: 'detached' });
     assert.notEqual(await lastCrumb(page), 'libs');
     assert.ok(await boxName(page, 'apps').isVisible());
+  });
+
+  it('« Ouvrir » asks the server to open the selected file in the editor', async () => {
+    const page = await openApp();
+    await page.locator('.bg-node').filter({ hasText: 'main.tsx' }).first().click();
+    await page.getByRole('button', { name: 'Ouvrir', exact: true }).click();
+    assert.equal(
+      await openedPath(),
+      join(import.meta.dirname, '..', '..', FIXTURE, 'apps/web/src/main.tsx'),
+    );
   });
 });

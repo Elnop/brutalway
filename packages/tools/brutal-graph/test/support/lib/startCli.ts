@@ -6,10 +6,11 @@ type RunningCli = { url: string; stop: () => Promise<void> };
 
 const PACKAGE_ROOT = join(import.meta.dirname, '..', '..', '..');
 
-export function startCli(args: string[]): Promise<RunningCli> {
+export function startCli(args: string[], env: Record<string, string> = {}): Promise<RunningCli> {
   const child = spawn('node', ['dist/cli.js', ...args], {
     cwd: PACKAGE_ROOT,
     stdio: ['ignore', 'pipe', 'inherit'],
+    env: { ...process.env, ...env },
   });
   const exited = new Promise<void>((resolve) => child.once('exit', () => resolve()));
   async function stop(): Promise<void> {

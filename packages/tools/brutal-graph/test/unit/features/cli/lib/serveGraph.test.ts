@@ -11,7 +11,7 @@ import { syntheticGraph } from '#test/support/lib/syntheticGraph.ts';
 
 type Reply = { status: number; body: string; type: string | undefined };
 
-type Call = { method?: string; host?: string };
+type Call = { method?: string; host?: string; headers?: Record<string, string>; body?: string };
 
 const SOURCES = { 'src/a.ts': 'export const a = 1;\n', 'my dir/b.ts': 'import "../src/a.ts";\n' };
 const graph = syntheticGraph(Object.keys(SOURCES), [['my dir/b.ts', 'src/a.ts']]);
@@ -25,7 +25,10 @@ function call(url: string, path: string, options: Call = {}): Promise<Reply> {
   return new Promise((resolve, reject) => {
     const outgoing = request(
       target,
-      { method: options.method ?? 'GET', headers: { host: options.host ?? target.host } },
+      {
+        method: options.method ?? 'GET',
+        headers: { host: options.host ?? target.host, ...options.headers },
+      },
       (response) => {
         const chunks: Buffer[] = [];
         response.on('data', (chunk: Buffer) => chunks.push(chunk));
@@ -39,7 +42,15 @@ function call(url: string, path: string, options: Call = {}): Promise<Reply> {
       },
     );
     outgoing.on('error', reject);
-    outgoing.end();
+    outgoing.end(options.body);
+  });
+}
+
+function openCall(url: string, path: string, headers: Record<string, string> = {}): Promise<Reply> {
+  return call(url, '/open', {
+    method: 'POST',
+    headers: { origin: url, 'content-type': 'application/json', ...headers },
+    body: JSON.stringify({ path }),
   });
 }
 
@@ -129,9 +140,35 @@ describe('serveGraph', () => {
 
   it('answers /open on POST only', async () => {
     const url = await start();
-    assert.equal((await call(url, '/open?path=src/a.ts')).status, 405);
-    const outside = await call(url, '/open?path=../secret.txt', { method: 'POST' });
-    assert.equal(outside.status, 404);
+    assert.equal((await call(url, '/open')).status, 405);
+    assert.equal((await openCall(url, '../secret.txt')).status, 404);
+  });
+
+  it('refuses an /open POST without the served Origin', async () => {
+    const url = await start();
+    const body = JSON.stringify({ path: 'src/a.ts' });
+    const headers = { 'content-type': 'application/json' };
+    assert.equal((await call(url, '/open', { method: 'POST', headers, body })).status, 403);
+    const foreign = { ...headers, origin: 'http://evil.test' };
+    assert.equal(
+      (await call(url, '/open', { method: 'POST', headers: foreign, body })).status,
+      403,
+    );
+  });
+
+  it('accepts an /open POST from the localhost origin of the same port', async () => {
+    const url = await start();
+    const local = `http://localhost:${new URL(url).port}`;
+    assert.equal((await openCall(url, 'src/missing.ts', { origin: local })).status, 404);
+    assert.equal(
+      (await openCall(url, 'src/missing.ts', { origin: 'http://localhost:1' })).status,
+      403,
+    );
+  });
+
+  it('refuses an /open POST that is not JSON', async () => {
+    const url = await start();
+    assert.equal((await openCall(url, 'src/a.ts', { 'content-type': 'text/plain' })).status, 403);
   });
 
   it('opens a listed file in VISUAL with its absolute path as one argument', async () => {
@@ -143,10 +180,7 @@ describe('serveGraph', () => {
     process.env['VISUAL'] = editor;
     try {
       const url = await start();
-      const reply = await call(url, `/open?path=${encodeURIComponent('my dir/b.ts')}`, {
-        method: 'POST',
-      });
-      assert.equal(reply.status, 204);
+      assert.equal((await openCall(url, 'my dir/b.ts')).status, 204);
       assert.equal(await waitForFile(record), `1\n${join(folder, 'my dir/b.ts')}\n`);
     } finally {
       if (previous === undefined) {

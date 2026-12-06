@@ -27,4 +27,14 @@ describe('fitKey', () => {
       fitKey(viewStateOf()),
     );
   });
+
+  it('ignores the selection and the depth while inactive folders are shown', () => {
+    assert.equal(fitKey(viewStateOf({ selected: 'd:a', depth: 3 })), fitKey(viewStateOf()));
+  });
+
+  it('follows the selection and the depth while inactive folders are hidden', () => {
+    const hidden = viewStateOf({ hideInactive: true });
+    assert.notEqual(fitKey({ ...hidden, selected: 'd:a' }), fitKey(hidden));
+    assert.notEqual(fitKey({ ...hidden, depth: 3 }), fitKey(hidden));
+  });
 });

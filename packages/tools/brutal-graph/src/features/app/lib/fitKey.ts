@@ -1,10 +1,10 @@
 import type { ViewState } from '#src/features/app/AppTypes.ts';
 
 export function fitKey(state: ViewState): string {
+  const focus = state.hideInactive ? [state.selected, state.depth] : [];
   return JSON.stringify([
     state.cwd,
-    state.selected,
-    state.depth,
+    ...focus,
     state.hideInactive,
     state.hideTests,
     [...state.expanded].toSorted(),
