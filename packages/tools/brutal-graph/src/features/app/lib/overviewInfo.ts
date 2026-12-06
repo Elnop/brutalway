@@ -1,5 +1,6 @@
 import type { InfoItem, InfoModel, InfoScope, ItemKey } from '#src/features/app/AppTypes.ts';
 import { filesUnder } from '#src/features/app/lib/filesUnder.ts';
+import { unresolvedList } from '#src/features/app/lib/unresolvedList.ts';
 import { itemLabel } from '#src/features/app/lib/itemLabel.ts';
 
 function itemsOf(scope: InfoScope, keys: ItemKey[]): InfoItem[] {
@@ -34,6 +35,7 @@ function keysOn(scope: InfoScope, side: 'in' | 'out'): ItemKey[] {
 export function overviewInfo(scope: InfoScope): InfoModel {
   const { cwd, root, leafOf } = scope.structure;
   const subfolders = subfolderKeys(scope);
+  const unresolved = unresolvedList(scope);
   return {
     title: cwd === '' ? scope.graph.repo.label : cwd,
     subtitle: 'Dossier courant',
@@ -48,6 +50,7 @@ export function overviewInfo(scope: InfoScope): InfoModel {
       { label: 'Sous-dossiers', items: itemsOf(scope, subfolders) },
       { label: 'Dépendances extérieures', items: itemsOf(scope, keysOn(scope, 'out')) },
       { label: 'Utilisé depuis l’extérieur par', items: itemsOf(scope, keysOn(scope, 'in')) },
+      ...(unresolved === null ? [] : [unresolved]),
     ],
     file: null,
   };

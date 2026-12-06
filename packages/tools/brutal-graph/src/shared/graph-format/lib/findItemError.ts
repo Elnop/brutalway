@@ -55,6 +55,19 @@ export function findProjectError(project: unknown, index: number): string | null
   return null;
 }
 
+export function findUnresolvedError(
+  unresolved: unknown,
+  index: number,
+  fileCount: number,
+): string | null {
+  const label = `unresolvedImports[${index}]`;
+  if (!isRecord(unresolved) || !isString(unresolved.specifier)) {
+    return `Invalid ${label}: expected a file index and a specifier.`;
+  }
+  const { from } = unresolved;
+  return isCount(from) && from < fileCount ? null : `Invalid ${label}: index outside files.`;
+}
+
 export function findExternalError(external: unknown, index: number): string | null {
   if (!isRecord(external) || !isString(external.name) || !isCount(external.count)) {
     return `Invalid externals[${index}]: expected a name and a count.`;

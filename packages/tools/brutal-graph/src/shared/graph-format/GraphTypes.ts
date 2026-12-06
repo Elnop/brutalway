@@ -6,6 +6,7 @@ export type GraphFile = { path: string; role: Role; lang: Lang; size: number; co
 export type GraphEdge = { from: number; to: number; kind: ImportKind; cycle: boolean };
 export type GraphProject = { path: string; name: string | null };
 export type GraphExternal = { name: string; count: number };
+export type GraphUnresolved = { from: number; specifier: string };
 export type Graph = {
   formatVersion: string;
   tool: { name: 'brutal-graph'; version: string };
@@ -16,6 +17,7 @@ export type Graph = {
   edges: GraphEdge[];
   externals: GraphExternal[];
   unresolved: number;
+  unresolvedImports: GraphUnresolved[];
   assets?: number;
 };
 export type VersionCheck = 'ok' | 'newer-minor' | 'newer-major' | 'invalid';
@@ -41,6 +43,8 @@ export type FieldName =
   | 'repo'
   | 'createdAt'
   | 'unresolved'
+  | 'unresolvedImports'
+  | 'specifier'
   | 'assets'
   | 'formatVersion'
   | 'projects'

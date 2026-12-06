@@ -1,4 +1,9 @@
-import type { Graph, GraphFile, Lang } from '#src/shared/graph-format/GraphTypes.ts';
+import type {
+  Graph,
+  GraphFile,
+  GraphUnresolved,
+  Lang,
+} from '#src/shared/graph-format/GraphTypes.ts';
 
 const TEST_PATH = /(^|\/)(test|tests|__tests__)\/|\.(test|spec)\.[cm]?[jt]sx?$/u;
 
@@ -14,7 +19,15 @@ function fileOf(path: string): GraphFile {
   return { path, role: TEST_PATH.test(path) ? 'test' : 'module', lang: langOf(path), size: 1 };
 }
 
-export function syntheticGraph(paths: string[], edges: Array<[string, string]>): Graph {
+function unresolvedOf(paths: string[], unresolved: Array<[string, string]>): GraphUnresolved[] {
+  return unresolved.map(([from, specifier]) => ({ from: paths.indexOf(from), specifier }));
+}
+
+export function syntheticGraph(
+  paths: string[],
+  edges: Array<[string, string]>,
+  unresolved: Array<[string, string]> = [],
+): Graph {
   return {
     formatVersion: '1.0',
     tool: { name: 'brutal-graph', version: '0.0.0' },
@@ -29,6 +42,7 @@ export function syntheticGraph(paths: string[], edges: Array<[string, string]>):
       cycle: false,
     })),
     externals: [],
-    unresolved: 0,
+    unresolved: unresolved.length,
+    unresolvedImports: unresolvedOf(paths, unresolved),
   };
 }

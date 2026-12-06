@@ -80,6 +80,19 @@ describe('analyzeRepo on the fixture', () => {
     assert.equal(graph.assets, 0);
   });
 
+  it('lists each unresolved import with its source file and raw specifier', async () => {
+    const fs = stubSourceFs({
+      'src/main.ts': "import './gone.svg?url';\nimport './there.ts';\nimport './nope';\n",
+      'src/there.ts': '',
+    });
+    const graph = await analyzeRepo(fs, { label: 'stub', toolVersion: '9.9.9', now: () => NOW });
+    assert.deepEqual(graph.unresolvedImports, [
+      { from: 0, specifier: './gone.svg?url' },
+      { from: 0, specifier: './nope' },
+    ]);
+    assert.equal(graph.unresolved, graph.unresolvedImports.length);
+  });
+
   it('counts existing non-source targets as assets, apart from unresolved', async () => {
     const fs = stubSourceFs({
       'src/main.ts': "import './data.json';\nimport './logo.svg?url';\nimport './gone.svg';\n",

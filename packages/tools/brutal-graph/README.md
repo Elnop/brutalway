@@ -33,7 +33,7 @@ An import is resolved through:
 - the `exports`, `main` and `imports` (`#...` specifiers) of `package.json`;
 - packages of the same repository, where a path into `dist` is mapped back to its `src`.
 
-What is not in the repository is counted by package name as an external. An import that resolves to nothing is counted as unresolved, and imports of existing files that are not source (images, fonts, `.json`, `.md`) are counted apart as assets, whether the specifier is relative or goes through a `paths` alias. A `?query` suffix such as `?raw` or `?inline` is dropped before resolving. A name equal to an ignored folder, such as `./build`, still resolves to `build.ts`: only paths inside those folders are skipped.
+What is not in the repository is counted by package name as an external. An import that resolves to nothing is counted as unresolved and listed with its source file, and imports of existing files that are not source (images, fonts, `.json`, `.md`) are counted apart as assets, whether the specifier is relative or goes through a `paths` alias. A `?query` suffix such as `?raw` or `?inline` is dropped before resolving. A name equal to an ignored folder, such as `./build`, still resolves to `build.ts`: only paths inside those folders are skipped. The info panel of a folder lists the unresolved imports of the files it contains.
 
 ## The local server
 
@@ -61,7 +61,8 @@ The editor is the command in `VISUAL`, then `EDITOR`, then `code`; an empty or b
   "files": [{ "path": "src/main.ts", "role": "entry", "lang": "ts", "size": 120 }],
   "edges": [{ "from": 0, "to": 1, "kind": "static", "cycle": false }],
   "externals": [{ "name": "react", "count": 4 }],
-  "unresolved": 0,
+  "unresolved": 1,
+  "unresolvedImports": [{ "from": 0, "specifier": "./gone" }],
   "assets": 2
 }
 ```
@@ -69,6 +70,7 @@ The editor is the command in `VISUAL`, then `EDITOR`, then `code`; an empty or b
 - `from` and `to` are indexes into `files`.
 - `kind` is `static`, `dynamic`, `require`, `reexport`, `type` or `css`.
 - `role` is `entry`, `component`, `hook`, `module`, `types`, `config`, `style`, `content` or `test`.
+- `unresolvedImports` lists each import that resolves to nothing: `from` is an index into `files` and `specifier` is the text as written in the source, query included. `unresolved` is the length of that list.
 - `assets` is optional: a file written before it existed does not have it.
 - `content` appears on a file only with `--embed-sources`.
 

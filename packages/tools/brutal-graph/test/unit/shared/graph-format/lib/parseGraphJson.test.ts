@@ -16,7 +16,8 @@ function buildGraph(overrides: Partial<Graph> = {}): Graph {
     ],
     edges: [{ from: 0, to: 1, kind: 'static', cycle: false }],
     externals: [{ name: 'react', count: 1 }],
-    unresolved: 0,
+    unresolved: 1,
+    unresolvedImports: [{ from: 1, specifier: './gone' }],
     ...overrides,
   };
 }
@@ -72,6 +73,17 @@ describe('parseGraphJson', () => {
     unknownLang.files[0].lang = 'rs';
     assert.ok('error' in parseGraphJson(JSON.stringify(unknownKind)));
     assert.ok('error' in parseGraphJson(JSON.stringify(unknownLang)));
+  });
+
+  it('rejects a graph without a valid unresolvedImports list', () => {
+    const missing = JSON.parse(JSON.stringify(buildGraph()));
+    delete missing.unresolvedImports;
+    const outside = buildGraph({ unresolvedImports: [{ from: 9, specifier: './x' }] });
+    const unnamed = JSON.parse(JSON.stringify(buildGraph()));
+    unnamed.unresolvedImports[0].specifier = 3;
+    assert.ok('error' in parseGraphJson(JSON.stringify(missing)));
+    assert.ok('error' in parseGraphJson(JSON.stringify(outside)));
+    assert.ok('error' in parseGraphJson(JSON.stringify(unnamed)));
   });
 
   it('rejects an edge index outside files', () => {

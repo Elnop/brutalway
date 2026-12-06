@@ -56,6 +56,9 @@ export async function analyzeRepo(fs: SourceFs, options: AnalyzeOptions): Promis
   const repo = await scanRepo(fs);
   const links = dedupeLinks(repo.scans.flatMap((scan) => scan.links));
   const cycles = markCycles(repo.paths.length, links);
+  const unresolvedImports = repo.scans.flatMap((scan, from) =>
+    scan.unresolved.map((specifier) => ({ from, specifier })),
+  );
   return {
     formatVersion: FORMAT_VERSION,
     tool: { name: 'brutal-graph', version: options.toolVersion },
@@ -67,7 +70,8 @@ export async function analyzeRepo(fs: SourceFs, options: AnalyzeOptions): Promis
     ),
     edges: links.map((link, index) => ({ ...link, cycle: cycles[index] ?? false })),
     externals: countExternals(repo.scans.flatMap((scan) => scan.externals)),
-    unresolved: repo.scans.reduce((total, scan) => total + scan.unresolved, 0),
+    unresolved: unresolvedImports.length,
+    unresolvedImports,
     assets: repo.scans.reduce((total, scan) => total + scan.assets, 0),
   };
 }

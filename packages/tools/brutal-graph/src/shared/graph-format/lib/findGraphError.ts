@@ -3,6 +3,7 @@ import {
   findExternalError,
   findFileError,
   findProjectError,
+  findUnresolvedError,
 } from '#src/shared/graph-format/lib/findItemError.ts';
 import type { JsonObject } from '#src/shared/graph-format/GraphTypes.ts';
 import {
@@ -54,24 +55,28 @@ function findHeaderError(document: JsonObject): string | null {
   return findRepoError(document.repo);
 }
 
-export function findGraphError(document: JsonObject): string | null {
-  const headerError = findHeaderError(document);
-  if (headerError !== null) {
-    return headerError;
-  }
-  const { projects, files, edges, externals } = document;
+function findItemsError(document: JsonObject): string | null {
+  const { projects, files, edges, externals, unresolvedImports } = document;
   if (
     !Array.isArray(projects) ||
     !Array.isArray(files) ||
     !Array.isArray(edges) ||
-    !Array.isArray(externals)
+    !Array.isArray(externals) ||
+    !Array.isArray(unresolvedImports)
   ) {
-    return 'Invalid brutal-graph file: projects, files, edges and externals must be arrays.';
+    return 'Invalid brutal-graph file: the collections must be arrays.';
   }
   return (
     findFirstError(projects, findProjectError) ??
     findFirstError(files, findFileError) ??
     findFirstError(edges, (edge, index) => findEdgeError(edge, index, files.length)) ??
-    findFirstError(externals, findExternalError)
+    findFirstError(externals, findExternalError) ??
+    findFirstError(unresolvedImports, (item, index) =>
+      findUnresolvedError(item, index, files.length),
+    )
   );
+}
+
+export function findGraphError(document: JsonObject): string | null {
+  return findHeaderError(document) ?? findItemsError(document);
 }

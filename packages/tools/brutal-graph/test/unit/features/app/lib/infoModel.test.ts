@@ -52,6 +52,37 @@ describe('infoModel', () => {
     });
   });
 
+  it('lists the unresolved imports of the files inside the current folder only', () => {
+    const graph = syntheticGraph(
+      ['main.ts', 'lib/a.ts', 'lib/b.ts'],
+      [['main.ts', 'lib/a.ts']],
+      [
+        ['main.ts', './outside'],
+        ['lib/a.ts', './gone'],
+        ['lib/b.ts', '@/missing.css'],
+      ],
+    );
+    const view = viewOf(graph, { cwd: 'lib' });
+    const info = infoModel(graph, view.structure, view.focus, viewStateOf({ cwd: 'lib' }));
+    assert.deepEqual(info.lists.at(-1), {
+      label: 'Imports non résolus (2)',
+      items: [
+        { label: './gone · lib/a.ts', key: null, file: 1 },
+        { label: '@/missing.css · lib/b.ts', key: null, file: 2 },
+      ],
+    });
+    const root = viewOf(graph);
+    const rootInfo = infoModel(graph, root.structure, root.focus, viewStateOf());
+    assert.equal(rootInfo.lists.at(-1)?.label, 'Imports non résolus (3)');
+  });
+
+  it('shows no unresolved list when the folder has none', () => {
+    assert.equal(
+      infoOf('').lists.some((list) => list.label.startsWith('Imports non résolus')),
+      false,
+    );
+  });
+
   it('lists the outside groups of a nested cwd', () => {
     const info = infoOf('lib');
     assert.equal(info.title, 'lib');

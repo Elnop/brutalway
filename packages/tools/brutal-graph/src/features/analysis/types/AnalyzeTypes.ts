@@ -15,7 +15,7 @@ export type LinkDraft = { from: number; to: number; kind: ImportKind };
 export type FileScan = {
   links: LinkDraft[];
   externals: string[];
-  unresolved: number;
+  unresolved: string[];
   assets: number;
 };
 
