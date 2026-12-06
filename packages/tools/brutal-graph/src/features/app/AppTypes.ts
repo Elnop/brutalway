@@ -93,3 +93,43 @@ export type GraphEnds = {
   structure: Structure;
   extFiles: ReadonlyMap<ItemKey, ReadonlySet<number>>;
 };
+
+export type Rect = { x: number; y: number; w: number; h: number };
+
+export type Size = { w: number; h: number };
+
+export type PlacedItem = {
+  key: ItemKey;
+  rect: Rect;
+  depth: number;
+  kind: StructNode['kind'];
+  open: boolean;
+  parent: ItemKey | null;
+};
+
+export type Scene = {
+  items: PlacedItem[];
+  byKey: Map<ItemKey, PlacedItem>;
+  width: number;
+  height: number;
+};
+
+export type View = { zoom: number; panX: number; panY: number };
+
+export type Insets = { top: number; bottom: number; left: number; right: number };
+
+export type Lineage = Map<ItemKey, { parent: ItemKey | null; depth: number }>;
+
+export type BoxLayout = { w: number; h: number; slots: BoxSlot[] };
+
+export type BoxSlot = { node: StructNode; x: number; y: number; size: Size; box: BoxLayout | null };
+
+export type Column<T> = { items: T[]; h: number };
+
+export type Arrangement = { slots: BoxSlot[]; width: number; height: number; miss: number };
+
+export type BoxContent = {
+  ranked: StructNode[][];
+  sizes: Map<ItemKey, Size>;
+  boxes: Map<ItemKey, BoxLayout>;
+};
