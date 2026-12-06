@@ -1,5 +1,15 @@
 # create-brutal
 
+## 0.23.0
+
+### Minor Changes
+
+- cb57680: The shadcn option adds `third-party/` to `docLinks.pathPrefixes` and `shadcn` to `check-repo.allowedSubfolders` in `package.json`, where it used to edit `.alint.yml`.
+
+### Patch Changes
+
+- 482256c: The shadcn option no longer pins @brutalway/agent-hook to 0.2.1: the template's version stays, so the hook keeps running check-repo and check-doc-links.
+
 ## 0.22.1
 
 ### Patch Changes

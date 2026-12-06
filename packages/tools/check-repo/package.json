@@ -1,6 +1,6 @@
 {
   "name": "@brutalway/check-repo",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Fails when a dependency is not pinned to an exact version or a folder holds a subfolder it does not allow.",
   "keywords": [
     "dependencies",

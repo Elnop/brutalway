@@ -1,5 +1,11 @@
 # @brutalway/check-repo
 
+## 0.1.1
+
+### Patch Changes
+
+- 5bf8a59: check-repo works outside a git repository: it checks every file outside node_modules and .git instead of failing
+
 ## 0.1.0
 
 ### Minor Changes

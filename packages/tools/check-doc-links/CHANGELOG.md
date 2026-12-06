@@ -1,5 +1,11 @@
 # @brutalway/check-doc-links
 
+## 0.3.1
+
+### Patch Changes
+
+- e691630: The README intro lists the local checks (relative links, fragments, inline-code paths), which run offline; only remote links are skipped.
+
 ## 0.3.0
 
 ### Minor Changes

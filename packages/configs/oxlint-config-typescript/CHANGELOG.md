@@ -1,5 +1,11 @@
 # @brutalkit/oxlint-config-typescript
 
+## 0.12.1
+
+### Patch Changes
+
+- e2b310b: `typescript/no-namespace` allows type-only declarations, such as `declare global { namespace NodeJS { ... } }` for environment variables; namespaces that emit code stay forbidden.
+
 ## 0.12.0
 
 ### Minor Changes
