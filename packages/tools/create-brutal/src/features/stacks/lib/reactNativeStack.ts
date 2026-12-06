@@ -618,10 +618,10 @@ export const reactNativeStack: Stack = {
           { file: 'README.md', before: '## Documentation', insert: ANALYTICS_POSTHOG_README },
         ],
         addDependencies: {
-          'posthog-react-native': '4.86.0',
+          'posthog-react-native': '4.90.1',
           'expo-application': '58.1.2',
           'expo-device': '58.0.5',
-          'expo-file-system': '58.0.13',
+          'expo-file-system': '58.0.16',
           'expo-localization': '58.0.5',
         },
       },
