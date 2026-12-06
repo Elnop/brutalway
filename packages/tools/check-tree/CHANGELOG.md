@@ -1,5 +1,11 @@
 # @brutalkit/check-tree
 
+## 0.18.0
+
+### Minor Changes
+
+- 69b63e1: A unit test may have a JSON source: `test/unit/<path>/messages.test.ts` has `src/<path>/messages.json` as its source and is no longer reported as an `orphan-test`.
+
 ## 0.17.0
 
 ### Minor Changes
