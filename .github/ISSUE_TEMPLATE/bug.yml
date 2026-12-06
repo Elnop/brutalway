@@ -19,6 +19,7 @@ body:
         - check-doc-length, check-doc-sources or check-doc-links
         - agent-hook or the brutal-checks Claude Code plugin
         - playwright-fixtures
+        - brutal-graph
         - the site
         - something else
     validations:

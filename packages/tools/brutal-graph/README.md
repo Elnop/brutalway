@@ -1,0 +1,152 @@
+# brutal-graph
+
+Maps the imports between the files of a JS, TS or CSS repository and shows them as a navigable graph of nested folders. It runs locally with `npx brutal-graph`, and the same analysis is available as a library with a React view.
+
+## Run it
+
+```sh
+npx brutal-graph
+npx brutal-graph path/to/repo
+```
+
+The CLI analyzes the directory (the current one by default), starts a server on `127.0.0.1`, prints its URL and opens it in the browser. Stop it with Ctrl+C. It needs Node 26 or later.
+
+| Flag | Effect |
+|---|---|
+| `--port <n>` | first port to try, `4321` by default. If it is taken, the next ones are tried, 11 ports in all. `0` lets the system pick a free port |
+| `--no-open` | print the URL without opening the browser |
+| `--json <file>` | write the graph to `<file>` instead of starting a server, and print the path of the file |
+| `--embed-sources` | store the text of each file in the graph, so the view can show sources without the server |
+
+The directory is the only positional argument. A bad flag or a second directory exits with code 2. A server that cannot bind a port exits with code 1.
+
+`node_modules`, `dist`, `build`, `.next`, `coverage`, `playwright-report` and `test-results` are left out of the analysis.
+
+## What it reads
+
+The analysis covers `.ts`, `.tsx`, `.mts`, `.cts`, `.js`, `.jsx`, `.mjs`, `.cjs` and `.css` files, parsed with oxc. It finds static imports, dynamic imports, `require`, re-exports, type imports and CSS `@import`. A single resolver, written in TypeScript, runs the same way in Node and in the browser.
+
+An import is resolved through:
+
+- relative paths, with extensions, `index` files and the `.js` to `.ts` mapping of TypeScript;
+- the `paths` and `extends` of every `tsconfig*.json` in the repository, across every variant of a project (`tsconfig.app.json`, `tsconfig.node.json`, and so on): an alias is tried against each of them;
+- the `exports`, `main` and `imports` (`#...` specifiers) of `package.json`;
+- packages of the same repository, where a path into `dist` is mapped back to its `src`.
+
+What is not in the repository is counted by package name as an external. An import that resolves to nothing is counted as unresolved, and imports of existing files that are not source (images, fonts) are counted apart as assets.
+
+## The local server
+
+The server only listens on `127.0.0.1`. It answers a request only when its `Host` header is `127.0.0.1:<port>` or `localhost:<port>`, which stops DNS rebinding, and a cross-site request (`Sec-Fetch-Site`) to the graph and the sources is refused.
+
+| Route | Answer |
+|---|---|
+| `GET /graph.json` | the graph |
+| `GET /source?path=...` | the text of a file, only if the path is listed in the graph. An absolute path or a `..` segment is refused with 404 |
+| `POST /open` | opens a listed file in your editor, from a JSON body `{ "path": "..." }`. The `Origin` must be the server itself and the content type `application/json`, otherwise 403 |
+
+The editor is the command in `VISUAL`, then `EDITOR`, then `code`. It is run with the absolute path of the file as its last argument.
+
+## The JSON format
+
+`--json` and `analyzeRepo` produce a graph with a `formatVersion`, currently `"1.0"`:
+
+```json
+{
+  "formatVersion": "1.0",
+  "tool": { "name": "brutal-graph", "version": "0.1.0" },
+  "createdAt": "2026-12-06T10:00:00.000Z",
+  "repo": { "label": "my-repo", "url": null, "commit": null },
+  "projects": [{ "path": ".", "name": "my-repo" }],
+  "files": [{ "path": "src/main.ts", "role": "entry", "lang": "ts", "size": 120 }],
+  "edges": [{ "from": 0, "to": 1, "kind": "static", "cycle": false }],
+  "externals": [{ "name": "react", "count": 4 }],
+  "unresolved": 0,
+  "assets": 2
+}
+```
+
+- `from` and `to` are indexes into `files`.
+- `kind` is `static`, `dynamic`, `require`, `reexport`, `type` or `css`.
+- `role` is `entry`, `component`, `hook`, `module`, `types`, `config`, `style`, `content` or `test`.
+- `assets` is optional: a file written before it existed does not have it.
+- `content` appears on a file only with `--embed-sources`.
+
+The version follows one policy. A file with a newer major version is refused, because its meaning may have changed. A file with a newer minor version is read, with a warning, because it only adds fields. `parseGraphJson` applies it and returns either the graph, with its warning, or an error message.
+
+## Use it as a library
+
+`brutal-graph/analyze` has no dependency on a browser or on the file system:
+
+```ts
+import { analyzeRepo, memorySourceFs } from 'brutal-graph/analyze';
+
+const fs = memorySourceFs('/repo', {
+  'src/main.ts': "import { add } from './add.ts';\nadd(1, 2);",
+  'src/add.ts': 'export const add = (a: number, b: number) => a + b;',
+});
+const graph = await analyzeRepo(fs, { label: 'demo', toolVersion: '0.1.0' });
+```
+
+It also exports `parseGraphJson`, `checkFormatVersion`, `FORMAT_VERSION`, the `SourceFs` type and the graph types.
+
+### Public GitHub repositories
+
+```ts
+import { analyzeRepo, loadGithubRepo, parseGithubUrl } from 'brutal-graph/analyze';
+
+const ref = parseGithubUrl('https://github.com/owner/repo');
+if (ref !== null) {
+  const loaded = await loadGithubRepo(ref, { fetch });
+  if (!('error' in loaded)) {
+    const graph = await analyzeRepo(loaded.fs, {
+      label: ref.repo,
+      toolVersion: '0.1.0',
+      url: loaded.url,
+      commit: loaded.commit,
+    });
+  }
+}
+```
+
+Only public repositories are read, with no token, through the GitHub API and `raw.githubusercontent.com`. That brings these limits:
+
+- a repository with more than `MAX_GITHUB_FILES` (5000) source files is refused;
+- a file tree that GitHub reports as truncated is refused;
+- the API rate limit of anonymous requests applies, and shows as a `rate-limited` error.
+
+The error is `{ code, message }`, with `code` one of `not-found`, `rate-limited`, `truncated`, `too-many-files` and `network`. For a repository that hits a limit, run `npx brutal-graph` on a local clone.
+
+### React view
+
+`brutal-graph/app` exports the view as `GraphApp`, with its `GraphAppProps` and `SourceProvider` types. It needs React 19, and you must import the stylesheet `brutal-graph/app.css` once:
+
+```tsx
+import { GraphApp } from 'brutal-graph/app';
+import type { SourceProvider } from 'brutal-graph/app';
+import 'brutal-graph/app.css';
+
+const sources: SourceProvider = {
+  read: async (path) => {
+    const response = await fetch(`/source?path=${encodeURIComponent(path)}`);
+    return response.ok ? response.text() : null;
+  },
+  openUrl: (path) => `https://github.com/owner/repo/blob/main/${path}`,
+};
+
+export function Viewer({ graph }) {
+  return <GraphApp graph={graph} sources={sources} title="owner/repo" />;
+}
+```
+
+| Prop | Meaning |
+|---|---|
+| `graph` | the graph to show |
+| `sources` | optional, a `SourceProvider`. Without it the view shows no source |
+| `title` | optional title of the header |
+
+A `SourceProvider` has:
+
+- `read(path)`: the text of a file, or `null` when it is not available;
+- `openUrl(path)`: a link to the file, or `null`. It is used when `open` is missing;
+- `open?(path)`: opens the file itself, in an editor for instance. When set, it replaces the link.
