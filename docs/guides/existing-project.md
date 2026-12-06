@@ -48,7 +48,7 @@ The React, Next and React Native configs forbid relative imports. Declare an ali
 
 ## 2. Exceptions
 
-Oxlint, check-tree, dependency-cruiser and alint write their list with a command. knip and jscpd keep theirs in their config, by hand. Keep the lists short and delete entries as you fix the code.
+Oxlint, check-tree, dependency-cruiser, check-repo and check-doc-links write their list with a command. knip and jscpd keep theirs in their config, by hand. Keep the lists short and delete entries as you fix the code.
 
 Oxlint: `npx oxlint --type-aware --suppress-all` writes the current errors to `oxlint-suppressions.json`, with a count per file and rule. Run it after `--fix`, so that what has a fix gets fixed instead of recorded. Oxlint then fails on a new error and on a recorded one that no longer happens, and `npx oxlint --type-aware --prune-suppressions` deletes the fixed ones without adding new ones. The option is missing from `oxlint --help` up to 1.94 at least, but it works.
 
@@ -88,16 +88,16 @@ jscpd: the `ignore` list of `.jscpd.json`, made of globs.
 { "ignore": ["src/legacy/**"] }
 ```
 
-alint: `npx alint baseline` writes `.alint-baseline.json`, and `baseline: .alint-baseline.json` in `.alint.yml` makes `alint check` skip what it lists. alint only warns about an entry that no longer happens: run `alint check --strict-baseline` so that it fails, like the others. After a fix, `npx alint baseline` again deletes the fixed entries. It refuses to add a new violation unless you pass `--accept-new`. For the pinned versions, the [alint-config README](../../packages/configs/alint-config/README.md#pin-the-dependencies) says how to fix them.
+check-repo and check-doc-links: `npx check-repo --write-known-violations` writes `.check-repo-known-violations.json` and `npx check-doc-links --write-known-violations` writes `.check-doc-links-known-violations.json`, one entry per rule and path with a count. Each checker skips what its file lists, fails on an entry that no longer happens, and `--shrink-known-violations` deletes the fixed entries and lowers the counts without ever adding one. For the pinned versions, see the [check-repo README](../../packages/tools/check-repo/README.md#known-violations).
 
-`oxlint --suppress-all`, `check-tree --write-known-violations`, `depcruise --baseline` and `alint baseline --accept-new` rewrite their list with every violation of the moment, new ones included, so running them again makes any check pass. [`check-exceptions`](../../packages/tools/check-exceptions) fails when one of these lists, or the number of disable directives for a rule, grew since the commit the branch started from:
+`oxlint --suppress-all`, `check-tree --write-known-violations`, `depcruise --baseline`, `check-repo --write-known-violations` and `check-doc-links --write-known-violations` rewrite their list with every violation of the moment, new ones included, so running them again makes any check pass. [`check-exceptions`](../../packages/tools/check-exceptions) fails when one of these lists, or the number of disable directives for a rule, grew since the commit the branch started from:
 
 ```sh
 npm install --save-dev @brutalway/check-exceptions
 npx check-exceptions
 ```
 
-A rule absent from the main branch starts at 0. In the change that turns a rule on, write under `newRules` in `package.json` the count check-exceptions prints for it, with the key it prints: `oxlint-suppressions max-lines-per-function`, `check-tree kind-folder`, `dependency-cruiser no-circular`, `alint styles-only-css`. For `oxlint-suppressions.json` it counts errors. For directives it counts comments: one file-level directive is 1, whatever number of errors it silences.
+A rule absent from the main branch starts at 0. In the change that turns a rule on, write under `newRules` in `package.json` the count check-exceptions prints for it, with the key it prints: `oxlint-suppressions max-lines-per-function`, `check-tree kind-folder`, `dependency-cruiser no-circular`, `check-repo exact-version`. For `oxlint-suppressions.json` it counts errors. For directives it counts comments: one file-level directive is 1, whatever number of errors it silences.
 
 ```json
 "check-exceptions": { "newRules": { "oxlint-suppressions max-lines-per-function": 14 } }
@@ -145,28 +145,21 @@ check-tree rejects empty folders, kind folders holding a single file and folders
 
 ## 4. Repository
 
-[`alint-config`](../../packages/configs/alint-config) checks the pinned versions, the content of kind folders and the paths cited in the docs.
+[`check-repo`](../../packages/tools/check-repo) checks the pinned versions and the subfolders a folder may hold, and [`check-doc-links`](../../packages/tools/check-doc-links) checks the links, the anchors and the paths cited in the docs.
 
 ```sh
-npm install --save-dev @brutalway/alint-config @asamarts/alint
+npm install --save-dev @brutalway/check-repo @brutalway/check-doc-links
 ```
 
-`.alint.yml`:
+The prefixes of the paths cited in your docs go under `docLinks` in `package.json`:
 
-```yaml
-version: 1
-extends:
-  - ./node_modules/@brutalway/alint-config/base.yml
-rules:
-  - id: doc-paths-resolve
-    kind: markdown_paths_resolve
-    paths: ['README.md', 'docs/**/*.md']
-    prefixes: ['src/', 'docs/']
-    level: error
+```json
+"docLinks": { "pathPrefixes": ["src/", "docs/"] }
 ```
 
 ```sh
-npx alint check --strict-baseline
+npx check-repo
+npx check-doc-links --local
 ```
 
 [knip](https://knip.dev) reports unused files, exports and dependencies, and `knip --production` the code of `src/` that only tests use. [jscpd](https://github.com/kucherenko/jscpd) reports duplicated blocks.
@@ -201,7 +194,7 @@ npm install --save-dev @brutalway/check
 "deps": "depcruise src --output-type err-long --ignore-known",
 "tree": "check-tree src",
 "duplicates": "jscpd src",
-"repo": "alint check --strict-baseline",
+"repo": "check-repo",
 "unused": "knip && knip --production",
 "secrets": "check-secrets",
 "exceptions": "check-exceptions",

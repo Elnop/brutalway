@@ -4,7 +4,7 @@ A new version of a `@brutalway/*` package can add a rule, change a default or ch
 
 ## After bumping a package
 
-The templates, and any project that uses `@brutalway/alint-config`, pin every dependency to an exact version, so a bump is a change to `package.json` you make on purpose, in a pull request of its own:
+The templates pin every dependency to an exact version, so a bump is a change to `package.json` you make on purpose, in a pull request of its own:
 
 1. Read what changed: each package has a GitHub release, such as [`@brutalway/check-tree@0.13.0`](https://github.com/Elnop/brutalway/releases/tag/%40brutalway%2Fcheck-tree%400.13.0), with the text of its changesets. A release that adds a rule or changes a default says so, and says what to do in a project.
 2. Run `npm run check`.
@@ -14,6 +14,17 @@ The templates, and any project that uses `@brutalway/alint-config`, pin every de
 Bump the packages one at a time when you can: a pull request that bumps one package and fixes what it reports is easy to review, ten bumps at once are not.
 
 When a new rule rejects code you think is right, do not disable it in silence. Open an issue with the package, its version, the smallest code that shows it and the message.
+
+## Moving off alint
+
+`@brutalway/alint-config` and `@asamarts/alint` are gone: [`check-repo`](../../packages/tools/check-repo) checks the pinned versions and the allowed subfolders, [`check-doc-links`](../../packages/tools/check-doc-links) the links, anchors and cited paths of the docs, and check-tree the content of kind folders (`kind-folder-content`). A project made with `npm create brutal` gets all of it from `npx create-brutal@latest update`. For any other project:
+
+1. Install `@brutalway/check-repo` and a `@brutalway/check-doc-links` that has `docLinks.pathPrefixes` (0.3.0 or later), and set `"repo": "check-repo"` in the scripts.
+2. Move the `prefixes` of the `doc-paths-resolve` rule into `docLinks.pathPrefixes` in `package.json`, and the rules that allowed the shadcn subfolders into `check-repo.allowedSubfolders` (`{ "third-party": ["shadcn"] }`). A published library sets `check-repo.dependencyTypes` to `["devDependencies"]`.
+3. Regenerate the exceptions with `npx check-repo --write-known-violations`, `npx check-doc-links --write-known-violations` and `npx check-tree src --write-known-violations`, which writes `.check-repo-known-violations.json`, `.check-doc-links-known-violations.json` and `.check-tree-known-violations.json`. Check in the diff that nothing grew more than the alint baseline held. Permanent exceptions go under `check-repo.ignore`, `docLinks.ignore` and `docLinks.ignoreTargets`: check-exceptions counts them.
+4. Delete `.alint.yml` and `.alint-baseline.json`, and any `alint ...` entry of `check-exceptions.newRules`.
+5. Remove `@asamarts/alint` and `@brutalway/alint-config` from the dependencies, and the `@asamarts/alint` entry of `allowScripts`.
+6. Run `npm run check`.
 
 ## Take the changes of a template
 

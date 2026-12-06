@@ -11,7 +11,7 @@ body:
         - template-fastify
         - template-package
         - create-brutal
-        - a config package (oxlint, stylelint, dependency-cruiser, alint, tsconfig, prettier)
+        - a config package (oxlint, stylelint, dependency-cruiser, tsconfig, prettier)
         - an ESLint plugin
         - check-tree
         - check-doc-length, check-doc-sources or check-doc-links

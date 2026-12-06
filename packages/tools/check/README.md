@@ -45,7 +45,7 @@ brutal-check: lint failed
 | `duplicates` | jscpd |
 | `docs` | check-doc-length, check-doc-sources, check-doc-links |
 | `messages` | i18next-cli |
-| `repo` | `alint check` |
+| `repo` | check-repo |
 | `unused` | `knip && knip --production` |
 | `secrets` | check-secrets |
 | `exceptions` | check-exceptions |

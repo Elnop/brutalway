@@ -36,7 +36,6 @@ const PUBLISHED_PACKAGES = [
   'configs/oxlint-config-node-test',
   'configs/stylelint-config',
   'configs/dependency-cruiser-config',
-  'configs/alint-config',
   'configs/tsconfig',
   'configs/prettier-config',
   'plugins/eslint-plugin-file-named-after-export',

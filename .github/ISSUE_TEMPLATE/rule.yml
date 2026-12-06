@@ -23,7 +23,8 @@ body:
       options:
         - oxlint or ESLint rule
         - dependency-cruiser
-        - alint
+        - check-repo
+        - check-doc-links
         - check-tree
         - TypeScript compiler option
         - not sure

@@ -14,7 +14,7 @@ A layer imports only the layer below it: `app` imports features, features import
 
 A convention that no program checks does not exist.
 
-Every rule is enforced by a tool (Oxlint, dependency-cruiser, check-tree, alint, knip, tsc), never by a review or a prompt. The same code always gets the same verdict, locally, in the pre-commit hook and in CI. The same goes for the setup: every dependency is pinned, and the CLI records the commit of each template it ships.
+Every rule is enforced by a tool (Oxlint, dependency-cruiser, check-tree, check-repo, check-doc-links, knip, tsc), never by a review or a prompt. The same code always gets the same verdict, locally, in the pre-commit hook and in CI. The same goes for the setup: every dependency is pinned, and the CLI records the commit of each template it ships.
 
 ## Unified
 

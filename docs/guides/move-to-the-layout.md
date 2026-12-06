@@ -73,7 +73,7 @@ Keep each pull request to one step or one feature: a reviewer can check a move o
 
 A move often ends with a second round on the folders it filled. A kind folder left with one file, or a file landing next to a kind folder that already exists, gets its own check-tree message: fix them in the same pull request. Tests move too: a test sits in `test/unit/` at the path of its source, so check-tree reports the test of a moved file, and `npx check-tree src --fix` moves it. A helper that only tests use is deleted, or moves into `test/support/`.
 
-A move changes the exception lists: the path of a moved folder in `.check-tree-known-violations.json`, a glob of `.jscpd.json` or `knip.json`, the count of a folder that lost files. Update them in the same commit. `npx oxlint --type-aware --prune-suppressions`, `npx check-tree src --shrink-known-violations`, `npx depcruise src --baseline --baseline-mode shrink-only` and `npx alint baseline` delete the entries that no longer happen and lower the counts. A moved folder that still breaks a rule is reported under its new path: change the path of its entry by hand. The globs of jscpd and knip are edited by hand too. check-exceptions counts per rule over the whole project, not per path, so a list whose paths changed but whose size did not still passes.
+A move changes the exception lists: the path of a moved folder in `.check-tree-known-violations.json`, a glob of `.jscpd.json` or `knip.json`, the count of a folder that lost files. Update them in the same commit. `npx oxlint --type-aware --prune-suppressions`, `npx check-tree src --shrink-known-violations`, `npx depcruise src --baseline --baseline-mode shrink-only`, `npx check-repo --shrink-known-violations` and `npx check-doc-links --shrink-known-violations` delete the entries that no longer happen and lower the counts. A moved folder that still breaks a rule is reported under its new path: change the path of its entry by hand. The globs of jscpd and knip are edited by hand too. check-exceptions counts per rule over the whole project, not per path, so a list whose paths changed but whose size did not still passes.
 
 Test helpers shared by several tests go in `test/support/`, next to `test/unit/`, behind an alias such as `@test-support/` declared in the tsconfig and in the config of the test runner. dependency-cruiser rejects an import of `test/` from production code.
 
@@ -99,7 +99,7 @@ When a rule rejects a split that looks right, go back to the two moves above bef
 An agent can do the moves, if it gets them in small batches and `npm run check` decides when a batch is done:
 
 - one batch is one step of the order above, or one feature
-- the batch is done when `npm run check` passes and the exception lists only shrank: paths changed, counts lowered, entries deleted. `oxlint --prune-suppressions`, `check-tree --shrink-known-violations`, `depcruise --baseline-mode shrink-only` and `alint baseline` do the last two
+- the batch is done when `npm run check` passes and the exception lists only shrank: paths changed, counts lowered, entries deleted. `oxlint --prune-suppressions`, `check-tree --shrink-known-violations`, `depcruise --baseline-mode shrink-only`, `check-repo --shrink-known-violations` and `check-doc-links --shrink-known-violations` do the last two
 - the agent never regenerates an exception list. check-exceptions fails when a list grew, which catches the agent that runs `oxlint --suppress-all` or `check-tree --write-known-violations` to get green
 - the agent stops and asks when a rule seems wrong, instead of disabling it
 
@@ -116,8 +116,9 @@ when npm run check passes, including the messages about the folders you
 filled. Run
 npx oxlint --type-aware --prune-suppressions,
 npx check-tree src --shrink-known-violations,
-npx depcruise src --baseline --baseline-mode shrink-only and
-npx alint baseline, then update by hand
+npx depcruise src --baseline --baseline-mode shrink-only,
+npx check-repo --shrink-known-violations and
+npx check-doc-links --shrink-known-violations, then update by hand
 the paths of what you moved in the exception lists. Never add or raise an
 entry. If a rule looks wrong, stop and tell me why.
 ```

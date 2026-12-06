@@ -16,7 +16,7 @@ Each one installs on its own, in a project that did not start from a template: `
 
 | Package | What it does | npm |
 |---|---|---|
-| [`@brutalway/agent-hook`](tools/agent-hook) | Claude Code hook: oxlint on each edited file, stylelint on each edited stylesheet, alint and check-tree on each created file, errors sent back to the agent | [npm](https://www.npmjs.com/package/@brutalway/agent-hook) |
+| [`@brutalway/agent-hook`](tools/agent-hook) | Claude Code hook: oxlint on each edited file, stylelint on each edited stylesheet, check-repo, check-doc-links and check-tree on each created file, errors sent back to the agent | [npm](https://www.npmjs.com/package/@brutalway/agent-hook) |
 
 ## Checks
 
@@ -30,7 +30,7 @@ Each one installs on its own, in a project that did not start from a template: `
 
 | Package | What it does | npm |
 |---|---|---|
-| [`@brutalway/check-repo`](tools/check-repo) | fails when a dependency of a tracked `package.json` is not pinned to an exact version | not published yet |
+| [`@brutalway/check-repo`](tools/check-repo) | fails when a dependency of a tracked `package.json` is not pinned to an exact version, or a folder holds a subfolder `allowedSubfolders` does not name | [npm](https://www.npmjs.com/package/@brutalway/check-repo) |
 
 ### Exceptions and secrets
 
@@ -44,7 +44,7 @@ Each one installs on its own, in a project that did not start from a template: `
 | Package | What it does | npm |
 |---|---|---|
 | [`@brutalway/check-doc-length`](tools/check-doc-length) | fails when a Markdown file is longer than 300 lines, and splits it into a folder along its headings, rewriting the links that point into it | [npm](https://www.npmjs.com/package/@brutalway/check-doc-length) |
-| [`@brutalway/check-doc-links`](tools/check-doc-links) | fails when a Markdown doc links to a page that is gone or a relative link to a missing file, and skips the web check offline | [npm](https://www.npmjs.com/package/@brutalway/check-doc-links) |
+| [`@brutalway/check-doc-links`](tools/check-doc-links) | fails when a Markdown doc links to a page that is gone, a relative link to a missing file, a fragment that matches no heading, or an inline-code path with a configured prefix that does not exist; `--local` skips the web check | [npm](https://www.npmjs.com/package/@brutalway/check-doc-links) |
 | [`@brutalway/check-doc-sources`](tools/check-doc-sources) | warns when a file cited by a Markdown doc changed and the doc did not | [npm](https://www.npmjs.com/package/@brutalway/check-doc-sources) |
 
 ## Plugins
@@ -113,7 +113,6 @@ The rules these plugins hold run in both Oxlint and ESLint.
 | Package | What it does | npm |
 |---|---|---|
 | [`@brutalway/dependency-cruiser-config`](configs/dependency-cruiser-config) | the four layers, route, service and query rules for servers, no import between features, pure presenters, stores in their folder and holding no server data | [npm](https://www.npmjs.com/package/@brutalway/dependency-cruiser-config) |
-| [`@brutalway/alint-config`](configs/alint-config) | kind folders hold only their kind, pinned dependencies, doc links and anchors resolve | [npm](https://www.npmjs.com/package/@brutalway/alint-config) |
 
 ## Shared helpers
 

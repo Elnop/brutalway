@@ -5,11 +5,11 @@ Every tool `npm run check` runs in a project created with `npm create brutal`, t
 ```mermaid
 flowchart LR
   edit["Claude Code edits a file"] --> onEdit["agent-hook: Oxlint, stylelint"]
-  create["Claude Code creates a file"] --> onCreate["agent-hook: alint, check-tree"]
+  create["Claude Code creates a file"] --> onCreate["agent-hook: check-repo, check-doc-links, check-tree"]
   commit["git commit"] --> check["npm run check"]
   push["push or pull request"] --> ci["CI"] --> check
   ci --> tests["npm test, npm run build"]
-  check --> tools["Prettier, tsc, Oxlint, dependency-cruiser, check-tree, jscpd, check-doc-*, alint, knip"]
+  check --> tools["Prettier, tsc, Oxlint, dependency-cruiser, check-tree, jscpd, check-doc-*, check-repo, knip"]
 ```
 
 The agent hook only reads the file it was given, and only with the `claude-hook` option. The pre-commit hook and CI run the whole project.
@@ -22,12 +22,12 @@ The agent hook only reads the file it was given, and only with the `claude-hook`
 | tsc | [`@brutalway/tsconfig`](../../packages/configs/tsconfig) | `react-vite.json` | `react-vite.json` | `base.json` | `node.json` | `node.json` | a type error, with `strict` and every extra strictness flag on |
 | Oxlint | [`@brutalway/oxlint-config-typescript`](../../packages/configs/oxlint-config-typescript) and the config of the stack | yes | yes | yes | yes | yes | comments, relative imports, `index.ts`, `export *`, a file not named after its single export, at the Brutal level, a function over 25 lines, 4 parameters or 5 variables, a file over 5 top-level functions |
 | dependency-cruiser | [`@brutalway/dependency-cruiser-config`](../../packages/configs/dependency-cruiser-config) | `layers` | `layers` | `layers` | `server` | `library` | an import that goes up a layer or crosses features, a cycle, a file of `test/` or a devDependency imported by production code, a unit test that imports more of `src/` than its source |
-| check-tree | [`@brutalway/check-tree`](../../packages/tools/check-tree) | yes | yes | yes | yes | `"rootEntries": true` | an empty folder, a kind folder holding a single file, two files of a kind outside their folder, a folder the layout does not name |
+| check-tree | [`@brutalway/check-tree`](../../packages/tools/check-tree) | yes | yes | yes | yes | `"rootEntries": true` | an empty folder, a kind folder holding a single file, two files of a kind outside their folder, a file in `styles/`, `types/` or `configs/` that is not of that kind (`kind-folder-content`), a folder the layout does not name |
 | jscpd | `.jscpd.json` | yes | yes | yes | yes | yes | a block of 8 lines or 120 tokens that appears twice in `src/` |
 | check-doc-length | [`@brutalway/check-doc-length`](../../packages/tools/check-doc-length) | yes | yes | yes | yes | yes | a Markdown file over 300 lines |
 | check-doc-sources | [`@brutalway/check-doc-sources`](../../packages/tools/check-doc-sources) | yes | yes | yes | yes | yes | warns, without failing, when a cited file changed and the doc did not |
-| check-doc-links | [`@brutalway/check-doc-links`](../../packages/tools/check-doc-links) | yes | yes | yes | yes | yes | an external link that answers `404` or `410`, or whose domain is gone |
-| alint | [`@brutalway/alint-config`](../../packages/configs/alint-config) | `base.yml` | `base.yml` | `base.yml` | `base.yml` | `library.yml` | a path, link or anchor of the docs that does not exist, a kind folder holding another kind, a dependency not pinned |
+| check-doc-links | [`@brutalway/check-doc-links`](../../packages/tools/check-doc-links) | yes | yes | yes | yes | yes | an external link that answers `404` or `410`, or whose domain is gone, a relative link to a missing file, a fragment that matches no heading, an inline-code path starting with one of `docLinks.pathPrefixes` that does not exist (`--local` skips the web check) |
+| check-repo | [`@brutalway/check-repo`](../../packages/tools/check-repo) | yes | yes | yes | yes | `"dependencyTypes": ["devDependencies"]` | a dependency not pinned to an exact version, a folder holding a subfolder `allowedSubfolders` does not name |
 | knip | `knip.json` | yes | yes | yes | yes | yes | an unused export, file or dependency, a package used without being declared, and with `--production` a file or an export of `src/` that only a test uses |
 
 The package stack pins only its devDependencies: `dependencies` and `peerDependencies` keep their ranges.
@@ -58,7 +58,7 @@ flowchart BT
   templatePackage["template-package"] --> typescript & node & nodeTest
 ```
 
-The options of the front-end stacks add the configs of the last table. Every template also installs dependency-cruiser-config, check-tree, alint-config and the check-doc tools.
+The options of the front-end stacks add the configs of the last table. Every template also installs dependency-cruiser-config, check-tree, check-repo and the check-doc tools.
 
 | Stack | Config | What it adds to the TypeScript base |
 |---|---|---|
@@ -94,4 +94,4 @@ The options of the front-end stacks add their own Oxlint config:
 
 ## With Claude Code
 
-With the `claude-hook` option, [`@brutalway/agent-hook`](../../packages/tools/agent-hook) runs Oxlint and stylelint on each file Claude Code edits, alint and check-tree on each file it creates, and sends the errors back before the agent moves on.
+With the `claude-hook` option, [`@brutalway/agent-hook`](../../packages/tools/agent-hook) runs Oxlint and stylelint on each file Claude Code edits, check-repo, check-doc-links and check-tree on each file it creates, and sends the errors back before the agent moves on.

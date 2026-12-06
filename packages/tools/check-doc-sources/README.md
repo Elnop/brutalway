@@ -43,7 +43,7 @@ List them under `docSources.ignoreSources` in `package.json`, or leave some docs
 - a path in inline code, like `src/app/App.tsx`, resolved from the folder of the doc up to the root of the project, the nearest existing file wins: `package.json` in `packages/tool/README.md` is `packages/tool/package.json`
 - the target of a relative link, like `[the store](../src/todosStore.ts#L4)`, resolved from the doc
 
-Only existing files count. A folder, another Markdown file, a URL, a code block or a path that does not exist is not a citation: checking that a cited path exists is the job of a link checker such as alint's `markdown_paths_resolve`.
+Only existing files count. A folder, another Markdown file, a URL, a code block or a path that does not exist is not a citation: checking that a cited path exists is the job of [`check-doc-links`](../check-doc-links) with `docLinks.pathPrefixes`.
 
 ### What counts as a change
 

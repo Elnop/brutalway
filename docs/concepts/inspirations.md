@@ -12,7 +12,7 @@ We take the whole idea. It is the Reproducible axiom: layers, import directions,
 
 We leave out the broader practice around them (evolutionary change, metrics over time). Our checks are pass or fail.
 
-Enforced by dependency-cruiser, check-tree, alint and the `@brutalway/*` lint plugins.
+Enforced by dependency-cruiser, check-tree, check-repo, check-doc-links and the `@brutalway/*` lint plugins.
 
 ## Poka-yoke
 

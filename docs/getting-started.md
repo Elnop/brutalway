@@ -180,7 +180,7 @@ Both pass. Run `npm run dev` again to see the chip.
 
 ## With Claude Code
 
-Ask Claude Code for the same feature in a fresh project. The hook installed by the template runs Oxlint on each file the agent edits, and check-tree and alint on each file it creates, then sends the errors back to it. The agent gets the messages you just read and fixes them before going further, without you pasting anything.
+Ask Claude Code for the same feature in a fresh project. The hook installed by the template runs Oxlint on each file the agent edits, and check-repo, check-doc-links and check-tree on each file it creates, then sends the errors back to it. The agent gets the messages you just read and fixes them before going further, without you pasting anything.
 
 ## Next
 

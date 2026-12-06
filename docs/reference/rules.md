@@ -128,7 +128,7 @@ error i18next(no-literal-string): disallow literal string: <p className="todo-st
 
 Every dependency in `package.json` is pinned to an exact version. Every path in backticks, link and anchor of the README and of `docs/` exists. No export, file or dependency goes unused.
 
-Checked by alint, with [`@brutalway/alint-config`](../../packages/configs/alint-config), for the versions and the paths, and by knip for the dead code. knip runs twice, the second time with `--production`, which leaves the tests out: a file or an export that only tests use is reported too.
+Checked by [`@brutalway/check-repo`](../../packages/tools/check-repo) for the versions, by [`@brutalway/check-doc-links`](../../packages/tools/check-doc-links) for the paths, links and anchors, and by knip for the dead code. knip runs twice, the second time with `--production`, which leaves the tests out: a file or an export that only tests use is reported too.
 
 ```
 Unused files (1)
@@ -139,4 +139,4 @@ The docs also have their own tools: [`check-doc-length`](../../packages/tools/ch
 
 ## With an AI agent
 
-[`@brutalway/agent-hook`](../../packages/tools/agent-hook) runs Oxlint and stylelint on each file Claude Code edits, alint and check-tree on each file it creates, and sends the errors back to the agent before it moves on. The templates install it with the `claude-hook` option. In any other project where `@brutalway/agent-hook` is installed, the `brutal-checks` Claude Code plugin runs it without editing `.claude/settings.json`.
+[`@brutalway/agent-hook`](../../packages/tools/agent-hook) runs Oxlint and stylelint on each file Claude Code edits, check-repo, check-doc-links and check-tree on each file it creates, and sends the errors back to the agent before it moves on. The templates install it with the `claude-hook` option. In any other project where `@brutalway/agent-hook` is installed, the `brutal-checks` Claude Code plugin runs it without editing `.claude/settings.json`.
