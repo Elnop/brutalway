@@ -1,4 +1,4 @@
-import type { Crossing } from '#src/features/app/AppTypes.ts';
+import type { Crossing, ExtGroup } from '#src/features/app/AppTypes.ts';
 import { isInside } from '#src/features/app/lib/isInside.ts';
 import { outsideGroup } from '#src/features/app/lib/outsideGroup.ts';
 import type { Graph, GraphEdge } from '#src/shared/graph-format/GraphTypes.ts';
@@ -7,7 +7,7 @@ function pathOf(graph: Graph, file: number): string {
   return graph.files[file]?.path ?? '';
 }
 
-function outsideItem(cwd: string, path: string, side: 'in' | 'out'): Crossing['item'] {
+function outsideGroupOf(cwd: string, path: string, side: 'in' | 'out'): ExtGroup {
   const group = outsideGroup(cwd, path);
   return {
     kind: 'ext',
@@ -24,5 +24,5 @@ export function crossingOf(graph: Graph, cwd: string, edge: GraphEdge): Crossing
     return null;
   }
   const file = fromInside ? edge.to : edge.from;
-  return { file, item: outsideItem(cwd, pathOf(graph, file), fromInside ? 'out' : 'in') };
+  return { file, group: outsideGroupOf(cwd, pathOf(graph, file), fromInside ? 'out' : 'in') };
 }

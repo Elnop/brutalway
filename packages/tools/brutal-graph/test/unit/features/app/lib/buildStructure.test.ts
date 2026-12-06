@@ -23,6 +23,7 @@ const TREE = [
   'b/2.ts',
   'b/3.ts',
   'b/c/1.ts',
+  'a/x/z/1.ts',
 ];
 
 function nodesOf(node: StructNode): StructNode[] {
@@ -60,31 +61,32 @@ function parentKeyOf(structure: Structure, key: string): string | undefined {
 describe('buildStructure', () => {
   it('opens breadth-first smallest-first under the budget', () => {
     const structure = structureOf(syntheticGraph(TREE, []), '', [], []);
-    assert.deepEqual(openPaths(structure), ['', 'b', 'b/c']);
-    assert.equal(structure.leaves, 6);
-    assert.equal(structure.leafOf.get(1), 'd:a');
-    assert.equal(structure.leafOf.get(14), 'f:14');
+    assert.deepEqual(openPaths(structure), ['', 'a']);
+    assert.equal(structure.leaves, 4);
+    assert.equal(structure.leafOf.get(1), 'd:a/x');
+    assert.equal(structure.leafOf.get(15), 'd:a/x');
+    assert.equal(structure.leafOf.get(14), 'd:b');
   });
 
   it('respects expanded beyond the budget', () => {
-    const structure = structureOf(syntheticGraph(TREE, []), '', ['a'], []);
+    const structure = structureOf(syntheticGraph(TREE, []), '', ['b'], []);
     assert.deepEqual(openPaths(structure), ['', 'a', 'b']);
     assert.equal(structure.leaves, 7);
   });
 
   it('never opens a collapsed folder', () => {
-    const structure = structureOf(syntheticGraph(TREE, []), '', ['b'], ['b']);
-    assert.deepEqual(openPaths(structure), ['', 'a']);
-    const collapsedB = nodesOf(structure.root).find((node) => node.key === 'd:b');
-    assert.deepEqual(collapsedB, {
+    const structure = structureOf(syntheticGraph(TREE, []), '', ['a'], ['a']);
+    assert.deepEqual(openPaths(structure), ['', 'b', 'b/c']);
+    const collapsedA = nodesOf(structure.root).find((node) => node.key === 'd:a');
+    assert.deepEqual(collapsedA, {
       kind: 'dir',
-      key: 'd:b',
-      path: 'b',
+      key: 'd:a',
+      path: 'a',
       open: false,
-      files: 4,
-      dirs: 1,
+      files: 11,
+      dirs: 2,
     });
-    assert.equal(structure.leafOf.get(14), 'd:b');
+    assert.equal(structure.leafOf.get(15), 'd:a');
   });
 
   it('keeps same-named files in sibling folders distinct', async () => {
@@ -129,11 +131,19 @@ describe('buildStructure', () => {
     const graph = await fixtureGraph();
     const { structure } = viewOf(graph, { cwd: 'apps/web' });
     const math = fileIndex(graph, 'libs/core/src/math.ts');
+    const index = fileIndex(graph, 'libs/core/src/index.ts');
     assert.equal(structure.cwd, 'apps/web');
     assert.equal(structure.root.key, 'd:apps/web');
-    assert.equal(structure.leafOf.get(math), 'o:libs');
+    assert.equal(structure.leafOf.has(math), false);
     assert.deepEqual(structure.ext, [
-      { kind: 'ext', key: 'o:libs', group: 'libs', side: 'out', isFile: false },
+      {
+        kind: 'ext',
+        key: 'o:libs',
+        group: 'libs',
+        side: 'out',
+        isFile: false,
+        files: [index, math],
+      },
     ]);
   });
 
@@ -147,10 +157,40 @@ describe('buildStructure', () => {
     );
     const { structure } = viewOf(graph, { cwd: 'apps/web' });
     assert.deepEqual(structure.ext, [
-      { kind: 'ext', key: 'i:apps/tool.ts', group: 'apps/tool.ts', side: 'in', isFile: true },
-      { kind: 'ext', key: 'i:apps/web2', group: 'apps/web2', side: 'in', isFile: false },
+      {
+        kind: 'ext',
+        key: 'i:apps/tool.ts',
+        group: 'apps/tool.ts',
+        side: 'in',
+        isFile: true,
+        files: [2],
+      },
+      {
+        kind: 'ext',
+        key: 'i:apps/web2',
+        group: 'apps/web2',
+        side: 'in',
+        isFile: false,
+        files: [1],
+      },
     ]);
     assert.equal(structure.leafOf.get(3), undefined);
+  });
+
+  it('puts a file both imported and importing on both sides without a leaf', () => {
+    const graph = syntheticGraph(
+      ['apps/web/a.ts', 'libs/x.ts'],
+      [
+        ['apps/web/a.ts', 'libs/x.ts'],
+        ['libs/x.ts', 'apps/web/a.ts'],
+      ],
+    );
+    const { structure } = viewOf(graph, { cwd: 'apps/web' });
+    assert.deepEqual(structure.ext, [
+      { kind: 'ext', key: 'i:libs', group: 'libs', side: 'in', isFile: false, files: [1] },
+      { kind: 'ext', key: 'o:libs', group: 'libs', side: 'out', isFile: false, files: [1] },
+    ]);
+    assert.deepEqual([...structure.leafOf.entries()], [[0, 'f:0']]);
   });
 
   it('gives hidden tests no leaf', async () => {

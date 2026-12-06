@@ -41,7 +41,7 @@ function dirNode(draft: StructureDraft, path: string): StructNode {
     path,
     open: false,
     files: entry?.totalFiles ?? 0,
-    dirs: entry?.totalDirs ?? 0,
+    dirs: entry?.dirs.length ?? 0,
   };
 }
 
@@ -76,6 +76,6 @@ export function buildStructure(graph: Graph, index: FolderIndex, scope: Structur
   );
   const draft: StructureDraft = { graph, index, open: walk.open, leafOf: new Map() };
   const root = openDirNode(draft, scope.cwd);
-  const ext = outsideItems(graph, index, scope.cwd, draft.leafOf);
+  const ext = outsideItems(graph, index, scope.cwd);
   return { cwd: scope.cwd, root, ext, leafOf: draft.leafOf, leaves: walk.leaves };
 }
