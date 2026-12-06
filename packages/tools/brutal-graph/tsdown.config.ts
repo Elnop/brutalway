@@ -20,4 +20,15 @@ export default defineConfig([
     clean: false,
     deps: { neverBundle: ['react', 'react-dom', 'oxc-parser'] },
   },
+  {
+    entry: ['src/app.ts'],
+    format: 'esm',
+    platform: 'browser',
+    dts: true,
+    tsconfig: 'tsconfig.app.json',
+    fixedExtension: false,
+    outDir: 'dist',
+    clean: false,
+    deps: { neverBundle: [/^react(-dom)?(\/|$)/u] },
+  },
 ]);

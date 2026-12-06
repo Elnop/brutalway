@@ -1,0 +1,314 @@
+.bg-app {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: #f2f0ea;
+  color: #141414;
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+}
+
+.bg-app a {
+  color: #c2410c;
+}
+
+.bg-app a:hover {
+  color: #7c2d12;
+}
+
+.bg-app button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.bg-app button:focus-visible,
+.bg-app input:focus-visible {
+  outline: 3px solid #c2410c;
+  outline-offset: 2px;
+}
+
+.bg-mono {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+.bg-viewport {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  background-color: #fbfaf7;
+  background-image: radial-gradient(#d9d5cb 1px, transparent 1px);
+}
+
+.bg-stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+
+.bg-dim {
+  opacity: 0.22;
+}
+
+.bg-ellipsis {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bg-icon {
+  flex: none;
+}
+
+.bg-box {
+  position: absolute;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 2px solid #141414;
+}
+
+.bg-box.bg-selected {
+  box-shadow: 3px 3px 0 #141414;
+}
+
+.bg-box-fill-0 {
+  background: #ffffff;
+}
+
+.bg-box-fill-1 {
+  background: #faf8f3;
+}
+
+.bg-box-fill-2 {
+  background: #f3f0e8;
+}
+
+.bg-box-fill-3 {
+  background: #ece8dd;
+}
+
+.bg-box-head {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  margin: 0;
+  padding: 0 10px 0 34px;
+  border: 2px solid #141414;
+  background: #e9e5da;
+  color: #141414;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: left;
+}
+
+.bg-box-head-root {
+  padding-left: 10px;
+  background: #141414;
+  color: #ffffff;
+}
+
+.bg-box-head.bg-selected {
+  background: #c2410c;
+  color: #ffffff;
+}
+
+.bg-box-count {
+  font-size: 10px;
+  font-weight: 400;
+  opacity: 0.8;
+}
+
+.bg-node {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  padding: 0 10px;
+  border: 2px solid #141414;
+  color: #141414;
+  text-align: left;
+}
+
+.bg-node-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.bg-node-label {
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.bg-node-meta {
+  font-size: 10px;
+  opacity: 0.75;
+}
+
+.bg-node-sub {
+  width: 100%;
+  overflow: hidden;
+  color: #57534a;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bg-node-dir {
+  padding-right: 34px;
+  border-width: 3px;
+  background: #ffffff;
+}
+
+.bg-node-dir .bg-node-label,
+.bg-node-ext .bg-node-label {
+  font-size: 13px;
+}
+
+.bg-node-dir .bg-node-label {
+  font-weight: 700;
+}
+
+.bg-node-ext {
+  border: 2px dashed #6b665c;
+  background: #efece4;
+  color: #3f3b34;
+}
+
+.bg-role-entry {
+  background: #fbe7a1;
+}
+
+.bg-role-component {
+  background: #cfe0f7;
+}
+
+.bg-role-hook {
+  background: #c6eae2;
+}
+
+.bg-role-module {
+  background: #eceae3;
+}
+
+.bg-role-types {
+  background: #e2d6f3;
+}
+
+.bg-role-config {
+  background: #f6dcc8;
+}
+
+.bg-role-style {
+  background: #f5d2de;
+}
+
+.bg-role-content {
+  background: #d6ebcb;
+}
+
+.bg-role-test {
+  background: #cfcbc2;
+}
+
+.bg-node.bg-selected {
+  background: #c2410c;
+  color: #ffffff;
+  box-shadow: 3px 3px 0 #141414;
+}
+
+.bg-node.bg-selected .bg-node-label {
+  font-weight: 700;
+}
+
+.bg-node.bg-selected .bg-node-sub {
+  color: #ffffff;
+}
+
+.bg-caret {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #141414;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.bg-caret.bg-selected {
+  color: #ffffff;
+}
+
+.bg-edge {
+  position: absolute;
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+
+.bg-head {
+  position: absolute;
+  width: 0;
+  height: 0;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-left: 9px solid #8a857a;
+  transform-origin: 9px 5px;
+  pointer-events: none;
+}
+
+.bg-edge-plain,
+.bg-edge-dim {
+  background: #8a857a;
+}
+
+.bg-edge-direct {
+  background: #c2410c;
+}
+
+.bg-edge-chain {
+  background: #57534a;
+}
+
+.bg-head-direct {
+  border-left-color: #c2410c;
+}
+
+.bg-head-chain {
+  border-left-color: #57534a;
+}
+
+.bg-edge-plain,
+.bg-head-plain {
+  opacity: 0.6;
+}
+
+.bg-edge-direct,
+.bg-head-direct {
+  opacity: 1;
+}
+
+.bg-edge-chain,
+.bg-head-chain {
+  opacity: 0.85;
+}
+
+.bg-edge-dim,
+.bg-head-dim {
+  opacity: 0.07;
+}

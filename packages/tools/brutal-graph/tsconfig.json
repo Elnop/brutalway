@@ -3,7 +3,7 @@
   "include": ["src", "test", "oxlint.config.ts", "tsdown.config.ts"],
   "exclude": [
     "src/features/app/components",
-    "src/features/app/usePanZoom.ts",
+    "src/features/app/hooks",
     "src/app.ts",
     "src/ui-main.tsx",
     "test/support/fixtures"

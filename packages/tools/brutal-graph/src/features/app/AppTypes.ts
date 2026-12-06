@@ -116,6 +116,18 @@ export type Scene = {
 
 export type View = { zoom: number; panX: number; panY: number };
 
+export type Point = { x: number; y: number };
+
+export type Styled = { style: { setProperty: (name: string, value: string) => void } };
+
+export type LiveView = {
+  view: View;
+  timer: ReturnType<typeof setTimeout> | undefined;
+  setView: (view: View) => void;
+  viewport: { current: Styled | null };
+  stage: { current: Styled | null };
+};
+
 export type Insets = { top: number; bottom: number; left: number; right: number };
 
 export type Lineage = Map<ItemKey, { parent: ItemKey | null; depth: number }>;
@@ -199,3 +211,102 @@ export type InfoScope = {
 };
 
 export type RoleLabels = Record<Role, string>;
+
+export type SourceProvider = {
+  read: (path: string) => Promise<string | null>;
+  openUrl: (path: string) => string | null;
+};
+
+export type GraphAppProps = { graph: Graph; sources?: SourceProvider; title?: string };
+
+export type EdgeTone = 'plain' | 'direct' | 'chain' | 'dim';
+
+export type SceneBox = {
+  key: ItemKey;
+  path: string;
+  rect: Rect;
+  fill: number;
+  label: string;
+  count: string;
+  title: string;
+  headTitle: string;
+  root: boolean;
+  selected: boolean;
+  dim: boolean;
+};
+
+export type SceneNode = {
+  key: ItemKey;
+  rect: Rect;
+  kind: 'file' | 'dir' | 'ext';
+  folder: boolean;
+  role: Role | null;
+  label: string;
+  title: string;
+  meta: string;
+  sub: string | null;
+  selected: boolean;
+  dim: boolean;
+};
+
+export type SceneCaret = {
+  key: ItemKey;
+  path: string;
+  open: boolean;
+  label: string;
+  x: number;
+  y: number;
+  selected: boolean;
+};
+
+export type EdgeSegment = {
+  key: string;
+  edge: string;
+  x: number;
+  y: number;
+  length: number;
+  angle: number;
+  width: number;
+  tone: EdgeTone;
+};
+
+export type EdgeHead = { edge: string; x: number; y: number; angle: number; tone: EdgeTone };
+
+export type EdgeLines = { segments: EdgeSegment[]; heads: EdgeHead[] };
+
+export type SceneModel = EdgeLines & {
+  width: number;
+  height: number;
+  boxes: SceneBox[];
+  nodes: SceneNode[];
+  carets: SceneCaret[];
+};
+
+export type SceneInput = {
+  graph: Graph;
+  structure: Structure;
+  edges: VisibleEdge[];
+  focus: Focus | null;
+  scene: Scene;
+  selected: ItemKey | null;
+};
+
+export type SceneContext = SceneInput & {
+  held: ReadonlySet<ItemKey> | null;
+  degrees: { out: number[]; in: number[] };
+};
+
+export type SceneView = {
+  structure: Structure;
+  focus: Focus | null;
+  scene: Scene;
+  model: SceneModel;
+  fit: Rect;
+};
+
+export type SceneActions = {
+  onSelect: (key: ItemKey | null) => void;
+  onEnter: (key: ItemKey) => void;
+  onExpand: (path: string) => void;
+  onCollapse: (path: string) => void;
+};
