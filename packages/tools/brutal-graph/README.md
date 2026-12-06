@@ -15,12 +15,12 @@ The CLI analyzes the directory (the current one by default), starts a server on 
 |---|---|
 | `--port <n>` | first port to try, `4321` by default. If it is taken, the next ones are tried, 11 ports in all. `0` lets the system pick a free port |
 | `--no-open` | print the URL without opening the browser |
-| `--json <file>` | write the graph to `<file>` instead of starting a server, and print the path of the file |
+| `--json <file>` | write the graph to `<file>` instead of starting a server, and print `N files, M edges → <file>` |
 | `--embed-sources` | store the text of each file in the graph, so the view can show sources without the server |
 
-The directory is the only positional argument. A bad flag or a second directory exits with code 2. A server that cannot bind a port exits with code 1.
+The directory is the only positional argument. A bad flag or a second directory exits with code 2. A directory that does not exist, a `--json` file that cannot be written and a server that cannot bind a port exit with code 1, with a one-line message on stderr.
 
-`node_modules`, `dist`, `build`, `.next`, `coverage`, `playwright-report` and `test-results` are left out of the analysis.
+Inside a Git work tree, the files are those that `git ls-files` lists, tracked or not, so what `.gitignore` excludes is left out. Outside one, the directory is walked. Either way, `node_modules`, `dist`, `build`, `.next`, `coverage`, `playwright-report` and `test-results` are left out of the analysis, and so is a file whose real path, through a symbolic link, leaves the directory.
 
 ## What it reads
 
@@ -37,13 +37,13 @@ What is not in the repository is counted by package name as an external. An impo
 
 ## The local server
 
-The server only listens on `127.0.0.1`. It answers a request only when its `Host` header is `127.0.0.1:<port>` or `localhost:<port>`, which stops DNS rebinding, and a cross-site request (`Sec-Fetch-Site`) to the graph and the sources is refused.
+The server only listens on `127.0.0.1`. It answers a request only when its `Host` header is `127.0.0.1:<port>` or `localhost:<port>`, which stops DNS rebinding. A request to the graph or the sources whose `Sec-Fetch-Site` header is anything other than `same-origin` or `none` is refused with 403.
 
 | Route | Answer |
 |---|---|
 | `GET /graph.json` | the graph |
 | `GET /source?path=...` | the text of a file, only if the path is listed in the graph. An absolute path or a `..` segment is refused with 404 |
-| `POST /open` | opens a listed file in your editor, from a JSON body `{ "path": "..." }`. The `Origin` must be the server itself and the content type `application/json`, otherwise 403 |
+| `POST /open` | opens a listed file in your editor, from a JSON body `{ "path": "..." }`. The `Origin` must be the server itself and the content type `application/json`, otherwise 403. Another method gets 405, and a path that is not listed gets 404 |
 
 The editor is the command in `VISUAL`, then `EDITOR`, then `code`; an empty or blank variable is skipped. It is run without a shell, with the absolute path of the file as its last argument. On Windows, `VISUAL` or `EDITOR` must point to an executable (`.exe`): a `.cmd` launcher such as the `code` of VS Code cannot start without a shell.
 
@@ -72,11 +72,11 @@ The editor is the command in `VISUAL`, then `EDITOR`, then `code`; an empty or b
 - `assets` is optional: a file written before it existed does not have it.
 - `content` appears on a file only with `--embed-sources`.
 
-The version follows one policy. A file with a newer major version is refused, because its meaning may have changed. A file with a newer minor version is read, with a warning, because it only adds fields. `parseGraphJson` applies it and returns either the graph, with its warning, or an error message.
+The version follows one policy. A file with a newer major version is refused, because its meaning may have changed. A file with a newer minor version is read, with a warning, because it only adds fields and values: an unknown `role` is read as `module`, an unknown `lang` as `ts` and an unknown `kind` as `static`. With the supported version, an unknown value is an error. `parseGraphJson` applies it and returns either the graph, with its warning, or an error message.
 
 ## Use it as a library
 
-`brutal-graph/analyze` has no dependency on a browser or on the file system:
+`brutal-graph/analyze` has no dependency on a browser, on the file system or on React, which is an optional peer. A bundler that resolves the `browser` condition, such as Vite, takes the WebAssembly build of oxc, and the test suite bundles it that way and runs it in Chromium, on a page without cross-origin isolation:
 
 ```ts
 import { analyzeRepo, memorySourceFs } from 'brutal-graph/analyze';
@@ -88,7 +88,7 @@ const fs = memorySourceFs('/repo', {
 const graph = await analyzeRepo(fs, { label: 'demo', toolVersion: '0.1.0' });
 ```
 
-It also exports `parseGraphJson`, `checkFormatVersion`, `FORMAT_VERSION`, the `SourceFs` type and the graph types.
+It also exports `parseGraphJson`, `checkFormatVersion`, `FORMAT_VERSION`, the `SourceFs` type, the graph types such as `Graph`, and the `GithubLoadOptions` and `GithubFetch` types of the GitHub loader.
 
 ### Public GitHub repositories
 
@@ -109,13 +109,15 @@ if (ref !== null) {
 }
 ```
 
+`parseGithubUrl` accepts `https://github.com/owner/repo`, the short form `owner/repo`, and a `/tree/<ref>/<subdir>` suffix that picks a branch or tag and a folder. It returns `null` for anything else.
+
 Only public repositories are read, with no token, through the GitHub API and `raw.githubusercontent.com`. That brings these limits:
 
 - a repository with more than `MAX_GITHUB_FILES` (5000) source files is refused;
 - a file tree that GitHub reports as truncated is refused;
 - the API rate limit of anonymous requests applies, and shows as a `rate-limited` error.
 
-The error is `{ code, message }`, with `code` one of `not-found`, `rate-limited`, `truncated`, `too-many-files` and `network`. For a repository that hits a limit, run `npx brutal-graph` on a local clone.
+The error is `{ code, message }`, with `code` one of `not-found`, `rate-limited`, `truncated`, `too-many-files` and `network`. The `message` is written in French, ready to show to a user. For a repository that hits a limit, run `npx brutal-graph` on a local clone.
 
 ### React view
 
@@ -124,6 +126,7 @@ The error is `{ code, message }`, with `code` one of `not-found`, `rate-limited`
 ```tsx
 import { GraphApp } from 'brutal-graph/app';
 import type { SourceProvider } from 'brutal-graph/app';
+import type { Graph } from 'brutal-graph/analyze';
 import 'brutal-graph/app.css';
 
 const sources: SourceProvider = {
@@ -134,7 +137,7 @@ const sources: SourceProvider = {
   openUrl: (path) => `https://github.com/owner/repo/blob/main/${path}`,
 };
 
-export function Viewer({ graph }) {
+export function Viewer({ graph }: { graph: Graph }) {
   return <GraphApp graph={graph} sources={sources} title="owner/repo" />;
 }
 ```
@@ -142,8 +145,10 @@ export function Viewer({ graph }) {
 | Prop | Meaning |
 |---|---|
 | `graph` | the graph to show |
-| `sources` | optional, a `SourceProvider`. Without it the view shows no source |
+| `sources` | optional, a `SourceProvider`. Without it, the view shows only the `content` embedded in the graph (`--embed-sources`), if there is any |
 | `title` | optional title of the header |
+
+Keep `sources` stable, declared outside the component as above or memoized: a new object on each render reloads the source shown.
 
 A `SourceProvider` has:
 
