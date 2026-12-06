@@ -32,3 +32,14 @@ describe('the shadcn change', () => {
     );
   });
 });
+
+describe('the frontend changes', () => {
+  it('pin no agent-hook version, the template provides it', () => {
+    assert.deepEqual(
+      FRONTEND_UI_AND_STYLING.filter(
+        (change) => change.addDevDependencies?.['@brutalway/agent-hook'] !== undefined,
+      ),
+      [],
+    );
+  });
+});

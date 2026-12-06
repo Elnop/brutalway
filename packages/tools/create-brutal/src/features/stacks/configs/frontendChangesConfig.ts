@@ -597,7 +597,6 @@ export const FRONTEND_UI_AND_STYLING: StackChange[] = [
         with: readText('frontend/work-with-an-agent-md-with.txt'),
       },
     ],
-    addDevDependencies: { '@brutalway/agent-hook': '0.2.1' },
   },
   {
     when: { styling: 'css-modules' },
