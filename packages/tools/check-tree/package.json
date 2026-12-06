@@ -1,6 +1,6 @@
 {
   "name": "@brutalway/check-tree",
-  "version": "0.17.0",
+  "version": "0.18.2",
   "description": "Checks a source tree: only the folders the layout names, no empty folder, no kind folder holding a single child, stylesheets grouped in styles/, no file of a shared feature used by a single feature, no shared feature whose files never import each other, unit tests in test/unit at the path of their source, only stylesheets, XTypes.ts and XConfig.ts files in styles/, types/ and configs/.",
   "keywords": [
     "lint",
@@ -36,7 +36,7 @@
     "build": "tsdown",
     "typecheck": "tsc -p .",
     "lint": "oxlint --type-aware src test oxlint.config.ts tsdown.config.ts",
-    "deps": "depcruise --output-type err-long src",
+    "deps": "depcruise --output-type err-long src test",
     "tree": "node src/checkTree.ts src",
     "duplicates": "jscpd src",
     "check": "prettier --check . && npm run typecheck && npm run lint && npm run deps && npm run tree && npm run duplicates && npm run unused",
@@ -45,10 +45,10 @@
     "unused": "knip"
   },
   "devDependencies": {
-    "@brutalway/dependency-cruiser-config": "0.10.0",
-    "@brutalway/oxlint-config-node": "0.4.0",
+    "@brutalway/dependency-cruiser-config": "0.14.3",
+    "@brutalway/oxlint-config-node": "0.4.2",
     "@brutalway/oxlint-config-node-test": "0.1.0",
-    "@brutalway/oxlint-config-typescript": "0.11.1",
+    "@brutalway/oxlint-config-typescript": "0.12.1",
     "@brutalway/prettier-config": "0.3.0",
     "@brutalway/tsconfig": "0.4.0",
     "@swc/core": "1.16.22",

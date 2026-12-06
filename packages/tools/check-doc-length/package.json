@@ -1,6 +1,6 @@
 {
   "name": "@brutalway/check-doc-length",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Fails when a Markdown file gets too long, and splits it into a folder along its headings, rewriting the links that point into it.",
   "keywords": [
     "markdown",
@@ -32,12 +32,12 @@
   "scripts": {
     "build": "tsdown",
     "typecheck": "tsc -p .",
-    "lint": "oxlint --type-aware src oxlint.config.ts tsdown.config.ts",
-    "deps": "depcruise --output-type err-long src",
+    "lint": "oxlint --type-aware src test oxlint.config.ts tsdown.config.ts",
+    "deps": "depcruise --output-type err-long src test",
     "tree": "check-tree src",
     "duplicates": "jscpd src",
     "check": "prettier --check . && npm run typecheck && npm run lint && npm run deps && npm run tree && npm run duplicates && npm run unused",
-    "test": "node --test 'src/**/*.test.ts'",
+    "test": "node --test 'test/**/*.test.ts'",
     "format": "prettier --write .",
     "unused": "knip"
   },
@@ -51,11 +51,11 @@
     "micromark-extension-gfm": "^3.0.0"
   },
   "devDependencies": {
-    "@brutalway/check-tree": "0.10.0",
-    "@brutalway/dependency-cruiser-config": "0.10.0",
-    "@brutalway/oxlint-config-node": "0.4.0",
+    "@brutalway/check-tree": "0.18.0",
+    "@brutalway/dependency-cruiser-config": "0.14.2",
+    "@brutalway/oxlint-config-node": "0.4.2",
     "@brutalway/oxlint-config-node-test": "0.1.0",
-    "@brutalway/oxlint-config-typescript": "0.11.1",
+    "@brutalway/oxlint-config-typescript": "0.12.1",
     "@brutalway/prettier-config": "0.3.0",
     "@brutalway/tsconfig": "0.4.0",
     "@swc/core": "1.16.22",

@@ -1,5 +1,17 @@
 # @brutalway/oxlint-config-tanstack-query
 
+## 0.2.4
+
+### Patch Changes
+
+- f02c619: @oxlint/plugins 1.96, tested against oxlint 1.96: the two must stay on the same version, or the Rule types of rule tests no longer match
+
+## 0.2.3
+
+### Patch Changes
+
+- 4cd390d: Unit tests move to test/unit, mirroring src; latest @brutalway tools
+
 ## 0.2.2
 
 ### Patch Changes

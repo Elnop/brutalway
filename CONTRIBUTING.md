@@ -56,7 +56,7 @@ The site shows each template changelog on the template's page.
 [Renovate](https://docs.renovatebot.com/) opens the update pull requests, configured in `renovate.json`, and nothing merges on its own. It proposes a version only once it has been on npm for 3 days, long enough for a malicious release to be spotted and pulled. It groups them:
 
 - `brutalway packages`: every `@brutalway/*` range in the packages and the root, in one pull request
-- `tooling`: oxlint, TypeScript, Prettier, knip, tsdown and the other checkers
+- `tooling`: oxlint with `@oxlint/plugins` (the Rule types of rule tests only match when both are on the same version), TypeScript, Prettier, knip, tsdown and the other checkers
 - `site`: the dependencies of `site/`
 - `generated projects`: the templates and the versions the create-brutal stacks write, read from `src/features/stacks/` with a regex. Such a pull request needs a template changeset and a create-brutal changeset before merging
 - `GitHub Actions`

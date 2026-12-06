@@ -11,7 +11,7 @@ Everything below runs locally and in the pre-commit hook.
 `oxlint.config.ts` extends `@brutalway/oxlint-config-react-vite`, which brings the TypeScript base, the React, zustand and Vitest configs. Each package README details its rules. The main ones:
 
 - no comments anywhere, tests included (directives like `oxlint-` and `@ts-expect-error` are allowed)
-- no relative imports: `@/` in `src/`. Root config files are the only exception
+- no relative imports: `@/` in `src/` and `test/`. Root config files are the only exception
 - no `index.ts`, no `export *`, no `types.ts` without a domain, file names in camelCase or PascalCase
 - an exported type lives in an `XTypes.ts`, an exported constant in an `XConfig.ts`. Functions, classes and objects holding functions (like `todosActions`) can live anywhere
 - a file with a single export is named after it
@@ -35,7 +35,7 @@ dependency-cruiser checks the direction of imports. The rules come from `@brutal
 
 ## Tree
 
-`check-tree` (`@brutalway/check-tree`) rejects empty folders and kind folders (`components`, `hooks`, `lib`...) holding a single file. One file of a kind stays at the root of its folder, two or more go in the kind folder. Inside `components/`, the same goes for `orchestrators/` and `presenters/`. Tests do not count: a test sits next to its source. `src/shared/` holds one folder per shared feature: a file of a shared feature that a single feature uses is rejected, and so is a shared feature whose files, tests aside, form two groups that never import each other. It also rejects two CSS files outside a `styles/` folder.
+`check-tree` (`@brutalway/check-tree`) rejects empty folders and kind folders (`components`, `hooks`, `lib`...) holding a single file. One file of a kind stays at the root of its folder, two or more go in the kind folder. Inside `components/`, the same goes for `orchestrators/` and `presenters/`. Tests live in `test/unit/`, at the path of their source: `src/features/docs/lib/docTitle.ts` is tested by `test/unit/features/docs/lib/docTitle.test.ts`, and `check-tree` rejects a test left in `src/`, a test with no source and a folder of `test/` other than `unit/`, `e2e/` and `support/`. `src/shared/` holds one folder per shared feature: a file of a shared feature that a single feature uses is rejected, and so is a shared feature whose files form two groups that never import each other. It also rejects two CSS files outside a `styles/` folder.
 
 ## Repository
 
@@ -55,7 +55,7 @@ knip (`knip.json`) rejects exports nobody imports, unused files, unused dependen
 
 | Kind | What it tests | Where | Command |
 |---|---|---|---|
-| Unit | a pure function, a selector | next to its source | `npm run test:unit` |
+| Unit | a pure function, a selector | `test/unit/`, mirroring the path of its source | `npm run test:unit` |
 
 Find elements by role and accessible name, wait with retrying assertions, never with a timeout.
 

@@ -35,6 +35,7 @@
       "matchPackageNames": [
         "oxlint",
         "oxlint-tsgolint",
+        "@oxlint/plugins",
         "typescript",
         "prettier",
         "knip",

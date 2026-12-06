@@ -1,5 +1,11 @@
 # @brutalkit/agent-hook
 
+## 0.6.1
+
+### Patch Changes
+
+- 460bb1f: Unit tests move to test/unit, mirroring src; latest @brutalway tools
+
 ## 0.6.0
 
 ### Minor Changes

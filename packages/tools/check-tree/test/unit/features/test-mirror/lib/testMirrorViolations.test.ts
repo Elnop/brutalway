@@ -50,6 +50,29 @@ describe('testMirrorViolations', () => {
     ]);
   });
 
+  it('a test may have a JSON source at the mirrored path', () => {
+    const root = project(['src/a/messages.json', 'test/unit/a/messages.test.ts']);
+    assert.deepEqual(messagesOf(root), []);
+  });
+
+  it('a test with no JSON or code source of its name is still an orphan', () => {
+    const root = project(['src/a/other.json', 'test/unit/a/messages.test.ts']);
+    assert.match(
+      messagesOf(root).join('\n'),
+      /^test\/unit\/a\/messages\.test\.ts has no source named messages in src\/a: /u,
+    );
+  });
+
+  it('a test whose JSON source moved is reported with the folder that holds it', () => {
+    const root = project(['src/b/messages.json', 'src/a/other.ts', 'test/unit/a/messages.test.ts']);
+    const [orphan] = testMirrorViolations(root);
+    assert.equal(orphan?.rule, 'orphan-test');
+    assert.deepEqual(orphan?.move, {
+      from: 'test/unit/a/messages.test.ts',
+      to: 'test/unit/b/messages.test.ts',
+    });
+  });
+
   it('a test whose source moved is reported with its new path when one folder has it', () => {
     const root = project(['src/b/f.ts', 'src/a/A.tsx', 'test/unit/a/f.test.ts']);
     const [orphan, ...others] = testMirrorViolations(root);

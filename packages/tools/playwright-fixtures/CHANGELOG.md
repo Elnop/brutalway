@@ -1,5 +1,17 @@
 # @brutalkit/playwright-fixtures
 
+## 0.2.2
+
+### Patch Changes
+
+- f28c7ea: `axeViolations` switches off CSS transitions and animations before it analyses the page, so a button that fades in while the data arrives is read in its final colors instead of failing color-contrast halfway through the transition.
+
+## 0.2.1
+
+### Patch Changes
+
+- 460bb1f: Unit tests move to test/unit, mirroring src; latest @brutalway tools
+
 ## 0.2.0
 
 ### Minor Changes

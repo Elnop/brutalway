@@ -1,5 +1,11 @@
 # @brutalkit/dependency-cruiser-config
 
+## 0.14.3
+
+### Patch Changes
+
+- 6308468: unit-test-own-source accepts the JSON source of a test, such as messages.json
+
 ## 0.14.2
 
 ### Patch Changes

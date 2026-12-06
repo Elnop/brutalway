@@ -1,5 +1,21 @@
 # @brutalkit/oxlint-config-zustand
 
+## 0.4.4
+
+### Patch Changes
+
+- 4cd390d: Unit tests move to test/unit, mirroring src; latest @brutalway tools
+- Updated dependencies [4cd390d]
+- Updated dependencies [282f7b3]
+  - @brutalway/oxlint-config-typescript@0.12.2
+  - @brutalway/eslint-plugin-store-layout@0.1.4
+
+## 0.4.3
+
+### Patch Changes
+
+- dc9f249: Accept @brutalway/oxlint-config-typescript 0.12 as a peer
+
 ## 0.4.2
 
 ### Patch Changes

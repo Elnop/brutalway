@@ -1,5 +1,25 @@
 # @brutalway/oxlint-config-next
 
+## 0.6.4
+
+### Patch Changes
+
+- 4cd390d: Unit tests move to test/unit, mirroring src; latest @brutalway tools
+- Updated dependencies [4cd390d]
+  - @brutalway/oxlint-config-react@0.7.4
+  - @brutalway/oxlint-config-typescript@0.12.2
+  - @brutalway/oxlint-config-vitest@0.2.3
+  - @brutalway/oxlint-config-zustand@0.4.4
+
+## 0.6.3
+
+### Patch Changes
+
+- dc9f249: Accept @brutalway/oxlint-config-typescript 0.12 as a peer
+- Updated dependencies [dc9f249]
+  - @brutalway/oxlint-config-react@0.7.3
+  - @brutalway/oxlint-config-zustand@0.4.3
+
 ## 0.6.2
 
 ### Patch Changes

@@ -1,5 +1,29 @@
 # template-vite
 
+## 0.16.4
+
+### Patch Changes
+
+- 6c530f4: knip 6.50, which reports an `imports` entry that nothing imports through: template-package no longer declares `#test-support/*` before it has a `test/support/` helper, and its docs say to add the entry with the first helper.
+
+## 0.16.3
+
+### Patch Changes
+
+- 47c16e7: `deps` scans `src` and `test` without walking `node_modules`, which could fail while check-secrets installs gitleaks.
+
+## 0.16.2
+
+### Patch Changes
+
+- 3e2ea01: The templates use the latest @brutalway configs and checkers, including @brutalway/oxlint-config-typescript 0.12.1.
+
+## 0.16.1
+
+### Patch Changes
+
+- 1bf72dd: The templates use @brutalway/check-repo 0.1.1, which works without git, and @brutalway/check-doc-links 0.3.1.
+
 ## 0.16.0
 
 ### Minor Changes

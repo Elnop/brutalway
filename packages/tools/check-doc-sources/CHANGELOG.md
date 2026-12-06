@@ -1,5 +1,11 @@
 # @brutalway/check-doc-sources
 
+## 0.2.3
+
+### Patch Changes
+
+- 460bb1f: Unit tests move to test/unit, mirroring src; latest @brutalway tools
+
 ## 0.2.2
 
 ### Patch Changes

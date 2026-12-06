@@ -230,6 +230,20 @@ describe('dependency-cruiser-config', () => {
     assert.deepEqual(violatedRules(root), ['unit-test-own-source']);
   });
 
+  it('a unit test may import the JSON source at its own path, and no other JSON file', () => {
+    const root = project({
+      'src/x/messages.json': '{}\n',
+      'src/y/other.json': '{}\n',
+      'test/unit/x/messages.test.ts': "import '../../../src/x/messages.json';\n",
+    });
+    assert.deepEqual(violatedRules(root), []);
+    writeFileSync(
+      join(root, 'test/unit/x/messages.test.ts'),
+      "import '../../../src/x/messages.json';\nimport '../../../src/y/other.json';\n",
+    );
+    assert.deepEqual(violatedRules(root), ['unit-test-own-source']);
+  });
+
   it('a unit test follows the layer rules of its source', () => {
     const root = project({
       'src/features/a/features/form/form.ts': 'export const form = 1;\n',

@@ -1,6 +1,6 @@
 {
   "name": "template-package",
-  "version": "0.12.0",
+  "version": "0.12.4",
   "private": true,
   "description": "A todo list kept in a JSON file, as a library and as the todo command.",
   "license": "MIT",
@@ -21,8 +21,7 @@
     }
   },
   "imports": {
-    "#src/*": "./src/*",
-    "#test-support/*": "./test/support/*"
+    "#src/*": "./src/*"
   },
   "prettier": "@brutalway/prettier-config",
   "check-tree": {
@@ -46,7 +45,7 @@
     "build": "tsdown",
     "typecheck": "tsc -p .",
     "lint": "oxlint --type-aware src test oxlint.config.ts tsdown.config.ts",
-    "deps": "depcruise --output-type err-long '{src,test}/**/*.ts'",
+    "deps": "depcruise --output-type err-long src test",
     "tree": "check-tree src",
     "duplicates": "jscpd src",
     "docs": "check-doc-length && check-doc-sources && check-doc-links",
@@ -72,18 +71,18 @@
   },
   "devDependencies": {
     "@brutalway/agent-hook": "0.6.0",
-    "@brutalway/check": "0.3.0",
-    "@brutalway/check-doc-length": "0.2.1",
+    "@brutalway/check": "0.4.1",
+    "@brutalway/check-doc-length": "0.2.2",
     "@brutalway/check-doc-links": "0.3.1",
-    "@brutalway/check-doc-sources": "0.2.1",
+    "@brutalway/check-doc-sources": "0.2.2",
     "@brutalway/check-exceptions": "0.3.0",
-    "@brutalway/check-repo": "0.1.1",
-    "@brutalway/check-secrets": "0.1.1",
+    "@brutalway/check-repo": "0.1.2",
+    "@brutalway/check-secrets": "0.1.2",
     "@brutalway/check-tree": "0.17.0",
-    "@brutalway/dependency-cruiser-config": "0.14.0",
-    "@brutalway/oxlint-config-node": "0.4.0",
+    "@brutalway/dependency-cruiser-config": "0.14.2",
+    "@brutalway/oxlint-config-node": "0.4.2",
     "@brutalway/oxlint-config-node-test": "0.1.0",
-    "@brutalway/oxlint-config-typescript": "0.11.1",
+    "@brutalway/oxlint-config-typescript": "0.12.1",
     "@brutalway/prettier-config": "0.3.0",
     "@brutalway/tsconfig": "0.4.0",
     "@changesets/cli": "3.0.3",
@@ -91,7 +90,7 @@
     "@types/node": "26.6.6",
     "dependency-cruiser": "18.7.2",
     "jscpd": "5.4.3",
-    "knip": "6.44.2",
+    "knip": "6.50.0",
     "oxlint": "1.92.0",
     "oxlint-tsgolint": "7.0.2006",
     "prettier": "3.9.10",

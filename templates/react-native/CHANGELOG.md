@@ -1,5 +1,30 @@
 # template-react-native
 
+## 0.12.4
+
+### Patch Changes
+
+- 6c530f4: knip 6.50, which reports an `imports` entry that nothing imports through: template-package no longer declares `#test-support/*` before it has a `test/support/` helper, and its docs say to add the entry with the first helper.
+- f60ec77: `knip --production` reports `expo-font` and `expo-dev-client`, which only the native build loads: `useFonts` now comes from `expo-font` instead of the Google Fonts package, and `expo-dev-client` is a dev dependency listed in the `plugins` of `app.json`, so knip sees it without an `ignoreDependencies` entry.
+
+## 0.12.3
+
+### Patch Changes
+
+- 47c16e7: `deps` scans `src` and `test` without walking `node_modules`, which could fail while check-secrets installs gitleaks.
+
+## 0.12.2
+
+### Patch Changes
+
+- 3e2ea01: The templates use the latest @brutalway configs and checkers, including @brutalway/oxlint-config-typescript 0.12.1.
+
+## 0.12.1
+
+### Patch Changes
+
+- 1bf72dd: The templates use @brutalway/check-repo 0.1.1, which works without git, and @brutalway/check-doc-links 0.3.1.
+
 ## 0.12.0
 
 ### Minor Changes

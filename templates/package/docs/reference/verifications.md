@@ -10,7 +10,7 @@ Everything below runs locally, in the pre-commit hook and in CI. `npm run check`
 
 `oxlint.config.ts` extends `typescriptConfig()` from `@brutalway/oxlint-config-typescript` (the TypeScript base and the size limits of the rigor level), `@brutalway/oxlint-config-node` and `@brutalway/oxlint-config-node-test`. Each package README details its rules. The main ones:
 
-- no comments (a `@ts-expect-error` says why, `@ts-ignore` and `@ts-nocheck` are refused), no `eval` or `new Function`, no relative imports (use `#src/`, and `#test-support/` in `test/support/`), no `index.ts`, no `export *`
+- no comments (a `@ts-expect-error` says why, `@ts-ignore` and `@ts-nocheck` are refused), no `eval` or `new Function`, no relative imports (use `#src/`, and `#test-support/` once you add it for `test/support/`), no `index.ts`, no `export *`
 - a file with a single export is named after it, an exported type lives in an `XTypes.ts`, an exported constant in an `XConfig.ts`
 - no `export default`, except in the files a tool loads by their default export (`*.config.ts`, `plugin.ts`, `xPlugin.ts`, `.d.ts`): each module is imported under the name it exports
 - `console` only for `console.error`, except in a `logger.ts` or `xLogger.ts`: a command writes to `process.stdout` and `process.stderr`
@@ -75,6 +75,6 @@ check-repo checks that every devDependency is pinned to an exact version (`check
 
 A test sits in `test/unit/` at the path of its source, and check-tree keeps it there: `npx check-tree src --fix` moves the tests whose source moved.
 
-A helper that tests share (a fixture, a seeding function, a fake) goes in `test/support/`, never in `src/`, and the tests import it through `#test-support/`. dependency-cruiser rejects an import of `test/` from production code.
+A helper that tests share (a fixture, a seeding function, a fake) goes in `test/support/`, never in `src/`, and the tests import it through `#test-support/`, an entry you add to `imports` in `package.json` with the first helper (`"#test-support/*": "./test/support/*"`): knip rejects the entry while nothing imports through it. dependency-cruiser rejects an import of `test/` from production code.
 
 Before keeping a test, break the code it protects and watch it fail.

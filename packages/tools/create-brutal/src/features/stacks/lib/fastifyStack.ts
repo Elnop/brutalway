@@ -2,7 +2,7 @@ import { LEVEL_CHANGES } from '#src/features/stacks/configs/levelChangesConfig.t
 import { LEVEL_OPTION } from '#src/features/stacks/configs/LevelConfig.ts';
 import { PACKAGE_MANAGER_OPTION } from '#src/shared/stack/configs/PackageManagerConfig.ts';
 import { SERVER_NO_UNIT_TESTS } from '#src/features/stacks/configs/noUnitTestsConfig.ts';
-import type { Stack } from '#src/shared/stack/StackTypes.ts';
+import type { FileEdit, Stack } from '#src/shared/stack/StackTypes.ts';
 import { TEMPLATE_ONLY_DOCS } from '#src/features/stacks/configs/templateDocsConfig.ts';
 import { fillText } from '#src/features/stacks/lib/fillText.ts';
 import { readText } from '#src/features/stacks/lib/readText.ts';
@@ -10,6 +10,18 @@ import { readText } from '#src/features/stacks/lib/readText.ts';
 const NPM_TEST_ROW = '`node:test`: queries on an in-memory database, routes through `inject()`';
 const ROW_ID_SENTENCE = " That is also why `src/shared/todos/todosQueries.ts` reads `row['id']`.";
 const MEMORY_TODOS = 'test/support/memoryTodos.ts';
+const TEST_SUPPORT_ALIAS: FileEdit = {
+  file: 'package.json',
+  replace: '"#src/*": "./src/*",\n    "#test-support/*": "./test/support/*"',
+  with: '"#src/*": "./src/*"',
+};
+const ADD_WITH_FIRST_HELPER = readText('fastify/add-with-first-helper.txt');
+const VERIFICATIONS = 'docs/reference/verifications.md';
+const TEST_SUPPORT_ALIAS_DOC: FileEdit = {
+  file: VERIFICATIONS,
+  replace: ', and `#test-support/` in `test/support/`)',
+  with: ', and `#test-support/` once you add it for `test/support/`)',
+};
 const TEST_FILES_OPENING_A_DATABASE = ['test/unit/shared/todos/todosQueries.test.ts', MEMORY_TODOS];
 const HTTP_SERVER = 'src/features/http-server/createHttpServer.ts';
 const APP_CONFIG = 'src/app/AppConfig.ts';
@@ -60,6 +72,25 @@ export const fastifyStack: Stack = {
     },
     TEMPLATE_ONLY_DOCS,
     {
+      when: { example: true, 'unit-tests': false },
+      edits: [TEST_SUPPORT_ALIAS, TEST_SUPPORT_ALIAS_DOC],
+    },
+    {
+      when: { example: false, 'unit-tests': true },
+      edits: [
+        {
+          file: 'AGENTS.md',
+          replace: 'is imported through `#test-support/`:',
+          with: `is imported through a \`#test-support/*\` ${ADD_WITH_FIRST_HELPER}:`,
+        },
+        {
+          file: VERIFICATIONS,
+          replace: 'import it through `#test-support/`.',
+          with: `import it through \`#test-support/\`, ${ADD_WITH_FIRST_HELPER}.`,
+        },
+      ],
+    },
+    {
       when: { example: false },
       remove: [
         'src/features/todo-list',
@@ -69,6 +100,8 @@ export const fastifyStack: Stack = {
         'docs/reference/endpoints.md',
       ],
       edits: [
+        TEST_SUPPORT_ALIAS,
+        TEST_SUPPORT_ALIAS_DOC,
         { file: APP_CONFIG, dropLines: '#src/features/todo-' },
         { file: APP_CONFIG, dropLines: 'Routes(create' },
         { file: APP_CONFIG, replace: '= [\n];', with: '= [];' },

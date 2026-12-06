@@ -428,7 +428,7 @@ export const FRONTEND_TAILWIND: StackChange[] = [
     removeScripts: ['styles'],
     removeDependencies: ['stylelint', '@brutalway/stylelint-config'],
     addDevDependencies: {
-      '@brutalway/oxlint-config-tailwind': '0.1.3',
+      '@brutalway/oxlint-config-tailwind': '0.1.5',
       '@brutalway/prettier-config': '0.3.0',
       'prettier-plugin-tailwindcss': '0.8.1',
       tailwindcss: '4.3.5',
@@ -523,8 +523,8 @@ export const FRONTEND_UI_AND_STYLING: StackChange[] = [
       },
       {
         file: 'package.json',
-        replace: "'{src,test}/**/*.{ts,tsx}'",
-        with: "'{src,test,third-party}/**/*.{ts,tsx}'",
+        replace: 'err-long src test',
+        with: 'err-long src test third-party',
       },
       {
         file: 'oxlint.config.ts',
@@ -549,7 +549,7 @@ export const FRONTEND_UI_AND_STYLING: StackChange[] = [
     ],
     addDependencies: SHADCN_DEPENDENCIES,
     addDevDependencies: {
-      '@brutalway/oxlint-config-shadcn': '0.2.0',
+      '@brutalway/oxlint-config-shadcn': '0.2.2',
       '@brutalway/tsconfig': '0.4.0',
       shadcn: SHADCN_VERSION,
     },
@@ -671,7 +671,7 @@ export const FRONTEND_FORMS: StackChange[] = [
       'react-hook-form': '7.91.0',
       zod: '4.6.7',
     },
-    addDevDependencies: { '@brutalway/oxlint-config-react-hook-form': '0.2.0' },
+    addDevDependencies: { '@brutalway/oxlint-config-react-hook-form': '0.2.2' },
   },
 ];
 
@@ -968,7 +968,7 @@ export const FRONTEND_E2E_AND_REPOSITORY: StackChange[] = [
   },
   {
     when: { e2e: false, 'component-tests': true },
-    addDevDependencies: { playwright: '1.65.0' },
+    addDevDependencies: { playwright: '1.65.2' },
     edits: [
       {
         file: 'docs/reference/verifications.md',
@@ -1301,7 +1301,7 @@ export const FRONTEND_SERVER_STATE: StackChange[] = [
       },
     ],
     addDependencies: { '@tanstack/react-query': '5.107.1' },
-    addDevDependencies: { '@brutalway/oxlint-config-tanstack-query': '0.2.0' },
+    addDevDependencies: { '@brutalway/oxlint-config-tanstack-query': '0.2.2' },
   },
 ];
 

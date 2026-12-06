@@ -32,7 +32,16 @@ export const test = base.extend<{ pageErrors: string[]; cspViolations: string[] 
 
 export { expect };
 
+const NO_MOTION_RULE = '* { transition: none !important; animation: none !important; }';
+
+const STOP_MOTION = `(() => {
+  const sheet = new CSSStyleSheet();
+  sheet.replaceSync('${NO_MOTION_RULE}');
+  document.adoptedStyleSheets.push(sheet);
+})()`;
+
 export async function axeViolations(page: Page): Promise<string[]> {
+  await page.evaluate(STOP_MOTION);
   const { violations } = await new AxeBuilder({ page }).analyze();
   return violations.map(
     (violation) =>

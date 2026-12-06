@@ -98,7 +98,7 @@ module.exports = {
       },
       to: {
         path: '^src/',
-        pathNot: ['^src/$1\\.tsx?$', '^src/$1\\.[^./]+\\.tsx?$', '(Config|Types)\\.ts$'],
+        pathNot: ['^src/$1\\.(tsx?|json)$', '^src/$1\\.[^./]+\\.tsx?$', '(Config|Types)\\.ts$'],
         dependencyTypesNot: ['type-only'],
       },
     },

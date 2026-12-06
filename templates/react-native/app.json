@@ -8,7 +8,7 @@
     "web": {
       "output": "single"
     },
-    "plugins": ["expo-router", "expo-font"],
+    "plugins": ["expo-router", "expo-font", "expo-dev-client"],
     "updates": {
       "enabled": false
     },

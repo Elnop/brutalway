@@ -1,6 +1,6 @@
 {
   "name": "@brutalway/check-secrets",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Fails when a file git would commit holds a secret, with gitleaks, downloaded from its GitHub release and checked against a pinned checksum.",
   "keywords": [
     "secrets",
@@ -32,21 +32,21 @@
   "scripts": {
     "build": "tsdown",
     "typecheck": "tsc -p .",
-    "lint": "oxlint --type-aware src oxlint.config.ts tsdown.config.ts",
-    "deps": "depcruise --output-type err-long src",
+    "lint": "oxlint --type-aware src test oxlint.config.ts tsdown.config.ts",
+    "deps": "depcruise --output-type err-long src test",
     "tree": "check-tree src",
     "duplicates": "jscpd src",
     "check": "prettier --check . && npm run typecheck && npm run lint && npm run deps && npm run tree && npm run duplicates && npm run unused",
-    "test": "node --test 'src/**/*.test.ts'",
+    "test": "node --test 'test/**/*.test.ts'",
     "format": "prettier --write .",
     "unused": "knip"
   },
   "devDependencies": {
-    "@brutalway/check-tree": "0.12.0",
-    "@brutalway/dependency-cruiser-config": "0.12.1",
-    "@brutalway/oxlint-config-node": "0.4.0",
+    "@brutalway/check-tree": "0.18.0",
+    "@brutalway/dependency-cruiser-config": "0.14.2",
+    "@brutalway/oxlint-config-node": "0.4.2",
     "@brutalway/oxlint-config-node-test": "0.1.0",
-    "@brutalway/oxlint-config-typescript": "0.11.1",
+    "@brutalway/oxlint-config-typescript": "0.12.1",
     "@brutalway/prettier-config": "0.3.0",
     "@brutalway/tsconfig": "0.4.0",
     "@swc/core": "1.16.22",

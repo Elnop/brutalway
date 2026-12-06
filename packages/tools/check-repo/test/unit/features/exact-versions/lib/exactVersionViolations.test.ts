@@ -1,8 +1,16 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { exactVersionViolations } from '#src/features/exact-versions/lib/exactVersionViolations.ts';
-import type { IgnoredDependency } from '#src/shared/repo-settings/RepoSettingsTypes.ts';
-import { DEFAULT_REPO_SETTINGS } from '#src/features/repo-settings/RepoSettingsConfig.ts';
+import type {
+  IgnoredDependency,
+  RepoSettings,
+} from '#src/shared/repo-settings/RepoSettingsTypes.ts';
+
+const DEFAULT_REPO_SETTINGS: RepoSettings = {
+  dependencyTypes: ['dependencies', 'devDependencies'],
+  allowedSubfolders: {},
+  ignore: [],
+};
 
 function check(content: string, dependencyTypes = DEFAULT_REPO_SETTINGS.dependencyTypes) {
   return exactVersionViolations([{ path: 'package.json', content }], {

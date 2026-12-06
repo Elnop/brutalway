@@ -1,5 +1,11 @@
 # @brutalway/stylelint-config
 
+## 0.2.4
+
+### Patch Changes
+
+- 4cd390d: Unit tests move to test/unit, mirroring src; latest @brutalway tools
+
 ## 0.2.3
 
 ### Patch Changes
