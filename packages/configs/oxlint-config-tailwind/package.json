@@ -43,7 +43,7 @@
     "unused": "knip"
   },
   "dependencies": {
-    "@oxlint/plugins": "^1.91.0"
+    "@oxlint/plugins": "^1.96.0"
   },
   "peerDependencies": {
     "oxlint": "^1.91.0"
@@ -62,8 +62,8 @@
     "dependency-cruiser": "18.7.2",
     "jscpd": "5.4.3",
     "knip": "6.44.2",
-    "oxlint": "1.92.0",
-    "oxlint-tsgolint": "7.0.2006",
+    "oxlint": "1.96.0",
+    "oxlint-tsgolint": "7.0.2009",
     "prettier": "3.9.10",
     "tailwindcss": "4.3.5",
     "tsdown": "0.23.7",
