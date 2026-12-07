@@ -31,6 +31,21 @@ describe('listRoutes', () => {
     expect(route?.urlPath).toBe('/docs/brutalway/docs/a%20b/');
   });
 
+  it('encodes uppercase, unicode and percent signs consistently', () => {
+    const urls = listRoutes(contentOf('Docs/Été.md', 'docs/100%.md')).map((route) => route.urlPath);
+    expect(urls).toStrictEqual([
+      '/',
+      '/graph/',
+      '/docs/brutalway/Docs/%C3%89t%C3%A9/',
+      '/docs/brutalway/docs/100%25/',
+    ]);
+  });
+
+  it('keeps the raw file path in docPath', () => {
+    const [, , route] = listRoutes(contentOf('docs/a b.md'));
+    expect(route?.docPath).toBe('docs/a b.md');
+  });
+
   it('throws when two pages share a URL', () => {
     expect(() => listRoutes(contentOf('a.md', 'a'))).toThrow('/docs/brutalway/a/');
   });

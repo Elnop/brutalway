@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { DocSource } from '@/features/docs/DocsTypes.ts';
@@ -16,8 +17,9 @@ import { listFolderDocs } from '@/app/prerender/content/listFolderDocs.ts';
 
 async function readDoc(options: LoadOptions, source: DocSource, path: string): Promise<string> {
   const file = repositoryPath(source, path);
-  return readFile(join(options.rootDir, file), 'utf8').catch(() => {
-    throw new Error(`Missing documentation file: ${file}`);
+  return readFile(join(options.rootDir, file), 'utf8').catch((cause: unknown) => {
+    const reason = cause instanceof Error ? cause.message : String(cause);
+    throw new Error(`Cannot read documentation file ${file}: ${reason}`, { cause });
   });
 }
 
@@ -37,7 +39,16 @@ async function pageOf(options: LoadOptions, source: DocSource, path: string, tit
   return page;
 }
 
+function assertFolderExists(options: LoadOptions, source: DocSource): void {
+  if (source.folder === undefined) return;
+  const folder = repositoryPath(source, source.folder);
+  if (!existsSync(join(options.rootDir, folder))) {
+    throw new Error(`Missing documentation folder: ${folder}`);
+  }
+}
+
 function sourcePages(options: LoadOptions, source: DocSource): Promise<ContentPage[]> {
+  assertFolderExists(options, source);
   const entries = sourceEntries(source, listFolderDocs(options.rootDir, source));
   return Promise.all(entries.map((entry) => pageOf(options, source, entry.path, entry.title)));
 }

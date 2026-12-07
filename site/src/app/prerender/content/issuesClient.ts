@@ -17,7 +17,10 @@ async function issuePage(
 ): Promise<unknown[]> {
   const response = await fetch(issuesUrl(repo, page), { signal, headers: requestHeaders(token) });
   if (!response.ok) {
-    throw new Error(`GitHub answered ${String(response.status)} for the issues of ${repo}.`);
+    const hint = 'set GITHUB_TOKEN to authenticate, or ROADMAP_OFFLINE=1 to skip the roadmap';
+    throw new Error(
+      `GitHub answered ${String(response.status)} for the issues of ${repo}: ${hint}.`,
+    );
   }
   const items: unknown = await response.json();
   if (!Array.isArray(items)) {

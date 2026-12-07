@@ -14,6 +14,12 @@ describe('docHref', () => {
     expect(docHref(sourceOf('vite'), 'CHANGELOG.md')).toBe('/templates/vite/CHANGELOG/');
   });
 
+  it('encodes each segment and keeps the case', () => {
+    expect(docHref(sourceOf('vite'), 'Docs/a b.md')).toBe('/templates/vite/Docs/a%20b/');
+    expect(docHref(sourceOf('vite'), 'docs/Été.md')).toBe('/templates/vite/docs/%C3%89t%C3%A9/');
+    expect(docHref(sourceOf('vite'), 'docs/100%.md')).toBe('/templates/vite/docs/100%25/');
+  });
+
   it('keeps the roadmap segment', () => {
     expect(docHref(sourceOf('brutalway'), 'roadmap')).toBe('/docs/brutalway/roadmap/');
   });

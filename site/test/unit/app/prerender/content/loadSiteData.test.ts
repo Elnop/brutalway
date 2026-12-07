@@ -81,6 +81,13 @@ describe('loadSiteData', () => {
     expect(content.pages[0]?.lastModified).toBe('date:templates/tpl/README.md');
   });
 
+  it('rejects when a declared folder is absent', async () => {
+    const source = { ...TEMPLATE, folder: 'docs' };
+    await expect(loadSiteData(options(fixtureRoot(), [source]))).rejects.toThrow(
+      'templates/tpl/docs',
+    );
+  });
+
   it('rejects naming the declared file that is missing', async () => {
     const root = fixtureRoot();
     const source = { ...TEMPLATE, files: ['README.md', 'GONE.md'] };
