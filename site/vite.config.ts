@@ -11,5 +11,5 @@ export default defineConfig({
   optimizeDeps: {
     exclude: ['oxc-parser', '@oxc-parser/binding-wasm32-wasip1'],
   },
-  build: { target: 'esnext' },
+  build: { target: 'es2022' },
 });

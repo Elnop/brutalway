@@ -3,9 +3,12 @@ import { pageOfHash } from '@/features/site/pageOfHash.ts';
 import type { SitePage } from '@/features/site/SiteTypes.ts';
 import { useHash } from '@/shared/hash/useHash.ts';
 
-export function useHashRoute(): { page: SitePage } {
+export function useHashRoute(): { page: SitePage; hash: string } {
   const hash = useHash();
   const page = pageOfHash(hash);
+  useEffect(() => {
+    if (page === 'graph') window.scrollTo(0, 0);
+  }, [page]);
   useEffect(() => {
     if (page !== 'landing') return;
     if (hash.length <= 1) {
@@ -14,5 +17,5 @@ export function useHashRoute(): { page: SitePage } {
     }
     document.getElementById(hash.slice(1))?.scrollIntoView();
   }, [hash, page]);
-  return { page };
+  return { page, hash };
 }

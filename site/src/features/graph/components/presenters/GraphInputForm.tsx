@@ -1,13 +1,12 @@
 import { useState } from 'react';
 import type { SyntheticEvent } from 'react';
-import type { GithubRepoRef } from 'brutal-graph/analyze';
 import { GraphDropZone } from '@/features/graph/components/presenters/GraphDropZone.tsx';
 import { GraphUrlRow } from '@/features/graph/components/presenters/GraphUrlRow.tsx';
 import { graphInput } from '@/features/graph/lib/graphInput.ts';
 
 type GraphInputFormProps = {
   initialUrl: string;
-  onRepository: (ref: GithubRepoRef, url: string) => void;
+  onRepository: (url: string) => void;
   onJsonFile: (file: File) => void;
 };
 
@@ -19,7 +18,7 @@ export function GraphInputForm({ initialUrl, onRepository, onJsonFile }: GraphIn
     event.preventDefault();
     const input = graphInput(url);
     setMessage(input.kind === 'error' ? input.message : '');
-    if (input.kind === 'github') onRepository(input.ref, url.trim());
+    if (input.kind === 'github') onRepository(url.trim());
   }
 
   return (

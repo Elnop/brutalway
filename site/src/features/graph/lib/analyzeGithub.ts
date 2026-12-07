@@ -1,6 +1,7 @@
 import { analyzeRepo, loadGithubRepo } from 'brutal-graph/analyze';
 import type { GithubFetch, GithubRepoRef } from 'brutal-graph/analyze';
 import type { AnalysisState } from '@/features/graph/GraphTypes.ts';
+import { githubErrorMessage } from '@/features/graph/lib/githubErrorMessage.ts';
 import { githubSourceProvider } from '@/features/graph/lib/githubSourceProvider.ts';
 
 const TOOL_VERSION = '0.1.0';
@@ -19,7 +20,7 @@ export async function analyzeGithub(
   if ('error' in loaded) {
     return {
       status: 'error',
-      message: loaded.error.message,
+      message: githubErrorMessage(loaded.error),
       cliHint: CLI_HINT_CODES.includes(loaded.error.code),
     };
   }

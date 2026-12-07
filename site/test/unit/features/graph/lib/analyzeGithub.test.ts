@@ -55,7 +55,11 @@ describe('analyzeGithub', () => {
       onProgress: () => undefined,
     });
 
-    expect(state).toMatchObject({ status: 'error', cliHint: false });
+    expect(state).toMatchObject({
+      status: 'error',
+      message: 'GitHub rate limit reached, try again later.',
+      cliHint: false,
+    });
   });
 
   it('surfaces too-many-files with the cli hint flag', async () => {
@@ -65,7 +69,11 @@ describe('analyzeGithub', () => {
       onProgress: () => undefined,
     });
 
-    expect(state).toMatchObject({ status: 'error', cliHint: true });
+    expect(state).toMatchObject({
+      status: 'error',
+      message: 'This repository has too many files to analyze in the browser.',
+      cliHint: true,
+    });
   });
 
   it('surfaces a rate limit during the file download as an error', async () => {

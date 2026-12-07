@@ -11,4 +11,10 @@ export type AnalysisState =
   | { status: 'ready'; graph: Graph; sources: SourceProvider; warning: string | null }
   | { status: 'error'; message: string; cliHint: boolean };
 
+export type StoredAnalysis = {
+  ref: GithubRepoRef | null;
+  attempt: number;
+  state: AnalysisState;
+};
+
 export type JsonInput = { id: number; state: AnalysisState };

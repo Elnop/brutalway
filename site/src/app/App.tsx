@@ -12,12 +12,12 @@ const GraphPage = lazy(() =>
 );
 
 export function App() {
-  const { page } = useHashRoute();
+  const { page, hash } = useHashRoute();
   return (
     <SiteLayout>
       {page === 'docs' && <DocsPage />}
       {page === 'graph' && (
-        <RouteErrorBoundary>
+        <RouteErrorBoundary key={hash}>
           <Suspense
             fallback={
               <p className="container" role="status">
