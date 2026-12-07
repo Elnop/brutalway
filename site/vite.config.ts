@@ -8,4 +8,8 @@ export default defineConfig({
   resolve: {
     alias: [{ find: /^@\//u, replacement: fileURLToPath(new URL('./src/', import.meta.url)) }],
   },
+  optimizeDeps: {
+    exclude: ['oxc-parser', '@oxc-parser/binding-wasm32-wasip1'],
+  },
+  build: { target: 'esnext' },
 });
