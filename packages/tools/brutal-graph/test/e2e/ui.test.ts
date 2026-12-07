@@ -7,6 +7,7 @@ import { chromium } from 'playwright';
 import type { Browser, Page } from 'playwright';
 import { boxCountBelow } from '#test/support/lib/boxCountBelow.ts';
 import { openMain } from '#test/support/lib/openMain.ts';
+import { openSettings } from '#test/support/lib/openSettings.ts';
 import { startCli } from '#test/support/lib/startCli.ts';
 
 type RunningCli = Awaited<ReturnType<typeof startCli>>;
@@ -74,6 +75,19 @@ describe('brutal-graph ui', () => {
     }
   });
 
+  it('names the project once in the header and heads the tree with « Arborescence »', async () => {
+    const page = await openApp();
+    assert.equal(await page.locator('.bg-title').textContent(), 'brutal-graph');
+    assert.match(
+      (await page.locator('.bg-project').textContent()) ?? '',
+      /^monorepo · \d+ fichiers/u,
+    );
+    assert.equal(
+      (await page.locator('.bg-tree-head').textContent())?.startsWith('Arborescence'),
+      true,
+    );
+  });
+
   it('a click on main.tsx adds an orange edge and keeps the boxes', async () => {
     const page = await openApp();
     await openMain(page);
@@ -86,21 +100,107 @@ describe('brutal-graph ui', () => {
     assert.equal(await page.locator('.bg-box').count(), boxes);
   });
 
-  it('a double click on libs enters it and the parent button goes back', async () => {
+  it('a double click on libs enters it and the breadcrumb goes back', async () => {
     const page = await openApp();
     await boxName(page, 'libs').dblclick();
-    await page.locator('.bg-trail-up').waitFor({ timeout: 5000 });
+    await page.locator('.bg-crumb', { hasText: 'libs' }).waitFor({ timeout: 5000 });
     assert.equal(await lastCrumb(page), 'libs');
-    await page.locator('.bg-trail-up', { hasText: '↑ Dossier parent' }).click();
-    await page.locator('.bg-trail-up').waitFor({ state: 'detached' });
+    assert.equal(await page.locator('.bg-trail-up').count(), 0);
+    await page.locator('.bg-crumb').first().click();
+    await page.locator('.bg-crumb', { hasText: 'libs' }).waitFor({ state: 'hidden' });
     assert.notEqual(await lastCrumb(page), 'libs');
     assert.ok(await boxName(page, 'apps').isVisible());
+  });
+
+  it('the details panel is hidden on load and opens from its floating button', async () => {
+    const page = await openApp();
+    const open = page.getByRole('button', { name: 'Afficher les détails' });
+    assert.equal(await page.locator('.bg-info-hide').count(), 0);
+    await open.click();
+    await page.locator('.bg-info-hide').waitFor({ timeout: 5000 });
+    assert.equal(await open.count(), 0);
+  });
+
+  it('the settings panel is closed on load and opens from « Réglages »', async () => {
+    const page = await openApp();
+    const button = page.getByRole('button', { name: 'Réglages', exact: true });
+    assert.equal(await button.getAttribute('aria-expanded'), 'false');
+    assert.equal(await page.getByRole('group', { name: 'Réglages' }).count(), 0);
+    assert.equal(await page.getByRole('group', { name: 'Zoom' }).count(), 0);
+    await button.click();
+    await page.getByRole('group', { name: 'Réglages' }).waitFor();
+    assert.equal(await button.getAttribute('aria-expanded'), 'true');
+    assert.equal(await page.locator('.bg-header').getByText('Masquer les tests').count(), 0);
+    await button.click();
+    await page.getByRole('group', { name: 'Réglages' }).waitFor({ state: 'hidden' });
+  });
+
+  it('the « Masquer les tests » checkbox of the panel toggles and keeps it open', async () => {
+    const page = await openApp();
+    await openSettings(page);
+    const checkbox = page.getByRole('checkbox', { name: 'Masquer les tests' });
+    assert.equal(await checkbox.isChecked(), true);
+    await checkbox.click();
+    assert.equal(await checkbox.isChecked(), false);
+    await page.getByRole('group', { name: 'Réglages' }).waitFor();
+  });
+
+  it('zoom + in the panel raises the zoom value', async () => {
+    const page = await openApp();
+    await openSettings(page);
+    const value = page.locator('.bg-zoom-value');
+    const before = Number.parseInt((await value.textContent()) ?? '0', 10);
+    await page.getByRole('button', { name: 'Zoomer', exact: true }).click();
+    for (let attempt = 0; attempt < 50; attempt += 1) {
+      const now = Number.parseInt((await value.textContent()) ?? '0', 10);
+      if (now > before) {
+        return;
+      }
+      await page.waitForTimeout(50);
+    }
+    assert.fail('the zoom value did not rise');
+  });
+
+  it('Escape closes the settings panel', async () => {
+    const page = await openApp();
+    await openSettings(page);
+    await page.keyboard.press('Escape');
+    await page.getByRole('group', { name: 'Réglages' }).waitFor({ state: 'hidden' });
+    assert.equal(
+      await page
+        .getByRole('button', { name: 'Réglages', exact: true })
+        .getAttribute('aria-expanded'),
+      'false',
+    );
+  });
+
+  it('moves focus into the panel on open and back to « Réglages » on Escape', async () => {
+    const page = await openApp();
+    const button = page.getByRole('button', { name: 'Réglages', exact: true });
+    await button.click();
+    const first = page.getByRole('checkbox', { name: 'Masquer les dossiers inactifs' });
+    await first.waitFor();
+    assert.equal(await first.evaluate((node) => node === node.ownerDocument.activeElement), true);
+    await page.keyboard.press('Escape');
+    await page.getByRole('group', { name: 'Réglages' }).waitFor({ state: 'hidden' });
+    assert.equal(await button.evaluate((node) => node === node.ownerDocument.activeElement), true);
+  });
+
+  it('shows the depth section only while a file is selected', async () => {
+    const page = await openApp();
+    await openSettings(page);
+    const depth = page.getByRole('group', { name: 'Profondeur du focus' });
+    assert.equal(await depth.count(), 0);
+    await openMain(page);
+    await page.locator('.bg-node').filter({ hasText: 'main.tsx' }).first().click();
+    await depth.waitFor();
   });
 
   it('« Ouvrir » asks the server to open the selected file in the editor', async () => {
     const page = await openApp();
     await openMain(page);
     await page.locator('.bg-node').filter({ hasText: 'main.tsx' }).first().click();
+    await page.getByRole('button', { name: 'Afficher les détails' }).click();
     await page.getByRole('button', { name: 'Ouvrir', exact: true }).click();
     assert.equal(
       await openedPath(),
@@ -114,11 +214,12 @@ describe('brutal-graph ui', () => {
     await page.getByText('Aucun résultat', { exact: true }).waitFor({ timeout: 5000 });
     assert.equal(await page.locator('.bg-tree-row').count(), 0);
     await page.locator('.bg-search').fill('main');
-    await page.getByText('Aucun résultat', { exact: true }).waitFor({ state: 'detached' });
+    await page.getByText('Aucun résultat', { exact: true }).waitFor({ state: 'hidden' });
   });
 
   it('the element budget input changes the opened folders and survives a reload', async () => {
     const page = await openApp();
+    await openSettings(page);
     const input = page.getByRole('textbox', { name: 'Nombre d’éléments affichés' });
     const auto = page.getByRole('button', { name: 'Auto', exact: true });
     assert.equal(await auto.getAttribute('aria-pressed'), 'true');
@@ -132,6 +233,7 @@ describe('brutal-graph ui', () => {
     await boxCountBelow(page, automatic);
     await page.reload();
     await page.locator('.bg-box').first().waitFor();
+    await openSettings(page);
     assert.equal(await input.inputValue(), '1');
     await input.fill('abc');
     await input.blur();
@@ -142,6 +244,7 @@ describe('brutal-graph ui', () => {
     assert.equal(await auto.getAttribute('aria-pressed'), 'true');
     await page.reload();
     await page.locator('.bg-box').first().waitFor();
+    await openSettings(page);
     assert.equal(await auto.getAttribute('aria-pressed'), 'true');
   });
 

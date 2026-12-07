@@ -14,6 +14,8 @@ export function chromeState(state: ViewState, action: ChromeAction): ViewState {
       return { ...state, treeOpen: toggled(state.treeOpen, action.path) };
     case 'stage':
       return state.frame === null ? { ...state, frame: action.frame } : state;
+    case 'settings':
+      return { ...state, showSettings: action.open };
     case 'panel':
       return action.side === 'tree'
         ? { ...state, showTree: action.open }

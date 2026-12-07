@@ -17,7 +17,8 @@ export function initialViewState(): ViewState {
     query: '',
     treeOpen: new Set(),
     showTree: true,
-    showInfo: true,
+    showInfo: false,
+    showSettings: false,
     frame: null,
     budget: null,
   };
@@ -30,6 +31,7 @@ export function viewReducer(graph: Graph, state: ViewState, action: ViewAction):
     case 'query':
     case 'toggleTreeDir':
     case 'panel':
+    case 'settings':
     case 'stage':
       return chromeState(state, action);
     case 'budget':

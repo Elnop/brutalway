@@ -62,10 +62,6 @@
   font-size: 13px;
 }
 
-.bg-spacer {
-  flex: 1;
-}
-
 .bg-check {
   display: flex;
   align-items: center;
@@ -89,15 +85,6 @@
   border-bottom: 2px solid #141414;
   background: #fbfaf7;
   font-size: 13px;
-}
-
-.bg-trail-up {
-  min-height: 32px;
-  margin-right: 8px;
-  padding: 0 10px;
-  border: 2px solid #141414;
-  background: #ffffff;
-  font-weight: 600;
 }
 
 .bg-trail-separator {
@@ -276,9 +263,16 @@
   background: #ffffff;
 }
 
-.bg-float {
+.bg-float-row {
   position: absolute;
   top: 12px;
+  left: 12px;
+  z-index: 2;
+  display: flex;
+  gap: 8px;
+}
+
+.bg-float {
   z-index: 2;
   display: flex;
   align-items: center;
@@ -291,12 +285,13 @@
   box-shadow: 3px 3px 0 #141414;
 }
 
-.bg-float-left {
-  left: 12px;
+.bg-float-inline {
   padding: 0 14px 0 10px;
 }
 
 .bg-float-right {
+  position: absolute;
+  top: 12px;
   right: 12px;
   padding: 0 10px 0 14px;
 }
@@ -313,14 +308,6 @@
   width: max-content;
   max-width: calc(100% - 32px);
   transform: translateX(-50%);
-}
-
-.bg-overlay-bars {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: stretch;
-  justify-content: center;
-  gap: 12px;
 }
 
 .bg-bar {
@@ -876,4 +863,40 @@
 
 .bg-arrow {
   stroke: none;
+}
+
+.bg-settings {
+  position: absolute;
+  top: 64px;
+  left: 12px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  max-height: calc(100% - 76px);
+  padding: 12px;
+  overflow: auto;
+  border: 2px solid #141414;
+  background: #ffffff;
+  box-shadow: 3px 3px 0 #141414;
+}
+
+.bg-settings[hidden] {
+  display: none;
+}
+
+.bg-settings .bg-bar {
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+}
+
+@media (max-width: 900px) {
+  .bg-float-row,
+  .bg-settings {
+    z-index: 6;
+  }
 }
