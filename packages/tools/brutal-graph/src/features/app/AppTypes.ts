@@ -710,3 +710,192 @@ export type LayerDeclaration = {
   controls?: (context: LayerContext) => LayerControl[];
   options?: LayerOptions;
 };
+
+export type ExportFormat = 'svg' | 'png';
+
+export type ExportFraming = 'view' | 'all';
+
+export type ExportAction = 'download' | 'copy';
+
+export type ExportRequest = { format: ExportFormat; framing: ExportFraming; action: ExportAction };
+
+export type ExportStatus = { kind: 'idle' | 'busy' | 'done' | 'failed'; message: string };
+
+export type ShadowPaint = { dx: number; dy: number; color: string };
+
+export type BoxPaint = {
+  fill: string | null;
+  gradient: [string, string] | null;
+  stroke: string | null;
+  strokeWidth: number;
+  dash: string | null;
+  opacity: number;
+  shadow: ShadowPaint | null;
+};
+
+export type TextStyle = {
+  fill: string;
+  size: number;
+  weight: string;
+  family: string;
+  opacity: number;
+};
+
+export type TextPaint = TextStyle & { text: string; dx: number; dy: number };
+
+export type PartPaint = BoxPaint & { dx: number; dy: number; w: number; h: number };
+
+export type IconPaint = { dx: number; dy: number; color: string };
+
+export type ElementPaint = {
+  box: BoxPaint;
+  w: number;
+  h: number;
+  parts: PartPaint[];
+  texts: TextPaint[];
+  icon: IconPaint | null;
+};
+
+export type CountPaint = TextStyle & { halo: string; haloWidth: number };
+
+export type EdgePaint = {
+  stroke: string;
+  width: number;
+  dash: string | null;
+  opacity: number;
+  count: CountPaint | null;
+};
+
+export type LegendPaint = {
+  frame: BoxPaint;
+  label: TextStyle;
+  labelWidths: number[];
+  swatches: Array<ElementPaint | null>;
+};
+
+export type ThemePaint = {
+  canvas: string;
+  chrome: string;
+  rule: string;
+  ink: string;
+  sansFamily: string;
+};
+
+export type ScenePaints = {
+  boxes: ElementPaint[];
+  heads: ElementPaint[];
+  nodes: ElementPaint[];
+  carets: ElementPaint[];
+  edges: EdgePaint[];
+  legend: LegendPaint;
+  theme: ThemePaint;
+};
+
+export type PaintDom<E> = {
+  all: (root: E, selector: string) => E[];
+  style: (element: E, property: string) => string;
+  box: (element: E) => Rect;
+  textBox: (element: E) => Rect;
+  layoutWidth: (element: E) => number;
+  clipWidth: (element: E) => number;
+  clipHeight: (element: E) => number;
+  text: (element: E) => string;
+  color: (css: string) => string;
+};
+
+export type ExportSource<E> = {
+  section: E;
+  viewport: Size;
+  model: SceneModel;
+  view: View;
+  legend: LegendEntry[];
+};
+
+export type LegendMeasure = { labelWidth: number; swatchWidth: number };
+
+export type LegendSlot = { x: number; y: number };
+
+export type LegendLayout = { slots: LegendSlot[]; height: number };
+
+export type ExportFrame = {
+  scale: number;
+  window: Rect;
+  width: number;
+  height: number;
+  body: Rect;
+  legendTop: number;
+  legend: LegendLayout;
+};
+
+export type PngSize =
+  { fits: true; width: number; height: number } | { fits: false; message: string };
+
+export type SvgDefs = { gradients: Map<string, string>; arrows: Map<string, string> };
+
+export type SvgAttributes = Record<string, string | number | null | undefined>;
+
+export type ElementFrame<E> = {
+  dom: PaintDom<E>;
+  element: E;
+  scale: number;
+  left: number;
+  top: number;
+};
+
+export type SvgInput = {
+  title: string;
+  model: SceneModel;
+  paints: ScenePaints;
+  frame: ExportFrame;
+  legend: LegendEntry[];
+};
+
+export type ExportDocument = {
+  title: string;
+  frame: ExportFrame;
+  svg: string;
+};
+
+export type ExportNaming = { project: string; view: string; cwd: string };
+
+export type ExportInput<E> = {
+  source: ExportSource<E>;
+  framing: ExportFraming;
+  crumbs: Crumb[];
+};
+
+export type ExportDelivery = {
+  downloadBlob: (blob: Blob, fileName: string) => void;
+  renderPng: (svg: string, size: Extract<PngSize, { fits: true }>) => Promise<Blob>;
+  copyPng: (blob: Blob) => Promise<void>;
+};
+
+export type ExportEnvironment<E> = { dom: PaintDom<E>; delivery: ExportDelivery };
+
+export type ExportContent = {
+  model: SceneModel;
+  legend: LegendEntry[];
+  crumbs: Crumb[];
+  naming: ExportNaming;
+};
+
+export type ExportState = {
+  open: boolean;
+  format: ExportFormat;
+  framing: ExportFraming;
+  status: ExportStatus;
+};
+
+export type ExportEvent =
+  | { type: 'toggle' }
+  | { type: 'close' }
+  | { type: 'format'; format: ExportFormat }
+  | { type: 'framing'; framing: ExportFraming }
+  | { type: 'status'; status: ExportStatus };
+
+export type ExportJob<E> = {
+  env: ExportEnvironment<E>;
+  root: E | null;
+  content: ExportContent;
+  dispatch: (event: ExportEvent) => void;
+};

@@ -129,6 +129,16 @@ The « Dépendances externes » checkbox of the settings panel shows the package
 - With the switch on, the details panel of a file lists « Paquets importés » (packages and built-ins) and « Appels réseau », only for the kinds that are shown. Each external is a button that selects its node, with its locations underneath, `line:column`, followed by the target (`/repos/:owner/:repo`) when the analysis found one. A location opens the source of the file like « Ouvrir » does, through `SourceProvider.open` or `openUrl`, and is plain text when the host cannot open sources. The details of an external node show its kind, the number of files and of uses, and the files that use it: each one selects and reveals the file.
 - It combines with the layers: the cycles layer works with the externals on, external edges are never cycle edges, and « Seulement les fichiers en cycle » keeps the externals of the files it keeps; turning that option on clears a selected external.
 
+### Export the graph
+
+The « Exporter » button of the header, in every view, opens a small menu to save what is on screen as an image. Pick a format, SVG or PNG, then a framing: « Ce que je vois » exports the current viewport, at the current zoom, and « Tout » exports the whole visible graph whatever the zoom, with a margin around it. « Télécharger » saves the file. For a PNG, « Copier » puts the image in the clipboard; it is shown only when the browser lets a page write an image to the clipboard (`navigator.clipboard.write` and `ClipboardItem`). The menu closes with Escape or a click outside, and works the same on a phone.
+
+The image holds the nodes and edges as drawn (selection, search matches, dimmed items and the import path included), the decorations of the active layer, the legend for what is shown, and a title made of the breadcrumb, whose first segment is the project name. The colors are read from the theme the page is using, so the image looks like the screen.
+
+- The SVG is standalone: shapes, colors and fonts are written inline, with generic font families as fallback, and it refers to nothing outside itself, so it opens in a browser and in a vector editor. It is built from the scene model and the computed styles of the page, not from a screenshot. The dotted background and the soft shadows of the interface are not drawn.
+- The PNG is drawn at 2x from that SVG. A PNG of more than 16 million pixels, or with a side over 16 384 pixels, is not rendered: the menu says « Trop grand pour un PNG, utilisez SVG » and nothing is downloaded. The SVG has no such limit.
+- Files are named `<project>-<view>[-<folder>].svg` or `.png`, with anything outside letters, digits, `.`, `_` and `-` replaced, for instance `myproject-simple-apps-web.svg`.
+
 ## Import path
 
 The details panel of a selected file answers « why does A depend on B » with the shortest import paths from A to B. « Chemin vers… » turns on a pick mode, where the next file you click in the graph or in the tree becomes the target (`to` in the link). Folders, the background and double clicks do nothing while picking. When you have selected another file after A, « Chemin depuis <fichier> » in the panel of that file does the reverse: A, the file selected before, becomes the source and the current file the target. « Fermer » or Escape clears the target (while picking, they only cancel the pick and keep an existing target; Escape does nothing while the settings panel is open); so does hiding the tests again while the path goes through a test file, clearing the selection, selecting a folder, or selecting the target itself.
@@ -430,7 +440,7 @@ export function Viewer({ graph }: { graph: Graph }) {
 | `leading` | optional React content placed at the start of the header row, before the breadcrumb. It is provided by the host app, for a back link for instance |
 | `trailing` | optional React content placed at the end of the header row, after the counts. It is provided by the host app, for actions for instance |
 
-The header is one row: `leading`, the breadcrumb, the counts (`3 fichiers · 2 imports`), a flexible space, then `trailing`. Without the two slots it still shows the breadcrumb and the counts. On a narrow screen the row wraps, and a long breadcrumb scrolls horizontally inside its own line instead of pushing `trailing` out of view.
+The header is one row: `leading`, the breadcrumb, the counts (`3 fichiers · 2 imports`), a flexible space, the « Exporter » button (see [Export the graph](#export-the-graph)), then `trailing`. Without the two slots it still shows the breadcrumb and the counts. On a narrow screen the row wraps, and a long breadcrumb scrolls horizontally inside its own line instead of pushing `trailing` out of view.
 
 Keep `sources` stable, declared outside the component as above or memoized: a new object on each render reloads the source shown.
 

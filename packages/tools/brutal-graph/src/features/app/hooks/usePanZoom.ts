@@ -1,6 +1,6 @@
 import { createRef, useEffect, useMemo, useState } from 'react';
 import type { RefObject } from 'react';
-import { WHEEL_COMMIT_MS, WHEEL_SPEED } from '#src/features/app/AppConfig.ts';
+import { START_VIEW, WHEEL_COMMIT_MS, WHEEL_SPEED } from '#src/features/app/AppConfig.ts';
 import type { PointerLive, Rect, View } from '#src/features/app/AppTypes.ts';
 import { useAutoFit } from '#src/features/app/hooks/useAutoFit.ts';
 import { rebasedDrag } from '#src/features/app/lib/dragView.ts';
@@ -13,8 +13,6 @@ type Live = PointerLive & {
   viewport: RefObject<HTMLDivElement | null>;
   stage: RefObject<HTMLDivElement | null>;
 };
-
-const START_VIEW: View = { zoom: 1, panX: 0, panY: 0 };
 
 function attachWheel(live: Live): () => void {
   const element = live.viewport.current;
