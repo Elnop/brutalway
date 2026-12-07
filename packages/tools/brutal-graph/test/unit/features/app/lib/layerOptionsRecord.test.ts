@@ -23,6 +23,15 @@ describe('layerOptionsRecord', () => {
     assert.deepEqual(parsed.state, {});
   });
 
+  it('computes the ignored entries itself, whatever the layer reports', () => {
+    const lying = {
+      ...LAYER_A,
+      options: { parse: () => ({ state: {}, ignored: ['made-up'] }), serialize: () => ({}) },
+    };
+    const parsed = parseLayerOptions({ 'a.only': ['1', '2'] }, lying);
+    assert.deepEqual(parsed.ignored, ['a.only=1', 'a.only=2']);
+  });
+
   it('claims nothing for no layer or a layer without options', () => {
     const empty = { state: {}, ignored: [], claimed: [] };
     assert.deepEqual(parseLayerOptions({ 'a.only': ['1'] }, null), empty);

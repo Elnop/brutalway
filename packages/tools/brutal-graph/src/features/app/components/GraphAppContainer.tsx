@@ -1,11 +1,12 @@
 import type { ReactElement } from 'react';
+import { NO_LAYERS } from '#src/features/app/AppConfig.ts';
+import type { AppInput } from '#src/features/app/AppTypes.ts';
 import type { GraphAppProps } from '#src/features/app/components/ComponentTypes.ts';
 import { AppHeader } from '#src/features/app/components/presenters/AppHeader.tsx';
 import { GraphStage } from '#src/features/app/components/presenters/GraphStage.tsx';
 import { InfoPanel } from '#src/features/app/components/presenters/InfoPanel.tsx';
 import { TreePanel } from '#src/features/app/components/presenters/TreePanel.tsx';
 import { useGraphView } from '#src/features/app/hooks/useGraphView.ts';
-import { appInput } from '#src/features/app/lib/appInput.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 
 const graphKeys = new WeakMap<Graph, number>();
@@ -22,6 +23,15 @@ function keyOf(graph: Graph): string {
 }
 
 type GraphViewProps = { app: GraphAppProps };
+
+function appInput(app: GraphAppProps): AppInput {
+  return {
+    graph: app.graph,
+    title: app.title ?? app.graph.repo.label,
+    scope: app.layers ?? NO_LAYERS,
+    ...(app.link === undefined ? {} : { link: app.link }),
+  };
+}
 
 function GraphView({ app }: GraphViewProps): ReactElement {
   const view = useGraphView(appInput(app));

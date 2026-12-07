@@ -1,4 +1,5 @@
 import type { LayerDeclaration } from '#src/features/app/AppTypes.ts';
+import { entry } from '#src/features/app/lib/fragmentValue.ts';
 import type { FragmentRecord } from '#src/shared/fragment-format/FragmentTypes.ts';
 
 type ParsedOptions = { state: Record<string, string[]>; ignored: string[]; claimed: string[] };
@@ -15,10 +16,13 @@ export function parseLayerOptions(
     return { state: {}, ignored: [], claimed: [] };
   }
   const own = ownEntries(layer, record);
-  const parsed = layer.options.parse(Object.fromEntries(own));
+  const { state } = layer.options.parse(Object.fromEntries(own));
+  const kept = Object.fromEntries(ownEntries(layer, state));
   return {
-    state: Object.fromEntries(ownEntries(layer, parsed.state)),
-    ignored: parsed.ignored,
+    state: kept,
+    ignored: own
+      .filter(([key]) => !(key in kept))
+      .flatMap(([key, values]) => values.map((value) => entry(key, value))),
     claimed: own.map(([key]) => key),
   };
 }
