@@ -6,6 +6,8 @@ export const TEMPLATES_ROUTE = '#/templates';
 
 export const PACKAGES_ROUTE = '#/packages';
 
+export const GRAPH_ROUTE = '#/graph';
+
 export const PAGE_ROUTES = [DOCS_ROUTE, TEMPLATES_ROUTE, PACKAGES_ROUTE];
 
 export const NEW_ISSUE_URL = `${REPOSITORY_URL}/issues/new/choose`;

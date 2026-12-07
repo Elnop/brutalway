@@ -1,17 +1,21 @@
 import { useEffect } from 'react';
+import { pageOfHash } from '@/features/site/pageOfHash.ts';
+import type { SitePage } from '@/features/site/SiteTypes.ts';
 import { useHash } from '@/shared/hash/useHash.ts';
-import { PAGE_ROUTES } from '@/shared/links/LinksConfig.ts';
 
-export function useHashRoute(): { isDocs: boolean } {
+export function useHashRoute(): { page: SitePage; hash: string } {
   const hash = useHash();
-  const isDocs = PAGE_ROUTES.some((route) => hash.startsWith(route));
+  const page = pageOfHash(hash);
   useEffect(() => {
-    if (isDocs) return;
+    if (page === 'graph') window.scrollTo(0, 0);
+  }, [page]);
+  useEffect(() => {
+    if (page !== 'landing') return;
     if (hash.length <= 1) {
       window.scrollTo(0, 0);
       return;
     }
     document.getElementById(hash.slice(1))?.scrollIntoView();
-  }, [hash, isDocs]);
-  return { isDocs };
+  }, [hash, page]);
+  return { page, hash };
 }

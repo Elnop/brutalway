@@ -1,0 +1,91 @@
+.graph-page {
+  padding-block: 4rem;
+}
+
+.graph-input {
+  display: grid;
+  gap: 2rem;
+  max-width: 48rem;
+}
+
+.graph-input-form {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.graph-input-row {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.graph-input-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.75rem 1rem;
+  border: var(--border);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--mono);
+}
+
+.graph-input-row button {
+  padding: 0.75rem 1.5rem;
+  border: var(--border);
+  background: var(--yellow);
+  box-shadow: var(--shadow);
+  color: var(--on-accent);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.graph-drop {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+  padding: 2rem;
+  border: var(--border);
+  border-style: dashed;
+  background: var(--paper);
+}
+
+.graph-drop-active {
+  background: var(--blue);
+  color: var(--on-accent);
+}
+
+.graph-status {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 2rem;
+  max-width: 48rem;
+}
+
+.graph-warning {
+  margin-top: 2rem;
+  max-width: 48rem;
+  border: var(--border);
+  padding: 0.75rem 1rem;
+}
+
+.graph-viewer {
+  height: 80vh;
+  margin-top: 2rem;
+  border: var(--border);
+  color-scheme: light;
+}
+
+.graph-viewer h1,
+.graph-viewer h2,
+.graph-viewer h3 {
+  text-transform: none;
+  line-height: normal;
+}
+
+.graph-viewer a {
+  background: none;
+  color: #c2410c;
+}
+
+.graph-viewer a:hover {
+  color: #7c2d12;
+}
