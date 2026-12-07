@@ -61,7 +61,7 @@ describe('resolveEntryPoints', () => {
     const resolved = resolveEntryPoints(DEFAULT_ENTRY_POINTS, [view('simple')], {});
     assert.deepEqual(
       resolved.map((item) => item.name),
-      ['Simple view'],
+      ['Vue simple'],
     );
   });
 });

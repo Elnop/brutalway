@@ -1,24 +1,26 @@
 import type { Capabilities, EntryPoint } from '#src/features/root/RootTypes.ts';
 
 export const SIMPLE_VIEW_ID = 'simple';
+export const SIMPLE_VIEW_NAME = 'Vue simple';
 export const LANDING_FRAGMENT = '#';
 export const NO_CAPABILITIES: Capabilities = {};
 export const DEFAULT_ENTRY_POINTS: EntryPoint[] = [
   {
     id: SIMPLE_VIEW_ID,
-    name: 'Simple view',
-    description: 'Browse folders, files and the imports between them.',
+    name: SIMPLE_VIEW_NAME,
+    description: 'Parcourir les dossiers, les fichiers et les imports entre eux.',
     view: SIMPLE_VIEW_ID,
     state: {},
   },
 ];
 export const COPY_LABELS = {
-  idle: 'Copy link',
-  copied: 'Link copied',
-  failed: 'Copy failed',
+  idle: 'Copier le lien',
+  copied: 'Lien copié',
+  failed: 'Copie impossible',
 };
-export const LOCAL_LINK_TOOLTIP = 'This link only works on this machine.';
+export const LOCAL_LINK_TOOLTIP = 'Ce lien ne fonctionne que sur cette machine.';
 export const COPIED_RESET_MS = 2000;
-export const IGNORED_NOTICE_TITLE = 'Some values in the link were ignored';
-export const UNKNOWN_VIEW_NOTICE_TITLE = 'This link points to an unknown view';
-export const DISMISS_LABEL = 'Dismiss';
+export const IGNORED_NOTICE_TITLE = 'Certaines valeurs du lien ont été ignorées';
+export const UNKNOWN_VIEW_NOTICE_TITLE = 'Ce lien pointe vers une vue inconnue';
+export const UNAVAILABLE_VIEW_NOTICE_TITLE = 'Cette vue n’est pas disponible ici';
+export const DISMISS_LABEL = 'Fermer';

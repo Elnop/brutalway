@@ -29,9 +29,9 @@ const GRAPH: Graph = {
 describe('landingFigures', () => {
   it('counts files, imports and external packages', () => {
     assert.deepEqual(landingFigures(GRAPH), [
-      { label: 'files', value: '3' },
+      { label: 'fichiers', value: '3' },
       { label: 'imports', value: '2' },
-      { label: 'external packages', value: '2' },
+      { label: 'paquets externes', value: '2' },
     ]);
   });
 });

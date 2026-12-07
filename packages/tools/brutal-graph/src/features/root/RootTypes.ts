@@ -14,7 +14,10 @@ export type Capabilities = { loadRevision?: (ref: string) => Promise<Graph> };
 export type ViewRef = { id: string; requires?: string[] };
 
 export type Route<V extends { id: string }> =
-  { kind: 'landing' } | { kind: 'view'; view: V } | { kind: 'unknown'; id: string };
+  | { kind: 'landing' }
+  | { kind: 'view'; view: V }
+  | { kind: 'unknown'; id: string }
+  | { kind: 'unavailable'; id: string };
 
 export type Notice = { title: string; items: string[] };
 
