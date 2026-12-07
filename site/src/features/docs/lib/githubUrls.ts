@@ -14,10 +14,6 @@ export function githubFileUrl(source: DocSource, path: string): string {
   return `https://github.com/${source.repo}/blob/${DOCS_BRANCH}/${repositoryPath(source, path)}`;
 }
 
-export function repositoryTreeUrl(repo: string): string {
-  return `https://api.github.com/repos/${repo}/git/trees/${DOCS_BRANCH}?recursive=1`;
-}
-
 export function issuesUrl(repo: string, page: number): string {
   return `https://api.github.com/repos/${repo}/issues?state=all&per_page=100&page=${String(page)}`;
 }

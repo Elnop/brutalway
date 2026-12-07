@@ -25,7 +25,7 @@ describe('docNavGroups', () => {
   it('folds the pages of a folder under its README, the landing page goes to the label', () => {
     const [group] = docNavGroups(entries, { source: brutalway, path: 'README.md' }, []);
     expect(group?.label).toBe('brutalway');
-    expect(group?.href).toBe('#/docs/brutalway/README.md');
+    expect(group?.href).toBe('/docs/brutalway/README/');
     expect(group?.current).toBe('page');
     expect(outline(group?.nodes ?? [])).toStrictEqual([
       'packages/tools/create-brutal/README.md',
@@ -65,7 +65,7 @@ describe('docNavGroups', () => {
     expect(roadmap?.current).toBe('page');
     expect(roadmap?.children[0]?.children[0]).toMatchObject({
       kind: 'section',
-      href: '#/docs/brutalway/docs/roadmap/README.md#detail',
+      href: '/docs/brutalway/docs/roadmap/README/#detail',
       current: 'location',
     });
     expect(group?.current).toBeUndefined();
@@ -174,9 +174,9 @@ describe('docNavGroups', () => {
       categories,
     );
     expect(groups.map((group) => [group.label, group.href])).toStrictEqual([
-      ['packages', '#/packages/packages/README.md'],
-      ['Configs', '#/packages/packages/README.md#configs'],
-      ['Checks', '#/packages/packages/README.md#checks'],
+      ['packages', '/packages/packages/README/'],
+      ['Configs', '/packages/packages/README/#configs'],
+      ['Checks', '/packages/packages/README/#checks'],
     ]);
     expect(groups[0]?.current).toBeUndefined();
     expect(outline(groups[1]?.nodes ?? [])).toStrictEqual([{ Oxlint: ['react'] }]);
@@ -186,10 +186,7 @@ describe('docNavGroups', () => {
     expect(groups[2]?.nodes[0]).toMatchObject({
       kind: 'page',
       current: 'page',
-      children: [
-        { kind: 'section' },
-        { kind: 'detail', href: '#/packages/check-tree/CHANGELOG.md' },
-      ],
+      children: [{ kind: 'section' }, { kind: 'detail', href: '/packages/check-tree/CHANGELOG/' }],
     });
   });
 

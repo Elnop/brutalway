@@ -1,12 +1,12 @@
-import { repoOfHash } from '@/shared/graph-route/lib/repoOfHash.ts';
+import { repoOfSearch } from '@/shared/graph-route/lib/repoOfSearch.ts';
 import { GRAPH_ROUTE } from '@/shared/links/LinksConfig.ts';
 
 type RepositoryTarget = {
-  hash: string;
+  href: string;
   retry: boolean;
 };
 
-export function repositoryTarget(currentHash: string, url: string): RepositoryTarget {
-  const hash = `${GRAPH_ROUTE}?repo=${encodeURIComponent(url)}`;
-  return { hash, retry: repoOfHash(currentHash) === url };
+export function repositoryTarget(currentSearch: string, url: string): RepositoryTarget {
+  const href = `${GRAPH_ROUTE}?repo=${encodeURIComponent(url)}`;
+  return { href, retry: repoOfSearch(currentSearch) === url };
 }

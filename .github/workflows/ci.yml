@@ -64,4 +64,7 @@ jobs:
       - run: npm run check
       - run: npm test
       - run: npm run build
+        env:
+          ROADMAP_OFFLINE: '1'
       - run: npm run check:wasm
+      - run: npm run check:prerender

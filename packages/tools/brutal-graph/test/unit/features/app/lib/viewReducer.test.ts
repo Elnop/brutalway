@@ -381,4 +381,34 @@ describe('viewReducer budget', () => {
     assert.notDeepEqual(narrow.expanded, new Set());
     assert.equal(stateStructureOf(graph, narrow).leafOf.get(file), `f:${file}`);
   });
+
+  describe('exclusive panels', () => {
+    const narrow = { ...initialViewState(), exclusivePanels: true };
+
+    it('closes the tree when the settings open', () => {
+      const state = run(GRAPH, [{ type: 'settings', open: true }], narrow);
+      assert.equal(state.showSettings, true);
+      assert.equal(state.showTree, false);
+    });
+
+    it('closes the settings when the tree opens', () => {
+      const closed = run(GRAPH, [{ type: 'panel', side: 'tree', open: false }], narrow);
+      const state = run(
+        GRAPH,
+        [
+          { type: 'settings', open: true },
+          { type: 'panel', side: 'tree', open: true },
+        ],
+        closed,
+      );
+      assert.equal(state.showTree, true);
+      assert.equal(state.showSettings, false);
+    });
+
+    it('keeps both open on a wide screen', () => {
+      const state = run(GRAPH, [{ type: 'settings', open: true }]);
+      assert.equal(state.showTree, true);
+      assert.equal(state.showSettings, true);
+    });
+  });
 });

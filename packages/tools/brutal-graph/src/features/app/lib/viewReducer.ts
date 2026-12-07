@@ -17,6 +17,7 @@ export function initialViewState(): ViewState {
     query: '',
     treeOpen: new Set(),
     showTree: true,
+    exclusivePanels: false,
     showInfo: false,
     showSettings: false,
     frame: null,

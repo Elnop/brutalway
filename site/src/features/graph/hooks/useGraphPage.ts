@@ -3,12 +3,12 @@ import { useGraphActions } from '@/features/graph/hooks/useGraphActions.ts';
 import { useJsonGraph } from '@/features/graph/hooks/useJsonGraph.ts';
 import { useLastRepository } from '@/features/graph/hooks/useLastRepository.ts';
 import { useRepositoryInput } from '@/features/graph/hooks/useRepositoryInput.ts';
-import { graphScreenOfHash } from '@/shared/graph-route/lib/graphScreenOfHash.ts';
+import { graphScreenOfSearch } from '@/shared/graph-route/lib/graphScreenOfSearch.ts';
 import { graphView } from '@/features/graph/lib/graphView.ts';
-import { useHash } from '@/shared/hash/useHash.ts';
+import { useLocation } from '@/shared/location/useLocation.ts';
 
 export function useGraphPage() {
-  const screen = graphScreenOfHash(useHash());
+  const screen = graphScreenOfSearch(useLocation().search);
   const source = useRepositoryInput();
   const jsonGraph = useJsonGraph();
   const fileReload = useFileReload(screen, jsonGraph.json !== null);

@@ -5,7 +5,7 @@ import { defineConfig } from 'oxlint';
 
 export default defineConfig({
   extends: [typescriptConfig(), reactViteConfig, tanstackQueryConfig],
-  ignorePatterns: ['dist'],
+  ignorePatterns: ['dist', 'dist-server'],
   overrides: [{ files: ['*.config.ts'], rules: { 'no-restricted-imports': 'off' } }],
   rules: {
     'no-restricted-imports': [

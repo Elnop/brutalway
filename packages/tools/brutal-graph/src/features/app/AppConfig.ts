@@ -1,6 +1,7 @@
 import type { RoleLabels } from '#src/features/app/AppTypes.ts';
 
 export const BUDGET = 60;
+export const DEFAULT_BUDGET = 24;
 export const MIN_BUDGET = 0;
 export const BUDGET_STEP = 10;
 export const BUDGET_FLOOR = 1;
@@ -40,6 +41,7 @@ export const ZOOM_RANGE: [number, number] = [0.05, 2.5];
 export const WHEEL_SPEED = 0.0015;
 export const WHEEL_COMMIT_MS = 120;
 export const DRAG_THRESHOLD = 4;
+export const MOBILE_MAX_WIDTH = 900;
 export const DOT_STEP = 18;
 export const DOT_MIN = 9;
 export const BOX_FILLS = 4;

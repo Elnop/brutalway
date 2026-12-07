@@ -54,8 +54,9 @@ Anyone can open an issue or a pull request. Each kind of issue has its form:
 - [Bug](https://github.com/Elnop/brutalway/issues/new?template=bug.yml): a check fails on valid code, misses invalid code, or a tool crashes
 - [Rule or convention](https://github.com/Elnop/brutalway/issues/new?template=rule.yml): a missing check, or a change to one that exists
 - [Template](https://github.com/Elnop/brutalway/issues/new?template=template.yml): a new stack, or a change to the stack of a template
+- [Tool feature](https://github.com/Elnop/brutalway/issues/new?template=feature.yml): a new feature for a tool or the site, such as brutal-graph
 
-Before asking to drop a rule, read [why the rules exist](docs/concepts/intent.md). Any open issue on the [roadmap](https://brutalway.elnop.dev/#/docs/brutalway/roadmap) can be picked up. In a project created from a template, `AGENTS.md` tells the agents to offer you an issue or a pull request here when a check gets in their way, instead of turning it off. A pull request is welcome without an issue first, [CONTRIBUTING.md](CONTRIBUTING.md) explains how to build and check the repository.
+Before asking to drop a rule, read [why the rules exist](docs/concepts/intent.md). Any open issue on the [roadmap](https://brutalway.elnop.dev/docs/brutalway/roadmap/) can be picked up. In a project created from a template, `AGENTS.md` tells the agents to offer you an issue or a pull request here when a check gets in their way, instead of turning it off. A pull request is welcome without an issue first, [CONTRIBUTING.md](CONTRIBUTING.md) explains how to build and check the repository.
 
 ## Documentation
 

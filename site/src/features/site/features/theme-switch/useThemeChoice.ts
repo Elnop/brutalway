@@ -1,19 +1,34 @@
-import { useLayoutEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 import {
   readThemeChoice,
   writeThemeChoice,
 } from '@/features/site/features/theme-switch/themeStorage.ts';
 import type { ThemeChoice } from '@/features/site/features/theme-switch/ThemeTypes.ts';
 
+const listeners = new Set<() => void>();
+let chosen: ThemeChoice | undefined;
+
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+function clientChoice(): ThemeChoice {
+  return chosen ?? readThemeChoice();
+}
+
+function serverChoice(): ThemeChoice {
+  return 'system';
+}
+
 export function useThemeChoice(): { choice: ThemeChoice; choose: (choice: ThemeChoice) => void } {
-  const [choice, setChoice] = useState(readThemeChoice);
-  useLayoutEffect(() => {
-    if (choice === 'system') delete document.documentElement.dataset['theme'];
-    else document.documentElement.dataset['theme'] = choice;
-  }, [choice]);
+  const choice = useSyncExternalStore(subscribe, clientChoice, serverChoice);
   function choose(next: ThemeChoice): void {
     writeThemeChoice(next);
-    setChoice(next);
+    chosen = next;
+    if (next === 'system') delete document.documentElement.dataset['theme'];
+    else document.documentElement.dataset['theme'] = next;
+    for (const listener of listeners) listener();
   }
   return { choice, choose };
 }

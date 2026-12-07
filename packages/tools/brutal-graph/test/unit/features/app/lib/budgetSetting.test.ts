@@ -41,15 +41,15 @@ describe('budgetSetting', () => {
     assert.equal(serializeBudget(80), '80');
   });
 
-  it('reads back stored values and falls back to auto on bad ones', () => {
+  it('reads back stored values and falls back to 24 on bad ones', () => {
     assert.equal(parseStoredBudget('auto'), null);
     assert.equal(parseStoredBudget('80'), 80);
-    assert.equal(parseStoredBudget(null), null);
-    assert.equal(parseStoredBudget(''), null);
-    assert.equal(parseStoredBudget('abc'), null);
-    assert.equal(parseStoredBudget('0'), null);
-    assert.equal(parseStoredBudget('501'), null);
-    assert.equal(parseStoredBudget('12.5'), null);
-    assert.equal(parseStoredBudget('{"a":1}'), null);
+    assert.equal(parseStoredBudget(null), 24);
+    assert.equal(parseStoredBudget(''), 24);
+    assert.equal(parseStoredBudget('abc'), 24);
+    assert.equal(parseStoredBudget('0'), 24);
+    assert.equal(parseStoredBudget('501'), 24);
+    assert.equal(parseStoredBudget('12.5'), 24);
+    assert.equal(parseStoredBudget('{"a":1}'), 24);
   });
 });
