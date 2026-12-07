@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 import type { PlacedItem, Rect, Scene } from '#src/features/app/AppTypes.ts';
 import { layoutBoxes } from '#src/features/app/lib/layoutBoxes.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
+import { sampleExternalGraph } from '#test/support/lib/externalGraph.ts';
 import { fixtureGraph } from '#test/support/lib/fixtureGraph.ts';
 import { largeTree } from '#test/support/lib/largeTree.ts';
 import { overlapCount } from '#test/support/lib/overlapCount.ts';
@@ -162,5 +163,62 @@ describe('layoutBoxes', () => {
     const start = performance.now();
     layoutBoxes(structure, edges);
     assert.ok(performance.now() - start < 500);
+  });
+});
+
+describe('layoutBoxes with external dependencies', () => {
+  const graph = sampleExternalGraph();
+  const ALL = ['package', 'builtin', 'http'];
+
+  function sceneWith(deps: readonly string[], cwd = ''): Scene {
+    const { structure, edges } = viewOf(graph, { cwd, deps });
+    return layoutBoxes(structure, edges);
+  }
+
+  it('places every external node of the structure once, in a zone of its own', () => {
+    const scene = sceneWith(ALL);
+    const deps = scene.items.filter((item) => item.kind === 'dep');
+    assert.equal(deps.length, 5);
+    assert.equal(new Set(deps.map((item) => item.key)).size, 5);
+    assert.ok(deps.every((item) => item.parent === null && item.depth === 0 && !item.open));
+  });
+
+  it('keeps the external zone right of the folders, inside the scene', () => {
+    const scene = sceneWith(ALL);
+    const root = placed(scene, 'd:');
+    for (const item of scene.items.filter((candidate) => candidate.kind === 'dep')) {
+      assert.ok(item.rect.x >= root.rect.x + root.rect.w, item.key);
+      assert.ok(item.rect.x + item.rect.w <= scene.width);
+    }
+    assert.equal(overlapCount(scene.items.filter((item) => item.parent === null)), 0);
+  });
+
+  it('does not move the folders when the externals are toggled', () => {
+    const plain = placed(sceneWith([]), 'd:').rect;
+    const shown = placed(sceneWith(ALL), 'd:').rect;
+    assert.deepEqual(shown, plain);
+    assert.ok(sceneWith(ALL).width > sceneWith([]).width);
+  });
+
+  it('keeps the outside groups where they were', () => {
+    const plain = sceneWith([], 'lib');
+    const shown = sceneWith(ALL, 'lib');
+    for (const key of ['d:lib', 'f:1', 'f:2']) {
+      assert.deepEqual(placed(shown, key).rect, placed(plain, key).rect);
+    }
+  });
+
+  it('groups the nodes of a kind together, the unknown target last', () => {
+    const keys = sceneWith(ALL)
+      .items.filter((item) => item.kind === 'dep')
+      .toSorted((left, right) => left.rect.x - right.rect.x || left.rect.y - right.rect.y)
+      .map((item) => item.key);
+    assert.deepEqual(keys, [
+      'x:package:react',
+      'x:builtin:node:fs',
+      'x:http:api.github.com',
+      'x:http:/api',
+      'x:http:?',
+    ]);
   });
 });

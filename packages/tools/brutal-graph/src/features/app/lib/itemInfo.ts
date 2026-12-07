@@ -10,7 +10,7 @@ import { leafKeysOf } from '#src/features/app/lib/leafKeysOf.ts';
 import { neighbourItems } from '#src/features/app/lib/neighbourItems.ts';
 import { reachFacts } from '#src/features/app/lib/reachFacts.ts';
 
-type GroupNode = Exclude<StructNode, { kind: 'file' }>;
+type GroupNode = Exclude<StructNode, { kind: 'file' | 'dep' }>;
 
 function memberFiles(scope: InfoScope, item: GroupNode): InfoItem[] {
   const { files } = scope.graph;

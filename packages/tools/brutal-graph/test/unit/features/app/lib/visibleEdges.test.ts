@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { visibleEdges } from '#src/features/app/lib/visibleEdges.ts';
+import { sampleExternalGraph } from '#test/support/lib/externalGraph.ts';
 import { syntheticGraph } from '#test/support/lib/syntheticGraph.ts';
 import { viewOf } from '#test/support/lib/viewOf.ts';
 
@@ -74,5 +75,65 @@ describe('visibleEdges', () => {
       { a: 'f:0', b: 'o:libs', n: 1, graphEdges: [0] },
       { a: 'i:libs', b: 'f:0', n: 1, graphEdges: [1] },
     ]);
+  });
+});
+
+describe('visibleEdges with external dependencies', () => {
+  const graph = sampleExternalGraph();
+  const ALL = ['package', 'builtin', 'http'];
+
+  it('adds nothing while the externals are off', () => {
+    const { structure } = viewOf(graph);
+    assert.deepEqual(visibleEdges(graph, structure), [
+      { a: 'f:0', b: 'f:1', n: 1, graphEdges: [0] },
+    ]);
+  });
+
+  it('links each file to the externals it uses', () => {
+    const { structure } = viewOf(graph, { deps: ALL });
+    const toReact = visibleEdges(graph, structure).filter((edge) => edge.b === 'x:package:react');
+    assert.deepEqual(toReact, [
+      { a: 'f:0', b: 'x:package:react', n: 1, graphEdges: [] },
+      { a: 'f:1', b: 'x:package:react', n: 1, graphEdges: [] },
+      { a: 'f:2', b: 'x:package:react', n: 1, graphEdges: [] },
+    ]);
+  });
+
+  it('groups the externals of a collapsed folder with a count', () => {
+    const { structure } = viewOf(graph, {
+      deps: ALL,
+      overrides: { expanded: new Set(), collapsed: new Set(['lib']) },
+    });
+    const grouped = visibleEdges(graph, structure)
+      .filter((edge) => edge.a === 'd:lib')
+      .map((edge) => [edge.b, edge.n]);
+    assert.deepEqual(grouped, [
+      ['x:package:react', 2],
+      ['x:http:api.github.com', 1],
+      ['x:builtin:node:fs', 1],
+      ['x:http:?', 1],
+    ]);
+  });
+
+  it('counts a file once per kind of use', () => {
+    const twice = {
+      ...graph,
+      externalEdges: [
+        ...graph.externalEdges,
+        { from: 0, to: 0, kind: 'type', locations: [{ line: 9, column: 1 }] },
+      ],
+    };
+    const { structure } = viewOf(twice, { deps: ['package'] });
+    const edge = visibleEdges(twice, structure).find(
+      (candidate) => candidate.a === 'f:0' && candidate.b === 'x:package:react',
+    );
+    assert.equal(edge?.n, 2);
+  });
+
+  it('leaves out the externals of a kind that is not shown', () => {
+    const { structure } = viewOf(graph, { deps: ['http'] });
+    const targets = new Set(visibleEdges(graph, structure).map((edge) => edge.b));
+    assert.equal(targets.has('x:package:react'), false);
+    assert.equal(targets.has('x:http:api.github.com'), true);
   });
 });

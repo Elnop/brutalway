@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { ItemKey } from '#src/features/app/AppTypes.ts';
 import { infoActions } from '#src/features/app/lib/infoActions.ts';
+import { sampleExternalGraph } from '#test/support/lib/externalGraph.ts';
 import { syntheticGraph } from '#test/support/lib/syntheticGraph.ts';
 import { viewOf } from '#test/support/lib/viewOf.ts';
 import { viewStateOf } from '#test/support/lib/viewStateOf.ts';
@@ -76,5 +77,14 @@ describe('infoActions', () => {
       action: { type: 'enter', key: 'i:main.ts' },
       primary: true,
     });
+  });
+
+  it('only unfocuses an external', () => {
+    const graph = sampleExternalGraph();
+    const { structure } = viewOf(graph, { deps: ['package'] });
+    assert.deepEqual(
+      infoActions(graph, structure, viewStateOf({ selected: 'x:package:react', ext: ['package'] })),
+      [UNFOCUS],
+    );
   });
 });

@@ -1,4 +1,5 @@
 import type { Focus, InfoModel, Structure, ViewState } from '#src/features/app/AppTypes.ts';
+import { depInfo } from '#src/features/app/lib/depInfo.ts';
 import { fileInfo } from '#src/features/app/lib/fileInfo.ts';
 import { itemInfo } from '#src/features/app/lib/itemInfo.ts';
 import { itemOf } from '#src/features/app/lib/itemOf.ts';
@@ -18,5 +19,8 @@ export function infoModel(
   if (focus === null || item === undefined) {
     return overviewInfo(scope);
   }
-  return item.kind === 'file' ? fileInfo(scope, item.file, focus) : itemInfo(scope, item, focus);
+  if (item.kind === 'file') {
+    return fileInfo(scope, item.file, focus);
+  }
+  return item.kind === 'dep' ? depInfo(scope, item, focus) : itemInfo(scope, item, focus);
 }

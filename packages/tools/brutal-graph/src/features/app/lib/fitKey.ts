@@ -8,6 +8,7 @@ export function fitKey(state: ViewState): string {
     state.hideInactive,
     state.hideTests,
     state.budget,
+    state.ext,
     state.target,
     state.pathIndex,
     state.frame === null,

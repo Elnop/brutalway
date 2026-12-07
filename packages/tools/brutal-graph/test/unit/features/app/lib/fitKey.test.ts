@@ -48,4 +48,13 @@ describe('fitKey', () => {
     assert.notEqual(fitKey({ ...hidden, selected: 'd:a' }), fitKey(hidden));
     assert.notEqual(fitKey({ ...hidden, depth: 3 }), fitKey(hidden));
   });
+
+  it('changes with the shown external kinds so that the view refits', () => {
+    const base = fitKey(viewStateOf());
+    assert.notEqual(fitKey(viewStateOf({ ext: ['package'] })), base);
+    assert.notEqual(
+      fitKey(viewStateOf({ ext: ['package'] })),
+      fitKey(viewStateOf({ ext: ['package', 'http'] })),
+    );
+  });
 });

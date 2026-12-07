@@ -1,5 +1,6 @@
 import { ROLE_LABELS } from '#src/features/app/AppConfig.ts';
 import type { LegendEntry, Structure } from '#src/features/app/AppTypes.ts';
+import { depLegend } from '#src/features/app/lib/depLegend.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 
 const FOLDER_ENTRIES: LegendEntry[] = [
@@ -14,6 +15,7 @@ export function legendEntries(graph: Graph, structure: Structure): LegendEntry[]
   );
   return [
     ...FOLDER_ENTRIES,
+    ...depLegend(structure),
     ...Object.entries(ROLE_LABELS)
       .filter(([role]) => present.has(role))
       .map(([role, label]) => ({ label, swatch: `bg-role-${role}` })),

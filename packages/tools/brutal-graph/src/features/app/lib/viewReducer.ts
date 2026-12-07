@@ -1,6 +1,7 @@
 import { DEFAULT_DEPTH } from '#src/features/app/AppConfig.ts';
 import type { ViewAction, ViewState } from '#src/features/app/AppTypes.ts';
 import { displayState } from '#src/features/app/lib/displayState.ts';
+import { externalsState } from '#src/features/app/lib/externalsState.ts';
 import { interactionState } from '#src/features/app/lib/interactionState.ts';
 import { budgetState } from '#src/features/app/lib/budgetState.ts';
 import { pathState } from '#src/features/app/lib/pathState.ts';
@@ -51,6 +52,9 @@ function reduced(graph: Graph, state: ViewState, action: ViewAction): ViewState 
   }
   if (action.type === 'link') {
     return linkState(graph, state, action.state);
+  }
+  if (action.type === 'externals') {
+    return externalsState(graph, state, action.kinds);
   }
   if (action.type === 'layer' || action.type === 'layerState') {
     return displayState(state, action);

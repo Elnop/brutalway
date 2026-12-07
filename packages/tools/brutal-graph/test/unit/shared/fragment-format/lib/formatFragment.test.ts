@@ -19,6 +19,14 @@ describe('formatFragment', () => {
     assert.equal(formatFragment('v', { k: ['a:b@c,d/e'] }), '#v?k=a:b@c,d/e');
   });
 
+  it('writes the id of an external, with its scope and its question mark', () => {
+    assert.equal(
+      formatFragment('simple', { selx: ['package:@scope/name'], ext: ['all'] }),
+      '#simple?selx=package:@scope/name&ext=all',
+    );
+    assert.equal(formatFragment('simple', { selx: ['http:?'] }), '#simple?selx=http:%3F');
+  });
+
   it('repeats keys with several values', () => {
     assert.equal(formatFragment('simple', { open: ['a', 'b'] }), '#simple?open=a&open=b');
   });

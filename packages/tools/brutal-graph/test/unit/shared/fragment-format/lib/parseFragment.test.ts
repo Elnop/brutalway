@@ -10,6 +10,14 @@ describe('parseFragment', () => {
     });
   });
 
+  it('reads the id of an external back, scope and question mark included', () => {
+    assert.deepEqual(parseFragment('#simple?selx=package:@scope/name&ext=all').record, {
+      selx: ['package:@scope/name'],
+      ext: ['all'],
+    });
+    assert.deepEqual(parseFragment('#simple?selx=http:%3F').record, { selx: ['http:?'] });
+  });
+
   it('decodes each reserved character', () => {
     const hash = '#v?k=a%2Bb&k=a%26b&k=a%3Db&k=a%23b&k=a%25b&k=a,b&k=a:b&k=a@b';
     assert.deepEqual(parseFragment(hash).record, {

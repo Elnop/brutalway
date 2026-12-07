@@ -30,11 +30,29 @@ const GRAPH: Graph = {
 };
 
 describe('landingFigures', () => {
-  it('counts files, imports and external packages only', () => {
+  it('counts files, imports, external packages and HTTP origins only', () => {
     assert.deepEqual(landingFigures(GRAPH), [
       { label: 'fichiers', value: '3' },
       { label: 'imports', value: '2' },
       { label: 'paquets externes', value: '2' },
+      { label: 'origines HTTP', value: '1' },
+    ]);
+  });
+
+  it('counts the remote and same-origin HTTP groups but not the unknown target', () => {
+    const graph: Graph = {
+      ...GRAPH,
+      externals: [
+        { id: 'http:api.dev', kind: 'http', name: 'api.dev', scope: 'remote' },
+        { id: 'http:/api', kind: 'http', name: '/api', scope: 'same-origin' },
+        { id: 'http:/auth', kind: 'http', name: '/auth', scope: 'same-origin' },
+        { id: 'http:?', kind: 'http', name: '?', scope: 'unknown' },
+        { id: 'package:react', kind: 'package', name: 'react' },
+      ],
+    };
+    assert.deepEqual(landingFigures(graph).slice(2), [
+      { label: 'paquets externes', value: '1' },
+      { label: 'origines HTTP', value: '3' },
     ]);
   });
 });

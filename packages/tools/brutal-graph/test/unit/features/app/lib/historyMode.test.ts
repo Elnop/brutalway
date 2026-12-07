@@ -43,4 +43,24 @@ describe('historyMode', () => {
   it('replaces when nothing changes', () => {
     assert.equal(historyMode(routed(), routed()), 'replace');
   });
+
+  it('replaces when only the shown external kinds change', () => {
+    assert.equal(historyMode(routed(), routed({ ext: ['package'] })), 'replace');
+    assert.equal(historyMode(routed({ ext: ['http'] }), routed({ ext: [] })), 'replace');
+  });
+
+  it('replaces when hiding the externals drops the selected external', () => {
+    const before = routed({ selected: 'x:package:react', ext: ['package'] });
+    assert.equal(historyMode(before, routed({ ext: [] })), 'replace');
+  });
+
+  it('pushes when an external is selected', () => {
+    assert.equal(
+      historyMode(
+        routed({ ext: ['package'] }),
+        routed({ ext: ['package'], selected: 'x:package:react' }),
+      ),
+      'push',
+    );
+  });
 });
