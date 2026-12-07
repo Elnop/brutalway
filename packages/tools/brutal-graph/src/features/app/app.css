@@ -296,6 +296,17 @@
   padding: 0 10px 0 14px;
 }
 
+@media (max-width: 900px) {
+  .bg-float-row {
+    right: 12px;
+    flex-wrap: wrap;
+  }
+
+  .bg-float-right {
+    top: 60px;
+  }
+}
+
 .bg-overlay {
   position: absolute;
   bottom: 16px;
@@ -892,11 +903,4 @@
   padding: 0;
   border: 0;
   box-shadow: none;
-}
-
-@media (max-width: 900px) {
-  .bg-float-row,
-  .bg-settings {
-    z-index: 6;
-  }
 }
