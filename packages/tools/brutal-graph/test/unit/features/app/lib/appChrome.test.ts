@@ -24,14 +24,11 @@ function chromeOf(changes: Parameters<typeof viewStateOf>[0]) {
 describe('appChrome', () => {
   it('describes the header, the trail and the tree of the current folder', () => {
     const chrome = chromeOf({ cwd: 'lib', treeOpen: new Set(['lib']) });
-    assert.deepEqual(chrome.header, {
-      title: 'brutal-graph',
-      subtitle: 'synthetic · 2 fichiers · 1 imports',
-    });
+    assert.deepEqual(chrome.header, { stats: '2 fichiers · 1 imports' });
     assert.deepEqual(chrome.settings, { open: false, hideInactive: false, hideTests: true });
     assert.deepEqual(
       chrome.trail.crumbs.map((crumb) => crumb.label),
-      ['synthetic', 'lib'],
+      ['brutal-graph', 'lib'],
     );
     assert.equal(chrome.tree.label, 'Arborescence');
     assert.deepEqual(
@@ -45,11 +42,11 @@ describe('appChrome', () => {
     assert.deepEqual(chrome.settings, { open: true, hideInactive: true, hideTests: false });
   });
 
-  it('never repeats the project label in the header', () => {
+  it('names the root crumb after the given title', () => {
     const state = viewStateOf({});
     const view = viewOf(GRAPH, { cwd: state.cwd });
-    const same = appChrome(GRAPH, state, view, 'synthetic');
-    assert.deepEqual(same.header, { title: 'synthetic', subtitle: '2 fichiers · 1 imports' });
+    const named = appChrome(GRAPH, state, view, 'owner/repo');
+    assert.equal(named.trail.crumbs[0]?.label, 'owner/repo');
   });
 
   it('tells when the search matches nothing, and only then', () => {
