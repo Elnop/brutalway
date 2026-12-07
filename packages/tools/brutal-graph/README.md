@@ -111,7 +111,7 @@ No layer ships yet: the registry is empty, so `layer=` values are ignored and th
   "edges": [{ "from": 0, "to": 1, "kind": "static", "cycle": false }],
   "externals": [
     { "id": "package:react", "kind": "package", "name": "react" },
-    { "id": "http:api.github.com", "kind": "http", "name": "api.github.com" }
+    { "id": "http:api.github.com", "kind": "http", "name": "api.github.com", "scope": "remote" }
   ],
   "externalEdges": [
     {
@@ -143,13 +143,15 @@ No layer ships yet: the registry is empty, so `layer=` values are ignored and th
 
 ### External dependencies
 
-Each `externals` entry is a node outside the repository, with a unique `id` (`<kind>:<name>`), a `kind` and a `name`. The kind is an open string, so other kinds (environment variables, databases) can be added in a minor version. A reader keeps the kinds it does not know and ignores them.
+Each `externals` entry is a node outside the repository, with a unique `id` (`<kind>:<name>`, a duplicate id makes the file invalid), a `kind`, a `name` and, for `http` nodes, a `scope`. The kind is an open string, so other kinds (environment variables, databases) can be added in a minor version. A reader keeps the kinds it does not know and ignores them.
 
 | `kind` | `name` | Meaning |
 |---|---|---|
 | `package` | `react`, `@scope/name` | an npm package: the bare specifier with its scope, subpaths folded into the package (`lodash/fp` is `lodash`) |
 | `builtin` | `node:fs` | a Node.js built-in, whether imported as `node:fs`, `fs` or `fs/promises` |
-| `http` | `api.github.com`, `/api`, `unknown` | a network target, grouped by origin |
+| `http` | `api.github.com`, `/api`, `?` | a network target, grouped by origin |
+
+The `scope` of an `http` node says what its name is: `remote` for an origin (`api.github.com`, `localhost:3000`, even a host that is called `unknown`), `same-origin` for a path of the site itself (`/api`, grouped by first segment, or `/`), and `unknown` for the single node `http:?` of calls whose target cannot be resolved. The name of that node is `?`, which cannot be a host, so it never collides with a real origin: a host app shows its own label for it. `scope` is optional for other kinds and a reader ignores a value it does not know.
 
 A package of the repository that resolves to its files stays internal and never appears here. The bare names of built-ins (`fs`, `path`, ...) are taken for built-ins even though an npm package can share the name (`buffer`, `process`, `punycode`).
 
@@ -161,11 +163,11 @@ Each `externalEdges` entry says that the file `from` (an index into `files`) use
 
 The files that use an external are the `from` of its edges. A host that collapses folders adds up the edges of the files inside.
 
-Network calls are found for `fetch` (also `globalThis.fetch`, `window.fetch`, `self.fetch`) and for the HTTP clients that the file imports or requires: `axios`, `ky`, `got`, `ofetch`, and `get` and `request` of `node:http` and `node:https`. The first argument is read as a URL, or as the `url` option of an options object:
+Network calls are found for `fetch` (also `globalThis.fetch`, `window.fetch`, `self.fetch`) and for the HTTP clients that the file imports or requires: `axios`, `ky`, `got`, `ofetch`, and `get` and `request` of `node:http` and `node:https`. The first argument is read as a URL, or as an options object: its `url` option, or `hostname` / `host`, `port` and `path` for `node:http` and `node:https`. The scheme is read in any case and the host is lowercased. An instance made with `axios.create`, `ky.create`, `ky.extend`, `got.extend` or `ofetch.create` is followed too, `const api = axios.create({ baseURL: 'https://api.x.io/v1' })` then `api.get('/users')` giving `api.x.io` and `/v1/users`. A literal `baseURL`, `baseUrl` or `prefixUrl` is joined to the path of each call, and an instance without one only resolves absolute URLs and paths from the root. Clients are found through `import`, `require`, `require(...).default` and a destructured `require`. A file that declares its own `fetch` (function, variable, parameter or import of a local module), or a parameter named like a client, is not read for that name:
 
 - a literal or template URL `https://api.github.com/repos/${owner}/${repo}?page=2` becomes the `api.github.com` node, with the target `/repos/:owner/:repo`: the host is lowercased, the port is kept, the query and the fragment are dropped, and a dynamic segment becomes `:name` after the variable or the property;
 - a path from the root of the site, such as `/api/users/${id}`, is grouped by its first segment under the `/api` node, with the whole path as target (`/api/users/:id`); a call to the root is grouped under `/`;
-- anything else becomes a call to the `unknown` node, without target, so that the file is still marked as calling the network: a variable, a URL that starts with a variable (`${BASE}/users`), a host with a variable, a relative path without a leading slash. The app shows this name in its own language.
+- anything else becomes a call to the `http:?` node (scope `unknown`), without target, so that the file is still marked as calling the network: a variable, a URL that starts with a variable (`${BASE}/users`), a host with a variable, a relative path without a leading slash.
 
 Calls made inside `node_modules` and URLs built across several functions or files are not followed.
 

@@ -70,8 +70,8 @@ describe('brutal-graph cli', () => {
       [
         'builtin:node:fs',
         'http:/api',
+        'http:?',
         'http:api.counter.dev',
-        'http:unknown',
         'package:axios',
         'package:lodash',
         'package:react',

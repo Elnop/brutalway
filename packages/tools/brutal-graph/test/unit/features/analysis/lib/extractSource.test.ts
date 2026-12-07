@@ -66,8 +66,8 @@ describe('extractSource', () => {
     assert.deepEqual(
       calls.map((call) => call.target),
       [
-        { name: '/api', path: '/api/a' },
-        { name: 'x.dev', path: '/b' },
+        { name: '/api', path: '/api/a', scope: 'same-origin' },
+        { name: 'x.dev', path: '/b', scope: 'remote' },
       ],
     );
   });

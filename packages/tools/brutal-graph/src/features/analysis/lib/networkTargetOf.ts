@@ -4,8 +4,8 @@ import {
 } from '#src/features/analysis/configs/ExternalsConfig.ts';
 import type { NetworkTarget } from '#src/features/analysis/types/ImportsTypes.ts';
 
-const ABSOLUTE_URL = /^(?:https?:)?\/\/([^/?#\uE000]+)([/?#].*)?$/su;
-const QUERY_OR_FRAGMENT = /[?#].*$/su;
+const ABSOLUTE_URL = /^(?:https?:)?\/\/([^/?#\uE000]+)([/?#].*)?$/isu;
+const QUERY_OR_FRAGMENT = /[?#].*$/isu;
 const PLACEHOLDER = new RegExp(
   `${PLACEHOLDER_OPEN}([^${PLACEHOLDER_CLOSE}]*)${PLACEHOLDER_CLOSE}`,
   'gu',
@@ -30,7 +30,11 @@ function sameOriginTarget(text: string): NetworkTarget | null {
   if (firstSegment.includes(PLACEHOLDER_OPEN)) {
     return null;
   }
-  return { name: firstSegment === '' ? '/' : `/${firstSegment}`, path: withPlaceholders(path) };
+  return {
+    name: firstSegment === '' ? '/' : `/${firstSegment}`,
+    path: withPlaceholders(path),
+    scope: 'same-origin',
+  };
 }
 
 export function networkTargetOf(text: string | null): NetworkTarget | null {
@@ -40,7 +44,9 @@ export function networkTargetOf(text: string | null): NetworkTarget | null {
   const absolute = ABSOLUTE_URL.exec(text);
   if (absolute !== null) {
     const host = hostOf(absolute[1] ?? '');
-    return host === '' ? null : { name: host, path: withPlaceholders(pathOf(absolute[2])) };
+    return host === ''
+      ? null
+      : { name: host, path: withPlaceholders(pathOf(absolute[2])), scope: 'remote' };
   }
   return text.startsWith('/') && !text.startsWith('//') ? sameOriginTarget(text) : null;
 }

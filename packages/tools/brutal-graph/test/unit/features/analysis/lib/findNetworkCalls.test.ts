@@ -4,9 +4,15 @@ import { parseSync } from 'oxc-parser';
 import { findNetworkCalls } from '#src/features/analysis/lib/findNetworkCalls.ts';
 import type { NetworkTarget } from '#src/features/analysis/types/ImportsTypes.ts';
 
-function targetsOf(code: string, path = 'src/api.ts'): (NetworkTarget | null)[] {
+function callsOf(code: string, path = 'src/api.ts'): (NetworkTarget | null)[] {
   const { program, module } = parseSync(path, code, { lang: 'ts' });
   return findNetworkCalls(program, module).map((call) => call.target);
+}
+
+function targetsOf(code: string, path = 'src/api.ts'): ({ name: string; path: string } | null)[] {
+  return callsOf(code, path).map((target) =>
+    target === null ? null : { name: target.name, path: target.path },
+  );
 }
 
 describe('findNetworkCalls', () => {
@@ -140,5 +146,125 @@ describe('findNetworkCalls', () => {
     const { program, module } = parseSync('src/api.ts', code, { lang: 'ts' });
     const [call] = findNetworkCalls(program, module);
     assert.equal(call?.offset, code.indexOf('fetch'));
+  });
+
+  it('marks the scope of a target: remote for an origin, same-origin for a path', () => {
+    assert.deepEqual(
+      callsOf("fetch('https://a.dev/x');fetch('/api/y');fetch('http://unknown/z');"),
+      [
+        { name: 'a.dev', path: '/x', scope: 'remote' },
+        { name: '/api', path: '/api/y', scope: 'same-origin' },
+        { name: 'unknown', path: '/z', scope: 'remote' },
+      ],
+    );
+  });
+
+  it('reads the scheme case-insensitively and lowercases the host', () => {
+    assert.deepEqual(targetsOf("fetch('HTTPS://Up.IO/Path');"), [{ name: 'up.io', path: '/Path' }]);
+  });
+
+  it('follows an axios instance and joins its literal baseURL', () => {
+    const code = [
+      "import axios from 'axios';",
+      "const api = axios.create({ baseURL: 'https://api.x.io/v1/' });",
+      "api.get('/users');",
+      "api.post('users/' + id);",
+      "api.get('https://other.io/a');",
+      'api.get(dynamic);',
+      'const bare = axios.create({ timeout: 5 });',
+      "bare.get('/api/a');",
+      "bare.get('relative');",
+    ].join('\n');
+    assert.deepEqual(targetsOf(code), [
+      { name: 'api.x.io', path: '/v1/users' },
+      { name: 'api.x.io', path: '/v1/users/:id' },
+      { name: 'other.io', path: '/a' },
+      null,
+      { name: '/api', path: '/api/a' },
+      null,
+    ]);
+  });
+
+  it('follows ky, got and ofetch instances with their own base option', () => {
+    const code = [
+      "import ky from 'ky';",
+      "import got from 'got';",
+      "import { ofetch } from 'ofetch';",
+      "const k = ky.create({ prefixUrl: 'https://k.dev/api' });",
+      "const k2 = k.extend({ prefixUrl: 'https://k2.dev' });",
+      "const g = got.extend({ prefixUrl: 'https://g.dev' });",
+      "const o = ofetch.create({ baseURL: 'https://o.dev/x' });",
+      "k.get('users');",
+      "k2('me');",
+      "g.post('items');",
+      "o('/list');",
+      'o.raw(`/list/${id}`);',
+    ].join('\n');
+    assert.deepEqual(targetsOf(code), [
+      { name: 'k.dev', path: '/api/users' },
+      { name: 'k2.dev', path: '/me' },
+      { name: 'g.dev', path: '/items' },
+      { name: 'o.dev', path: '/x/list' },
+      { name: 'o.dev', path: '/x/list/:id' },
+    ]);
+  });
+
+  it('does not follow create or extend on something that is not a client', () => {
+    const code =
+      "import axios from 'axios';\nconst store = makeStore.create({});\nstore.get('/api/a');";
+    assert.deepEqual(targetsOf(code), []);
+  });
+
+  it('ignores fetch when the file declares its own', () => {
+    const declared = ['function fetch(url) { return url; }', "fetch('/api/a');"].join('\n');
+    const parameter = "export const run = (fetch) => fetch('/api/b');";
+    const imported = "import { fetch } from './fetcher';\nfetch('/api/c');";
+    const variable = "const fetch = makeFetch();\nfetch('/api/d');";
+    for (const code of [declared, parameter, imported, variable]) {
+      assert.deepEqual(targetsOf(code), []);
+    }
+  });
+
+  it('keeps fetch imported from a fetch package and the global one', () => {
+    assert.deepEqual(targetsOf("import fetch from 'node-fetch';\nfetch('/api/a');"), [
+      { name: '/api', path: '/api/a' },
+    ]);
+  });
+
+  it('ignores a client name shadowed by a parameter', () => {
+    const code = "import axios from 'axios';\nexport const run = (axios) => axios.get('/api/a');";
+    assert.deepEqual(targetsOf(code), []);
+  });
+
+  it('reads node http options with hostname or host, port and path', () => {
+    const code = [
+      "import http from 'node:http';",
+      "http.request({ hostname: 'Api.Dev', path: '/v1/items?x=1', method: 'GET' });",
+      "http.get({ host: 'localhost', port: 8080 });",
+      'http.get({ hostname: host, path: "/a" });',
+      'http.request({ hostname: "h.dev", path: `/u/${id}` });',
+    ].join('\n');
+    assert.deepEqual(targetsOf(code), [
+      { name: 'api.dev', path: '/v1/items' },
+      { name: 'localhost:8080', path: '/' },
+      null,
+      { name: 'h.dev', path: '/u/:id' },
+    ]);
+  });
+
+  it('finds destructured requires and the default of a required module', () => {
+    const code = [
+      "const { ofetch } = require('ofetch');",
+      "const axios = require('axios').default;",
+      "const { get: fetchGet } = require('node:https');",
+      "ofetch('https://o.dev/a');",
+      "axios.get('https://a.dev/b');",
+      "fetchGet('https://s.dev/c');",
+    ].join('\n');
+    assert.deepEqual(targetsOf(code, 'src/legacy.cjs'), [
+      { name: 'o.dev', path: '/a' },
+      { name: 'a.dev', path: '/b' },
+      { name: 's.dev', path: '/c' },
+    ]);
   });
 });

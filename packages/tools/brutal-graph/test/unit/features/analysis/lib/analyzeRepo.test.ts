@@ -77,9 +77,9 @@ describe('analyzeRepo on the fixture', () => {
     const graph = await analyzeFixture();
     assert.deepEqual(graph.externals, [
       { id: 'builtin:node:fs', kind: 'builtin', name: 'node:fs' },
-      { id: 'http:/api', kind: 'http', name: '/api' },
-      { id: 'http:api.counter.dev', kind: 'http', name: 'api.counter.dev' },
-      { id: 'http:unknown', kind: 'http', name: 'unknown' },
+      { id: 'http:/api', kind: 'http', name: '/api', scope: 'same-origin' },
+      { id: 'http:?', kind: 'http', name: '?', scope: 'unknown' },
+      { id: 'http:api.counter.dev', kind: 'http', name: 'api.counter.dev', scope: 'remote' },
       { id: 'package:axios', kind: 'package', name: 'axios' },
       { id: 'package:lodash', kind: 'package', name: 'lodash' },
       { id: 'package:react', kind: 'package', name: 'react' },
@@ -118,15 +118,15 @@ describe('analyzeRepo on the fixture', () => {
       },
       {
         from: hook,
-        to: 'http:api.counter.dev',
+        to: 'http:?',
         kind: 'call',
-        locations: [{ line: 7, column: 3, target: '/v1/total' }],
+        locations: [{ line: 8, column: 3 }],
       },
       {
         from: hook,
-        to: 'http:unknown',
+        to: 'http:api.counter.dev',
         kind: 'call',
-        locations: [{ line: 8, column: 3 }],
+        locations: [{ line: 7, column: 3, target: '/v1/total' }],
       },
       {
         from: hook,

@@ -1,20 +1,20 @@
 import type { EcmaScriptModule, Program } from 'oxc-parser';
-import { clientBindings } from '#src/features/analysis/lib/clientBindings.ts';
+import { callScopeOf } from '#src/features/analysis/lib/callScopeOf.ts';
 import { findNodes } from '#src/features/analysis/lib/findNodes.ts';
-import { isNetworkCall } from '#src/features/analysis/lib/isNetworkCall.ts';
+import { networkCalleeOf } from '#src/features/analysis/lib/networkCalleeOf.ts';
 import { networkTargetOf } from '#src/features/analysis/lib/networkTargetOf.ts';
-import { urlArgumentOf } from '#src/features/analysis/lib/urlArgumentOf.ts';
-import { urlTextOf } from '#src/features/analysis/lib/urlTextOf.ts';
+import { urlTextOfArgument } from '#src/features/analysis/lib/urlTextOfArgument.ts';
+import { withBase } from '#src/features/analysis/lib/withBase.ts';
 import type { RawCall } from '#src/features/analysis/types/ImportsTypes.ts';
 
 export function findNetworkCalls(program: Program, module: EcmaScriptModule): RawCall[] {
-  const bindings = clientBindings(program, module);
+  const scope = callScopeOf(program, module);
   return findNodes(program, (node) => {
-    if (node.type !== 'CallExpression' || !isNetworkCall(node.callee, bindings)) {
+    const callee = node.type === 'CallExpression' ? networkCalleeOf(node.callee, scope) : null;
+    if (node.type !== 'CallExpression' || callee === null) {
       return null;
     }
-    const argument = urlArgumentOf(node.arguments[0]);
-    const text = argument === null ? null : urlTextOf(argument);
+    const text = withBase(urlTextOfArgument(node.arguments[0]), callee.base);
     return { offset: node.start, target: networkTargetOf(text) };
   });
 }

@@ -5,9 +5,10 @@ export function findExternalError(external: unknown, index: number): string | nu
     !isRecord(external) ||
     !isString(external.id) ||
     !isString(external.kind) ||
-    !isString(external.name)
+    !isString(external.name) ||
+    (external.scope !== undefined && !isString(external.scope))
   ) {
-    return `Invalid externals[${index}]: expected an id, a kind and a name.`;
+    return `Invalid externals[${index}]: expected an id, a kind, a name and an optional scope.`;
   }
   return null;
 }

@@ -119,6 +119,38 @@ describe('parseGraphJson', () => {
     assert.deepEqual(parsed.graph.externalEdges, []);
   });
 
+  it('merges the 1.0 externals that name the same node', () => {
+    const legacy = JSON.parse(JSON.stringify(buildGraph({ formatVersion: '1.0' })));
+    legacy.externals = [
+      { name: 'fs', count: 2 },
+      { name: 'node:fs', count: 1 },
+    ];
+    delete legacy.externalEdges;
+    const parsed = parseGraphJson(JSON.stringify(legacy));
+    assert.ok('graph' in parsed);
+    assert.deepEqual(parsed.graph.externals, [
+      { id: 'builtin:node:fs', kind: 'builtin', name: 'node:fs' },
+    ]);
+  });
+
+  it('rejects two externals with the same id', () => {
+    const duplicated = JSON.parse(JSON.stringify(buildGraph()));
+    duplicated.externals.push({ ...duplicated.externals[0] });
+    const parsed = parseGraphJson(JSON.stringify(duplicated));
+    assert.ok('error' in parsed);
+    assert.match(parsed.error, /external.*id/u);
+  });
+
+  it('keeps the scope of an http external and rejects a scope that is not a string', () => {
+    const scoped = JSON.parse(JSON.stringify(buildGraph()));
+    scoped.externals.push({ id: 'http:?', kind: 'http', name: '?', scope: 'unknown' });
+    const parsed = parseGraphJson(JSON.stringify(scoped));
+    assert.ok('graph' in parsed);
+    assert.equal(parsed.graph.externals[1]?.scope, 'unknown');
+    scoped.externals[1].scope = 3;
+    assert.ok('error' in parseGraphJson(JSON.stringify(scoped)));
+  });
+
   it('rejects a 1.0 graph whose externals are malformed', () => {
     const legacy = JSON.parse(JSON.stringify(buildGraph({ formatVersion: '1.0' })));
     legacy.externals = [{ name: 3, count: 1 }];

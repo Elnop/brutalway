@@ -5,7 +5,7 @@ export type ImportKind = 'static' | 'dynamic' | 'require' | 'reexport' | 'type' 
 export type GraphFile = { path: string; role: Role; lang: Lang; size: number; content?: string };
 export type GraphEdge = { from: number; to: number; kind: ImportKind; cycle: boolean };
 export type GraphProject = { path: string; name: string | null };
-export type GraphExternal = { id: string; kind: string; name: string };
+export type GraphExternal = { id: string; kind: string; name: string; scope?: string };
 export type ExternalLocation = { line: number; column: number; target?: string };
 export type GraphExternalEdge = {
   from: number;
@@ -42,6 +42,7 @@ export type FieldName =
   | 'kind'
   | 'cycle'
   | 'name'
+  | 'scope'
   | 'count'
   | 'version'
   | 'label'

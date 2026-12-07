@@ -13,12 +13,19 @@ export function externalUseOfCall(
 ): ExternalUse {
   const location = locate(call.offset);
   if (call.target === null) {
-    return { kind: HTTP_KIND, name: UNKNOWN_TARGET_NAME, edgeKind: CALL_EDGE_KIND, location };
+    return {
+      kind: HTTP_KIND,
+      name: UNKNOWN_TARGET_NAME,
+      edgeKind: CALL_EDGE_KIND,
+      scope: 'unknown',
+      location,
+    };
   }
   return {
     kind: HTTP_KIND,
     name: call.target.name,
     edgeKind: CALL_EDGE_KIND,
+    scope: call.target.scope,
     location: { ...location, target: call.target.path },
   };
 }
