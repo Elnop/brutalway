@@ -1,6 +1,7 @@
+import { findExternalsError } from '#src/shared/graph-format/lib/findExternalsError.ts';
+import { findFirstError } from '#src/shared/graph-format/lib/findFirstError.ts';
 import {
   findEdgeError,
-  findExternalError,
   findFileError,
   findProjectError,
   findUnresolvedError,
@@ -12,19 +13,6 @@ import {
   isRecord,
   isString,
 } from '#src/shared/graph-format/lib/jsonGuards.ts';
-
-function findFirstError<Item>(
-  items: Item[],
-  check: (item: Item, index: number) => string | null,
-): string | null {
-  for (const [index, item] of items.entries()) {
-    const error = check(item, index);
-    if (error !== null) {
-      return error;
-    }
-  }
-  return null;
-}
 
 function findRepoError(repo: unknown): string | null {
   if (
@@ -56,12 +44,11 @@ function findHeaderError(document: JsonObject): string | null {
 }
 
 function findItemsError(document: JsonObject): string | null {
-  const { projects, files, edges, externals, unresolvedImports } = document;
+  const { projects, files, edges, unresolvedImports } = document;
   if (
     !Array.isArray(projects) ||
     !Array.isArray(files) ||
     !Array.isArray(edges) ||
-    !Array.isArray(externals) ||
     !Array.isArray(unresolvedImports)
   ) {
     return 'Invalid brutal-graph file: the collections must be arrays.';
@@ -70,7 +57,7 @@ function findItemsError(document: JsonObject): string | null {
     findFirstError(projects, findProjectError) ??
     findFirstError(files, findFileError) ??
     findFirstError(edges, (edge, index) => findEdgeError(edge, index, files.length)) ??
-    findFirstError(externals, findExternalError) ??
+    findExternalsError(document, files.length) ??
     findFirstError(unresolvedImports, (item, index) =>
       findUnresolvedError(item, index, files.length),
     )

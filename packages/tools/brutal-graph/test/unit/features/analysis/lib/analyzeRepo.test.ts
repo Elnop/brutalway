@@ -73,11 +73,96 @@ describe('analyzeRepo on the fixture', () => {
     assert.deepEqual(cyclic, ['apps/web/src/cycle/a.ts', 'apps/web/src/cycle/b.ts']);
   });
 
-  it('counts externals and unresolved imports', async () => {
+  it('lists external nodes by kind then name, workspace packages staying internal', async () => {
     const graph = await analyzeFixture();
-    assert.deepEqual(graph.externals, [{ name: 'react', count: 1 }]);
+    assert.deepEqual(graph.externals, [
+      { id: 'builtin:node:fs', kind: 'builtin', name: 'node:fs' },
+      { id: 'http:/api', kind: 'http', name: '/api' },
+      { id: 'http:api.counter.dev', kind: 'http', name: 'api.counter.dev' },
+      { id: 'http:unknown', kind: 'http', name: 'unknown' },
+      { id: 'package:axios', kind: 'package', name: 'axios' },
+      { id: 'package:lodash', kind: 'package', name: 'lodash' },
+      { id: 'package:react', kind: 'package', name: 'react' },
+    ]);
     assert.equal(graph.unresolved, 1);
     assert.equal(graph.assets, 0);
+  });
+
+  it('lists each file use of an external with its locations and targets', async () => {
+    const graph = await analyzeFixture();
+    const lines = graph.externalEdges.map((edge) => ({
+      from: graph.files[edge.from]?.path,
+      to: graph.externals[edge.to]?.id,
+      kind: edge.kind,
+      locations: edge.locations,
+    }));
+    const hook = 'apps/web/src/useCounter.ts';
+    assert.deepEqual(lines, [
+      {
+        from: 'apps/web/src/main.tsx',
+        to: 'package:react',
+        kind: 'static',
+        locations: [{ line: 4, column: 26, target: 'react' }],
+      },
+      {
+        from: hook,
+        to: 'builtin:node:fs',
+        kind: 'static',
+        locations: [{ line: 3, column: 26, target: 'node:fs/promises' }],
+      },
+      {
+        from: hook,
+        to: 'http:/api',
+        kind: 'call',
+        locations: [{ line: 6, column: 3, target: '/api/counters/:id' }],
+      },
+      {
+        from: hook,
+        to: 'http:api.counter.dev',
+        kind: 'call',
+        locations: [{ line: 7, column: 3, target: '/v1/total' }],
+      },
+      {
+        from: hook,
+        to: 'http:unknown',
+        kind: 'call',
+        locations: [{ line: 8, column: 3 }],
+      },
+      {
+        from: hook,
+        to: 'package:axios',
+        kind: 'static',
+        locations: [{ line: 1, column: 19, target: 'axios' }],
+      },
+      {
+        from: hook,
+        to: 'package:lodash',
+        kind: 'static',
+        locations: [{ line: 2, column: 26, target: 'lodash/fp' }],
+      },
+    ]);
+  });
+
+  it('merges repeated uses of one external in a file into one edge per kind', async () => {
+    const fs = stubSourceFs({
+      'src/a.ts':
+        "import x from 'zod';\nimport type { T } from 'zod';\nfetch('/api/a');\nfetch('/api/b');\n",
+      'src/b.ts': "import y from 'zod/v4';\n",
+    });
+    const graph = await analyzeRepo(fs, { label: 'stub', toolVersion: '9.9.9', now: () => NOW });
+    assert.deepEqual(
+      graph.externals.map((external) => external.id),
+      ['http:/api', 'package:zod'],
+    );
+    assert.deepEqual(
+      graph.externalEdges.map((edge) => [edge.from, edge.to, edge.kind, edge.locations.length]),
+      [
+        [0, 0, 'call', 2],
+        [0, 1, 'static', 1],
+        [0, 1, 'type', 1],
+        [1, 1, 'static', 1],
+      ],
+    );
   });
 
   it('lists a missing import once, whatever the number of statements naming it', async () => {
@@ -127,7 +212,7 @@ describe('analyzeRepo on the fixture', () => {
 
   it('fills the header from the options', async () => {
     const graph = await analyzeFixture();
-    assert.equal(graph.formatVersion, '1.0');
+    assert.equal(graph.formatVersion, '2.0');
     assert.deepEqual(graph.tool, { name: 'brutal-graph', version: '9.9.9' });
     assert.equal(graph.createdAt, NOW.toISOString());
     assert.deepEqual(graph.repo, { label: 'fixture', url: null, commit: null });

@@ -2,7 +2,9 @@ export { FORMAT_VERSION } from '#src/shared/graph-format/GraphConfig.ts';
 export type {
   Graph,
   GraphEdge,
+  ExternalLocation,
   GraphExternal,
+  GraphExternalEdge,
   GraphFile,
   GraphProject,
   ImportKind,

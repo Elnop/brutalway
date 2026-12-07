@@ -1,5 +1,7 @@
+import type { ExternalUse } from '#src/features/analysis/types/ExternalsTypes.ts';
 import type { Project } from '#src/features/analysis/types/ProjectsTypes.ts';
-import type { ImportKind } from '#src/shared/graph-format/GraphTypes.ts';
+import type { ImportContext } from '#src/features/analysis/types/ResolutionTypes.ts';
+import type { ExternalLocation, ImportKind } from '#src/shared/graph-format/GraphTypes.ts';
 
 export type AnalyzeOptions = {
   label: string;
@@ -14,9 +16,16 @@ export type LinkDraft = { from: number; to: number; kind: ImportKind };
 
 export type FileScan = {
   links: LinkDraft[];
-  externals: string[];
+  externalUses: ExternalUse[];
   unresolved: string[];
   assets: number;
+};
+
+export type ImportSite = {
+  context: ImportContext;
+  indexOf: Map<string, number>;
+  path: string;
+  locate: (offset: number) => ExternalLocation;
 };
 
 export type RepoScan = {
