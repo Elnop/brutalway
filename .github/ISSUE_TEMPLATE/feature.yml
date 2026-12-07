@@ -1,0 +1,47 @@
+name: Tool feature
+description: Propose a feature for a tool or the site, such as brutal-graph or create-brutal
+labels: [enhancement]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where
+      options:
+        - brutal-graph
+        - create-brutal
+        - check-tree
+        - check-repo
+        - check-exceptions or check-secrets
+        - check-doc-length, check-doc-sources or check-doc-links
+        - agent-hook or the brutal-checks Claude Code plugin
+        - playwright-fixtures
+        - the site
+        - something else
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: What is missing today and why it matters.
+    validations:
+      required: true
+  - type: textarea
+    id: wanted
+    attributes:
+      label: What we want
+      description: The behaviour, from the user's side.
+    validations:
+      required: true
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of scope
+      description: What this issue leaves to other issues.
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: How to tell it is done, tests and docs included.
+    validations:
+      required: true
