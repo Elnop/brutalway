@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
-import { after, before, describe, it } from 'node:test';
+import { after, afterEach, before, describe, it } from 'node:test';
 import { chromium } from 'playwright';
 import type { Browser, BrowserContext, Page } from 'playwright';
 import { clipboardText } from '#test/support/lib/clipboardText.ts';
@@ -22,6 +22,7 @@ const MAIN_PATH = 'apps/web/src/main.tsx';
 
 let cli: RunningCli | null = null;
 let browser: Browser | null = null;
+let contexts: BrowserContext[] = [];
 
 function runningCli(): RunningCli {
   assert.ok(cli !== null);
@@ -30,10 +31,12 @@ function runningCli(): RunningCli {
 
 async function newContext(width = 1400, height = 900): Promise<BrowserContext> {
   assert.ok(browser !== null);
-  return browser.newContext({
+  const context = await browser.newContext({
     viewport: { width, height },
     permissions: ['clipboard-read', 'clipboard-write'],
   });
+  contexts.push(context);
+  return context;
 }
 
 async function newPage(width = 1400, height = 900): Promise<Page> {
@@ -48,6 +51,11 @@ async function openLanding(page: Page): Promise<void> {
 before(async () => {
   cli = await startCli([FIXTURE, '--no-open', '--port', '0']);
   browser = await chromium.launch();
+});
+
+afterEach(async () => {
+  await Promise.all(contexts.map((context) => context.close()));
+  contexts = [];
 });
 
 after(async () => {
@@ -81,7 +89,7 @@ describe('brutal-graph root', () => {
     await page.locator('.bg-box').first().waitFor();
     await page.goForward();
     await waitForHash(page, (hash) => hash === state);
-    assert.equal((await page.locator('.bg-node.bg-selected').count()) > 0, true);
+    await page.locator('.bg-node.bg-selected').first().waitFor();
     await page.locator('.bg-home').click();
     await page.locator('.bg-card').waitFor();
     assert.ok(page.url().endsWith('#'));
@@ -118,6 +126,7 @@ describe('brutal-graph root', () => {
     await page.goBack();
     await waitForHash(page, (hash) => !hash.includes('sel='));
     assert.match(pageHash(page), /cwd=apps/u);
+    assert.doesNotMatch(pageHash(page), /depth=/u);
   });
 
   it('copies a link that reopens the same state in a new page', async () => {
@@ -139,14 +148,12 @@ describe('brutal-graph root', () => {
     assert.equal(await lastCrumb(copy), await lastCrumb(page));
     assert.equal(pageHash(copy), pageHash(page));
     await openSettings(copy);
-    assert.equal(
-      await copy
-        .getByRole('group', { name: 'Profondeur du focus' })
-        .getByRole('button', { name: '3', exact: true })
-        .getAttribute('aria-pressed'),
-      'true',
-    );
-    assert.equal((await copy.locator('.bg-node.bg-selected').count()) > 0, true);
+    await copy
+      .getByRole('group', { name: 'Profondeur du focus' })
+      .getByRole('button', { name: '3', exact: true })
+      .and(copy.locator('[aria-pressed="true"]'))
+      .waitFor();
+    await copy.locator('.bg-node.bg-selected').first().waitFor();
     assert.match(
       (await copy.locator('.bg-copy-link').getAttribute('title')) ?? '',
       /cette machine/u,
@@ -163,7 +170,7 @@ describe('brutal-graph root', () => {
 
   it('keeps the folder of a deep link on reload without adding history entries', async () => {
     const page = await newPage();
-    await page.goto(`${runningCli().url}/#simple?cwd=apps`);
+    await page.goto(`${runningCli().url}#simple?cwd=apps`);
     await page.locator('.bg-box').first().waitFor();
     const length = await historyLength(page);
     assert.equal(await lastCrumb(page), 'apps');
@@ -178,7 +185,7 @@ describe('brutal-graph root', () => {
     await page.goto('about:blank');
     const before = await historyLength(page);
     const hash = `#simple?sel=${MAIN_PATH}&cwd=apps`;
-    await page.goto(`${runningCli().url}/${hash}`);
+    await page.goto(`${runningCli().url}${hash}`);
     await page.locator('.bg-box').first().waitFor();
     await page.waitForTimeout(300);
     assert.equal(await historyLength(page), before + 1);
@@ -189,9 +196,9 @@ describe('brutal-graph root', () => {
 
   it('names an ignored link value in a notice, cleans the hash and can dismiss it', async () => {
     const page = await newPage();
-    await page.goto(`${runningCli().url}/#simple?sel=nowhere/missing.ts&cwd=apps`);
+    await page.goto(`${runningCli().url}#simple?sel=nowhere/missing.ts&cwd=apps`);
     await page.locator('.bg-box').first().waitFor();
-    const notice = page.getByRole('status');
+    const notice = page.locator('.bg-notice');
     await notice.waitFor();
     assert.match((await notice.textContent()) ?? '', /nowhere\/missing\.ts/u);
     await waitForHash(page, (hash) => !hash.includes('missing'));
