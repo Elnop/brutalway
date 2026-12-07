@@ -37,6 +37,7 @@ export function linkState(graph: Graph, current: ViewState, url: UrlViewState): 
     hideInactive: url.hideInactive,
     budget: url.budget,
     layer: url.layer,
+    layerState: url.layerState,
     ext: url.ext,
     treeOpen: new Set(),
   };

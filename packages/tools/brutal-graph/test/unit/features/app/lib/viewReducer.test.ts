@@ -290,6 +290,7 @@ describe('viewReducer link', () => {
       collapsed: new Set<string>(),
       budget: 30,
       layer: null,
+      layerState: {},
       ext: [],
     };
     const state = viewReducer(GRAPH, initialViewState(), { type: 'link', state: url });
@@ -298,6 +299,12 @@ describe('viewReducer link', () => {
     assert.equal(state.depth, 3);
     assert.equal(state.budget, 30);
     assert.deepEqual(state.treeOpen, new Set(['a']));
+  });
+
+  it('switches the active layer and turns it off', () => {
+    const on = viewReducer(GRAPH, initialViewState(), { type: 'layer', id: 'a' });
+    assert.equal(on.layer, 'a');
+    assert.deepEqual(viewReducer(GRAPH, on, { type: 'layer', id: null }), initialViewState());
   });
 
   it('initial state has no layer and no external kinds', () => {

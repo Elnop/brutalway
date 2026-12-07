@@ -3,6 +3,7 @@ import type { ReactElement, RefObject } from 'react';
 import type { AppChrome, ViewAction, ZoomState } from '#src/features/app/AppTypes.ts';
 import { BudgetBar } from '#src/features/app/components/presenters/BudgetBar.tsx';
 import { DepthPicker } from '#src/features/app/components/presenters/DepthPicker.tsx';
+import { LayerPicker } from '#src/features/app/components/presenters/LayerPicker.tsx';
 import { FloatRow } from '#src/features/app/components/presenters/FloatRow.tsx';
 import { useEscapeKey } from '#src/features/app/hooks/useEscapeKey.ts';
 import { useFocusOnOpen } from '#src/features/app/hooks/useFocusOnOpen.ts';
@@ -10,7 +11,7 @@ import { ZoomBar } from '#src/features/app/components/presenters/ZoomBar.tsx';
 
 type SettingsPanelProps = {
   treeShown: boolean;
-  chrome: Pick<AppChrome, 'settings' | 'budget' | 'depth'>;
+  chrome: Pick<AppChrome, 'settings' | 'budget' | 'depth' | 'layers'>;
   zoom: ZoomState;
   onAction: (action: ViewAction) => void;
   onBudgetChange: (value: number | null) => void;
@@ -82,6 +83,7 @@ function SettingsBody({
       className="bg-settings"
     >
       <DisplaySection settings={chrome.settings} onAction={onAction} />
+      {chrome.layers !== null && <LayerPicker picker={chrome.layers} onAction={onAction} />}
       <BudgetBar budget={chrome.budget} onChange={onBudgetChange} />
       <ZoomBar zoom={zoom} />
       {chrome.depth !== null && <DepthPicker bar={chrome.depth} onAction={onAction} />}

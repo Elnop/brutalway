@@ -167,6 +167,7 @@ export type ViewState = {
   frame: FitFrame | null;
   budget: number | null;
   layer: string | null;
+  layerState: Record<string, string[]>;
   ext: string[];
 };
 
@@ -180,6 +181,7 @@ export type RoutedState = { view: string } & UrlViewState;
 export type WrittenLink = { routed: RoutedState; fragment: string };
 
 export type LinkSync = {
+  scope: LayerScope;
   link: LinkBinding | undefined;
   graph: Graph;
   state: ViewState;
@@ -192,7 +194,12 @@ export type SyncMemory = {
   appliedOver: ViewState | null;
 };
 
-export type LinkTarget = { view: string; state: UrlViewState; graph: Graph };
+export type LinkTarget = {
+  view: string;
+  state: UrlViewState;
+  graph: Graph;
+  scope: LayerScope;
+};
 
 export type LinkWrite = { write: 'push' | 'replace' | null; written: WrittenLink };
 
@@ -209,6 +216,7 @@ export type UrlViewState = Pick<
   | 'collapsed'
   | 'budget'
   | 'layer'
+  | 'layerState'
   | 'ext'
 >;
 
@@ -228,6 +236,7 @@ export type ViewAction =
   | { type: 'settings'; open: boolean }
   | { type: 'stage'; frame: FitFrame }
   | { type: 'budget'; value: number | null }
+  | { type: 'layer'; id: string | null }
   | { type: 'link'; state: UrlViewState };
 
 export type TreeRow = {
@@ -337,6 +346,8 @@ export type SceneNode = {
   title: string;
   meta: string;
   sub: string | null;
+  decoration: NodeDecoration | null;
+  badge: FolderBadge | null;
   selected: boolean;
   dim: boolean;
   match: boolean;
@@ -354,7 +365,11 @@ export type SceneCaret = {
 
 export type EdgeEnds = { from: Point; to: Point };
 
-export type EdgeStroke = EdgeEnds & { edge: string; tone: EdgeTone };
+export type EdgeStroke = EdgeEnds & {
+  edge: string;
+  tone: EdgeTone;
+  decoration: EdgeDecoration | null;
+};
 
 export type EdgeLines = { edges: EdgeStroke[] };
 
@@ -374,6 +389,7 @@ export type SceneInput = {
   scene: Scene;
   selected: ItemKey | null;
   query: string;
+  layer: ActiveLayer | null;
 };
 
 export type SceneContext = SceneInput & {
@@ -438,6 +454,25 @@ export type PanelItem = { id: string; label: string; swatch: string; action: Vie
 
 export type PanelList = { label: string; empty: string; items: PanelItem[] };
 
+export type LayerScope = { view: string; layers: LayerDeclaration[] };
+
+export type ActiveLayer = { layer: LayerDeclaration; context: LayerContext };
+
+export type LayerHost = { scope: LayerScope; active: ActiveLayer | null };
+
+export type LayerChoice = { id: string | null; label: string; hint: string; checked: boolean };
+
+export type LayerPickerModel = { label: string; choices: LayerChoice[] };
+
+export type ChromeShell = { title: string; layers: LayerHost };
+
+export type AppInput = {
+  graph: Graph;
+  title: string;
+  scope: LayerScope;
+  link?: LinkBinding;
+};
+
 export type HeaderModel = { stats: string };
 
 export type SettingsModel = { open: boolean; hideInactive: boolean; hideTests: boolean };
@@ -471,6 +506,7 @@ export type AppChrome = {
   depth: DepthBar | null;
   budget: BudgetControl;
   legend: LegendEntry[];
+  layers: LayerPickerModel | null;
 };
 
 export type PanZoomControls = {
@@ -484,4 +520,44 @@ export type ZoomState = {
   controls: PanZoomControls;
   focus: Rect;
   whole: Rect;
+};
+
+export type Decoration = { className: string; intensity?: number };
+
+export type NodeDecoration = Decoration;
+
+export type EdgeDecoration = Decoration;
+
+export type FolderBadge = Decoration & { text?: string };
+
+export type HeaderFigure = { label: string; value: string };
+
+export type DetailsSection = { label: string; items: InfoItem[] };
+
+export type LayerContext = {
+  graph: Graph;
+  state: UrlViewState;
+  layerState: Record<string, string[]>;
+  select: (key: ItemKey | null) => void;
+  dispatch: (action: ViewAction) => void;
+};
+
+export type LayerOptions = {
+  parse: (record: FragmentRecord) => { state: Record<string, string[]>; ignored: string[] };
+  serialize: (state: Record<string, string[]>) => FragmentRecord;
+};
+
+export type LayerDeclaration = {
+  id: string;
+  name: string;
+  description: string;
+  views: string[];
+  nodeDecoration?: (context: LayerContext, key: ItemKey) => NodeDecoration | null;
+  edgeDecoration?: (context: LayerContext, edge: VisibleEdge) => EdgeDecoration | null;
+  folderBadge?: (context: LayerContext, key: ItemKey) => FolderBadge | null;
+  legend?: (context: LayerContext) => LegendEntry[];
+  details?: (context: LayerContext) => DetailsSection[];
+  header?: (context: LayerContext) => HeaderFigure[];
+  filter?: (context: LayerContext) => ((file: number) => boolean) | null;
+  options?: LayerOptions;
 };

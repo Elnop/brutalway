@@ -4,10 +4,9 @@ import { nextMemory } from '#src/features/app/lib/nextMemory.ts';
 
 export function useLinkSync(sync: LinkSync): void {
   const memory = useRef<SyncMemory>({ revision: null, last: null, appliedOver: null });
-  const { link, graph, state, dispatch } = sync;
   useEffect(() => {
-    if (link !== undefined) {
-      memory.current = nextMemory(memory.current, link, { link, graph, state, dispatch });
+    if (sync.link !== undefined) {
+      memory.current = nextMemory(memory.current, sync.link, sync);
     }
-  }, [link, graph, state, dispatch]);
+  }, [sync]);
 }

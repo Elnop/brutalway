@@ -1,17 +1,15 @@
 import { useMemo } from 'react';
 import type {
   AppChrome,
+  AppInput,
   SceneActions,
   SceneView,
   ViewAction,
   ViewState,
 } from '#src/features/app/AppTypes.ts';
-import type { LinkBinding } from '#src/shared/fragment-format/FragmentTypes.ts';
 import { useLinkSync } from '#src/features/app/hooks/useLinkSync.ts';
+import { useSceneChrome } from '#src/features/app/hooks/useSceneChrome.ts';
 import { useViewState } from '#src/features/app/hooks/useViewState.ts';
-import { appChrome } from '#src/features/app/lib/appChrome.ts';
-import { sceneView } from '#src/features/app/lib/sceneView.ts';
-import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 
 type GraphViewModel = {
   state: ViewState;
@@ -31,17 +29,20 @@ function sceneActions(dispatch: (action: ViewAction) => void): SceneActions {
   };
 }
 
-export function useGraphView(graph: Graph, title: string, link?: LinkBinding): GraphViewModel {
-  const { state, dispatch, onBudgetChange } = useViewState(graph, link?.fragment);
-  useLinkSync({ link, graph, state, dispatch });
-  const scene = useMemo(() => sceneView(graph, state), [graph, state]);
-  const chrome = useMemo(() => appChrome(graph, state, scene, title), [graph, state, scene, title]);
-  return {
-    state,
-    dispatch,
-    onBudgetChange,
-    scene,
-    chrome,
-    actions: useMemo(() => sceneActions(dispatch), [dispatch]),
-  };
+export function useGraphView(input: AppInput): GraphViewModel {
+  const model = useViewState(input.graph, input.scope, input.link?.fragment);
+  const sync = useMemo(
+    () => ({
+      link: input.link,
+      graph: input.graph,
+      state: model.state,
+      dispatch: model.dispatch,
+      scope: input.scope,
+    }),
+    [input.link, input.graph, model.state, model.dispatch, input.scope],
+  );
+  useLinkSync(sync);
+  const shown = useSceneChrome(input, model.state, model.dispatch);
+  const actions = useMemo(() => sceneActions(model.dispatch), [model.dispatch]);
+  return { ...model, ...shown, actions };
 }

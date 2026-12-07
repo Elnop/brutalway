@@ -12,8 +12,19 @@ const GRAPH = syntheticGraph(
 );
 
 function link(changes: Partial<UrlViewState>): ReturnType<typeof linkState> {
-  const { cwd, selected, depth, hideTests, hideInactive, expanded, collapsed, budget, layer, ext } =
-    viewStateOf(changes);
+  const {
+    cwd,
+    selected,
+    depth,
+    hideTests,
+    hideInactive,
+    expanded,
+    collapsed,
+    budget,
+    layer,
+    layerState,
+    ext,
+  } = viewStateOf(changes);
   const url = {
     cwd,
     selected,
@@ -24,6 +35,7 @@ function link(changes: Partial<UrlViewState>): ReturnType<typeof linkState> {
     collapsed,
     budget,
     layer,
+    layerState,
     ext,
   };
   return linkState(GRAPH, viewStateOf({ query: 'kept', showInfo: true }), url);

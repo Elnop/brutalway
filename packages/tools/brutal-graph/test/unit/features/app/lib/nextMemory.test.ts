@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { DEFAULT_BUDGET } from '#src/features/app/AppConfig.ts';
+import { DEFAULT_BUDGET, NO_LAYERS } from '#src/features/app/AppConfig.ts';
 import type { LinkBinding } from '#src/shared/fragment-format/FragmentTypes.ts';
 import { nextMemory } from '#src/features/app/lib/nextMemory.ts';
 import { syntheticGraph } from '#test/support/lib/syntheticGraph.ts';
@@ -29,6 +29,7 @@ describe('nextMemory', () => {
     nextMemory(EMPTY_MEMORY, link, {
       link,
       graph: GRAPH,
+      scope: NO_LAYERS,
       state,
       dispatch: () => assert.fail('no dispatch expected'),
     });
@@ -41,6 +42,7 @@ describe('nextMemory', () => {
     nextMemory(EMPTY_MEMORY, link, {
       link,
       graph: GRAPH,
+      scope: NO_LAYERS,
       state: viewStateOf({ budget: DEFAULT_BUDGET }),
       dispatch: () => assert.fail('no dispatch expected'),
     });

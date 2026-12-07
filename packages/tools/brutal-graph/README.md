@@ -55,6 +55,14 @@ The « Éléments » control, in the settings panel, sets the budget of that ope
 
 The « Réglages » button, at the top left of the graph, opens a settings panel over the graph (the graph keeps its size). The panel holds, in order: « Affichage » (the « Masquer les dossiers inactifs » and « Masquer les tests » checkboxes), « Éléments », « Zoom » (−, +, « Recadrer » when a file is selected, « Tout voir ») and « Profondeur » (only while a file is selected). It is closed on load, closes with Escape or with the « Réglages » button, and stays open while you use its controls. Mouse wheel zoom and drag panning still work on the graph, and on a touch screen one finger pans and two fingers pinch to zoom around their midpoint; below 900px the « Arborescence » panel starts closed and, once opened, covers the floating buttons; the legend stays at the bottom and the header is a single row: the breadcrumb, whose first segment is the project name, then the counts.
 
+## Layers
+
+A layer adds information over a view without changing its layout: a class and an intensity on nodes and edges, a badge on collapsed folders, legend entries and sections in the details panel. A layer is declared once, as a `LayerDeclaration` with an `id`, a `name`, a `description` and the `views` it supports, plus any of `nodeDecoration`, `edgeDecoration`, `folderBadge`, `legend`, `details`, `header`, `filter` and `options`. Registering it in `LAYERS` (in `src/features/app/AppConfig.ts`) is all a view needs to offer it.
+
+One layer is active at a time, all off by default. The « Calque » group of the settings panel, with its « Aucun » choice, picks it; it is hidden while no layer supports the view. The legend and the details panel follow the active layer, and turning it off gives back exactly the plain display. The active layer is the `layer` key of the link (`#simple?layer=cycles`), and a layer's own options are keys prefixed by its id (`cycles.only=1`), written only while that layer is active. A `layer` the view does not support, and the options of another layer, are ignored and listed in the notice.
+
+No layer ships yet: the registry is empty, so `layer=` values are ignored and the picker is absent.
+
 ## The JSON format
 
 `--json` and `analyzeRepo` produce a graph with a `formatVersion`, currently `"1.0"`:

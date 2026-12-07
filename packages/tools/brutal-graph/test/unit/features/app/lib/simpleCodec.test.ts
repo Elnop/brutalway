@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { DEFAULT_BUDGET } from '#src/features/app/AppConfig.ts';
+import { DEFAULT_BUDGET, NO_LAYERS } from '#src/features/app/AppConfig.ts';
 import type { UrlViewState } from '#src/features/app/AppTypes.ts';
 import { simpleCodec } from '#src/features/app/lib/simpleCodec.ts';
+import { fakeScope } from '#test/support/lib/fakeLayers.ts';
 import { syntheticGraph } from '#test/support/lib/syntheticGraph.ts';
 import { viewStateOf } from '#test/support/lib/viewStateOf.ts';
 
@@ -12,12 +13,36 @@ const GRAPH = syntheticGraph(
 );
 
 function urlPart(changes: Partial<UrlViewState> = {}): UrlViewState {
-  const { cwd, selected, depth, hideTests, hideInactive, expanded, collapsed, budget, layer, ext } =
-    viewStateOf({ budget: DEFAULT_BUDGET, ...changes });
-  return { cwd, selected, depth, hideTests, hideInactive, expanded, collapsed, budget, layer, ext };
+  const {
+    cwd,
+    selected,
+    depth,
+    hideTests,
+    hideInactive,
+    expanded,
+    collapsed,
+    budget,
+    layer,
+    layerState,
+    ext,
+  } = viewStateOf({ budget: DEFAULT_BUDGET, ...changes });
+  return {
+    cwd,
+    selected,
+    depth,
+    hideTests,
+    hideInactive,
+    expanded,
+    collapsed,
+    budget,
+    layer,
+    layerState,
+    ext,
+  };
 }
 
-const codec = simpleCodec();
+const codec = simpleCodec(NO_LAYERS);
+const layered = simpleCodec(fakeScope());
 
 describe('simpleCodec', () => {
   it('writes nothing for the default state', () => {
@@ -62,10 +87,46 @@ describe('simpleCodec', () => {
   });
 
   it('round-trips the layer and the external kinds', () => {
-    const state = urlPart({ layer: 'cycles', ext: ['package', 'builtin'] });
-    const record = codec.serialize(state, GRAPH);
-    assert.deepEqual(record, { layer: ['cycles'], ext: ['package,builtin'] });
-    assert.deepEqual(codec.parse(record, GRAPH), { state, ignored: [] });
+    const state = urlPart({ layer: 'a', ext: ['package', 'builtin'] });
+    const record = layered.serialize(state, GRAPH);
+    assert.deepEqual(record, { layer: ['a'], ext: ['package,builtin'] });
+    assert.deepEqual(layered.parse(record, GRAPH), { state, ignored: [] });
+  });
+
+  it('ignores a layer the registry does not know', () => {
+    const parsed = codec.parse({ layer: ['x'] }, GRAPH);
+    assert.equal(parsed.state.layer, null);
+    assert.deepEqual(parsed.ignored, ['layer=x']);
+    assert.deepEqual(codec.serialize(urlPart({ layer: 'x' }), GRAPH), {});
+    assert.deepEqual(layered.parse({ layer: ['nope'] }, GRAPH).ignored, ['layer=nope']);
+  });
+
+  it('ignores a layer the view does not support', () => {
+    const other = simpleCodec(fakeScope('other'));
+    const parsed = other.parse({ layer: ['a'] }, GRAPH);
+    assert.equal(parsed.state.layer, null);
+    assert.deepEqual(parsed.ignored, ['layer=a']);
+    assert.deepEqual(other.serialize(urlPart({ layer: 'a' }), GRAPH), {});
+  });
+
+  it('writes the options of the active layer only and reads them back', () => {
+    const active = urlPart({ layer: 'a', layerState: { 'a.only': ['1'], 'b.only': ['1'] } });
+    const record = layered.serialize(active, GRAPH);
+    assert.deepEqual(record, { layer: ['a'], 'a.only': ['1'] });
+    assert.deepEqual(layered.parse(record, GRAPH), {
+      state: urlPart({ layer: 'a', layerState: { 'a.only': ['1'] } }),
+      ignored: [],
+    });
+    const inactive = urlPart({ layer: 'b', layerState: { 'a.only': ['1'] } });
+    assert.deepEqual(layered.serialize(inactive, GRAPH), { layer: ['b'] });
+    assert.deepEqual(layered.serialize(urlPart({ layerState: { 'a.only': ['1'] } }), GRAPH), {});
+  });
+
+  it('ignores the options of a layer that is not the active one', () => {
+    const parsed = layered.parse({ layer: ['a'], 'b.only': ['1'] }, GRAPH);
+    assert.deepEqual(parsed.state.layerState, {});
+    assert.deepEqual(parsed.ignored, ['b.only=1']);
+    assert.deepEqual(layered.parse({ 'a.only': ['1'] }, GRAPH).ignored, ['a.only=1']);
   });
 
   it('reads ext=all as every kind', () => {

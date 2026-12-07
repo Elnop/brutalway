@@ -715,6 +715,14 @@
   opacity: 0.75;
 }
 
+.bg-node-badge {
+  flex: 0 0 auto;
+  padding: 0 6px;
+  border: 2px solid #141414;
+  font-size: 11px;
+  font-weight: 700;
+}
+
 .bg-node-sub {
   width: 100%;
   overflow: hidden;

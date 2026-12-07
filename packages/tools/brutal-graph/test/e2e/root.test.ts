@@ -207,6 +207,18 @@ describe('brutal-graph root', () => {
     await notice.waitFor({ state: 'hidden' });
   });
 
+  it('ignores a layer link and shows no layer picker while no layer is registered', async () => {
+    const page = await newPage();
+    await page.goto(`${runningCli().url}#simple?layer=x`);
+    await page.locator('.bg-box').first().waitFor();
+    const notice = page.locator('.bg-notice');
+    await notice.waitFor();
+    assert.match((await notice.textContent()) ?? '', /layer=x/u);
+    await waitForHash(page, (hash) => !hash.includes('layer'));
+    await openSettings(page);
+    assert.equal(await page.getByRole('radiogroup', { name: 'Calque' }).count(), 0);
+  });
+
   it('shows a clickable landing card without horizontal scroll on a narrow screen', async () => {
     const page = await newPage(390, 800);
     await openLanding(page);

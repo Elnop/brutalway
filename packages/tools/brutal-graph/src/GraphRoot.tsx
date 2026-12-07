@@ -1,20 +1,29 @@
 import { useMemo } from 'react';
 import type { ReactElement } from 'react';
-import type { SourceProvider } from '#src/features/app/AppTypes.ts';
+import { LAYERS } from '#src/features/app/AppConfig.ts';
+import type { LayerScope, SourceProvider } from '#src/features/app/AppTypes.ts';
 import type { GraphAppProps } from '#src/features/app/components/ComponentTypes.ts';
 import { GraphAppContainer } from '#src/features/app/components/GraphAppContainer.tsx';
 import { SIMPLE_VIEW_ID, SIMPLE_VIEW_NAME } from '#src/features/root/RootConfig.ts';
 import type { RootOptions, ViewDeclaration } from '#src/features/root/components/ComponentTypes.ts';
 import { RootContainer } from '#src/features/root/components/orchestrators/RootContainer.tsx';
 
+const SIMPLE_LAYERS: LayerScope = { view: SIMPLE_VIEW_ID, layers: LAYERS };
+
 function viewDeclarations(sources: SourceProvider | undefined): ViewDeclaration[] {
   return [
     {
       id: SIMPLE_VIEW_ID,
       name: SIMPLE_VIEW_NAME,
-      layers: [],
+      layers: LAYERS.filter((layer) => layer.views.includes(SIMPLE_VIEW_ID)).map(
+        (layer) => layer.id,
+      ),
       render: (view) => (
-        <GraphAppContainer {...view} {...(sources === undefined ? {} : { sources })} />
+        <GraphAppContainer
+          {...view}
+          layers={SIMPLE_LAYERS}
+          {...(sources === undefined ? {} : { sources })}
+        />
       ),
     },
   ];

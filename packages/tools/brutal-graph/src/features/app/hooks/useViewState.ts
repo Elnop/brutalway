@@ -1,5 +1,5 @@
 import { useMemo, useReducer } from 'react';
-import type { ViewAction, ViewState } from '#src/features/app/AppTypes.ts';
+import type { LayerScope, ViewAction, ViewState } from '#src/features/app/AppTypes.ts';
 import { linkState } from '#src/features/app/lib/linkState.ts';
 import { budgetChangeHandler } from '#src/features/app/lib/budgetChangeHandler.ts';
 import { readStoredBudget } from '#src/features/app/lib/budgetStorage.ts';
@@ -23,18 +23,18 @@ type ViewStateModel = {
   onBudgetChange: (value: number | null) => void;
 };
 
-function seededState(graph: Graph, fragment: string | undefined): ViewState {
+function seededState(graph: Graph, scope: LayerScope, fragment: string | undefined): ViewState {
   const starting = startingState();
   return fragment === undefined
     ? starting
-    : linkState(graph, starting, readLink(fragment, graph).state);
+    : linkState(graph, starting, readLink(fragment, graph, scope).state);
 }
 
-export function useViewState(graph: Graph, fragment?: string): ViewStateModel {
+export function useViewState(graph: Graph, scope: LayerScope, fragment?: string): ViewStateModel {
   const [state, dispatch] = useReducer(
     (current: ViewState, action: ViewAction) => viewReducer(graph, current, action),
     fragment,
-    (initial) => seededState(graph, initial),
+    (initial) => seededState(graph, scope, initial),
   );
   const onBudgetChange = useMemo(() => budgetChangeHandler(dispatch), []);
   return { state, dispatch, onBudgetChange };

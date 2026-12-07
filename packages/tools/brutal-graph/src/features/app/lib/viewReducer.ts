@@ -1,11 +1,9 @@
 import { DEFAULT_DEPTH } from '#src/features/app/AppConfig.ts';
 import type { ViewAction, ViewState } from '#src/features/app/AppTypes.ts';
-import { budgetState } from '#src/features/app/lib/budgetState.ts';
-import { chromeState } from '#src/features/app/lib/chromeState.ts';
-import { linkState } from '#src/features/app/lib/linkState.ts';
 import { displayState } from '#src/features/app/lib/displayState.ts';
-import { keepVisibleSelection } from '#src/features/app/lib/keepVisibleSelection.ts';
-import { movedState } from '#src/features/app/lib/movedState.ts';
+import { interactionState } from '#src/features/app/lib/interactionState.ts';
+import { budgetState } from '#src/features/app/lib/budgetState.ts';
+import { linkState } from '#src/features/app/lib/linkState.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 
 export function initialViewState(): ViewState {
@@ -26,32 +24,20 @@ export function initialViewState(): ViewState {
     frame: null,
     budget: null,
     layer: null,
+    layerState: {},
     ext: [],
   };
 }
 
 export function viewReducer(graph: Graph, state: ViewState, action: ViewAction): ViewState {
-  switch (action.type) {
-    case 'select':
-    case 'depth':
-    case 'toggleInactive':
-      return displayState(state, action);
-    case 'query':
-    case 'toggleTreeDir':
-    case 'panel':
-    case 'settings':
-    case 'stage':
-      return chromeState(state, action);
-    case 'budget':
-      return budgetState(graph, state, action.value);
-    case 'link':
-      return linkState(graph, state, action.state);
-    case 'go':
-    case 'enter':
-    case 'expand':
-    case 'collapse':
-    case 'toggleTests':
-    case 'revealFile':
-      return keepVisibleSelection(graph, movedState(graph, state, action));
+  if (action.type === 'budget') {
+    return budgetState(graph, state, action.value);
   }
+  if (action.type === 'link') {
+    return linkState(graph, state, action.state);
+  }
+  if (action.type === 'layer') {
+    return displayState(state, action);
+  }
+  return interactionState(graph, state, action);
 }

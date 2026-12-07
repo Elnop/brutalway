@@ -5,6 +5,7 @@ import type {
   SceneNode,
   StructNode,
 } from '#src/features/app/AppTypes.ts';
+import { folderBadgeOf, nodeDecorationOf } from '#src/features/app/lib/layerDecorations.ts';
 import { itemFlags } from '#src/features/app/lib/itemFlags.ts';
 import { itemLabel } from '#src/features/app/lib/itemLabel.ts';
 import { itemOf } from '#src/features/app/lib/itemOf.ts';
@@ -65,6 +66,8 @@ export function sceneNode(context: SceneContext, item: PlacedItem): SceneNode {
     rect: item.rect,
     label: itemLabel(context.graph, context.structure, item.key),
     ...detailsOf(context, itemOf(context.structure, item.key)),
+    decoration: nodeDecorationOf(context.layer, item.key),
+    badge: folderBadgeOf(context.layer, item.key),
     ...itemFlags(context, item.key),
   };
 }

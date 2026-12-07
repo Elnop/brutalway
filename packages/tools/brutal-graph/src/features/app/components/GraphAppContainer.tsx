@@ -5,6 +5,7 @@ import { GraphStage } from '#src/features/app/components/presenters/GraphStage.t
 import { InfoPanel } from '#src/features/app/components/presenters/InfoPanel.tsx';
 import { TreePanel } from '#src/features/app/components/presenters/TreePanel.tsx';
 import { useGraphView } from '#src/features/app/hooks/useGraphView.ts';
+import { appInput } from '#src/features/app/lib/appInput.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 
 const graphKeys = new WeakMap<Graph, number>();
@@ -23,7 +24,7 @@ function keyOf(graph: Graph): string {
 type GraphViewProps = { app: GraphAppProps };
 
 function GraphView({ app }: GraphViewProps): ReactElement {
-  const view = useGraphView(app.graph, app.title ?? app.graph.repo.label, app.link);
+  const view = useGraphView(appInput(app));
   const { chrome, dispatch } = view;
   return (
     <div className="bg-app">

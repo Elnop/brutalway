@@ -1,13 +1,14 @@
 import { EXTERNAL_KINDS } from '#src/features/app/AppConfig.ts';
-import type { Parsed, UrlViewState } from '#src/features/app/AppTypes.ts';
+import type { LayerScope, Parsed, UrlViewState } from '#src/features/app/AppTypes.ts';
 import type { FragmentRecord } from '#src/shared/fragment-format/FragmentTypes.ts';
+import { activeLayer } from '#src/features/app/lib/activeLayer.ts';
 import { entry, firstOf, ignoredWhen } from '#src/features/app/lib/fragmentValue.ts';
 
 type Decor = Pick<UrlViewState, 'layer' | 'ext'>;
 
-function parseLayer(record: FragmentRecord): Parsed<string | null> {
+function parseLayer(record: FragmentRecord, scope: LayerScope): Parsed<string | null> {
   const { value, extra } = firstOf(record, 'layer');
-  const usable = value !== null && value !== '';
+  const usable = value !== null && activeLayer(scope.layers, scope.view, value) !== null;
   return {
     patch: usable ? value : null,
     ignored: [...ignoredWhen(!usable, 'layer', value), ...extra],
@@ -29,8 +30,8 @@ function parseExternals(record: FragmentRecord): Parsed<string[]> {
   };
 }
 
-export function parseDecor(record: FragmentRecord): Parsed<Decor> {
-  const layer = parseLayer(record);
+export function parseDecor(record: FragmentRecord, scope: LayerScope): Parsed<Decor> {
+  const layer = parseLayer(record, scope);
   const ext = parseExternals(record);
   return {
     patch: { layer: layer.patch, ext: ext.patch },
