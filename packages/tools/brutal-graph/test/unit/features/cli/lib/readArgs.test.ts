@@ -10,6 +10,8 @@ describe('readArgs', () => {
       open: true,
       json: null,
       embedSources: false,
+      compare: null,
+      ignoredWithCompare: [],
     });
   });
 
@@ -24,12 +26,24 @@ describe('readArgs', () => {
         'out.json',
         '--embed-sources',
       ]),
-      { dir: 'some/dir', port: 8080, open: false, json: 'out.json', embedSources: true },
+      {
+        dir: 'some/dir',
+        port: 8080,
+        open: false,
+        json: 'out.json',
+        embedSources: true,
+        compare: null,
+        ignoredWithCompare: ['--port', '--no-open', '--embed-sources'],
+      },
     );
   });
 
   it('accepts port 0', () => {
-    assert.deepEqual(readArgs(['--port', '0']), { ...defaults(), port: 0 });
+    assert.deepEqual(readArgs(['--port', '0']), {
+      ...defaults(),
+      port: 0,
+      ignoredWithCompare: ['--port'],
+    });
   });
 
   it('rejects an unknown flag', () => {
@@ -52,11 +66,35 @@ describe('readArgs', () => {
     assert.ok('error' in readArgs(['--json']));
   });
 
+  it('reads --compare with one or two refs', () => {
+    assert.deepEqual(readArgs(['--compare', 'main']), {
+      ...defaults(),
+      compare: { base: 'main', head: null },
+    });
+    assert.deepEqual(readArgs(['--compare', 'a..b']), {
+      ...defaults(),
+      compare: { base: 'a', head: 'b' },
+    });
+  });
+
+  it('rejects a malformed --compare', () => {
+    assert.ok('error' in readArgs(['--compare', '..b']));
+    assert.ok('error' in readArgs(['--compare']));
+  });
+
   it('rejects two directories', () => {
     assert.ok('error' in readArgs(['a', 'b']));
   });
 });
 
 function defaults() {
-  return { dir: '.', port: 4321, open: true, json: null, embedSources: false };
+  return {
+    dir: '.',
+    port: 4321,
+    open: true,
+    json: null,
+    embedSources: false,
+    compare: null,
+    ignoredWithCompare: [],
+  };
 }

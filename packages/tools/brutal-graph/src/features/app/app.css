@@ -259,10 +259,6 @@
   visibility: hidden;
 }
 
-.bg-swatch-open {
-  background: #faf8f3;
-}
-
 .bg-swatch-folded {
   background: #ffffff;
 }
