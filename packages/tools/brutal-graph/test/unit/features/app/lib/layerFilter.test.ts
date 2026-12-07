@@ -37,13 +37,13 @@ function active(only: boolean) {
 describe('layerFilter', () => {
   it('returns the structure itself while no filter applies', () => {
     const { structure } = viewOf(GRAPH, { overrides: OVERRIDES });
-    assert.equal(layerFilter(structure, null), structure);
-    assert.equal(layerFilter(structure, active(false)), structure);
+    assert.equal(layerFilter(structure, null, new Set()), structure);
+    assert.equal(layerFilter(structure, active(false), new Set()), structure);
   });
 
   it('keeps the files in a cycle and the folders holding them', () => {
     const { structure } = viewOf(GRAPH, { overrides: OVERRIDES });
-    const filtered = layerFilter(structure, active(true));
+    const filtered = layerFilter(structure, active(true), new Set());
     assert.deepEqual(keysOf(filtered.root), ['d:', 'd:loop', 'd:open', 'f:5', 'f:6']);
     assert.deepEqual(
       [...filtered.leafOf].toSorted(([left], [right]) => left - right),
@@ -55,5 +55,11 @@ describe('layerFilter', () => {
       ],
     );
     assert.equal(filtered.leaves, 3);
+  });
+
+  it('keeps the files of the path although they are not in a cycle', () => {
+    const { structure } = viewOf(GRAPH, { overrides: OVERRIDES });
+    const filtered = layerFilter(structure, active(true), new Set(['f:0']));
+    assert.deepEqual(keysOf(filtered.root), ['d:', 'd:loop', 'd:open', 'f:5', 'f:6', 'f:0']);
   });
 });

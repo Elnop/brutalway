@@ -26,6 +26,7 @@ function urlPart(changes: Partial<UrlViewState> = {}): UrlViewState {
     layer,
     layerState,
     ext,
+    target,
   } = viewStateOf({ budget: DEFAULT_BUDGET, ...changes });
   return {
     cwd,
@@ -39,11 +40,16 @@ function urlPart(changes: Partial<UrlViewState> = {}): UrlViewState {
     layer,
     layerState,
     ext,
+    target,
   };
 }
 
 const codec = simpleCodec(NO_LAYERS);
 const layered = simpleCodec(fakeScope());
+
+function ignoredOf(record: Record<string, string[]>): string[] {
+  return codec.parse(record, GRAPH).ignored;
+}
 
 describe('simpleCodec', () => {
   it('writes nothing for the default state', () => {
@@ -69,6 +75,29 @@ describe('simpleCodec', () => {
       tests: ['1'],
     });
     assert.deepEqual(codec.parse(record, GRAPH), { state, ignored: [] });
+  });
+
+  it('round-trips the target of a path next to the selected file', () => {
+    const state = urlPart({ selected: 'f:0', target: 'f:2' });
+    const record = codec.serialize(state, GRAPH);
+    assert.deepEqual(record, { sel: ['main.ts'], to: ['src/deep/b.ts'] });
+    assert.deepEqual(codec.parse(record, GRAPH), { state, ignored: [] });
+  });
+
+  it('writes no target without a selected file', () => {
+    assert.deepEqual(codec.serialize(urlPart({ target: 'f:2' }), GRAPH), {});
+    assert.deepEqual(codec.serialize(urlPart({ selected: 'd:src', target: 'f:2' }), GRAPH), {
+      sel: ['src'],
+    });
+  });
+
+  it('ignores a target that is unknown, a folder, the source itself or has no source', () => {
+    assert.deepEqual(ignoredOf({ sel: ['main.ts'], to: ['nope.ts'] }), ['to=nope.ts']);
+    assert.deepEqual(ignoredOf({ sel: ['main.ts'], to: ['src'] }), ['to=src']);
+    assert.deepEqual(ignoredOf({ sel: ['main.ts'], to: ['main.ts'] }), ['to=main.ts']);
+    assert.deepEqual(ignoredOf({ to: ['src/a.ts'] }), ['to=src/a.ts']);
+    assert.deepEqual(ignoredOf({ sel: ['src'], to: ['src/a.ts'] }), ['to=src/a.ts']);
+    assert.equal(codec.parse({ sel: ['main.ts'], to: ['nope.ts'] }, GRAPH).state.target, null);
   });
 
   it('writes the budget only when it differs from the default', () => {

@@ -6,6 +6,7 @@ import { AppHeader } from '#src/features/app/components/presenters/AppHeader.tsx
 import { GraphStage } from '#src/features/app/components/presenters/GraphStage.tsx';
 import { InfoPanel } from '#src/features/app/components/presenters/InfoPanel.tsx';
 import { TreePanel } from '#src/features/app/components/presenters/TreePanel.tsx';
+import { useTargetEscape } from '#src/features/app/hooks/useTargetEscape.ts';
 import { useGraphView } from '#src/features/app/hooks/useGraphView.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 
@@ -36,6 +37,7 @@ function appInput(app: GraphAppContainerProps): AppInput {
 function GraphView({ app }: GraphViewProps): ReactElement {
   const view = useGraphView(appInput(app));
   const { chrome, dispatch } = view;
+  useTargetEscape(view.state, dispatch);
   return (
     <div className="bg-app">
       <AppHeader header={chrome.header} trail={chrome.trail} slots={app} onAction={dispatch} />

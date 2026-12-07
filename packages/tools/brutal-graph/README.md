@@ -70,6 +70,7 @@ The part before `?` is the view id. The part after is a list of `key=value` pair
 | Key | Meaning |
 |---|---|
 | `sel` | selected file or folder, a relative path |
+| `to` | target file of an import path, a relative path. It is read only with a `sel` that is a file and a different `to`; otherwise it is ignored with the usual notice (see « Import path ») |
 | `cwd` | folder of the breadcrumb, a relative path |
 | `open`, `shut` | folders opened or collapsed in place, the key repeated for each |
 | `depth` | the depth setting |
@@ -80,13 +81,21 @@ The part before `?` is the view id. The part after is a list of `key=value` pair
 | `ext` | kinds of external dependencies shown, comma separated, or `all` (read and kept in links, no effect yet) |
 | `<layerId>.<key>` | an option of a layer, written only while that layer is active |
 
-`to` and `selx` are reserved for later views and are not read yet.
+`selx` is reserved for a later view and is not read yet.
 
 Values are encoded with `encodeURIComponent`, except that `/ : @ ,` stay readable so paths and lists can be read in the address; `+ & = # %` are always encoded, and `+` is never read as a space. A key at its default is left out, so a view with nothing changed is only `#simple`. `items` is left out when it equals the default of 24, and `auto` is written as `items=auto`. Zoom and pan are never stored: a link frames the selection, or the whole structure when nothing is selected.
 
 A link may hold things that do not apply to the graph: an unknown key, a path that is not in it, a `depth` out of range, a `layer` the view does not support. They are ignored, the rest applies, and a dismissible notice lists them while the cleaned fragment replaces the address. A link to an unknown view opens the landing with a notice, and a view that needs a capability the host does not give has its own notice. In both cases the address is then replaced by `#`, so « Copier le lien » does not copy the dead link; the notice stays until dismissed.
 
-The browser history follows the state: a change of view, of selection or of folder adds an entry, so Back undoes it, and any other change (settings, panels, opening a folder in place) replaces the current one. The budget stored in `localStorage` is written only when you change it yourself. `GraphApp` alone, which has no link, starts from that preference. In `GraphRoot`, a card of the landing adds the preference to the fragment it opens (`items=auto` for « Auto », nothing when it is 24), so the hash always says what is shown; a pasted or shared link with a fragment and no `items` uses 24, and an `items` read from a link never overwrites the preference.
+The browser history follows the state: a change of view, of selection, of path target (`to`) or of folder adds an entry, so Back undoes it, and any other change (settings, panels, opening a folder in place) replaces the current one. The budget stored in `localStorage` is written only when you change it yourself. `GraphApp` alone, which has no link, starts from that preference. In `GraphRoot`, a card of the landing adds the preference to the fragment it opens (`items=auto` for « Auto », nothing when it is 24), so the hash always says what is shown; a pasted or shared link with a fragment and no `items` uses 24, and an `items` read from a link never overwrites the preference.
+
+## Import path
+
+The details panel of a selected file answers « why does A depend on B » with the shortest import paths from A to B. « Chemin vers… » turns on a pick mode, where the next file you click in the graph or in the tree becomes the target (`to` in the link). Folders, the background and double clicks do nothing while picking. When you have selected another file after A, « Chemin depuis <fichier> » in the panel of that file does the reverse: A, the file selected before, becomes the source and the current file the target. « Fermer » or Escape clears the target (while picking, they only cancel the pick and keep an existing target; Escape does nothing while the settings panel is open); so does hiding the tests again while the path goes through a test file, clearing the selection, selecting a folder, or selecting the target itself.
+
+The search is a breadth-first search over file to file edges, of every kind: type-only imports and re-exports count, like dynamic imports. Test files take part in the search whether they are shown or not: when the browsed path goes through a test file, or ends on one, the tests are turned on so that every step is visible. Up to 5 paths of the same minimal length are kept and browsed with « précédent » and « suivant » (the index shown is not in the link). The last search is kept while the source and the target do not change.
+
+The files and imports of the shown path are highlighted over the graph and listed step by step in the panel; clicking a step moves the camera to its node without changing the selection. The folders that hold the path are opened in place (and the current folder moves up if a step is outside it), so every step is visible; they stay open after the path is closed. A layer filter, such as « Seulement les fichiers en cycle », keeps the files of the path. When there is no path the panel says « Aucun chemin d’import de A vers B », and offers « Voir le chemin inverse », which swaps the source and the target, when the other direction has one. Opening a link with `to` shows the details panel.
 
 ## Layers
 

@@ -908,6 +908,23 @@
   opacity: 0.07;
 }
 
+.bg-edge-path,
+.bg-arrow-path {
+  stroke: #1d4ed8;
+  fill: #1d4ed8;
+}
+
+.bg-edge.bg-edge-path {
+  stroke-width: 3px;
+  opacity: 1;
+}
+
+.bg-node.bg-on-path:not(.bg-selected) {
+  border-color: #1d4ed8;
+  background: #dbe5fb;
+  box-shadow: 3px 3px 0 #1d4ed8;
+}
+
 .bg-edge.bg-edge-cycle {
   stroke: #be123c;
   stroke-dasharray: 7 4;
@@ -1126,4 +1143,44 @@
     left: 8px;
     max-width: none;
   }
+}
+
+.bg-path {
+  padding: 10px 14px;
+  border-bottom: 2px solid #141414;
+}
+
+.bg-path-title {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: none;
+}
+
+.bg-path-message {
+  margin: 6px 0;
+  font-size: 13px;
+}
+
+.bg-path-steps {
+  margin: 6px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bg-path-step {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  font-size: 12px;
+}
+
+.bg-path-position {
+  font-size: 12px;
 }

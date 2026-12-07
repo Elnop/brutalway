@@ -2,6 +2,7 @@ import type { ReactElement } from 'react';
 import type { InfoPanelModel, ViewAction } from '#src/features/app/AppTypes.ts';
 import type { SourceProvider } from '#src/shared/source-provider/SourceProviderTypes.ts';
 import { InfoListBlock } from '#src/features/app/components/presenters/InfoListBlock.tsx';
+import { PathBlock } from '#src/features/app/components/presenters/PathBlock.tsx';
 import { SourceBlock } from '#src/features/app/components/presenters/SourceBlock.tsx';
 
 type InfoPanelProps = {
@@ -74,6 +75,7 @@ export function InfoPanel({ info, sources, onAction }: InfoPanelProps): ReactEle
   return (
     <aside aria-label="Détails" className="bg-side bg-side-right">
       <InfoHead info={info} onAction={onAction} />
+      {info.path !== null && <PathBlock path={info.path} onAction={onAction} />}
       {info.lists.map((list) => (
         <InfoListBlock key={list.label} list={list} onAction={onAction} />
       ))}

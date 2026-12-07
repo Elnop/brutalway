@@ -334,6 +334,7 @@ describe('viewReducer link', () => {
       layer: null,
       layerState: {},
       ext: [],
+      target: null,
     };
     const state = viewReducer(GRAPH, initialViewState(), { type: 'link', state: url });
     assert.equal(state.cwd, 'a');
@@ -487,5 +488,252 @@ describe('viewReducer budget', () => {
       assert.equal(state.showTree, true);
       assert.equal(state.showSettings, true);
     });
+  });
+});
+
+const PATH_FILES = [
+  'main.ts',
+  'a/one.ts',
+  'a/deep/two.ts',
+  'b/three.ts',
+  'a/one.test.ts',
+  'z/lonely.ts',
+];
+
+const PATH_GRAPH = syntheticGraph(PATH_FILES, [
+  ['main.ts', 'a/one.ts'],
+  ['main.ts', 'a/deep/two.ts'],
+  ['a/one.ts', 'b/three.ts'],
+  ['a/deep/two.ts', 'b/three.ts'],
+  ['main.ts', 'a/one.test.ts'],
+  ['z/lonely.ts', 'main.ts'],
+]);
+
+const FROM_MAIN: ViewAction[] = [{ type: 'revealFile', file: 0 }];
+
+function toThree(): ViewState {
+  return run(PATH_GRAPH, [...FROM_MAIN, { type: 'target', file: 3 }]);
+}
+
+function afterSteps(count: number): ViewState {
+  const steps: ViewAction[] = Array.from({ length: count }, () => ({ type: 'pathStep', step: 1 }));
+  return run(PATH_GRAPH, steps, toThree());
+}
+
+describe('viewReducer paths', () => {
+  it('sets the target of the selected file and resets the browsed index', () => {
+    const state = run(PATH_GRAPH, [
+      ...FROM_MAIN,
+      { type: 'target', file: 3 },
+      { type: 'pathStep', step: 1 },
+      { type: 'target', file: 5 },
+    ]);
+    assert.equal(state.target, 'f:5');
+    assert.equal(state.pathIndex, 0);
+    assert.equal(state.picking, false);
+  });
+
+  it('ignores a target while no file is selected', () => {
+    assert.equal(run(PATH_GRAPH, [{ type: 'target', file: 3 }]).target, null);
+    assert.equal(
+      run(PATH_GRAPH, [
+        { type: 'select', key: 'd:a' },
+        { type: 'target', file: 3 },
+      ]).target,
+      null,
+    );
+  });
+
+  it('ignores the selected file as its own target', () => {
+    assert.equal(run(PATH_GRAPH, [...FROM_MAIN, { type: 'target', file: 0 }]).target, null);
+  });
+
+  it('picks the next clicked file as the target instead of selecting it', () => {
+    const picking = run(PATH_GRAPH, [...FROM_MAIN, { type: 'pick', open: true }]);
+    assert.equal(picking.picking, true);
+    const picked = run(PATH_GRAPH, [{ type: 'select', key: 'f:3' }], picking);
+    assert.equal(picked.selected, 'f:0');
+    assert.equal(picked.target, 'f:3');
+    assert.equal(picked.picking, false);
+  });
+
+  it('picks from the tree and keeps picking on a folder or the background', () => {
+    const picking = run(PATH_GRAPH, [...FROM_MAIN, { type: 'pick', open: true }]);
+    assert.equal(run(PATH_GRAPH, [{ type: 'revealFile', file: 3 }], picking).target, 'f:3');
+    const untouched = run(
+      GRAPH,
+      [
+        { type: 'select', key: 'd:a' },
+        { type: 'select', key: null },
+      ],
+      picking,
+    );
+    assert.equal(untouched.picking, true);
+    assert.equal(untouched.target, null);
+    assert.equal(untouched.selected, 'f:0');
+  });
+
+  it('cancels the pick and keeps an existing target', () => {
+    const picking = run(PATH_GRAPH, [{ type: 'pick', open: true }], toThree());
+    const state = run(PATH_GRAPH, [{ type: 'pick', open: false }], picking);
+    assert.equal(state.picking, false);
+    assert.equal(state.target, 'f:3');
+  });
+
+  it('counts the clicks on a step so that each one moves the camera', () => {
+    const state = run(PATH_GRAPH, [
+      { type: 'focusStep', file: 1 },
+      { type: 'focusStep', file: 1 },
+    ]);
+    assert.deepEqual(state.stepFocus, { file: 1, count: 2 });
+  });
+
+  it('stops picking on close and when the selection goes away', () => {
+    const picking = run(PATH_GRAPH, [...FROM_MAIN, { type: 'pick', open: true }]);
+    assert.equal(run(PATH_GRAPH, [{ type: 'pick', open: false }], picking).picking, false);
+    assert.equal(run(PATH_GRAPH, [{ type: 'target', file: null }], picking).picking, false);
+    assert.equal(run(PATH_GRAPH, [{ type: 'go', cwd: 'a' }], picking).picking, false);
+  });
+
+  it('clears the target with the selection, when it becomes the selection, or on close', () => {
+    const state = toThree();
+    assert.equal(run(PATH_GRAPH, [{ type: 'select', key: null }], state).target, null);
+    assert.equal(run(PATH_GRAPH, [{ type: 'select', key: 'd:a' }], state).target, null);
+    assert.equal(run(PATH_GRAPH, [{ type: 'select', key: 'f:3' }], state).target, null);
+    assert.equal(run(PATH_GRAPH, [{ type: 'target', file: null }], state).target, null);
+  });
+
+  it('keeps the target while another file is selected', () => {
+    const state = run(PATH_GRAPH, [{ type: 'select', key: 'f:1' }], toThree());
+    assert.equal(state.target, 'f:3');
+    assert.equal(state.pathIndex, 0);
+  });
+
+  it('opens the folders of the path in place so every step is shown', () => {
+    const start = { ...initialViewState(), budget: 1 };
+    const state = run(PATH_GRAPH, [...FROM_MAIN, { type: 'target', file: 3 }], start);
+    const { leafOf } = stateStructureOf(PATH_GRAPH, state);
+    for (const file of [0, 1, 3]) {
+      assert.equal(leafOf.get(file), `f:${file}`);
+    }
+  });
+
+  it('moves to the folder that holds the whole path when a step is outside the folder', () => {
+    const start = run(PATH_GRAPH, [
+      { type: 'go', cwd: 'a/deep' },
+      { type: 'revealFile', file: 2 },
+    ]);
+    const state = run(PATH_GRAPH, [{ type: 'target', file: 3 }], start);
+    assert.equal(state.cwd, '');
+    assert.equal(stateStructureOf(PATH_GRAPH, state).leafOf.get(3), 'f:3');
+  });
+
+  it('shows the tests to reach a test file and hides it again with the tests', () => {
+    const state = run(PATH_GRAPH, [...FROM_MAIN, { type: 'target', file: 4 }]);
+    assert.equal(state.hideTests, false);
+    assert.equal(state.target, 'f:4');
+    assert.equal(run(PATH_GRAPH, [{ type: 'toggleTests' }], state).target, null);
+  });
+
+  it('shows the tests when the browsed path goes through a test file', () => {
+    const graph = syntheticGraph(
+      ['a.ts', 'a.test.ts', 'b.ts'],
+      [
+        ['a.ts', 'a.test.ts'],
+        ['a.test.ts', 'b.ts'],
+      ],
+    );
+    const state = run(graph, [
+      { type: 'revealFile', file: 0 },
+      { type: 'target', file: 2 },
+    ]);
+    assert.equal(state.target, 'f:2');
+    assert.equal(state.hideTests, false);
+    assert.equal(stateStructureOf(graph, state).leafOf.get(1), 'f:1');
+  });
+
+  it('closes a path through a test file when the tests are hidden again', () => {
+    const graph = syntheticGraph(
+      ['a.ts', 'a.test.ts', 'b.ts'],
+      [
+        ['a.ts', 'a.test.ts'],
+        ['a.test.ts', 'b.ts'],
+      ],
+    );
+    const shown = run(graph, [
+      { type: 'revealFile', file: 0 },
+      { type: 'target', file: 2 },
+    ]);
+    const hidden = run(graph, [{ type: 'toggleTests' }], shown);
+    assert.equal(hidden.hideTests, true);
+    assert.equal(hidden.target, null);
+    assert.equal(run(PATH_GRAPH, [{ type: 'toggleTests' }], toThree()).target, 'f:3');
+  });
+
+  it('forgets the focused step when the selection or the link changes', () => {
+    const focused = run(PATH_GRAPH, [{ type: 'focusStep', file: 1 }], toThree());
+    assert.equal(run(PATH_GRAPH, [{ type: 'select', key: 'f:1' }], focused).stepFocus, null);
+    const url = {
+      cwd: '',
+      selected: 'f:0',
+      depth: 2 as const,
+      hideTests: true,
+      hideInactive: false,
+      expanded: new Set<string>(),
+      collapsed: new Set<string>(),
+      budget: 24,
+      layer: null,
+      layerState: {},
+      ext: [],
+      target: 'f:3',
+    };
+    assert.equal(run(PATH_GRAPH, [{ type: 'link', state: url }], focused).stepFocus, null);
+  });
+
+  it('keeps the tests hidden when the path does not need them', () => {
+    assert.equal(toThree().hideTests, true);
+  });
+
+  it('browses the shortest paths and wraps around', () => {
+    const indexes = [0, 1, 2].map((count) => afterSteps(count).pathIndex);
+    assert.deepEqual(indexes, [0, 1, 0]);
+    assert.equal(run(PATH_GRAPH, [{ type: 'pathStep', step: -1 }], toThree()).pathIndex, 1);
+  });
+
+  it('opens the folders of the browsed path', () => {
+    const start = { ...initialViewState(), budget: 1 };
+    const state = run(
+      PATH_GRAPH,
+      [...FROM_MAIN, { type: 'target', file: 3 }, { type: 'pathStep', step: 1 }],
+      start,
+    );
+    assert.equal(stateStructureOf(PATH_GRAPH, state).leafOf.get(2), 'f:2');
+  });
+
+  it('swaps the source and the target to see the reverse path', () => {
+    const state = run(PATH_GRAPH, [
+      ...FROM_MAIN,
+      { type: 'target', file: 5 },
+      { type: 'pathReverse' },
+    ]);
+    assert.equal(state.selected, 'f:5');
+    assert.equal(state.target, 'f:0');
+    assert.equal(state.pathIndex, 0);
+  });
+
+  it('starts a path from the file selected before', () => {
+    const state = run(PATH_GRAPH, [
+      ...FROM_MAIN,
+      { type: 'revealFile', file: 3 },
+      { type: 'pathFromPrevious' },
+    ]);
+    assert.equal(state.selected, 'f:0');
+    assert.equal(state.target, 'f:3');
+  });
+
+  it('does nothing from a previous file that does not exist', () => {
+    const state = run(PATH_GRAPH, [...FROM_MAIN, { type: 'pathFromPrevious' }]);
+    assert.equal(state.selected, 'f:0');
+    assert.equal(state.target, null);
   });
 });

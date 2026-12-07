@@ -12,6 +12,7 @@ import { FloatingToggles } from '#src/features/app/components/presenters/Floatin
 import { SettingsPanel } from '#src/features/app/components/presenters/SettingsPanel.tsx';
 import { SceneViewport } from '#src/features/app/components/presenters/SceneViewport.tsx';
 import { usePanZoom } from '#src/features/app/hooks/usePanZoom.ts';
+import { useStepFocus } from '#src/features/app/hooks/useStepFocus.ts';
 import { useStageFrame } from '#src/features/app/hooks/useStageFrame.ts';
 import { isFloating } from '#src/features/app/lib/isFloating.ts';
 import { fitKey } from '#src/features/app/lib/fitKey.ts';
@@ -33,6 +34,7 @@ export function GraphStage(props: GraphStageProps): ReactElement {
     overlay,
     floating: isFloating(props.state),
   });
+  useStepFocus(props.scene, props.state.stepFocus, pan.controls.fitTo);
   useStageFrame({ stage: section, overlay }, props.state, props.onAction);
   return (
     <section ref={section} aria-label="Graphe" className="bg-graph">

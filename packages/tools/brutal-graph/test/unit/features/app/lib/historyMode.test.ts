@@ -13,6 +13,12 @@ describe('historyMode', () => {
     assert.equal(historyMode(routed(), routed({ selected: 'f:1' })), 'push');
   });
 
+  it('pushes when the target of a path changes', () => {
+    const selected = routed({ selected: 'f:1' });
+    assert.equal(historyMode(selected, routed({ selected: 'f:1', target: 'f:2' })), 'push');
+    assert.equal(historyMode(routed({ selected: 'f:1', target: 'f:2' }), selected), 'push');
+  });
+
   it('pushes when the folder changes', () => {
     assert.equal(historyMode(routed(), routed({ cwd: 'src' })), 'push');
   });

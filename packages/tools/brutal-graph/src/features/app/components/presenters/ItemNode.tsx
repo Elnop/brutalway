@@ -8,7 +8,7 @@ type ItemNodeProps = { node: SceneNode; actions: SceneActions };
 function classOf(node: SceneNode): string {
   const role = node.role === null ? '' : ` bg-role-${node.role}`;
   const shown = `${node.dim ? ' bg-dim' : ''}${node.selected ? ' bg-selected' : ''}`;
-  const flags = `${shown}${node.match ? ' bg-match' : ''}`;
+  const flags = `${shown}${node.match ? ' bg-match' : ''}${node.onPath ? ' bg-on-path' : ''}`;
   return `bg-node bg-node-${node.kind} bg-mono${role}${flags}${decorationClass(node.decoration)}`;
 }
 
