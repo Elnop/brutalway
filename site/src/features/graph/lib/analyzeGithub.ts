@@ -4,7 +4,7 @@ import type { AnalysisState } from '@/features/graph/GraphTypes.ts';
 import { githubErrorMessage } from '@/features/graph/lib/githubErrorMessage.ts';
 import { githubSourceProvider } from '@/features/graph/lib/githubSourceProvider.ts';
 
-const TOOL_VERSION = '0.2.0';
+const TOOL_VERSION = '0.3.1';
 const CLI_HINT_CODES = ['too-many-files', 'truncated'];
 
 type AnalyzeGithubOptions = {

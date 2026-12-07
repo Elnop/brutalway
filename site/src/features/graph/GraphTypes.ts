@@ -11,6 +11,8 @@ export type AnalysisState =
   | { status: 'ready'; graph: Graph; sources: SourceProvider; warning: string | null }
   | { status: 'error'; message: string; cliHint: boolean };
 
+export type PendingAnalysisState = Exclude<AnalysisState, { status: 'ready' }>;
+
 export type StoredAnalysis = {
   ref: GithubRepoRef | null;
   attempt: number;

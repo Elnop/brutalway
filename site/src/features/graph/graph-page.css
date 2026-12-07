@@ -77,23 +77,8 @@
   background: var(--page);
 }
 
-.graph-screen-bar {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  min-height: 3rem;
-  padding: 0.5rem 1rem;
-  border-bottom: var(--border);
-  font-size: 1rem;
-}
-
-.graph-screen-label {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
+.graph-source {
   font-family: var(--mono);
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .graph-copy-link,
