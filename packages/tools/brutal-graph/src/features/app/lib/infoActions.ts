@@ -32,6 +32,23 @@ function itemActions(item: StructNode): InfoAction[] {
   ];
 }
 
+function fileActions(state: ViewState): InfoAction[] {
+  const pick: InfoAction[] = state.picking
+    ? []
+    : [{ label: 'Chemin vers…', action: { type: 'pick', open: true }, primary: false }];
+  const fromPrevious: InfoAction[] =
+    state.previousFile !== null && state.target === null
+      ? [
+          {
+            label: 'Chemin depuis la sélection',
+            action: { type: 'pathFromPrevious' },
+            primary: false,
+          },
+        ]
+      : [];
+  return [...pick, ...fromPrevious, UNFOCUS];
+}
+
 export function infoActions(structure: Structure, state: ViewState): InfoAction[] {
   const item = state.selected === null ? undefined : itemOf(structure, state.selected);
   if (item === undefined) {
@@ -45,5 +62,8 @@ export function infoActions(structure: Structure, state: ViewState): InfoAction[
           },
         ];
   }
-  return item.kind === 'file' || item.key === structure.root.key ? [UNFOCUS] : itemActions(item);
+  if (item.kind === 'file') {
+    return fileActions(state);
+  }
+  return item.key === structure.root.key ? [UNFOCUS] : itemActions(item);
 }

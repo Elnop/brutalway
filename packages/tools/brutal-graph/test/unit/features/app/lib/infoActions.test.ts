@@ -32,9 +32,20 @@ describe('infoActions', () => {
     ]);
   });
 
-  it('only unfocuses a file or the current folder', () => {
-    assert.deepEqual(actionsOf('', 'f:0'), [UNFOCUS]);
+  it('only unfocuses the current folder', () => {
     assert.deepEqual(actionsOf('', 'd:'), [UNFOCUS]);
+  });
+
+  it('offers a path from a file, and from the file selected before', () => {
+    const pick = { label: 'Chemin vers…', action: { type: 'pick', open: true }, primary: false };
+    assert.deepEqual(actionsOf('', 'f:0'), [pick, UNFOCUS]);
+    const fromPrevious = {
+      label: 'Chemin depuis la sélection',
+      action: { type: 'pathFromPrevious' },
+      primary: false,
+    };
+    const state = viewStateOf({ selected: 'f:0', previousFile: 'f:1' });
+    assert.deepEqual(infoActions(viewOf(GRAPH).structure, state), [pick, fromPrevious, UNFOCUS]);
   });
 
   it('enters, folds or opens a folder', () => {

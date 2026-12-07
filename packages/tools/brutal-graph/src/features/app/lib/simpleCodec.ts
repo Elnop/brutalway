@@ -12,6 +12,7 @@ import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 
 const KNOWN_KEYS = new Set([
   'sel',
+  'to',
   'cwd',
   'open',
   'shut',

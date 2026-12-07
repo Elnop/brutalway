@@ -6,7 +6,7 @@ type EdgeLayerProps = { lines: EdgeLines; width: number; height: number };
 
 type EdgeLineProps = { stroke: EdgeStroke };
 
-const TONES: EdgeTone[] = ['plain', 'direct', 'chain', 'dim'];
+const TONES: EdgeTone[] = ['plain', 'direct', 'chain', 'dim', 'path'];
 
 type ArrowMarkerProps = { tone: EdgeTone };
 

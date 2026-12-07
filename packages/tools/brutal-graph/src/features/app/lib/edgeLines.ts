@@ -2,14 +2,17 @@ import type {
   EdgeLines,
   EdgeStroke,
   EdgeTone,
-  Focus,
   SceneContext,
   VisibleEdge,
 } from '#src/features/app/AppTypes.ts';
 import { clipEdge } from '#src/features/app/lib/clipEdge.ts';
 import { edgeDecorationOf } from '#src/features/app/lib/layerDecorations.ts';
 
-function toneOf(focus: Focus | null, edge: string): EdgeTone {
+function toneOf(context: SceneContext, edge: string): EdgeTone {
+  const { focus } = context;
+  if (context.path?.edges.has(edge) === true) {
+    return 'path';
+  }
   if (focus === null) {
     return 'plain';
   }
@@ -30,13 +33,18 @@ function strokeOf(context: SceneContext, visible: VisibleEdge): EdgeStroke[] {
   return [
     {
       edge,
-      tone: toneOf(context.focus, edge),
+      tone: toneOf(context, edge),
       decoration: edgeDecorationOf(context.layer, visible),
       ...ends,
     },
   ];
 }
 
+function pathRank(stroke: EdgeStroke): number {
+  return stroke.tone === 'path' ? 1 : 0;
+}
+
 export function edgeLines(context: SceneContext): EdgeLines {
-  return { edges: context.edges.flatMap((edge) => strokeOf(context, edge)) };
+  const strokes = context.edges.flatMap((edge) => strokeOf(context, edge));
+  return { edges: strokes.toSorted((left, right) => pathRank(left) - pathRank(right)) };
 }

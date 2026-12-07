@@ -169,6 +169,10 @@ export type ViewState = {
   layer: string | null;
   layerState: Record<string, string[]>;
   ext: string[];
+  target: ItemKey | null;
+  picking: boolean;
+  pathIndex: number;
+  previousFile: ItemKey | null;
 };
 
 export type ViewCodec<S> = {
@@ -218,6 +222,7 @@ export type UrlViewState = Pick<
   | 'layer'
   | 'layerState'
   | 'ext'
+  | 'target'
 >;
 
 export type ViewAction =
@@ -238,7 +243,40 @@ export type ViewAction =
   | { type: 'budget'; value: number | null }
   | { type: 'layer'; id: string | null }
   | { type: 'layerState'; key: string; values: string[]; clearSelection?: boolean }
-  | { type: 'link'; state: UrlViewState };
+  | { type: 'link'; state: UrlViewState }
+  | { type: 'pick'; open: boolean }
+  | { type: 'target'; file: number | null }
+  | { type: 'pathStep'; step: 1 | -1 }
+  | { type: 'pathReverse' }
+  | { type: 'pathFromPrevious' };
+
+export type InteractionAction = Exclude<
+  ViewAction,
+  { type: 'budget' | 'link' | 'layer' | 'layerState' | PathAction['type'] }
+>;
+
+export type PathAction = Extract<
+  ViewAction,
+  { type: 'pick' | 'target' | 'pathStep' | 'pathReverse' | 'pathFromPrevious' }
+>;
+
+export type ShortestWalk = { depth: Map<number, number>; parents: Map<number, number[]> };
+
+export type Parents = ReadonlyMap<number, number[]>;
+
+export type ImportPaths = { paths: number[][]; reverse: boolean };
+
+export type PathHighlight = { nodes: ReadonlySet<ItemKey>; edges: ReadonlySet<string> };
+
+export type PathStep = { id: string; label: string; file: number };
+
+export type PathPanel = {
+  title: string;
+  message: string | null;
+  position: string | null;
+  steps: PathStep[];
+  actions: InfoAction[];
+};
 
 export type TreeRow = {
   kind: 'dir' | 'file';
@@ -314,7 +352,7 @@ export type PointerLive = LiveView & {
   pinch: Pinch | null;
 };
 
-export type EdgeTone = 'plain' | 'direct' | 'chain' | 'dim';
+export type EdgeTone = 'plain' | 'direct' | 'chain' | 'dim' | 'path';
 
 export type SceneBox = {
   key: ItemKey;
@@ -346,6 +384,7 @@ export type SceneNode = {
   selected: boolean;
   dim: boolean;
   match: boolean;
+  onPath: boolean;
 };
 
 export type SceneCaret = {
@@ -385,6 +424,7 @@ export type SceneInput = {
   selected: ItemKey | null;
   query: string;
   layer: ActiveLayer | null;
+  path: PathHighlight | null;
 };
 
 export type SceneContext = SceneInput & {
@@ -500,6 +540,7 @@ export type InfoPanelModel = {
   title: string;
   facts: Array<[string, string]>;
   actions: InfoAction[];
+  path: PathPanel | null;
   lists: PanelList[];
   source: SourceFile | null;
 };
