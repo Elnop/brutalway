@@ -1,5 +1,6 @@
 import { DEFAULT_BUDGET, DEFAULT_DEPTH } from '#src/features/app/AppConfig.ts';
-import type { FragmentRecord, ItemKey, UrlViewState } from '#src/features/app/AppTypes.ts';
+import type { ItemKey, UrlViewState } from '#src/features/app/AppTypes.ts';
+import type { FragmentRecord } from '#src/shared/fragment-format/FragmentTypes.ts';
 import { serializeBudget } from '#src/features/app/lib/budgetSetting.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 

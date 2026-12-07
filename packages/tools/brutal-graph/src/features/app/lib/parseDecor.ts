@@ -1,5 +1,6 @@
 import { EXTERNAL_KINDS } from '#src/features/app/AppConfig.ts';
-import type { FragmentRecord, Parsed, UrlViewState } from '#src/features/app/AppTypes.ts';
+import type { Parsed, UrlViewState } from '#src/features/app/AppTypes.ts';
+import type { FragmentRecord } from '#src/shared/fragment-format/FragmentTypes.ts';
 import { entry, firstOf, ignoredWhen } from '#src/features/app/lib/fragmentValue.ts';
 
 type Decor = Pick<UrlViewState, 'layer' | 'ext'>;

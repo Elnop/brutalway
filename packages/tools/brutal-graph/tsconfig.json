@@ -4,7 +4,12 @@
   "exclude": [
     "src/features/app/components",
     "src/features/app/hooks",
+    "src/features/root/components",
+    "src/features/root/hooks",
+    "src/features/root/lib/currentHash.ts",
+    "src/features/root/lib/writeLocation.ts",
     "src/app.ts",
+    "src/GraphRoot.tsx",
     "src/uiMain.tsx",
     "test/support/fixtures"
   ]

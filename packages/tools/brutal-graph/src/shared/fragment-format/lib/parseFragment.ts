@@ -1,4 +1,4 @@
-import type { ParsedFragment } from '#src/features/app/AppTypes.ts';
+import type { ParsedFragment } from '#src/shared/fragment-format/FragmentTypes.ts';
 
 function decodeComponent(text: string): string | null {
   try {

@@ -1,4 +1,4 @@
-import type { FragmentRecord } from '#src/features/app/AppTypes.ts';
+import type { FragmentRecord } from '#src/shared/fragment-format/FragmentTypes.ts';
 
 const KEPT_ESCAPES = /%(2F|3A|40|2C)/giu;
 

@@ -1,8 +1,5 @@
+import type { FragmentRecord, LinkBinding } from '#src/shared/fragment-format/FragmentTypes.ts';
 import type { Graph, Role } from '#src/shared/graph-format/GraphTypes.ts';
-
-export type FragmentRecord = Record<string, string[]>;
-
-export type ParsedFragment = { view: string; record: FragmentRecord };
 
 export type FolderEntry = {
   files: number[];
@@ -181,14 +178,6 @@ export type ViewCodec<S> = {
 export type RoutedState = { view: string } & UrlViewState;
 
 export type WrittenLink = { routed: RoutedState; fragment: string };
-
-export type LinkBinding = {
-  view: string;
-  fragment: string;
-  revision: number;
-  onWrite: (mode: 'push' | 'replace', fragment: string) => void;
-  onIgnored: (items: string[]) => void;
-};
 
 export type LinkSync = {
   link: LinkBinding | undefined;

@@ -1,12 +1,12 @@
 import { useMemo } from 'react';
 import type {
   AppChrome,
-  LinkBinding,
   SceneActions,
   SceneView,
   ViewAction,
   ViewState,
 } from '#src/features/app/AppTypes.ts';
+import type { LinkBinding } from '#src/shared/fragment-format/FragmentTypes.ts';
 import { useLinkSync } from '#src/features/app/hooks/useLinkSync.ts';
 import { useViewState } from '#src/features/app/hooks/useViewState.ts';
 import { appChrome } from '#src/features/app/lib/appChrome.ts';

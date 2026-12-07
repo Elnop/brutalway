@@ -6,7 +6,7 @@ import type {
 } from '#src/features/app/AppTypes.ts';
 import { historyMode } from '#src/features/app/lib/historyMode.ts';
 import { simpleCodec } from '#src/features/app/lib/simpleCodec.ts';
-import { formatFragment } from '#src/features/app/lib/formatFragment.ts';
+import { formatFragment } from '#src/shared/fragment-format/lib/formatFragment.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 
 export function writtenLink(view: string, state: UrlViewState, graph: Graph): WrittenLink {

@@ -1,4 +1,5 @@
-import type { FragmentRecord, UrlViewState, ViewCodec } from '#src/features/app/AppTypes.ts';
+import type { UrlViewState, ViewCodec } from '#src/features/app/AppTypes.ts';
+import type { FragmentRecord } from '#src/shared/fragment-format/FragmentTypes.ts';
 import { entry } from '#src/features/app/lib/fragmentValue.ts';
 import { knownFolders } from '#src/features/app/lib/knownFolders.ts';
 import { parseDecor } from '#src/features/app/lib/parseDecor.ts';
