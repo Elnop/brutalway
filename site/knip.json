@@ -1,5 +1,4 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["src/features/graph/lib/analyzeFiles.ts!"],
   "ignoreDependencies": ["@swc/core", "@brutalway/dependency-cruiser-config"]
 }
