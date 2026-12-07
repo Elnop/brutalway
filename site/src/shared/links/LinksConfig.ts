@@ -8,6 +8,8 @@ export const PACKAGES_ROUTE = '#/packages';
 
 export const GRAPH_ROUTE = '#/graph';
 
+export const BRUTAL_GRAPH_CLI_DOC_ROUTE = `${PACKAGES_ROUTE}/brutal-graph/README.md#run-it`;
+
 export const PAGE_ROUTES = [DOCS_ROUTE, TEMPLATES_ROUTE, PACKAGES_ROUTE];
 
 export const NEW_ISSUE_URL = `${REPOSITORY_URL}/issues/new/choose`;
