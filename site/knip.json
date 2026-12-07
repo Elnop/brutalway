@@ -1,5 +1,5 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["scripts/checkWasm.js!"],
+  "entry": ["scripts/checkWasm.js!", "src/app/prerender/main.ts!"],
   "ignoreDependencies": ["@swc/core", "@brutalway/dependency-cruiser-config"]
 }

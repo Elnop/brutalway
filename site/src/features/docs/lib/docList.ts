@@ -10,7 +10,7 @@ function orderRank(order: string[], path: string): number {
   return rank === -1 ? order.length : rank;
 }
 
-function sourceEntries(source: DocSource, folderPaths: string[]): DocEntry[] {
+export function sourceEntries(source: DocSource, folderPaths: string[]): DocEntry[] {
   const paths = [
     ...source.files,
     ...folderPaths,
