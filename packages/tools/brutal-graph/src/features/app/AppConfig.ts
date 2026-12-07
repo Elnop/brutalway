@@ -104,6 +104,22 @@ export const EMPTY_TEXTS: Record<string, string> = {
 };
 export const PATH_TITLE = 'Chemin d’import';
 export const PICK_MESSAGE = 'Cliquez sur le fichier cible, dans le graphe ou dans l’arborescence.';
+export const CHANGES_VIEW_ID = 'changes';
+export const CHANGES_TEXTS = {
+  region: 'Changements',
+  previous: 'Commit précédent',
+  next: 'Commit suivant',
+  list: 'Liste des commits',
+  choose: 'Choisir un commit…',
+  loading: 'Chargement des changements…',
+  truncated:
+    'Liste des fichiers tronquée par GitHub (300 fichiers) : des changements manquent peut-être.',
+  home: 'Accueil',
+  homeHint: 'Retour à l’accueil',
+};
+export const UNREACHABLE =
+  'Serveur brutal-graph injoignable : relancez brutal-graph, puis rechargez la page.';
+export const COMMIT_PAGES = 25;
 export const EXPORT_MARGIN = 24;
 export const EXPORT_TITLE_HEIGHT = 44;
 export const EXPORT_MIN_WIDTH = 360;

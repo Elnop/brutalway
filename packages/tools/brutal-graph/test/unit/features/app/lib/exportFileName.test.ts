@@ -37,4 +37,11 @@ describe('exportFileName', () => {
       'cafe-Uni-simple-src-ete.svg',
     );
   });
+
+  it('adds the context of a comparison', () => {
+    assert.equal(
+      exportFileName({ project: 'repo', view: 'changes', cwd: '', context: 'PR #12' }, 'svg'),
+      'repo-changes-PR-12.svg',
+    );
+  });
 });

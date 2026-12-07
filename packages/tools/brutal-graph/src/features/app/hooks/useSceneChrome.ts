@@ -22,8 +22,8 @@ export function useSceneChrome(
     [input.scope, input.graph, state, dispatch],
   );
   const scene = useMemo(
-    () => sceneView(input.graph, state, layers.active),
-    [input.graph, state, layers],
+    () => sceneView(input.graph, state, layers.composed, input.scope.overlay?.ghosts),
+    [input.graph, input.scope, state, layers],
   );
   const chrome = useMemo(
     () => appChrome(input.graph, state, scene, { title: input.title, layers }),

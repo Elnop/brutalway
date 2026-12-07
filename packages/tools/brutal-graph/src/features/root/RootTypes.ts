@@ -1,4 +1,10 @@
-import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
+import type {
+  CommitInfo,
+  Comparison,
+  ComparisonLoadOptions,
+  ComparisonSource,
+  Graph,
+} from '#src/shared/graph-format/GraphTypes.ts';
 
 export type EntryPoint = {
   id: string;
@@ -9,7 +15,15 @@ export type EntryPoint = {
   requires?: string[];
 };
 
-export type Capabilities = { loadRevision?: (ref: string) => Promise<Graph> };
+export type Capabilities = {
+  loadRevision?: (ref: string) => Promise<Graph>;
+  loadComparison?: (
+    source: ComparisonSource,
+    options?: ComparisonLoadOptions,
+  ) => Promise<Comparison>;
+  listCommits?: (from?: string) => Promise<CommitInfo[]>;
+  readSource?: (revision: string, path: string) => Promise<string | null>;
+};
 
 export type ViewRef = { id: string; requires?: string[]; layers?: string[] };
 

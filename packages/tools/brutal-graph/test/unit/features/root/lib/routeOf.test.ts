@@ -24,4 +24,17 @@ describe('routeOf', () => {
     const changes = { id: 'changes', requires: ['loadRevision'] };
     assert.deepEqual(routeOf('#changes', [changes], {}), { kind: 'unavailable', id: 'changes' });
   });
+
+  it('routes the changes view only when the host can load a comparison', () => {
+    const changes = { id: 'changes', requires: ['loadComparison'] };
+    const capabilities = { loadComparison: () => Promise.reject(new Error('unused')) };
+    assert.deepEqual(routeOf('#changes?pr=3', [changes], capabilities), {
+      kind: 'view',
+      view: changes,
+    });
+    assert.deepEqual(routeOf('#changes?pr=3', [changes], {}), {
+      kind: 'unavailable',
+      id: 'changes',
+    });
+  });
 });

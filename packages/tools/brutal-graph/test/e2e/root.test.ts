@@ -68,7 +68,7 @@ after(async () => {
 });
 
 describe('brutal-graph root', () => {
-  it('lands on the project name with one card that opens the simple view', async () => {
+  it('lands on the project name and opens the simple view from its card', async () => {
     const page = await newPage();
     await openLanding(page);
     assert.equal(await page.locator('.bg-landing-name').textContent(), 'monorepo');
@@ -76,6 +76,7 @@ describe('brutal-graph root', () => {
       'Vue simple',
       'Santé',
       'Points chauds',
+      'Changements',
     ]);
     await simpleCard(page).click();
     await page.locator('.bg-box').first().waitFor();
@@ -229,11 +230,11 @@ describe('brutal-graph root', () => {
 
   it('replaces an unknown view address with the landing and still shows the notice', async () => {
     const page = await newPage();
-    await page.goto(`${runningCli().url}#changes`);
+    await page.goto(`${runningCli().url}#timeline`);
     await page.locator('.bg-card').first().waitFor();
     const notice = page.locator('.bg-notice');
     await notice.waitFor();
-    assert.match((await notice.textContent()) ?? '', /changes/u);
+    assert.match((await notice.textContent()) ?? '', /timeline/u);
     await waitForHash(page, (hash) => hash === '');
     assert.ok(page.url().endsWith('#'));
     await page.getByRole('button', { name: 'Copier le lien' }).click();

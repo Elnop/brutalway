@@ -58,6 +58,7 @@ export async function runExport<E>(
     source,
     framing: request.framing,
     crumbs: content.crumbs,
+    ...(content.context === undefined ? {} : { context: content.context }),
   });
   const delivery = { env: env.delivery, document, content };
   return request.format === 'svg' ? deliverSvg(delivery) : deliverPng(delivery, request.action);

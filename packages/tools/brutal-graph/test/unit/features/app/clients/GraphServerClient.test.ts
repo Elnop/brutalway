@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
-import { fetchSource } from '#src/features/app/GraphServerClient.ts';
+import { fetchSource } from '#src/features/app/clients/GraphServerClient.ts';
 
 const realFetch = globalThis.fetch;
 

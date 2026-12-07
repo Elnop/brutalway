@@ -33,7 +33,7 @@ function frameOf<E>(input: ExportInput<E>, paints: ScenePaints): ExportFrame {
 export function buildExport<E>(dom: PaintDom<E>, input: ExportInput<E>): ExportDocument {
   const { source } = input;
   const paints = readScenePaints(dom, source.section, source.model);
-  const title = exportTitle(input.crumbs);
+  const title = exportTitle(input.crumbs, input.context);
   const frame = frameOf(input, paints);
   const svg = exportSvg({ title, paints, frame, model: source.model, legend: source.legend });
   return { title, frame, svg };

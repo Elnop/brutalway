@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import type { ReactElement } from 'react';
 import { NO_LAYERS } from '#src/features/app/AppConfig.ts';
 import type { AppInput } from '#src/features/app/AppTypes.ts';
-import type { GraphAppContainerProps } from '#src/features/app/components/ComponentTypes.ts';
+import type { AppContainerProps } from '#src/features/app/components/ComponentTypes.ts';
 import { AppHeader } from '#src/features/app/components/presenters/AppHeader.tsx';
 import { GraphBody } from '#src/features/app/components/presenters/GraphBody.tsx';
 import { useTargetEscape } from '#src/features/app/hooks/useTargetEscape.ts';
@@ -24,13 +24,14 @@ function keyOf(graph: Graph): string {
   return String(graphCount.last);
 }
 
-type GraphViewProps = { app: GraphAppContainerProps };
+type GraphViewProps = { app: AppContainerProps };
 
-function appInput(app: GraphAppContainerProps): AppInput {
+function appInput(app: AppContainerProps): AppInput {
   return {
     graph: app.graph,
     title: app.title ?? app.graph.repo.label,
     scope: app.layers ?? NO_LAYERS,
+    ...(app.exportContext === undefined ? {} : { exportContext: app.exportContext }),
     ...(app.link === undefined ? {} : { link: app.link }),
   };
 }
@@ -50,11 +51,12 @@ function GraphView({ app }: GraphViewProps): ReactElement {
         exporter={{ menu: exporter, root: exportRoot }}
         onAction={view.dispatch}
       />
+      {app.banner}
       <GraphBody view={view} sources={app.sources} />
     </div>
   );
 }
 
-export function GraphAppContainer(props: GraphAppContainerProps): ReactElement {
+export function AppContainer(props: AppContainerProps): ReactElement {
   return <GraphView key={keyOf(props.graph)} app={props} />;
 }

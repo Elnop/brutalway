@@ -17,4 +17,11 @@ describe('exportTitle', () => {
       'brutalway / apps / web',
     );
   });
+
+  it('adds the context of a comparison after the path', () => {
+    assert.equal(
+      exportTitle([{ path: '', label: 'brutalway', current: true }], 'PR #12'),
+      'brutalway · PR #12',
+    );
+  });
 });

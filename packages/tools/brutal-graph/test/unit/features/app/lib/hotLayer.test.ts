@@ -7,7 +7,7 @@ describe('hotLayer', () => {
   it('is the hotspots layer of the simple view, registered after the cycles layer', () => {
     assert.equal(hotLayer.id, 'hot');
     assert.equal(hotLayer.name, 'Points chauds');
-    assert.deepEqual(hotLayer.views, ['simple']);
+    assert.deepEqual(hotLayer.views, ['simple', 'changes']);
     assert.deepEqual(
       LAYERS.map((layer) => layer.id),
       ['cycles', 'hot'],

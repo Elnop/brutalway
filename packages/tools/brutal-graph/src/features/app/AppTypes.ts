@@ -1,5 +1,16 @@
 import type { FragmentRecord, LinkBinding } from '#src/shared/fragment-format/FragmentTypes.ts';
-import type { Graph, GraphExternal, Role } from '#src/shared/graph-format/GraphTypes.ts';
+import type {
+  CommitInfo,
+  Comparison,
+  ComparisonLoadOptions,
+  ComparisonSource,
+  Graph,
+  GraphEdge,
+  GraphExternal,
+  GraphExternalEdge,
+  GraphFile,
+  Role,
+} from '#src/shared/graph-format/GraphTypes.ts';
 
 export type FolderEntry = {
   files: number[];
@@ -81,7 +92,13 @@ export type StructureDraft = {
   leafOf: Map<number, ItemKey>;
 };
 
-export type VisibleEdge = { a: ItemKey; b: ItemKey; n: number; graphEdges: number[] };
+export type VisibleEdge = {
+  a: ItemKey;
+  b: ItemKey;
+  n: number;
+  graphEdges: number[];
+  depEdges?: number[];
+};
 
 export type Depth = 1 | 2 | 3 | 'all';
 
@@ -459,6 +476,7 @@ export type SceneModel = EdgeLines & {
 
 export type SceneInput = {
   graph: Graph;
+  head: Graph;
   structure: Structure;
   edges: VisibleEdge[];
   focus: Focus | null;
@@ -532,11 +550,24 @@ export type PanelItem = { id: string; label: string; swatch: string; action: Vie
 
 export type PanelList = { label: string; empty: string; items: PanelItem[] };
 
-export type LayerScope = { view: string; layers: LayerDeclaration[] };
+export type Ghosts = {
+  files: GraphFile[];
+  edges: GraphEdge[];
+  externals: GraphExternal[];
+  externalEdges: GraphExternalEdge[];
+};
+
+export type ChangesOverlay = { layer: LayerDeclaration; ghosts: Ghosts };
+
+export type LayerScope = { view: string; layers: LayerDeclaration[]; overlay?: ChangesOverlay };
 
 export type ActiveLayer = { layer: LayerDeclaration; context: LayerContext };
 
-export type LayerHost = { scope: LayerScope; active: ActiveLayer | null };
+export type LayerHost = {
+  scope: LayerScope;
+  active: ActiveLayer | null;
+  composed: ActiveLayer | null;
+};
 
 export type LayerChoice = { id: string | null; label: string; hint: string; checked: boolean };
 
@@ -566,6 +597,7 @@ export type AppInput = {
   title: string;
   scope: LayerScope;
   link?: LinkBinding;
+  exportContext?: string;
 };
 
 export type HeaderModel = { stats: string; figures: HeaderFigure[] };
@@ -709,6 +741,45 @@ export type LayerDeclaration = {
   filter?: (context: LayerContext) => ((file: number) => boolean) | null;
   controls?: (context: LayerContext) => LayerControl[];
   options?: LayerOptions;
+};
+
+export type ChangesIndex = {
+  addedFiles: ReadonlySet<number>;
+  removedFiles: ReadonlySet<number>;
+  changedFiles: ReadonlySet<number>;
+  touched: ReadonlySet<number>;
+  addedEdges: ReadonlySet<number>;
+  removedEdges: ReadonlySet<number>;
+  newCycles: number[][];
+  newCycleEdges: ReadonlySet<number>;
+  externalFiles: number[];
+  removedDepEdges: ReadonlySet<number>;
+  removedDeps: ReadonlySet<string>;
+};
+
+export type ChangesModel = {
+  graph: Graph;
+  drawn: Graph;
+  ghosts: Ghosts;
+  comparison: Comparison;
+  index: ChangesIndex;
+};
+
+export type Opening = { expanded: string[]; collapsed: string[] };
+
+export type ComparisonOutcome = { model: ChangesModel } | { error: string };
+
+export type FilePositions = ReadonlyMap<string, number>;
+
+export type ChangeFigure = { label: string; hint: string; value: number; files: number[] };
+
+export type ComparisonCapabilities = {
+  loadComparison: (
+    source: ComparisonSource,
+    options?: ComparisonLoadOptions,
+  ) => Promise<Comparison>;
+  listCommits?: (from?: string) => Promise<CommitInfo[]>;
+  readSource?: (revision: string, path: string) => Promise<string | null>;
 };
 
 export type ExportFormat = 'svg' | 'png';
@@ -856,12 +927,13 @@ export type ExportDocument = {
   svg: string;
 };
 
-export type ExportNaming = { project: string; view: string; cwd: string };
+export type ExportNaming = { project: string; view: string; cwd: string; context?: string };
 
 export type ExportInput<E> = {
   source: ExportSource<E>;
   framing: ExportFraming;
   crumbs: Crumb[];
+  context?: string;
 };
 
 export type ExportDelivery = {
@@ -877,6 +949,7 @@ export type ExportContent = {
   legend: LegendEntry[];
   crumbs: Crumb[];
   naming: ExportNaming;
+  context?: string;
 };
 
 export type ExportState = {

@@ -8,10 +8,10 @@ const WITH_CYCLE = cyclicGraph(['a.ts', 'b.ts'], [['a.ts', 'a.ts']]);
 const WITHOUT_CYCLE = cyclicGraph(['a.ts', 'b.ts'], [['a.ts', 'b.ts']]);
 
 describe('cyclesLayer', () => {
-  it('is the cycles layer of the simple view', () => {
+  it('is the cycles layer of the simple and changes views', () => {
     assert.equal(cyclesLayer.id, 'cycles');
     assert.equal(cyclesLayer.name, 'Cycles');
-    assert.deepEqual(cyclesLayer.views, ['simple']);
+    assert.deepEqual(cyclesLayer.views, ['simple', 'changes']);
   });
 
   it('explains the cycle edges in the legend when the graph has cycles', () => {

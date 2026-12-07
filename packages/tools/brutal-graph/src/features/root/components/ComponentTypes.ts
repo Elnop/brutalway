@@ -18,6 +18,7 @@ export type ViewRenderProps = {
   trailing?: ReactNode;
   link: LinkBinding;
   onHome: () => void;
+  capabilities: Capabilities;
 };
 
 export type ViewDeclaration = ViewRef & {

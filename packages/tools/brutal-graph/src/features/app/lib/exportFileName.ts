@@ -10,7 +10,8 @@ function sanitized(text: string): string {
 }
 
 export function exportFileName(naming: ExportNaming, extension: string): string {
-  const parts = [sanitized(naming.project) || EXPORT_DEFAULT_FILE, sanitized(naming.view)];
+  const context = sanitized(naming.context ?? '');
+  const parts = [sanitized(naming.project) || EXPORT_DEFAULT_FILE, sanitized(naming.view), context];
   const folder = sanitized(naming.cwd);
   const named = folder === '' ? parts : [...parts, folder];
   return `${named.filter((part) => part !== '').join('-')}.${extension}`;

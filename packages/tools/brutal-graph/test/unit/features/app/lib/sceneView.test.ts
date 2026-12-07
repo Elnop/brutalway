@@ -7,6 +7,7 @@ import { layerHostOf } from '#test/support/lib/layerHostOf.ts';
 import { fakeScope } from '#test/support/lib/fakeLayers.ts';
 import { sampleExternalGraph } from '#test/support/lib/externalGraph.ts';
 import { fitZoomOf } from '#test/support/lib/fitZoomOf.ts';
+import { changesModelOf } from '#test/support/lib/changesModelOf.ts';
 import { fixtureGraph } from '#test/support/lib/fixtureGraph.ts';
 import { largeTree } from '#test/support/lib/largeTree.ts';
 import { syntheticGraph } from '#test/support/lib/syntheticGraph.ts';
@@ -314,5 +315,43 @@ describe('sceneView with external dependencies', () => {
     const plain = viewOf({}, graph);
     const shown = viewOf({ ext: ALL }, graph);
     assert.equal(shown.structure.leaves, plain.structure.leaves);
+  });
+});
+
+describe('sceneView with ghosts', () => {
+  const model = changesModelOf();
+  function withGhosts(changes: Partial<ViewState>): SceneView {
+    return sceneView(model.graph, viewStateOf(changes), null, model.ghosts);
+  }
+  function without(changes: Partial<ViewState>): SceneView {
+    return sceneView(model.graph, viewStateOf(changes), null);
+  }
+
+  it('draws the removed file as a node', () => {
+    const labels = withGhosts({}).model.nodes.map((node) => node.key);
+    assert.ok(labels.includes('f:4'));
+    assert.ok(
+      !without({})
+        .model.nodes.map((node) => node.key)
+        .includes('f:4'),
+    );
+  });
+
+  it('reaches the same files as without the ghosts', () => {
+    const [on, off] = [withGhosts({ selected: 'f:0' }), without({ selected: 'f:0' })];
+    assert.equal(on.focus?.backwardCount, off.focus?.backwardCount);
+    assert.equal(on.focus?.forwardCount, off.focus?.forwardCount);
+  });
+
+  it('counts the imports of a file without the ghost edges', () => {
+    function metaOf(view: SceneView): string | undefined {
+      return view.model.nodes.find((node) => node.key === 'f:0')?.meta;
+    }
+    assert.equal(metaOf(withGhosts({})), metaOf(without({})));
+  });
+
+  it('finds no import path through a ghost edge', () => {
+    const view = withGhosts({ selected: 'f:3', target: 'f:0' });
+    assert.ok(!view.model.nodes.some((node) => node.onPath));
   });
 });

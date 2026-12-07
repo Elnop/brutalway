@@ -1,16 +1,15 @@
+import { UNREACHABLE } from '#src/features/app/AppConfig.ts';
 import type { ParsedGraph } from '#src/shared/graph-format/GraphTypes.ts';
 import { parseGraphJson } from '#src/shared/graph-format/lib/parseGraphJson.ts';
 
-function pathQuery(path: string): string {
-  return `?${new URLSearchParams({ path }).toString()}`;
+function pathQuery(path: string, revision?: string): string {
+  const query = revision === undefined ? { path } : { path, rev: revision };
+  return `?${new URLSearchParams(query).toString()}`;
 }
 
-const UNREACHABLE =
-  'Serveur brutal-graph injoignable : relancez brutal-graph, puis rechargez la page.';
-
-async function serverResponse(url: string): Promise<Response | null> {
+export async function serverResponse(url: string, signal?: AbortSignal): Promise<Response | null> {
   try {
-    return await fetch(url);
+    return await fetch(url, signal === undefined ? undefined : { signal });
   } catch {
     return null;
   }
@@ -27,8 +26,8 @@ export async function fetchGraph(): Promise<ParsedGraph> {
   return parseGraphJson(await response.text());
 }
 
-export async function fetchSource(path: string): Promise<string | null> {
-  const response = await serverResponse(`/source${pathQuery(path)}`);
+export async function fetchSource(path: string, revision?: string): Promise<string | null> {
+  const response = await serverResponse(`/source${pathQuery(path, revision)}`);
   if (response === null) {
     return UNREACHABLE;
   }
