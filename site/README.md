@@ -16,4 +16,4 @@ npm install
 npm run dev
 ```
 
-The Vite `base` is `./`, so the build works under any path, including after the repository is renamed.
+The Vite `base` is `/`: the site is served from the root of its own domain, and every page is a real path.

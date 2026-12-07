@@ -18,7 +18,7 @@ type SiteHeaderProps = {
 
 function SiteLogo() {
   return (
-    <a href="#top" className="site-header-logo">
+    <a href="/#top" className="site-header-logo">
       <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true">
         <rect x="9" y="9" width="27" height="27" fill="#ffe98f" stroke="#111111" strokeWidth="3" />
         <rect x="2" y="2" width="27" height="27" fill="#111111" />
