@@ -237,7 +237,7 @@ export type ViewAction =
   | { type: 'stage'; frame: FitFrame }
   | { type: 'budget'; value: number | null }
   | { type: 'layer'; id: string | null }
-  | { type: 'layerState'; key: string; values: string[] }
+  | { type: 'layerState'; key: string; values: string[]; clearSelection?: boolean }
   | { type: 'link'; state: UrlViewState };
 
 export type TreeRow = {

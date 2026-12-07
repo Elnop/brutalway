@@ -9,6 +9,13 @@ function changedOption(
   return Object.fromEntries(values.length === 0 ? others : [...others, [key, values]]);
 }
 
+function switchedLayer(state: ViewState, id: string | null): ViewState {
+  const kept = Object.entries(state.layerState).filter(
+    ([key]) => state.layer === null || !key.startsWith(`${state.layer}.`),
+  );
+  return { ...state, layer: id, layerState: Object.fromEntries(kept) };
+}
+
 export function displayState(
   state: ViewState,
   action: Extract<
@@ -24,8 +31,12 @@ export function displayState(
     case 'toggleInactive':
       return { ...state, hideInactive: !state.hideInactive };
     case 'layer':
-      return { ...state, layer: action.id };
+      return action.id === state.layer ? state : switchedLayer(state, action.id);
     case 'layerState':
-      return { ...state, layerState: changedOption(state.layerState, action.key, action.values) };
+      return {
+        ...state,
+        selected: action.clearSelection === true ? null : state.selected,
+        layerState: changedOption(state.layerState, action.key, action.values),
+      };
   }
 }

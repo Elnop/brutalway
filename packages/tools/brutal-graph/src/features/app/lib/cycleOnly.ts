@@ -11,6 +11,6 @@ export function cycleOnlyRecord(enabled: boolean): Record<string, string[]> {
   return enabled ? { [KEY]: [ENABLED] } : {};
 }
 
-export function cycleOnlyAction(enable: boolean): ViewAction {
-  return { type: 'layerState', key: KEY, values: enable ? [ENABLED] : [] };
+export function cycleOnlyAction(enable: boolean, clearSelection: boolean): ViewAction {
+  return { type: 'layerState', key: KEY, values: enable ? [ENABLED] : [], clearSelection };
 }

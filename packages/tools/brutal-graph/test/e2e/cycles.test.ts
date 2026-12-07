@@ -84,7 +84,9 @@ describe('brutal-graph cycles layer', () => {
     for (const expected of ['a/x.ts', 'b/p.ts', 'a/x.ts']) {
       await figure(page).click();
       await waitForHash(page, (hash) => hash.includes(`sel=${expected}`));
-      await page.locator('.bg-node.bg-selected').first().waitFor();
+      const label = page.locator('.bg-node.bg-selected .bg-node-label');
+      await label.waitFor();
+      assert.equal(await label.textContent(), expected.split('/')[1]);
     }
   });
 
@@ -134,6 +136,15 @@ describe('brutal-graph cycles layer', () => {
       (await page.getByRole('group', { name: 'Légende' }).textContent()) ?? '',
       /cycle/u,
     );
+  });
+
+  it('keeps every file with the only-in-cycle option on a repository without cycles', async () => {
+    const page = await newPage();
+    await openView(page, urlOf(calm));
+    const plain = await nodeLabels(page);
+    await page.goto(`${urlOf(calm)}${CYCLES_FRAGMENT}&cycles.only=1`);
+    await page.locator('.bg-box').first().waitFor();
+    assert.deepEqual(await nodeLabels(page), plain);
   });
 
   it('reaches the layer picker and uses it on a narrow screen', async () => {

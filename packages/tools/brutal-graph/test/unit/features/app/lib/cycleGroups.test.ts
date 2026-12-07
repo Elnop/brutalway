@@ -50,6 +50,17 @@ describe('cycleGroups', () => {
     assert.deepEqual(cycleGroups(graph).groups, [[1, 2, 0]]);
   });
 
+  it('orders paths by code unit, not by locale', () => {
+    const graph = cyclicGraph(
+      ['b.ts', 'B.ts', 'a.ts'],
+      [
+        ['b.ts', 'B.ts'],
+        ['B.ts', 'b.ts'],
+      ],
+    );
+    assert.deepEqual(cycleGroups(graph).groups, [[1, 0]]);
+  });
+
   it('computes once per graph', () => {
     const graph = cyclicGraph(['a.ts', 'b.ts'], [['a.ts', 'a.ts']]);
     assert.equal(cycleGroups(graph), cycleGroups(graph));

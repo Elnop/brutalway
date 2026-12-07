@@ -19,6 +19,11 @@ describe('cycleFilter', () => {
     assert.equal(cycleFilter(layerContextOf(GRAPH, { layerState: { 'cycles.only': [] } })), null);
   });
 
+  it('filters nothing when the graph has no cycle', () => {
+    const calm = cyclicGraph(['a.ts', 'b.ts'], [['a.ts', 'b.ts']]);
+    assert.equal(cycleFilter(layerContextOf(calm, { layerState: { 'cycles.only': ['1'] } })), null);
+  });
+
   it('keeps only the files in a cycle when the option is on', () => {
     const keep = cycleFilter(layerContextOf(GRAPH, { layerState: { 'cycles.only': ['1'] } }));
     assert.ok(keep);
