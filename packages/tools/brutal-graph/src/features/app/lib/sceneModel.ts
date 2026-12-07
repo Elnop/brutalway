@@ -12,7 +12,7 @@ export function sceneModel(input: SceneInput): SceneModel {
   const context: SceneContext = {
     ...input,
     held: heldKeys(input.scene, input.focus),
-    matched: searchMatches(input.graph, input.structure, input.query),
+    matched: searchMatches(input.head, input.structure, input.query),
     degrees: fileDegrees(input.head),
     unknownCallers: unknownCallers(input.structure),
   };

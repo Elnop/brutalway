@@ -106,4 +106,12 @@ describe('githubLoaders', () => {
     assert.equal(await readSource('head1', 'src/missing.ts'), null);
     assert.equal(await readSource('other', 'src/a.ts'), null);
   });
+
+  it('hands the abort signal to every request of a comparison', async () => {
+    const { fake, loadComparison } = loaders();
+    const controller = new AbortController();
+    await loadComparison({ kind: 'pr', number: 9 }, { signal: controller.signal });
+    assert.ok(fake.signals.length > 0);
+    assert.ok(fake.signals.every((signal) => signal === controller.signal));
+  });
 });

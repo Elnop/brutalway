@@ -8,7 +8,7 @@ import type {
 } from '#src/shared/graph-format/GraphTypes.ts';
 import type { SourceFs } from '#src/shared/source-fs/SourceFsTypes.ts';
 
-export type GithubFetch = (url: string) => Promise<Response>;
+export type GithubFetch = (url: string, init?: { signal?: AbortSignal }) => Promise<Response>;
 
 export type GithubRepoRef = {
   owner: string;

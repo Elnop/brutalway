@@ -29,7 +29,11 @@ function sceneActions(dispatch: (action: ViewAction) => void, head: Graph): Scen
         dispatch({ type: 'select', key });
       }
     },
-    onEnter: (key) => dispatch({ type: 'enter', key }),
+    onEnter: (key) => {
+      if (!isGhostKey(key, head)) {
+        dispatch({ type: 'enter', key });
+      }
+    },
     onExpand: (path) => dispatch({ type: 'expand', path }),
     onCollapse: (path) => dispatch({ type: 'collapse', path }),
   };

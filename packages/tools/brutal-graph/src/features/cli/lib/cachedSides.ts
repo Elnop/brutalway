@@ -1,5 +1,24 @@
 import type { LoadSide, Side } from '#src/features/cli/CliTypes.ts';
 
+function evictOldest(known: Map<string, Promise<Side>>, capacity: number): void {
+  const oldest = known.keys().next().value;
+  if (known.size > capacity && oldest !== undefined) {
+    known.delete(oldest);
+  }
+}
+
+function forgetOnFailure(
+  known: Map<string, Promise<Side>>,
+  commit: string,
+  pending: Promise<Side>,
+) {
+  pending.catch(() => {
+    if (known.get(commit) === pending) {
+      known.delete(commit);
+    }
+  });
+}
+
 export function cachedSides(load: LoadSide, capacity: number): LoadSide {
   const known = new Map<string, Promise<Side>>();
   return function cached(commit) {
@@ -13,12 +32,9 @@ export function cachedSides(load: LoadSide, capacity: number): LoadSide {
       return hit;
     }
     const pending = load(commit);
-    pending.catch(() => known.delete(commit));
+    forgetOnFailure(known, commit, pending);
     known.set(commit, pending);
-    const oldest = known.keys().next().value;
-    if (known.size > capacity && oldest !== undefined) {
-      known.delete(oldest);
-    }
+    evictOldest(known, capacity);
     return pending;
   };
 }

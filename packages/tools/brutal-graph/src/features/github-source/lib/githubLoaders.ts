@@ -7,6 +7,7 @@ import { comparisonTargetOf } from '#src/features/github-source/lib/comparisonTa
 import { loadGithubCommits } from '#src/features/github-source/lib/loadGithubCommits.ts';
 import { loadGithubComparison } from '#src/features/github-source/lib/loadGithubComparison.ts';
 import { recordedSides } from '#src/features/github-source/lib/recordedSides.ts';
+import { signedFetch } from '#src/features/github-source/lib/signedFetch.ts';
 import { rejectedWith } from '#src/features/github-source/lib/rejectedWith.ts';
 import type { Comparison, ComparisonSource } from '#src/shared/graph-format/GraphTypes.ts';
 
@@ -21,10 +22,12 @@ async function loadComparison(
   repository: Repository,
   options: GithubComparisonOptions,
   source: ComparisonSource,
+  signal: AbortSignal | undefined,
 ): Promise<Comparison> {
-  const target = await comparisonTargetOf(repository, source, options.fetch);
+  const signed = { ...options, fetch: signedFetch(options.fetch, signal) };
+  const target = await comparisonTargetOf(repository, source, signed.fetch);
   const loaded =
-    'error' in target ? target : await loadGithubComparison(target.value, loadOptions(options));
+    'error' in target ? target : await loadGithubComparison(target.value, loadOptions(signed));
   return 'error' in loaded
     ? rejectedWith(loaded.error)
     : analyzedComparison(loaded, repository.repo, options.analyze);
@@ -46,7 +49,8 @@ export function githubLoaders(
   const recorded = recordedSides(options.analyze);
   const recording = { ...options, analyze: recorded.analyze };
   return {
-    loadComparison: (source) => loadComparison(repository, recording, source),
+    loadComparison: (source, loading) =>
+      loadComparison(repository, recording, source, loading?.signal),
     listCommits: (from) => listCommits(repository, options, from),
     readSource: recorded.read,
   };

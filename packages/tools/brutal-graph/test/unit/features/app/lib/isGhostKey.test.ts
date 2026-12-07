@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { isGhostKey } from '#src/features/app/lib/isGhostKey.ts';
+import { cyclicGraph } from '#test/support/lib/cyclicGraph.ts';
 import { sampleExternalGraph } from '#test/support/lib/externalGraph.ts';
 
 const HEAD = sampleExternalGraph();
@@ -18,8 +19,14 @@ describe('isGhostKey', () => {
     assert.equal(isGhostKey('x:package:gone', HEAD), true);
   });
 
-  it('ignores folders and no key', () => {
-    assert.equal(isGhostKey('d:src', HEAD), false);
+  it('tells a folder that holds only ghosts apart', () => {
+    const nested = cyclicGraph(['src/a.ts'], []);
+    assert.equal(isGhostKey('d:src', nested), false);
+    assert.equal(isGhostKey('d:vanished', nested), true);
+    assert.equal(isGhostKey('d:', nested), false);
+  });
+
+  it('ignores no key', () => {
     assert.equal(isGhostKey(null, HEAD), false);
   });
 });

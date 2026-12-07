@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { request as httpRequest } from 'node:http';
 import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { after, afterEach, before, describe, it } from 'node:test';
@@ -12,6 +13,8 @@ import { waitForHash } from '#test/support/lib/waitForHash.ts';
 import type { HistoryRepo } from '#test/support/types/HistoryTypes.ts';
 
 type RunningCli = Awaited<ReturnType<typeof startCli>>;
+
+const ASYNC_WRITE_MS = 300;
 
 let repo: HistoryRepo | null = null;
 let compared: RunningCli | null = null;
@@ -125,11 +128,41 @@ describe('brutal-graph changes view', () => {
     const ghost = page.locator('.bg-node.bg-change-removed').first();
     await ghost.waitFor();
     await ghost.click();
+    await page.waitForTimeout(ASYNC_WRITE_MS);
     assert.ok(!pageHash(page).includes('sel='));
     await page.locator('.bg-node.bg-change-added').first().click();
     await waitForHash(page, (hash) => hash.includes('sel='));
+    assert.ok(!pageHash(page).includes('gone.ts'));
     assert.ok(!pageHash(page).includes('open='));
     assert.ok(!pageHash(page).includes('shut='));
+  });
+
+  it('refuses a foreign Host and cross-site requests on the repository routes', async () => {
+    const port = new URL(urlOf(plain)).port;
+    function status(headers: Record<string, string>, path: string): Promise<number> {
+      return new Promise((resolve, reject) => {
+        const request = httpRequest(
+          { host: '127.0.0.1', port, path, headers: { host: `127.0.0.1:${port}`, ...headers } },
+          (response) => {
+            response.resume();
+            resolve(response.statusCode ?? 0);
+          },
+        );
+        request.once('error', reject);
+        request.end();
+      });
+    }
+    const first = shaOf('first');
+    for (const path of [
+      `/source?path=src/b.ts&rev=${first}`,
+      `/compare?commit=${shaOf('second')}`,
+      '/commits',
+    ]) {
+      assert.equal(await status({}, path), 200, path);
+      assert.equal(await status({ host: 'evil.example' }, path), 403, path);
+      assert.equal(await status({ 'sec-fetch-site': 'cross-site' }, path), 403, path);
+      assert.equal(await status({ origin: 'http://evil.example' }, path), 403, path);
+    }
   });
 
   it('serves a source at the revision asked, and only for a path listed there', async () => {
