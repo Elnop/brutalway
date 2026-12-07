@@ -4,6 +4,8 @@ import {
   LANDING_DESCRIPTION,
   SITE_NAME,
 } from '@/features/seo/SeoConfig.ts';
+import { docsFallback } from '@/features/seo/lib/docsFallback.ts';
+import { docsTitle } from '@/features/seo/lib/docsTitle.ts';
 import { firstParagraph } from '@/features/seo/lib/firstParagraph.ts';
 import { docJsonLd, landingJsonLd } from '@/features/seo/lib/jsonLd.ts';
 import type { MetaPage, MetaRoute, PageMeta } from '@/features/seo/types/PageMetaTypes.ts';
@@ -11,17 +13,10 @@ import { GRAPH_ROUTE, SITE_URL } from '@/shared/links/LinksConfig.ts';
 
 const NO_DATES = { modifiedAt: undefined, robots: undefined };
 
-function docsTitle(route: MetaRoute, page: MetaPage, sourceLabel: string): string {
-  const segments = [...new Set([page.title, sourceLabel, SITE_NAME])];
-  if (segments.length > 1) return segments.join(' · ');
-  const fileName = decodeURIComponent(route.urlPath.split('/').filter(Boolean).at(-1) ?? '');
-  return `${fileName} · ${SITE_NAME}`;
-}
-
 function docsMeta(route: MetaRoute, page: MetaPage, sourceLabel: string): PageMeta {
   const base = {
     title: docsTitle(route, page, sourceLabel),
-    description: firstParagraph(page.markdown, LANDING_DESCRIPTION),
+    description: firstParagraph(page.markdown, docsFallback(route, page, sourceLabel)),
     canonicalUrl: `${SITE_URL}${route.canonicalPath ?? route.urlPath}`,
     modifiedAt: page.lastModified,
   };

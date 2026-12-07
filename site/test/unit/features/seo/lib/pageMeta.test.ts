@@ -31,8 +31,8 @@ describe('pageMeta', () => {
 
   it('builds a docs page from its title, source label and first paragraph', () => {
     const route = { kind: 'docs' as const, urlPath: '/docs/brutalway/README/' };
-    const meta = pageMeta(route, PAGE, 'Brutalway');
-    expect(meta.title).toBe('README · Brutalway · brutalway');
+    const meta = pageMeta(route, PAGE, 'Docs');
+    expect(meta.title).toBe('README · Docs · brutalway');
     expect(meta.description).toBe('Templates for teams.');
     expect(meta.canonicalUrl).toBe('https://brutalway.elnop.dev/docs/brutalway/README/');
     expect(meta.ogType).toBe('article');
@@ -69,10 +69,22 @@ describe('pageMeta', () => {
     expect(meta.canonicalUrl.endsWith('/')).toBe(true);
   });
 
-  it('falls back to the landing description for a doc without prose', () => {
+  it('falls back to a doc-specific description for a doc without prose', () => {
     const route = { kind: 'docs' as const, urlPath: '/docs/a/b/' };
     const meta = pageMeta(route, { ...PAGE, markdown: '# Only a heading' }, 'A');
-    expect(meta.description).toBe(LANDING_DESCRIPTION);
+    expect(meta.description).toBe('README — A documentation.');
+  });
+
+  it('describes a changelog without prose as release notes', () => {
+    const route = { kind: 'docs' as const, urlPath: '/packages/x/CHANGELOG/' };
+    const meta = pageMeta(route, { ...PAGE, markdown: '# Changelog\n\n## 1.0.0' }, '@brutalway/x');
+    expect(meta.description).toBe('Release notes for @brutalway/x.');
+  });
+
+  it('does not repeat a title segment that differs only by case', () => {
+    const route = { kind: 'docs' as const, urlPath: '/templates/all/README/' };
+    const meta = pageMeta(route, { ...PAGE, title: 'Templates' }, 'templates');
+    expect(meta.title).toBe('Templates · brutalway');
   });
 
   it('refuses a docs route without a page', () => {

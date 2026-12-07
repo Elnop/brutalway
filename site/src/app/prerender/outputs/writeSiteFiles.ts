@@ -6,22 +6,17 @@ import { rawMarkdownPath } from '@/features/seo/lib/rawMarkdownPath.ts';
 import { robotsTxt } from '@/features/seo/lib/robotsTxt.ts';
 import { sitemapXml } from '@/features/seo/lib/sitemapXml.ts';
 import type { SitemapEntry } from '@/features/seo/types/LlmsTypes.ts';
-import type { ContentPage, SiteContent } from '@/app/prerender/content/ContentTypes.ts';
+import { pageOfRoute } from '@/app/prerender/content/pageOfRoute.ts';
+import type { SiteContent } from '@/app/prerender/content/ContentTypes.ts';
 import { llmsPagesOf } from '@/app/prerender/outputs/llmsPagesOf.ts';
 import type { SiteRoute } from '@/app/prerender/routes/SiteRouteTypes.ts';
-
-function pageOfRoute(content: SiteContent, route: SiteRoute): ContentPage | undefined {
-  return content.pages.find(
-    (candidate) => candidate.sourceKey === route.sourceKey && candidate.path === route.docPath,
-  );
-}
 
 function sitemapEntries(content: SiteContent, routes: SiteRoute[]): SitemapEntry[] {
   return routes
     .filter((route) => route.canonicalPath === undefined)
     .map((route) => ({
       urlPath: route.urlPath,
-      lastModified: pageOfRoute(content, route)?.lastModified,
+      lastModified: route.kind === 'docs' ? pageOfRoute(content, route).lastModified : undefined,
     }));
 }
 
@@ -41,7 +36,7 @@ async function writeRawCopies(
   );
   await Promise.all(
     canonicalDocs.map((route) => {
-      const markdown = pageOfRoute(content, route)?.markdown ?? '';
+      const { markdown } = pageOfRoute(content, route);
       return writeInto(directory, decodeURIComponent(rawMarkdownPath(route.urlPath)), markdown);
     }),
   );

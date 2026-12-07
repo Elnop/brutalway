@@ -5,6 +5,7 @@ import { renderHead } from '@/features/seo/lib/renderHead.ts';
 import { fillTemplate } from '@/features/seo/lib/fillTemplate.ts';
 import { serializePageData } from '@/features/seo/lib/serializePageData.ts';
 import type { SiteContent } from '@/app/prerender/content/ContentTypes.ts';
+import { pageOfRoute } from '@/app/prerender/content/pageOfRoute.ts';
 import { docsPageDataOf } from '@/app/prerender/render/docsPageDataOf.ts';
 import { renderPage } from '@/app/prerender/render/renderPage.tsx';
 import type { SiteRoute } from '@/app/prerender/routes/SiteRouteTypes.ts';
@@ -16,9 +17,7 @@ function pageFile(distDirectory: string, route: SiteRoute): string {
 }
 
 function headOf(content: SiteContent, route: SiteRoute): string {
-  const page = content.pages.find(
-    (candidate) => candidate.sourceKey === route.sourceKey && candidate.path === route.docPath,
-  );
+  const page = route.kind === 'docs' ? pageOfRoute(content, route) : undefined;
   const source = content.sources.find((candidate) => candidate.key === route.sourceKey);
   return renderHead(pageMeta(route, page, source?.label));
 }

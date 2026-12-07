@@ -1,5 +1,6 @@
 import { pageMeta } from '@/features/seo/lib/pageMeta.ts';
 import type { LlmsPage, LlmsSection } from '@/features/seo/types/LlmsTypes.ts';
+import { pageOfRoute } from '@/app/prerender/content/pageOfRoute.ts';
 import type { ContentPage, SiteContent } from '@/app/prerender/content/ContentTypes.ts';
 import type { SiteRoute } from '@/app/prerender/routes/SiteRouteTypes.ts';
 
@@ -16,12 +17,9 @@ function sectionOf(content: SiteContent, route: SiteRoute, page: ContentPage): L
   return SECTION_OF_ROUTE[root] ?? 'Docs';
 }
 
-function llmsPageOf(content: SiteContent, route: SiteRoute): LlmsPage | undefined {
-  const page = content.pages.find(
-    (candidate) => candidate.sourceKey === route.sourceKey && candidate.path === route.docPath,
-  );
+function llmsPageOf(content: SiteContent, route: SiteRoute): LlmsPage {
+  const page = pageOfRoute(content, route);
   const source = content.sources.find((candidate) => candidate.key === route.sourceKey);
-  if (page === undefined) return undefined;
   const meta = pageMeta(route, page, source?.label);
   return {
     section: sectionOf(content, route, page),
@@ -35,5 +33,5 @@ function llmsPageOf(content: SiteContent, route: SiteRoute): LlmsPage | undefine
 export function llmsPagesOf(content: SiteContent, routes: SiteRoute[]): LlmsPage[] {
   return routes
     .filter((route) => route.kind === 'docs' && route.canonicalPath === undefined)
-    .flatMap((route) => llmsPageOf(content, route) ?? []);
+    .map((route) => llmsPageOf(content, route));
 }
