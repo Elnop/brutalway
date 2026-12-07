@@ -1,7 +1,7 @@
-import { DEFAULT_BUDGET, DEFAULT_DEPTH, EXTERNAL_KINDS } from '#src/features/app/AppConfig.ts';
+import { DEFAULT_BUDGET, DEFAULT_DEPTH } from '#src/features/app/AppConfig.ts';
 import type { ItemKey, LayerScope, UrlViewState } from '#src/features/app/AppTypes.ts';
 import type { FragmentRecord } from '#src/shared/fragment-format/FragmentTypes.ts';
-import { canonicalKinds } from '#src/features/app/lib/canonicalKinds.ts';
+import { shownKinds } from '#src/features/app/lib/shownKinds.ts';
 import { externalIdOf } from '#src/features/app/lib/depKey.ts';
 import { activeLayer } from '#src/features/app/lib/activeLayer.ts';
 import { serializeLayerOptions } from '#src/features/app/lib/layerOptionsRecord.ts';
@@ -16,10 +16,8 @@ function selectedPath(graph: Graph, selected: ItemKey | null): string | null {
   return folder === '' ? null : folder;
 }
 
-function shownKinds(kinds: readonly string[]): string[] {
-  const known = canonicalKinds(kinds);
-  const everything = known.length === EXTERNAL_KINDS.length;
-  return known.length === 0 ? [] : [everything ? 'all' : known.join(',')];
+function selectedTargetPath(graph: Graph, state: UrlViewState): string | null {
+  return state.selected?.startsWith('f:') === true ? selectedPath(graph, state.target) : null;
 }
 
 function optional(key: string, values: string[]): FragmentRecord {
@@ -37,8 +35,7 @@ export function serializeSimple(
 ): FragmentRecord {
   const path = selectedPath(graph, state.selected);
   const external = externalIdOf(state.selected);
-  const targetPath =
-    state.selected?.startsWith('f:') === true ? selectedPath(graph, state.target) : null;
+  const targetPath = selectedTargetPath(graph, state);
   const layer = activeLayer(scope.layers, scope.view, state.layer);
   return {
     ...optional('sel', when(path !== null, path ?? '')),

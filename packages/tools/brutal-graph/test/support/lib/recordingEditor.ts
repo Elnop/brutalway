@@ -1,8 +1,13 @@
-import { chmod, mkdtemp, readFile, writeFile } from 'node:fs/promises';
+import { chmod, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-type RecordingEditor = { command: string; opened: () => Promise<string> };
+type RecordingEditor = {
+  command: string;
+  opened: () => Promise<string>;
+  reset: () => Promise<void>;
+  dispose: () => Promise<void>;
+};
 
 export async function recordingEditor(): Promise<RecordingEditor> {
   const folder = await mkdtemp(join(tmpdir(), 'brutal-graph-editor-'));
@@ -20,5 +25,10 @@ export async function recordingEditor(): Promise<RecordingEditor> {
     }
     return '';
   }
-  return { command, opened };
+  return {
+    command,
+    opened,
+    reset: () => rm(log, { force: true }),
+    dispose: () => rm(folder, { recursive: true, force: true }),
+  };
 }

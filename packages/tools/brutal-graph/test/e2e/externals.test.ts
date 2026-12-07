@@ -68,6 +68,7 @@ after(async () => {
   await browser?.close();
   await cli?.stop();
   await rm(repo, { recursive: true, force: true });
+  await editor?.dispose();
 });
 
 describe('brutal-graph external dependencies', () => {
@@ -139,6 +140,7 @@ describe('brutal-graph external dependencies', () => {
   });
 
   it('opens the source of a file from one of its locations', async () => {
+    await editor?.reset();
     const page = await newPage();
     await openView(page, urlOf(), '#simple?ext=all&sel=src/app.ts');
     const details = await openDetails(page);
@@ -204,6 +206,7 @@ describe('brutal-graph external dependencies', () => {
   it('draws an edge from a collapsed folder to the externals its files use', async () => {
     const page = await newPage();
     await openView(page, urlOf(), '#simple?shut=src');
+    await page.locator('.bg-edge').first().waitFor({ state: 'attached' });
     const plain = await page.locator('.bg-edge').count();
     await page.goto(`${urlOf()}#simple?shut=src&ext=all`);
     await page.locator('.bg-box').first().waitFor();

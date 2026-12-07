@@ -1,6 +1,7 @@
 import type { UrlViewState, ViewState } from '#src/features/app/AppTypes.ts';
 import { ancestorsOf } from '#src/features/app/lib/ancestorsOf.ts';
 import { fileOfKey } from '#src/features/app/lib/fileOfKey.ts';
+import { keepVisibleSelection } from '#src/features/app/lib/keepVisibleSelection.ts';
 import { pathRevealed } from '#src/features/app/lib/pathRevealed.ts';
 import { goState } from '#src/features/app/lib/goState.ts';
 import { itemOf } from '#src/features/app/lib/itemOf.ts';
@@ -29,7 +30,7 @@ function withSelection(graph: Graph, state: ViewState, selected: string | null):
     return revealedState(graph, state, Number(selected.slice(2)));
   }
   if (selected.startsWith('x:')) {
-    return { ...state, selected };
+    return keepVisibleSelection(graph, { ...state, selected });
   }
   return selected.startsWith('d:') ? selectedFolder(graph, state, selected) : state;
 }

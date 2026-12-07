@@ -806,4 +806,15 @@ describe('viewReducer externals and paths', () => {
     assert.equal(state.target, null);
     assert.equal(state.selected, 'f:0');
   });
+
+  it('is back to the plain state after the externals were on and off', () => {
+    const graph = sampleExternalGraph();
+    const original = initialViewState();
+    const state = run(graph, [
+      { type: 'externals', kinds: ['package', 'builtin', 'http'] },
+      { type: 'select', key: 'x:package:react' },
+      { type: 'externals', kinds: [] },
+    ]);
+    assert.deepEqual(state, original);
+  });
 });

@@ -52,6 +52,7 @@ export type Structure = {
   root: OpenDir;
   ext: ExtNode[];
   deps: DepNode[];
+  depByKey: ReadonlyMap<ItemKey, DepNode>;
   leafOf: Map<number, ItemKey>;
   leaves: number;
 };

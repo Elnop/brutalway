@@ -70,4 +70,16 @@ describe('externalUses', () => {
     assert.deepEqual(packages?.uses.length, 1);
     assert.deepEqual(network?.uses, []);
   });
+
+  it('lists a location once', () => {
+    const twice = {
+      ...GRAPH,
+      externalEdges: GRAPH.externalEdges.map((edge) =>
+        edge.from === 1 && edge.to === 0
+          ? { ...edge, locations: [...edge.locations, ...edge.locations] }
+          : edge,
+      ),
+    };
+    assert.deepEqual(externalUses(twice, 1, ALL)[0]?.uses[0]?.locations, [{ text: '1:1' }]);
+  });
 });

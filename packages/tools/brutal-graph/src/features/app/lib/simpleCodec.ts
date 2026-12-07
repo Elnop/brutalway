@@ -66,13 +66,18 @@ function combined(parts: SimpleParts, record: FragmentRecord): ParsedSimple {
 function parseSimple(record: FragmentRecord, graph: Graph, scope: LayerScope): ParsedSimple {
   const place = parsePlace(record, graph, knownFolders(graph));
   const decor = parseDecor(record, scope);
+  const settings = parseSettings(record);
   const external = parseExternalSelection(record, graph, {
     shown: decor.patch.ext,
     selected: place.patch.selected,
+    cwd: place.patch.cwd,
+    hideTests: settings.patch.hideTests,
   });
-  const layer = activeLayer(scope.layers, scope.view, decor.patch.layer);
-  const options = parseLayerOptions(record, layer);
-  return combined({ place, external, settings: parseSettings(record), decor, options }, record);
+  const options = parseLayerOptions(
+    record,
+    activeLayer(scope.layers, scope.view, decor.patch.layer),
+  );
+  return combined({ place, external, settings, decor, options }, record);
 }
 
 export function simpleCodec(scope: LayerScope): ViewCodec<UrlViewState> {

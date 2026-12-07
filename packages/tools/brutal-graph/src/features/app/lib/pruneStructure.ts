@@ -17,12 +17,18 @@ export function pruneStructure(structure: Structure, kept: Kept): Structure {
     children: structure.root.children.flatMap((child) => keptNodes(child, kept)),
   };
   const leaves = new Set(leafKeysOf(root));
+  const leafOf = new Map([...structure.leafOf].filter(([, key]) => leaves.has(key)));
+  const deps = structure.deps.filter(kept).flatMap((dep) => {
+    const files = dep.files.filter((file) => leafOf.has(file));
+    return files.length === 0 ? [] : [{ ...dep, files }];
+  });
   return {
     cwd: structure.cwd,
     root,
     ext: structure.ext.filter(kept),
-    deps: structure.deps.filter(kept),
-    leafOf: new Map([...structure.leafOf].filter(([, key]) => leaves.has(key))),
+    deps,
+    depByKey: new Map(deps.map((dep) => [dep.key, dep])),
+    leafOf,
     leaves: leaves.size,
   };
 }

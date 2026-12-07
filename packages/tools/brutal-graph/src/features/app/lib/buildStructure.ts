@@ -78,11 +78,13 @@ export function buildStructure(graph: Graph, index: FolderIndex, scope: Structur
   const draft: StructureDraft = { graph, index, open: walk.open, leafOf: new Map() };
   const root = openDirNode(draft, scope.cwd);
   const ext = outsideItems(graph, index, scope.cwd);
+  const deps = depNodes(graph, draft.leafOf, scope.deps ?? []);
   return {
     cwd: scope.cwd,
     root,
     ext,
-    deps: depNodes(graph, draft.leafOf, scope.deps ?? []),
+    deps,
+    depByKey: new Map(deps.map((dep) => [dep.key, dep])),
     leafOf: draft.leafOf,
     leaves: walk.leaves,
   };

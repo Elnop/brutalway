@@ -253,6 +253,7 @@ describe('simpleCodec selx', () => {
     [
       { file: 'main.ts', external: 'package:react' },
       { file: 'src/a.ts', external: 'package:@scope/name' },
+      { file: 'src/a.ts', external: 'http:?', kind: 'call' },
     ],
   );
   const kinds = ['package', 'builtin', 'http'];
@@ -318,5 +319,27 @@ describe('simpleCodec selx', () => {
     assert.equal(parsed.state.selected, 'x:package:react');
     assert.equal(parsed.state.target, null);
     assert.deepEqual(parsed.ignored, ['to=src/a.ts']);
+  });
+
+  it('ignores a selx that no visible file of the current folder uses', () => {
+    const scoped = externalGraph(
+      ['app/a.ts', 'lib/b.ts', 'lib/b.test.ts'],
+      [],
+      [REACT, SCOPED],
+      [
+        { file: 'app/a.ts', external: 'package:react' },
+        { file: 'lib/b.test.ts', external: 'package:@scope/name' },
+      ],
+    );
+    const outside = codec.parse({ selx: ['package:react'], cwd: ['lib'], ext: ['all'] }, scoped);
+    assert.equal(outside.state.selected, null);
+    assert.deepEqual(outside.ignored, ['selx=package:react']);
+    const tests = codec.parse({ selx: ['package:@scope/name'], ext: ['all'] }, scoped);
+    assert.deepEqual(tests.ignored, ['selx=package:@scope/name']);
+    const shown = codec.parse(
+      { selx: ['package:@scope/name'], tests: ['1'], ext: ['all'] },
+      scoped,
+    );
+    assert.equal(shown.state.selected, 'x:package:@scope/name');
   });
 });

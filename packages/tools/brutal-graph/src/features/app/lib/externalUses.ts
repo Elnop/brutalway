@@ -11,6 +11,10 @@ function locationOf(location: ExternalLocation): UseLocation {
   return { text: location.target === undefined ? position : `${position} · ${location.target}` };
 }
 
+function uniqueLocations(locations: UseLocation[]): UseLocation[] {
+  return [...new Map(locations.map((location) => [location.text, location])).values()];
+}
+
 function compareLocations(left: ExternalLocation, right: ExternalLocation): number {
   return left.line - right.line || left.column - right.column;
 }
@@ -34,7 +38,7 @@ function usesOf(graph: Graph, file: number, kinds: readonly string[]): ExternalU
               key: depKeyOf(external.id),
               label: externalLabel(external),
               kind: externalKindLabel(external),
-              locations: found.toSorted(compareLocations).map(locationOf),
+              locations: uniqueLocations(found.toSorted(compareLocations).map(locationOf)),
             },
           ];
     });

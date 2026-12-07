@@ -5,6 +5,6 @@ export function itemOf(structure: Structure, key: ItemKey): StructNode | undefin
   return (
     nodeOf(structure.root, key) ??
     structure.ext.find((item) => item.key === key) ??
-    structure.deps.find((item) => item.key === key)
+    structure.depByKey.get(key)
   );
 }

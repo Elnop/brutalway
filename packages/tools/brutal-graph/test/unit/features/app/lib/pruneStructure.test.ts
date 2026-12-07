@@ -30,4 +30,13 @@ describe('pruneStructure', () => {
       ['x:http:api.github.com', 'x:http:/api', 'x:http:?'],
     );
   });
+
+  it('keeps only the shown files among the users of an external', () => {
+    const graph = sampleExternalGraph();
+    const { structure } = viewOf(graph, { deps: ['package'] });
+    const pruned = pruneStructure(structure, (node) => node.key !== 'f:1');
+    assert.deepEqual(pruned.deps[0]?.files, [0, 2]);
+    const none = pruneStructure(structure, (node) => node.kind === 'dep');
+    assert.deepEqual(none.deps, []);
+  });
 });

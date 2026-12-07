@@ -8,22 +8,19 @@ function roleSwatch(graph: Graph, file: number): string {
   return `bg-role-${graph.files[file]?.role ?? 'module'}`;
 }
 
-function depSwatch(graph: Graph, key: string): string {
-  const external = graph.externals.find((candidate) => depKeyOf(candidate.id) === key);
-  return external === undefined ? 'bg-swatch-ext' : depSwatchOf(external);
-}
+type Swatches = ReadonlyMap<string, string>;
 
-function swatchOf(graph: Graph, key: string): string {
+function swatchOf(graph: Graph, depSwatches: Swatches, key: string): string {
   if (key.startsWith('f:')) {
     return roleSwatch(graph, Number(key.slice(2)));
   }
   if (key.startsWith('x:')) {
-    return depSwatch(graph, key);
+    return depSwatches.get(key) ?? 'bg-swatch-ext';
   }
   return key.startsWith('d:') ? 'bg-swatch-folded' : 'bg-swatch-ext';
 }
 
-function panelItem(graph: Graph, item: InfoItem): PanelItem {
+function panelItem(graph: Graph, depSwatches: Swatches, item: InfoItem): PanelItem {
   if (item.file !== null) {
     const { file } = item;
     return {
@@ -37,15 +34,18 @@ function panelItem(graph: Graph, item: InfoItem): PanelItem {
   return {
     id: key,
     label: item.label,
-    swatch: swatchOf(graph, key),
+    swatch: swatchOf(graph, depSwatches, key),
     action: { type: 'select', key },
   };
 }
 
 export function infoLists(graph: Graph, lists: InfoList[]): PanelList[] {
+  const depSwatches = new Map(
+    graph.externals.map((external) => [depKeyOf(external.id), depSwatchOf(external)]),
+  );
   return lists.map((list) => ({
     label: list.label,
     empty: EMPTY_TEXTS[list.label] ?? '',
-    items: list.items.map((item) => panelItem(graph, item)),
+    items: list.items.map((item) => panelItem(graph, depSwatches, item)),
   }));
 }
