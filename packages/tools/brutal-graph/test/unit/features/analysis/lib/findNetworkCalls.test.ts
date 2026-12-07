@@ -267,4 +267,63 @@ describe('findNetworkCalls', () => {
       { name: 's.dev', path: '/c' },
     ]);
   });
+
+  it('gives an unknown target to relative calls on an instance whose base is not a literal', () => {
+    const code = [
+      "import axios from 'axios';",
+      "import ky from 'ky';",
+      'const env = axios.create({ baseURL: process.env.API_URL });',
+      'const viaVariable = axios.create({ baseURL: base });',
+      "const parent = ky.create({ prefixUrl: 'https://k.dev' });",
+      'const child = parent.extend({ prefixUrl: runtimeBase });',
+      'const inheriting = parent.extend({ headers: {} });',
+      "env.get('/users');",
+      "viaVariable.get('users');",
+      "child.get('users');",
+      "env.get('https://abs.dev/x');",
+      "inheriting.get('users');",
+    ].join('\n');
+    assert.deepEqual(targetsOf(code), [
+      null,
+      null,
+      null,
+      { name: 'abs.dev', path: '/x' },
+      { name: 'k.dev', path: '/users' },
+    ]);
+  });
+
+  it('lets a local variable shadow a client but keeps a required fetch package', () => {
+    const shadowed =
+      "import axios from 'axios';\nconst axios2 = 1;\nconst axios = mock();\naxios.get('/api/a');";
+    const undici = "const { fetch } = require('undici');\nfetch('/api/b');";
+    const nodeFetch = "const fetch = require('node-fetch');\nfetch('/api/c');";
+    assert.deepEqual(targetsOf(shadowed), []);
+    assert.deepEqual(targetsOf(undici, 'src/a.cjs'), [{ name: '/api', path: '/api/b' }]);
+    assert.deepEqual(targetsOf(nodeFetch, 'src/b.cjs'), [{ name: '/api', path: '/api/c' }]);
+  });
+
+  it('keeps fetch as a network call when it is destructured', () => {
+    const parameter =
+      "export function load({ fetch }) { return fetch('/api/a'); }\nfetch('/api/b');";
+    const variable = "const { fetch } = event;\nfetch('/api/c');";
+    assert.deepEqual(targetsOf(parameter), [
+      { name: '/api', path: '/api/a' },
+      { name: '/api', path: '/api/b' },
+    ]);
+    assert.deepEqual(targetsOf(variable), [{ name: '/api', path: '/api/c' }]);
+  });
+
+  it('gives an unknown target to a node http port that is not a literal', () => {
+    const code = [
+      "import http from 'node:http';",
+      "http.get({ hostname: 'h.dev', port: PORT });",
+      "http.get({ hostname: 'h.dev', port: '8080', path: '/a' });",
+    ].join('\n');
+    assert.deepEqual(targetsOf(code), [null, { name: 'h.dev:8080', path: '/a' }]);
+  });
+
+  it('lets the port written in the host win over the port option', () => {
+    const code = "import http from 'node:http';\nhttp.get({ host: 'h.dev:3000', port: 8080 });";
+    assert.deepEqual(targetsOf(code), [{ name: 'h.dev:3000', path: '/' }]);
+  });
 });

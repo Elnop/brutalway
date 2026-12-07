@@ -23,6 +23,7 @@ export function importedBindings(module: EcmaScriptModule): [string, ClientBindi
           client,
           imported: importedName(entry.importName.kind, entry.importName.name),
           base: null,
+          unresolvedBase: false,
         },
       ]);
   });

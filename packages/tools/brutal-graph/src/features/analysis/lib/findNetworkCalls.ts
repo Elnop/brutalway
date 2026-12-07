@@ -14,7 +14,7 @@ export function findNetworkCalls(program: Program, module: EcmaScriptModule): Ra
     if (node.type !== 'CallExpression' || callee === null) {
       return null;
     }
-    const text = withBase(urlTextOfArgument(node.arguments[0]), callee.base);
+    const text = withBase(urlTextOfArgument(node.arguments[0]), callee);
     return { offset: node.start, target: networkTargetOf(text) };
   });
 }

@@ -1,3 +1,4 @@
+import type { Node } from 'oxc-parser';
 import type {
   ExternalLocation,
   GraphExternal,
@@ -16,7 +17,11 @@ export type ExternalsResult = { externals: GraphExternal[]; externalEdges: Graph
 
 export type HttpClient = { callable: string[]; methods: string[]; factories: string[] };
 
-export type ClientBinding = { client: HttpClient; imported: string; base: string | null };
+export type BaseUrl = { base: string | null; unresolvedBase: boolean };
+
+export type ClientBinding = BaseUrl & { client: HttpClient; imported: string };
+
+export type Factory = { name: string; parent: string; method: string; options: Node | undefined };
 
 export type CallScope = { bindings: Map<string, ClientBinding>; fetchShadowed: boolean };
 
