@@ -1,25 +1,26 @@
+import { useFileReload } from '@/features/graph/hooks/useFileReload.ts';
+import { useGraphActions } from '@/features/graph/hooks/useGraphActions.ts';
 import { useJsonGraph } from '@/features/graph/hooks/useJsonGraph.ts';
+import { useLastRepository } from '@/features/graph/hooks/useLastRepository.ts';
 import { useRepositoryInput } from '@/features/graph/hooks/useRepositoryInput.ts';
-import { chooseAnalysis } from '@/features/graph/lib/chooseAnalysis.ts';
-import { repositoryTarget } from '@/features/graph/lib/repositoryTarget.ts';
-import { GRAPH_ROUTE } from '@/shared/links/LinksConfig.ts';
+import { graphScreenOfHash } from '@/shared/graph-route/lib/graphScreenOfHash.ts';
+import { graphView } from '@/features/graph/lib/graphView.ts';
+import { useHash } from '@/shared/hash/useHash.ts';
 
 export function useGraphPage() {
+  const screen = graphScreenOfHash(useHash());
   const source = useRepositoryInput();
   const jsonGraph = useJsonGraph();
-  const view = chooseAnalysis(source.github, jsonGraph.json, source.repository);
-
-  function submitRepository(url: string) {
-    jsonGraph.clear();
-    const target = repositoryTarget(window.location.hash, url);
-    if (target.retry) source.retry();
-    else window.location.hash = target.hash;
-  }
-
-  function submitJsonFile(file: File) {
-    if (source.repository !== '') window.location.hash = GRAPH_ROUTE;
-    jsonGraph.loadFile(file);
-  }
-
-  return { source, view, submitRepository, submitJsonFile };
+  const fileReload = useFileReload(screen, jsonGraph.json !== null);
+  const lastRepository = useLastRepository(source.repository);
+  return {
+    screen: fileReload.reload ? 'form' : screen,
+    repository: source.repository,
+    lastRepository,
+    fileName: jsonGraph.json?.name ?? '',
+    fileLost: fileReload.lost,
+    retry: source.retry,
+    ...graphView(source.input, source.github, jsonGraph.json),
+    ...useGraphActions(source, jsonGraph, fileReload.dismiss),
+  };
 }

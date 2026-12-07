@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { repoOfHash } from '@/features/graph/lib/repoOfHash.ts';
+import { repoOfHash } from '@/shared/graph-route/lib/repoOfHash.ts';
 
 describe('repoOfHash', () => {
   it('reads the encoded repo parameter', () => {

@@ -1,1 +1,1 @@
-export type SitePage = 'landing' | 'docs' | 'graph';
+export type SitePage = 'landing' | 'docs' | 'graph-form' | 'graph-view';
