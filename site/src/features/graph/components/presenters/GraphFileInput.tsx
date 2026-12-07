@@ -8,6 +8,7 @@ export function GraphFileInput({ onJsonFile }: GraphFileInputProps) {
   function choose(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     if (file !== undefined) onJsonFile(file);
+    event.target.value = '';
   }
 
   return (

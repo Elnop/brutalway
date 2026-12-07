@@ -23,6 +23,7 @@ export function useJsonGraph() {
   function loadFile(file: File) {
     lastId.current += 1;
     const id = lastId.current;
+    setJson({ id, state: { status: 'reading' } });
     void stateOfFile(file).then((state) => {
       if (id === lastId.current) setJson({ id, state });
     });

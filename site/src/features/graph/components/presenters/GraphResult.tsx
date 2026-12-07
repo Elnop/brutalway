@@ -12,6 +12,13 @@ export function GraphResult({ analysis, viewKey }: GraphResultProps) {
   if (analysis.status === 'loading') {
     return <GraphLoading done={analysis.done} total={analysis.total} />;
   }
+  if (analysis.status === 'reading') {
+    return (
+      <p className="graph-status" role="status">
+        Reading file…
+      </p>
+    );
+  }
   if (analysis.status === 'error') {
     return <GraphError message={analysis.message} cliHint={analysis.cliHint} />;
   }

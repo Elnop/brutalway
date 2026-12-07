@@ -1,12 +1,12 @@
-import { memorySourceFs, parseGithubUrl } from 'brutal-graph/analyze';
+import { parseGithubUrl } from 'brutal-graph/analyze';
 import type { Graph } from 'brutal-graph/analyze';
 import type { SourceProvider } from 'brutal-graph/app';
-import { githubSourceProvider } from '@/features/graph/lib/githubSourceProvider.ts';
+import { githubBlobUrl } from '@/features/graph/lib/githubSourceProvider.ts';
 
-function githubOpenUrl(repo: Graph['repo']): SourceProvider['openUrl'] {
-  const ref = repo.url === null || repo.commit === null ? null : parseGithubUrl(repo.url);
-  if (ref === null || repo.commit === null) return () => null;
-  return githubSourceProvider(memorySourceFs('', {}), ref.owner, ref.repo, repo.commit).openUrl;
+function githubOpenUrl({ url, commit }: Graph['repo']): SourceProvider['openUrl'] {
+  const ref = url === null || commit === null ? null : parseGithubUrl(url);
+  if (ref === null || commit === null) return () => null;
+  return (path) => githubBlobUrl(ref.owner, ref.repo, commit, path);
 }
 
 export function jsonSourceProvider(graph: Graph): SourceProvider {
