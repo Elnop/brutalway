@@ -9,7 +9,7 @@ import { settledPath } from '#src/features/app/lib/settledPath.ts';
 import { linkState } from '#src/features/app/lib/linkState.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 
-const NO_PATH = { target: null, picking: false, pathIndex: 0, previousFile: null };
+const NO_PATH = { target: null, picking: false, pathIndex: 0, previousFile: null, stepFocus: null };
 
 export function initialViewState(): ViewState {
   return {
@@ -41,7 +41,8 @@ function reduced(graph: Graph, state: ViewState, action: ViewAction): ViewState 
     action.type === 'target' ||
     action.type === 'pathStep' ||
     action.type === 'pathReverse' ||
-    action.type === 'pathFromPrevious'
+    action.type === 'pathFromPrevious' ||
+    action.type === 'focusStep'
   ) {
     return pathState(graph, state, action);
   }

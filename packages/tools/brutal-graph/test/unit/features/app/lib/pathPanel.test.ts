@@ -27,7 +27,9 @@ describe('pathPanel', () => {
   it('asks for the target while picking', () => {
     const panel = pathPanel(GRAPH, viewStateOf({ selected: 'f:0', picking: true }));
     assert.match(panel?.message ?? '', /Cliquez sur le fichier cible/u);
-    assert.deepEqual(labels(panel?.actions), ['Fermer']);
+    assert.deepEqual(panel?.actions, [
+      { label: 'Fermer', action: { type: 'pick', open: false }, primary: false },
+    ]);
   });
 
   it('lists the steps of the browsed path and offers to browse the others', () => {

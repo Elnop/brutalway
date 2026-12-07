@@ -6,14 +6,9 @@ import { syntheticGraph } from '#test/support/lib/syntheticGraph.ts';
 
 const FILES = ['a.ts', 'b.ts', 'c.ts', 'd.ts', 'e.ts', 'a.test.ts'];
 
-function pathsOf(
-  edges: Array<[string, string]>,
-  from: string,
-  to: string,
-  hideTests = true,
-): number[][] {
+function pathsOf(edges: Array<[string, string]>, from: string, to: string): number[][] {
   const graph = syntheticGraph(FILES, edges);
-  return importPaths(graph, FILES.indexOf(from), FILES.indexOf(to), hideTests).paths;
+  return importPaths(graph, FILES.indexOf(from), FILES.indexOf(to)).paths;
 }
 
 describe('importPaths', () => {
@@ -45,7 +40,7 @@ describe('importPaths', () => {
       [name, 't.ts'],
     ]);
     const graph = syntheticGraph(files, edges);
-    const found = importPaths(graph, 0, files.length - 1, true).paths;
+    const found = importPaths(graph, 0, files.length - 1).paths;
     assert.equal(found.length, MAX_IMPORT_PATHS);
     assert.equal(MAX_IMPORT_PATHS, 5);
     assert.equal(new Set(found.map((path) => path.join())).size, MAX_IMPORT_PATHS);
@@ -56,8 +51,8 @@ describe('importPaths', () => {
 
   it('finds nothing when no import leads there and offers the reverse when it exists', () => {
     const graph = syntheticGraph(FILES, [['b.ts', 'a.ts']]);
-    assert.deepEqual(importPaths(graph, 0, 1, true), { paths: [], reverse: true });
-    assert.deepEqual(importPaths(graph, 0, 2, true), { paths: [], reverse: false });
+    assert.deepEqual(importPaths(graph, 0, 1), { paths: [], reverse: true });
+    assert.deepEqual(importPaths(graph, 0, 2), { paths: [], reverse: false });
   });
 
   it('answers with the file itself when source and target are the same', () => {
@@ -75,17 +70,21 @@ describe('importPaths', () => {
     assert.deepEqual(pathsOf(edges, 'a.ts', 'c.ts'), [[0, 1, 2]]);
   });
 
-  it('skips the tests while they are hidden and uses them when shown', () => {
+  it('goes through a test file', () => {
     const edges: Array<[string, string]> = [
       ['a.ts', 'a.test.ts'],
       ['a.test.ts', 'b.ts'],
     ];
-    assert.deepEqual(pathsOf(edges, 'a.ts', 'b.ts', true), []);
-    assert.deepEqual(pathsOf(edges, 'a.ts', 'b.ts', false), [[0, 5, 1]]);
+    assert.deepEqual(pathsOf(edges, 'a.ts', 'b.ts'), [[0, 5, 1]]);
   });
 
-  it('computes a query once per graph and answers the same object again', () => {
+  it('answers the last query again as the same object and forgets older ones', () => {
     const graph = syntheticGraph(FILES, [['a.ts', 'b.ts']]);
-    assert.equal(importPaths(graph, 0, 1, true), importPaths(graph, 0, 1, true));
+    const first = importPaths(graph, 0, 1);
+    importPaths(graph, 1, 0);
+    const again = importPaths(graph, 0, 1);
+    assert.notEqual(again, first);
+    assert.deepEqual(again, first);
+    assert.equal(importPaths(graph, 0, 1), again);
   });
 });

@@ -30,7 +30,12 @@ export function sceneView(graph: Graph, state: ViewState, layer: ActiveLayer | n
   const edges = visibleEdges(graph, structure);
   const shown = sceneFocus(graph, state, structure, edges);
   const scene = layoutBoxes(
-    shownStructure(structure, shown.focus, state.hideInactive, layer),
+    shownStructure(structure, {
+      focus: shown.focus,
+      hideInactive: state.hideInactive,
+      layer,
+      path: shown.path,
+    }),
     edges,
   );
   const parts = { structure, edges, focus: shown.focus, scene, path: shown.path };

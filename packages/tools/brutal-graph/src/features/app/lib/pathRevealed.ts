@@ -31,6 +31,7 @@ export function pathRevealed(graph: Graph, state: ViewState): ViewState {
     .filter((folder) => folder !== inside.cwd && isInside(inside.cwd, folder));
   return {
     ...inside,
+    hideTests: inside.hideTests && !path.some((file) => graph.files[file]?.role === 'test'),
     expanded: new Set([...inside.expanded, ...folders]),
     collapsed: new Set([...inside.collapsed].filter((folder) => !folders.includes(folder))),
   };

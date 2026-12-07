@@ -38,7 +38,6 @@ export function ItemNode({ node, actions }: ItemNodeProps): ReactElement {
     <button
       type="button"
       title={node.title}
-      data-node-key={node.key}
       aria-pressed={node.selected}
       className={classOf(node)}
       style={styleOf(node)}

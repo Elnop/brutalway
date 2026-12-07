@@ -1,6 +1,11 @@
 import { PATH_TITLE, PICK_MESSAGE } from '#src/features/app/AppConfig.ts';
 import type { PathPanel, ViewState } from '#src/features/app/AppTypes.ts';
-import { closePath, browsingActions, pathButton } from '#src/features/app/lib/pathActions.ts';
+import {
+  closePath,
+  closePicking,
+  browsingActions,
+  pathButton,
+} from '#src/features/app/lib/pathActions.ts';
 import { fileOfKey } from '#src/features/app/lib/fileOfKey.ts';
 import { statePaths } from '#src/features/app/lib/statePaths.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
@@ -46,7 +51,7 @@ export function pathPanel(graph: Graph, state: ViewState): PathPanel | null {
       message: PICK_MESSAGE,
       position: null,
       steps: [],
-      actions: [closePath()],
+      actions: [closePicking()],
     };
   }
   const found = statePaths(graph, state);

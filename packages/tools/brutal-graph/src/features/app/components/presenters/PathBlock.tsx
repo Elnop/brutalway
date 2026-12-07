@@ -3,17 +3,11 @@ import type { InfoAction, PathPanel, PathStep, ViewAction } from '#src/features/
 
 type PathBlockProps = { path: PathPanel; onAction: (action: ViewAction) => void };
 
-type PathStepsProps = { steps: PathStep[] };
+type PathStepsProps = { steps: PathStep[]; onAction: (action: ViewAction) => void };
 
 type PathButtonsProps = { actions: InfoAction[]; onAction: (action: ViewAction) => void };
 
-function focusNode(file: number): void {
-  document
-    .querySelector<HTMLElement>(`[data-node-key="f:${file}"]`)
-    ?.focus({ preventScroll: true });
-}
-
-function PathSteps({ steps }: PathStepsProps): ReactElement {
+function PathSteps({ steps, onAction }: PathStepsProps): ReactElement {
   return (
     <ol className="bg-path-steps">
       {steps.map((step) => (
@@ -22,7 +16,7 @@ function PathSteps({ steps }: PathStepsProps): ReactElement {
             type="button"
             title={step.label}
             className="bg-path-step bg-mono"
-            onClick={() => focusNode(step.file)}
+            onClick={() => onAction({ type: 'focusStep', file: step.file })}
           >
             <span className="bg-ellipsis">{step.label}</span>
           </button>
@@ -55,7 +49,7 @@ export function PathBlock({ path, onAction }: PathBlockProps): ReactElement {
       <div className="bg-path-title">{path.title}</div>
       {path.message !== null && <p className="bg-path-message">{path.message}</p>}
       {path.position !== null && <div className="bg-path-position">{path.position}</div>}
-      <PathSteps steps={path.steps} />
+      <PathSteps steps={path.steps} onAction={onAction} />
       <PathButtons actions={path.actions} onAction={onAction} />
     </section>
   );

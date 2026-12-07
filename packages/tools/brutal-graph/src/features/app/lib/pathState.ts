@@ -54,5 +54,10 @@ export function pathState(graph: Graph, state: ViewState, action: PathAction): V
       return swapped(graph, state);
     case 'pathFromPrevious':
       return fromPrevious(graph, state);
+    case 'focusStep':
+      return {
+        ...state,
+        stepFocus: { file: action.file, count: (state.stepFocus?.count ?? 0) + 1 },
+      };
   }
 }

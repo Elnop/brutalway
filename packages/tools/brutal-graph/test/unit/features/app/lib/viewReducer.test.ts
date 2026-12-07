@@ -573,6 +573,21 @@ describe('viewReducer paths', () => {
     assert.equal(untouched.selected, 'f:0');
   });
 
+  it('cancels the pick and keeps an existing target', () => {
+    const picking = run(PATH_GRAPH, [{ type: 'pick', open: true }], toThree());
+    const state = run(PATH_GRAPH, [{ type: 'pick', open: false }], picking);
+    assert.equal(state.picking, false);
+    assert.equal(state.target, 'f:3');
+  });
+
+  it('counts the clicks on a step so that each one moves the camera', () => {
+    const state = run(PATH_GRAPH, [
+      { type: 'focusStep', file: 1 },
+      { type: 'focusStep', file: 1 },
+    ]);
+    assert.deepEqual(state.stepFocus, { file: 1, count: 2 });
+  });
+
   it('stops picking on close and when the selection goes away', () => {
     const picking = run(PATH_GRAPH, [...FROM_MAIN, { type: 'pick', open: true }]);
     assert.equal(run(PATH_GRAPH, [{ type: 'pick', open: false }], picking).picking, false);
@@ -618,6 +633,27 @@ describe('viewReducer paths', () => {
     assert.equal(state.hideTests, false);
     assert.equal(state.target, 'f:4');
     assert.equal(run(PATH_GRAPH, [{ type: 'toggleTests' }], state).target, null);
+  });
+
+  it('shows the tests when the browsed path goes through a test file', () => {
+    const graph = syntheticGraph(
+      ['a.ts', 'a.test.ts', 'b.ts'],
+      [
+        ['a.ts', 'a.test.ts'],
+        ['a.test.ts', 'b.ts'],
+      ],
+    );
+    const state = run(graph, [
+      { type: 'revealFile', file: 0 },
+      { type: 'target', file: 2 },
+    ]);
+    assert.equal(state.target, 'f:2');
+    assert.equal(state.hideTests, false);
+    assert.equal(stateStructureOf(graph, state).leafOf.get(1), 'f:1');
+  });
+
+  it('keeps the tests hidden when the path does not need them', () => {
+    assert.equal(toThree().hideTests, true);
   });
 
   it('browses the shortest paths and wraps around', () => {

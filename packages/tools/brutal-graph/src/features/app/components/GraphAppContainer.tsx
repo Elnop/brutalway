@@ -37,7 +37,7 @@ function appInput(app: GraphAppContainerProps): AppInput {
 function GraphView({ app }: GraphViewProps): ReactElement {
   const view = useGraphView(appInput(app));
   const { chrome, dispatch } = view;
-  useTargetEscape(view.state.target !== null || view.state.picking, dispatch);
+  useTargetEscape(view.state, dispatch);
   return (
     <div className="bg-app">
       <AppHeader header={chrome.header} trail={chrome.trail} slots={app} onAction={dispatch} />

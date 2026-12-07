@@ -1,4 +1,7 @@
 import type { InfoAction, StructNode, Structure, ViewState } from '#src/features/app/AppTypes.ts';
+import { fileOfKey } from '#src/features/app/lib/fileOfKey.ts';
+import { lastSegment } from '#src/features/app/lib/lastSegment.ts';
+import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 import { itemOf } from '#src/features/app/lib/itemOf.ts';
 import { parentOf } from '#src/features/app/lib/parentOf.ts';
 
@@ -32,7 +35,11 @@ function itemActions(item: StructNode): InfoAction[] {
   ];
 }
 
-function fileActions(state: ViewState): InfoAction[] {
+function sourceName(graph: Graph, state: ViewState): string {
+  return lastSegment(graph.files[fileOfKey(state.previousFile) ?? -1]?.path ?? '');
+}
+
+function fileActions(graph: Graph, state: ViewState): InfoAction[] {
   const pick: InfoAction[] = state.picking
     ? []
     : [{ label: 'Chemin vers…', action: { type: 'pick', open: true }, primary: false }];
@@ -40,7 +47,7 @@ function fileActions(state: ViewState): InfoAction[] {
     state.previousFile !== null && state.target === null
       ? [
           {
-            label: 'Chemin depuis la sélection',
+            label: `Chemin depuis ${sourceName(graph, state)}`,
             action: { type: 'pathFromPrevious' },
             primary: false,
           },
@@ -49,7 +56,7 @@ function fileActions(state: ViewState): InfoAction[] {
   return [...pick, ...fromPrevious, UNFOCUS];
 }
 
-export function infoActions(structure: Structure, state: ViewState): InfoAction[] {
+export function infoActions(graph: Graph, structure: Structure, state: ViewState): InfoAction[] {
   const item = state.selected === null ? undefined : itemOf(structure, state.selected);
   if (item === undefined) {
     return state.cwd === ''
@@ -63,7 +70,7 @@ export function infoActions(structure: Structure, state: ViewState): InfoAction[
         ];
   }
   if (item.kind === 'file') {
-    return fileActions(state);
+    return fileActions(graph, state);
   }
   return item.key === structure.root.key ? [UNFOCUS] : itemActions(item);
 }

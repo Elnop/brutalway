@@ -16,3 +16,7 @@ export function browsingActions(count: number): InfoAction[] {
       ]
     : [];
 }
+
+export function closePicking(): InfoAction {
+  return pathButton('Fermer', { type: 'pick', open: false });
+}

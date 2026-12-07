@@ -59,9 +59,19 @@ describe('brutal-graph import path', () => {
     await openView(page, baseUrl(), '#simple?items=1&sel=main.ts');
     await page.getByRole('button', { name: 'Afficher les détails' }).click();
     await details(page).getByRole('button', { name: 'Chemin vers…' }).click();
+    const beforePick = pageHash(page);
     await details(page).getByText('Cliquez sur le fichier cible').waitFor();
     await page.getByRole('searchbox', { name: 'Rechercher' }).fill('three');
-    await page.getByRole('button', { name: 'three.ts' }).first().click();
+    await page
+      .getByRole('navigation', { name: 'Arborescence des sources' })
+      .getByRole('button', { name: 'three.ts' })
+      .click();
+    await waitForHash(page, (hash) => hash.includes('to=a/deep/three.ts'));
+    await details(page).getByText('Chemin 1 / 2').waitFor();
+    await page.goBack();
+    await waitForHash(page, (hash) => !hash.includes('to='));
+    assert.equal(pageHash(page), beforePick);
+    await page.goForward();
     await waitForHash(page, (hash) => hash.includes('to=a/deep/three.ts'));
     await details(page).getByText('Chemin 1 / 2').waitFor();
     assert.deepEqual(await pathSteps(page).allTextContents(), [
@@ -113,9 +123,9 @@ describe('brutal-graph import path', () => {
     const page = await newPage();
     await openView(page, baseUrl(), '#simple?sel=main.ts');
     await page.getByRole('button', { name: 'Afficher les détails' }).click();
-    await page.locator('.bg-node').filter({ hasText: 'three.ts' }).first().click();
+    await page.locator('.bg-node.bg-node-file').filter({ hasText: 'three.ts' }).click();
     await waitForHash(page, (hash) => hash.includes('sel=a/deep/three.ts'));
-    await details(page).getByRole('button', { name: 'Chemin depuis la sélection' }).click();
+    await details(page).getByRole('button', { name: 'Chemin depuis main.ts' }).click();
     await waitForHash(
       page,
       (hash) => hash.includes('sel=main.ts') && hash.includes('to=a/deep/three.ts'),

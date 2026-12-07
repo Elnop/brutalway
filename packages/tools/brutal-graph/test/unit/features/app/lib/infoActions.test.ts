@@ -21,7 +21,7 @@ function actionsOf(cwd: string, selected: ItemKey | null) {
     cwd,
     overrides: { expanded: new Set(), collapsed: new Set(['lib/deep']) },
   });
-  return infoActions(structure, viewStateOf({ cwd, selected }));
+  return infoActions(GRAPH, structure, viewStateOf({ cwd, selected }));
 }
 
 describe('infoActions', () => {
@@ -40,12 +40,16 @@ describe('infoActions', () => {
     const pick = { label: 'Chemin vers…', action: { type: 'pick', open: true }, primary: false };
     assert.deepEqual(actionsOf('', 'f:0'), [pick, UNFOCUS]);
     const fromPrevious = {
-      label: 'Chemin depuis la sélection',
+      label: 'Chemin depuis a.ts',
       action: { type: 'pathFromPrevious' },
       primary: false,
     };
     const state = viewStateOf({ selected: 'f:0', previousFile: 'f:1' });
-    assert.deepEqual(infoActions(viewOf(GRAPH).structure, state), [pick, fromPrevious, UNFOCUS]);
+    assert.deepEqual(infoActions(GRAPH, viewOf(GRAPH).structure, state), [
+      pick,
+      fromPrevious,
+      UNFOCUS,
+    ]);
   });
 
   it('enters, folds or opens a folder', () => {

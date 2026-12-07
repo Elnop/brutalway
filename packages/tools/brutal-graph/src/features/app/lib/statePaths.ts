@@ -6,7 +6,7 @@ import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 export function statePaths(graph: Graph, state: ViewState): ImportPaths | null {
   const from = fileOfKey(state.selected);
   const to = fileOfKey(state.target);
-  return from === null || to === null ? null : importPaths(graph, from, to, state.hideTests);
+  return from === null || to === null ? null : importPaths(graph, from, to);
 }
 
 export function browsedPath(graph: Graph, state: ViewState): number[] | null {

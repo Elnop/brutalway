@@ -173,6 +173,7 @@ export type ViewState = {
   picking: boolean;
   pathIndex: number;
   previousFile: ItemKey | null;
+  stepFocus: StepFocus | null;
 };
 
 export type ViewCodec<S> = {
@@ -248,7 +249,8 @@ export type ViewAction =
   | { type: 'target'; file: number | null }
   | { type: 'pathStep'; step: 1 | -1 }
   | { type: 'pathReverse' }
-  | { type: 'pathFromPrevious' };
+  | { type: 'pathFromPrevious' }
+  | { type: 'focusStep'; file: number };
 
 export type InteractionAction = Exclude<
   ViewAction,
@@ -257,7 +259,7 @@ export type InteractionAction = Exclude<
 
 export type PathAction = Extract<
   ViewAction,
-  { type: 'pick' | 'target' | 'pathStep' | 'pathReverse' | 'pathFromPrevious' }
+  { type: 'pick' | 'target' | 'pathStep' | 'pathReverse' | 'pathFromPrevious' | 'focusStep' }
 >;
 
 export type ShortestWalk = { depth: Map<number, number>; parents: Map<number, number[]> };
@@ -265,6 +267,15 @@ export type ShortestWalk = { depth: Map<number, number>; parents: Map<number, nu
 export type Parents = ReadonlyMap<number, number[]>;
 
 export type ImportPaths = { paths: number[][]; reverse: boolean };
+
+export type StepFocus = { file: number; count: number };
+
+export type ShownScope = {
+  focus: Focus | null;
+  hideInactive: boolean;
+  layer: ActiveLayer | null;
+  path: PathHighlight | null;
+};
 
 export type PathHighlight = { nodes: ReadonlySet<ItemKey>; edges: ReadonlySet<string> };
 

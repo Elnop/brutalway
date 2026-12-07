@@ -17,7 +17,7 @@ export function infoPanel(
     kind: info.subtitle,
     title: info.title,
     facts: info.facts,
-    actions: infoActions(view.structure, state),
+    actions: infoActions(graph, view.structure, state),
     path: pathPanel(graph, state),
     lists: infoLists(graph, [...info.lists, ...layerLists]),
     source: file === undefined ? null : { path: file.path, content: file.content ?? null },
