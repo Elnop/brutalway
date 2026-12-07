@@ -1,3 +1,4 @@
+import { BRUTAL_GRAPH_CLI_DOC_ROUTE } from '@/shared/links/LinksConfig.ts';
 import { GraphInputForm } from '@/features/graph/components/presenters/GraphInputForm.tsx';
 
 type GraphFormPageProps = {
@@ -23,6 +24,10 @@ export function GraphFormPage({
         </p>
       )}
       <GraphInputForm initialUrl={initialUrl} onRepository={onRepository} onJsonFile={onJsonFile} />
+      <p>
+        Private repository? Generate the graph locally with the{' '}
+        <a href={BRUTAL_GRAPH_CLI_DOC_ROUTE}>brutal-graph CLI</a> and load the JSON file here.
+      </p>
     </section>
   );
 }
