@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import type { SourceFile, SourceProvider } from '#src/features/app/AppTypes.ts';
+import type { SourceFile } from '#src/features/app/AppTypes.ts';
+import type { SourceProvider } from '#src/shared/source-provider/SourceProviderTypes.ts';
 
 type Loaded = { path: string | null; code: string | null };
 

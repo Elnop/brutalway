@@ -51,7 +51,7 @@ The editor is the command in `VISUAL`, then `EDITOR`, then `code`; an empty or b
 
 The first view of a folder opens its sub-folders only while the whole stays readable, at a fit zoom of 60 % or more in the stage measured when the page loads. Folders open level by level, all or nothing: if every folder of a level can open within the budget they all do, otherwise none of that level opens by itself and nothing deeper does either, so siblings are always treated alike. A folder you expanded still opens at any depth, and one you collapsed stays closed without stopping the levels below. The other folders stay collapsed boxes that show their file count: double-click one to enter it, or press ▸ to open it in place. Opening or closing a folder, the depth buttons and a selection work as usual, and « Tout voir » fits the structure on screen. A folder whose own files and sub-folders are too many for 60 % still opens them all, since nothing can be collapsed.
 
-The « Éléments » control, in the settings panel, sets the budget of that opening, counted in visible elements. The default is a manual budget of 24. « Auto » is the behaviour above, and its field shows the budget computed for the current folder. − and + move the value by 10 and typing a number in the field sets it (Enter or leaving the field applies it, an invalid entry is dropped); either switches to a manual budget between 1 and 500, and the view refits. « Auto » goes back to the automatic budget. The choice is kept in the browser `localStorage` (key `brutal-graph.budget`), the same for every repository, and with nothing stored, or an unreadable value, the budget is 24 (« Auto » is kept only when you chose it). Folders you expanded or collapsed keep winning over the budget.
+The « Éléments » control, in the settings panel, sets the budget of that opening, counted in visible elements. The default is a manual budget of 24. « Auto » is the behaviour above, and its field shows the budget computed for the current folder. − and + move the value by 10 and typing a number in the field sets it (Enter or leaving the field applies it, an invalid entry is dropped); either switches to a manual budget between 1 and 500, and the view refits. « Auto » goes back to the automatic budget. The choice is kept in the browser `localStorage` (key `brutal-graph.budget`), the same for every repository, and with nothing stored, or an unreadable value, the budget is 24 (« Auto » is kept only when you chose it). In `GraphRoot`, opening a card of the landing adds `items=<your choice>` to its fragment when it differs from 24, unless the card already sets `items`. Folders you expanded or collapsed keep winning over the budget.
 
 The « Réglages » button, at the top left of the graph, opens a settings panel over the graph (the graph keeps its size). The panel holds, in order: « Affichage » (the « Masquer les dossiers inactifs » and « Masquer les tests » checkboxes), « Éléments », « Zoom » (−, +, « Recadrer » when a file is selected, « Tout voir ») and « Profondeur » (only while a file is selected). It is closed on load, closes with Escape or with the « Réglages » button, and stays open while you use its controls. Mouse wheel zoom and drag panning still work on the graph, and on a touch screen one finger pans and two fingers pinch to zoom around their midpoint; below 900px the « Arborescence » panel starts closed and, once opened, covers the floating buttons; the legend stays at the bottom and the header is a single row: the breadcrumb, whose first segment is the project name, then the counts.
 
@@ -77,16 +77,16 @@ The part before `?` is the view id. The part after is a list of `key=value` pair
 | `tests` | `1` shows the tests, which are hidden by default |
 | `inactive` | `1` hides the inactive folders |
 | `layer` | id of the active layer |
-| `ext` | kinds of external dependencies shown, comma separated, or `all` |
+| `ext` | kinds of external dependencies shown, comma separated, or `all`. read and kept in links, no effect yet |
 | `<layerId>.<key>` | an option of a layer, written only while that layer is active |
 
-`to` and `selx` are reserved for later views and are not read yet.
+`to` and `selx` are reserved for later views and are not read yet. `ext` is read and kept in links but has no effect yet.
 
 Values are encoded with `encodeURIComponent`, except that `/ : @ ,` stay readable so paths and lists can be read in the address; `+ & = # %` are always encoded, and `+` is never read as a space. A key at its default is left out, so a view with nothing changed is only `#simple`. `items` is left out when it equals the default of 24, and `auto` is written as `items=auto`. Zoom and pan are never stored: a link frames the selection, or the whole structure when nothing is selected.
 
-A link may hold things that do not apply to the graph: an unknown key, a path that is not in it, a `depth` out of range, a `layer` the view does not support. They are ignored, the rest applies, and a dismissible notice lists them while the cleaned fragment replaces the address. A link to an unknown view opens the landing with a notice, and a view that needs a capability the host does not give has its own notice.
+A link may hold things that do not apply to the graph: an unknown key, a path that is not in it, a `depth` out of range, a `layer` the view does not support. They are ignored, the rest applies, and a dismissible notice lists them while the cleaned fragment replaces the address. A link to an unknown view opens the landing with a notice, and a view that needs a capability the host does not give has its own notice. In both cases the address is then replaced by `#`, so « Copier le lien » does not copy the dead link; the notice stays until dismissed.
 
-The browser history follows the state: a change of view, of selection or of folder adds an entry, so Back undoes it, and any other change (settings, panels, opening a folder in place) replaces the current one. The budget stored in `localStorage` is written only when you change it yourself. A link with no fragment uses that preference, a link with a fragment and no `items` uses 24, and an `items` read from a link never overwrites the preference.
+The browser history follows the state: a change of view, of selection or of folder adds an entry, so Back undoes it, and any other change (settings, panels, opening a folder in place) replaces the current one. The budget stored in `localStorage` is written only when you change it yourself. `GraphApp` alone, which has no link, starts from that preference. In `GraphRoot`, a card of the landing adds the preference to the fragment it opens (`items=auto` for « Auto », nothing when it is 24), so the hash always says what is shown; a pasted or shared link with a fragment and no `items` uses 24, and an `items` read from a link never overwrites the preference.
 
 ## Layers
 
@@ -213,13 +213,11 @@ A `SourceProvider` has:
 
 ### React root
 
-`brutal-graph/app` also exports `GraphRoot`, the whole page: the landing, the views, the link and the history. `GraphApp` alone shows the simple view, without landing or history. Both are used the same way, `GraphRoot` taking the props of `GraphApp` (except `link` and `onHome`, which it provides) and these:
+`brutal-graph/app` also exports `GraphRoot`, the whole page: the landing, the views, the link and the history. `GraphApp` alone shows the simple view, without landing or history. Both are used the same way, `GraphRoot` taking the props of `GraphApp` (`graph`, `sources`, `title`, `leading`, `trailing`) and these:
 
 ```tsx
 import { GraphRoot } from 'brutal-graph/app';
-import type { ComponentProps } from 'react';
-
-type RootProps = ComponentProps<typeof GraphRoot>;
+import type { GraphRootProps } from 'brutal-graph/app';
 ```
 
 | Prop | Meaning |
@@ -227,9 +225,9 @@ type RootProps = ComponentProps<typeof GraphRoot>;
 | `linkScope` | optional, `'public'` or `'local'`. With `'local'`, the tooltip of « Copier le lien » says the link only works on this machine |
 | `shareUrl` | optional, returns the URL « Copier le lien » copies. It defaults to the current address |
 | `entryPoints` | optional, the cards of the landing. It defaults to the simple view |
-| `initialFragment` | optional, the fragment to open instead of the address of the page, for a host that keeps its own routing |
+| `initialFragment` | optional, the fragment to open, for a host that keeps its own routing. It is used only when the address of the page has no `#`, and is then written into the address with `replaceState` |
 | `capabilities` | optional, what the host can do, such as `loadRevision(ref)`. A view that requires a capability the host does not give is not offered |
 
-An `EntryPoint` has an `id`, a `name`, a `description`, the `view` it opens, the `state` of that view as `key: value` fragment pairs, and optionally `requires`, a list of capabilities. The landing hides an entry whose view is unknown or whose required capability is missing. `Capabilities` and `EntryPoint` are exported as types.
+An `EntryPoint` has an `id`, a `name`, a `description`, the `view` it opens, the `state` of that view as `key: value` fragment pairs, and optionally `requires`, a list of capabilities. The landing hides an entry whose view is unknown or whose required capability is missing. `GraphRootProps`, the props of `GraphRoot` for a host that types them, `Capabilities` and `EntryPoint` are exported as types.
 
 The site documentation follows once the site switches to this version.

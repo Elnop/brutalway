@@ -9,6 +9,7 @@ import type {
 } from '#src/features/root/RootTypes.ts';
 import type { LinkBinding } from '#src/shared/fragment-format/FragmentTypes.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
+import type { SourceProvider } from '#src/shared/source-provider/SourceProviderTypes.ts';
 
 export type ViewRenderProps = {
   graph: Graph;
@@ -33,12 +34,17 @@ export type RootOptions = {
   capabilities?: Capabilities;
 };
 
-export type GraphRootContainerProps = RootOptions & {
+export type GraphRootProps = RootOptions & {
   graph: Graph;
+  sources?: SourceProvider;
   title?: string;
   leading?: ReactNode;
   trailing?: ReactNode;
+};
+
+export type GraphRootContainerProps = Omit<GraphRootProps, 'sources'> & {
   views: ViewDeclaration[];
+  preferredItems: () => string | null;
 };
 
 export type FragmentLocation = {

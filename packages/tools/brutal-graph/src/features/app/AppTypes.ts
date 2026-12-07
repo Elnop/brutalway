@@ -282,12 +282,6 @@ export type InfoScope = {
 
 export type RoleLabels = Record<Role, string>;
 
-export type SourceProvider = {
-  read: (path: string) => Promise<string | null>;
-  openUrl: (path: string) => string | null;
-  open?: (path: string) => void;
-};
-
 export type SourceOpener = { kind: 'call'; open: () => void } | { kind: 'link'; url: string };
 
 export type Drag = { x: number; y: number; from: View; moved: boolean; pointer: number };

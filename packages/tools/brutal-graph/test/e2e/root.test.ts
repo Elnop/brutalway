@@ -219,6 +219,52 @@ describe('brutal-graph root', () => {
     assert.equal(await page.getByRole('radiogroup', { name: 'Calque' }).count(), 0);
   });
 
+  it('replaces an unknown view address with the landing and still shows the notice', async () => {
+    const page = await newPage();
+    await page.goto(`${runningCli().url}#changes`);
+    await page.locator('.bg-card').waitFor();
+    const notice = page.locator('.bg-notice');
+    await notice.waitFor();
+    assert.match((await notice.textContent()) ?? '', /changes/u);
+    await waitForHash(page, (hash) => hash === '');
+    assert.ok(page.url().endsWith('#'));
+    await page.getByRole('button', { name: 'Copier le lien' }).click();
+    await page.getByRole('button', { name: 'Lien copié' }).waitFor();
+    assert.ok((await clipboardText(page)).endsWith('#'));
+    await notice.getByRole('button', { name: 'Fermer' }).click();
+    await notice.waitFor({ state: 'hidden' });
+  });
+
+  it('carries the stored budget into the entry hash, also in a fresh page', async () => {
+    const context = await newContext();
+    const page = await context.newPage();
+    await openView(page, runningCli().url);
+    await openSettings(page);
+    const input = page.getByRole('textbox', { name: 'Nombre d’éléments affichés' });
+    await input.fill('7');
+    await input.blur();
+    await page.locator('.bg-home').click();
+    await page.locator('.bg-card').click();
+    await page.locator('.bg-box').first().waitFor();
+    assert.equal(pageHash(page), '#simple?items=7');
+    await openSettings(page);
+    assert.equal(await input.inputValue(), '7');
+
+    assert.ok(browser !== null);
+    const fresh = await browser.newContext({
+      viewport: { width: 1400, height: 900 },
+      storageState: await context.storageState(),
+    });
+    contexts.push(fresh);
+    const reopened = await fresh.newPage();
+    await openLanding(reopened);
+    await reopened.locator('.bg-card').click();
+    await reopened.locator('.bg-box').first().waitFor();
+    assert.equal(pageHash(reopened), '#simple?items=7');
+    await openSettings(reopened);
+    assert.equal(await input.inputValue(), '7');
+  });
+
   it('shows a clickable landing card without horizontal scroll on a narrow screen', async () => {
     const page = await newPage(390, 800);
     await openLanding(page);

@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react';
 import { NO_LAYERS } from '#src/features/app/AppConfig.ts';
 import type { AppInput } from '#src/features/app/AppTypes.ts';
-import type { GraphAppProps } from '#src/features/app/components/ComponentTypes.ts';
+import type { GraphAppContainerProps } from '#src/features/app/components/ComponentTypes.ts';
 import { AppHeader } from '#src/features/app/components/presenters/AppHeader.tsx';
 import { GraphStage } from '#src/features/app/components/presenters/GraphStage.tsx';
 import { InfoPanel } from '#src/features/app/components/presenters/InfoPanel.tsx';
@@ -22,9 +22,9 @@ function keyOf(graph: Graph): string {
   return String(graphCount.last);
 }
 
-type GraphViewProps = { app: GraphAppProps };
+type GraphViewProps = { app: GraphAppContainerProps };
 
-function appInput(app: GraphAppProps): AppInput {
+function appInput(app: GraphAppContainerProps): AppInput {
   return {
     graph: app.graph,
     title: app.title ?? app.graph.repo.label,
@@ -57,6 +57,6 @@ function GraphView({ app }: GraphViewProps): ReactElement {
   );
 }
 
-export function GraphAppContainer(props: GraphAppProps): ReactElement {
+export function GraphAppContainer(props: GraphAppContainerProps): ReactElement {
   return <GraphView key={keyOf(props.graph)} app={props} />;
 }

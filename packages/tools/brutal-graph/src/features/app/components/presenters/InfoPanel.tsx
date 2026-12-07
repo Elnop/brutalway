@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
-import type { InfoPanelModel, SourceProvider, ViewAction } from '#src/features/app/AppTypes.ts';
+import type { InfoPanelModel, ViewAction } from '#src/features/app/AppTypes.ts';
+import type { SourceProvider } from '#src/shared/source-provider/SourceProviderTypes.ts';
 import { InfoListBlock } from '#src/features/app/components/presenters/InfoListBlock.tsx';
 import { SourceBlock } from '#src/features/app/components/presenters/SourceBlock.tsx';
 

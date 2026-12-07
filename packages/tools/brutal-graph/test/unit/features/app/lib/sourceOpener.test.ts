@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { SourceProvider } from '#src/features/app/AppTypes.ts';
+import type { SourceProvider } from '#src/shared/source-provider/SourceProviderTypes.ts';
 import { sourceOpener } from '#src/features/app/lib/sourceOpener.ts';
 
 function provider(url: string | null, opened?: string[]): SourceProvider {

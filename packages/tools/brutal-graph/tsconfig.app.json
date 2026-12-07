@@ -3,10 +3,12 @@
   "include": [
     "src/app.ts",
     "src/uiMain.tsx",
+    "src/GraphApp.tsx",
     "src/GraphRoot.tsx",
     "src/features/app",
     "src/features/root",
     "src/shared/fragment-format",
-    "src/shared/graph-format"
+    "src/shared/graph-format",
+    "src/shared/source-provider"
   ]
 }

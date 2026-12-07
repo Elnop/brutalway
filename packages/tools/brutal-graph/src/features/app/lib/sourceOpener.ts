@@ -1,4 +1,5 @@
-import type { SourceOpener, SourceProvider } from '#src/features/app/AppTypes.ts';
+import type { SourceOpener } from '#src/features/app/AppTypes.ts';
+import type { SourceProvider } from '#src/shared/source-provider/SourceProviderTypes.ts';
 
 const WEB_URL = /^https?:\/\//iu;
 

@@ -10,6 +10,7 @@
     "src/features/root/lib/currentHref.ts",
     "src/features/root/lib/writeLocation.ts",
     "src/app.ts",
+    "src/GraphApp.tsx",
     "src/GraphRoot.tsx",
     "src/uiMain.tsx",
     "test/support/fixtures"

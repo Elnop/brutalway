@@ -11,12 +11,12 @@ import { useViewLink } from '#src/features/root/hooks/useViewLink.ts';
 export function useGraphRoot(props: GraphRootContainerProps): GraphRootModel {
   const location = useFragmentLocation(props.initialFragment);
   const routing = useRootRouting({ ...props, fragment: location.fragment });
-  const notice = useRootNotice(routing.route);
+  const notice = useRootNotice(routing.route, location.replace);
   const view = routing.route.kind === 'view' ? routing.route.view.id : '';
   const link = useViewLink({ view, location, ignore: notice.ignore });
   return {
     ...routing,
-    ...useRootNavigation(location.push),
+    ...useRootNavigation(location.push, props.preferredItems),
     title: props.title ?? props.graph.repo.label,
     notice,
     link,

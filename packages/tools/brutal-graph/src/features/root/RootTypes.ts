@@ -31,3 +31,5 @@ export type HistoryWriter = {
 };
 
 export type LocationState = { fragment: string; revision: number };
+
+export type MissingRoute = Extract<Route<{ id: string }>, { kind: 'unknown' | 'unavailable' }>;

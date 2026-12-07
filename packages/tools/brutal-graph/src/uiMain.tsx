@@ -1,6 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import type { SourceProvider } from '#src/features/app/AppTypes.ts';
+import type { SourceProvider } from '#src/shared/source-provider/SourceProviderTypes.ts';
 import '#src/features/app/app.css';
 import { fetchGraph, fetchSource, requestOpen } from '#src/features/app/GraphServerClient.ts';
 import { GraphRoot } from '#src/GraphRoot.tsx';
