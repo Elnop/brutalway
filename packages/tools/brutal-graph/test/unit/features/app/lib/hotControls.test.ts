@@ -29,4 +29,9 @@ describe('hotControls', () => {
       [false, false, true],
     );
   });
+
+  it('puts the measures in the Mesure group', () => {
+    const groups = hotControls(hotContextOf()).map((control) => control.group);
+    assert.deepEqual(groups, ['Mesure', 'Mesure', 'Mesure']);
+  });
 });

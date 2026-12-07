@@ -547,12 +547,16 @@ export type LayerControl = {
   checked: boolean;
   action: ViewAction;
   type?: 'checkbox' | 'radio';
+  group?: string;
 };
+
+export type LayerControlGroup = { label: string; controls: LayerControl[] };
 
 export type LayerPickerModel = {
   label: string;
   choices: LayerChoice[];
   controls: LayerControl[];
+  groups: LayerControlGroup[];
 };
 
 export type ChromeShell = { title: string; layers: LayerHost };
@@ -665,11 +669,14 @@ export type HotMeasure = 'in' | 'out' | 'both';
 
 export type HotEntry = { sortLabel: string; value: number; item: InfoItem };
 
+export type HotCoupling = { label: string | null; value: number };
+
 export type HotValues = {
   max: number;
   nodes: ReadonlyMap<ItemKey, number>;
   folderKeys: ReadonlySet<ItemKey>;
   couplingMax: number;
+  couplings: ReadonlyMap<string, HotCoupling>;
   ranking: HotEntry[];
 };
 
@@ -677,6 +684,7 @@ export type LayerContext = {
   graph: Graph;
   state: UrlViewState;
   structure: () => Structure;
+  shown: () => Structure;
   layerState: Record<string, string[]>;
   select: (key: ItemKey | null) => void;
   dispatch: (action: ViewAction) => void;

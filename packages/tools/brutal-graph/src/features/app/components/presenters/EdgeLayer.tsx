@@ -34,7 +34,7 @@ function EdgeCount({ stroke }: EdgeLineProps): ReactElement | null {
   }
   return (
     <text
-      className="bg-edge-count"
+      className={`bg-edge-count bg-edge-count-${stroke.tone}`}
       x={(stroke.from.x + stroke.to.x) / 2}
       y={(stroke.from.y + stroke.to.y) / 2}
       textAnchor="middle"

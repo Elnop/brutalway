@@ -120,4 +120,16 @@ describe('hotValues', () => {
     const context = hotContextOf();
     assert.equal(hotValues(context), hotValues(context));
   });
+
+  it('ranks only the files of the visible structure', () => {
+    const labels = labelsOf(valuesOf('out', { cwd: 'lib' }));
+    assert.deepEqual(labels, ['lib/b.ts · 1', 'lib/c.test.ts · 1']);
+  });
+
+  it('leaves the items hidden by the inactive filter out of the scale', () => {
+    const filtered = valuesOf('out', { hideInactive: true, selected: 'f:3', depth: 1 });
+    assert.equal(filtered.nodes.has('f:0'), false);
+    assert.equal(filtered.max, 1);
+    assert.equal(valuesOf('out').max, 2);
+  });
 });

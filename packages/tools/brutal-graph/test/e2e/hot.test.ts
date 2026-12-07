@@ -86,15 +86,20 @@ describe('brutal-graph hotspots layer', () => {
     const page = await newPage();
     await openView(page, urlOf(), HOT_FRAGMENT);
     const details = await openTopList(page);
-    assert.deepEqual(await topLabels(details), ['lib/a.ts · 5', 'lib/b.ts · 2', 'ui/v.ts · 1']);
+    assert.deepEqual(await topLabels(details), [
+      'lib/a.ts · 5',
+      'lib/b.ts · 2',
+      'ui/v.ts · 1',
+      'ui/w.ts · 1',
+    ]);
     await openSettings(page);
     await page.getByRole('radio', { name: 'Importe', exact: true }).check();
     await waitForHash(page, (hash) => hash.includes('hot.measure=out'));
     assert.deepEqual(await topLabels(details), [
       'main.ts · 3',
+      'lib/b.ts · 2',
       'ui/v.ts · 2',
       'app/p.ts · 1',
-      'lib/b.ts · 1',
       'ui/w.ts · 1',
     ]);
     await page.getByRole('radio', { name: 'Les deux' }).check();
@@ -111,11 +116,12 @@ describe('brutal-graph hotspots layer', () => {
     assert.equal(await page.locator('.bg-node.bg-selected .bg-node-label').textContent(), 'b.ts');
   });
 
-  it('writes the number of imports crossing between collapsed folders', async () => {
+  it('merges the imports crossing both ways between folders into one count', async () => {
     const page = await newPage();
     await openView(page, urlOf(), `${HOT_FRAGMENT}&shut=lib&shut=ui`);
+    await page.locator('.bg-edge-count').first().waitFor();
     const counts = await page.locator('.bg-edge-count').allTextContents();
-    assert.deepEqual(counts, ['3']);
+    assert.deepEqual(counts, ['1 ⇄ 3']);
     assert.ok((await page.locator('.bg-edge-hot').count()) > 0);
   });
 
@@ -144,7 +150,10 @@ describe('brutal-graph hotspots layer', () => {
     await picker.waitFor();
     await picker.getByRole('radio', { name: 'Points chauds' }).check();
     await waitForHash(page, (hash) => hash.includes('layer=hot'));
-    await picker.getByRole('radio', { name: 'Importe', exact: true }).check();
+    await page
+      .getByRole('radiogroup', { name: 'Mesure' })
+      .getByRole('radio', { name: 'Importe', exact: true })
+      .check();
     await waitForHash(page, (hash) => hash.includes('hot.measure=out'));
     const overflow = await page.evaluate(
       'document.documentElement.scrollWidth > document.documentElement.clientWidth',

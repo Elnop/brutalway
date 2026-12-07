@@ -20,7 +20,7 @@ function neighbours(
   return { into, from };
 }
 
-export function hotFileValues(graph: Graph, hideTests: boolean, measure: HotMeasure): number[] {
+function computeValues(graph: Graph, hideTests: boolean, measure: HotMeasure): number[] {
   const { into, from } = neighbours(graph, hideTests);
   return graph.files.map((_, file) => {
     const fanIn = into[file]?.size ?? 0;
@@ -30,4 +30,19 @@ export function hotFileValues(graph: Graph, hideTests: boolean, measure: HotMeas
     }
     return measure === 'out' ? fanOut : fanIn + fanOut;
   });
+}
+
+const computed = new WeakMap<Graph, Map<string, number[]>>();
+
+export function hotFileValues(graph: Graph, hideTests: boolean, measure: HotMeasure): number[] {
+  const perGraph = computed.get(graph) ?? new Map<string, number[]>();
+  computed.set(graph, perGraph);
+  const key = `${hideTests}|${measure}`;
+  const known = perGraph.get(key);
+  if (known !== undefined) {
+    return known;
+  }
+  const fresh = computeValues(graph, hideTests, measure);
+  perGraph.set(key, fresh);
+  return fresh;
 }

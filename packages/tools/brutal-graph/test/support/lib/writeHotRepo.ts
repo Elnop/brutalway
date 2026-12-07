@@ -11,7 +11,12 @@ const HOT_FILES: Record<string, string> = {
     '',
   ].join('\n'),
   'lib/a.ts': 'export const a = 1;\n',
-  'lib/b.ts': "import { a } from './a.ts';\nexport const b = a;\n",
+  'lib/b.ts': [
+    "import { a } from './a.ts';",
+    "import { w } from '../ui/w.ts';",
+    'export const b = [a, w];',
+    '',
+  ].join('\n'),
   'ui/v.ts': [
     "import { a } from '../lib/a.ts';",
     "import { b } from '../lib/b.ts';",

@@ -941,7 +941,7 @@
   box-shadow: 3px 3px 0 #1d4ed8;
 }
 
-.bg-node.bg-hot:not(.bg-selected) {
+.bg-node.bg-hot:not(.bg-selected):not(.bg-on-path) {
   background: color-mix(in srgb, #ea580c calc(var(--bg-intensity) * 75%), #ffffff);
 }
 
@@ -949,6 +949,10 @@
   stroke: color-mix(in srgb, #ea580c calc(var(--bg-intensity) * 100%), #8a857a);
   stroke-width: calc(1.25px + var(--bg-intensity) * 3px);
   opacity: 1;
+}
+
+.bg-edge-count-dim {
+  opacity: 0.2;
 }
 
 .bg-edge-count {

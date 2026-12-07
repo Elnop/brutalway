@@ -10,6 +10,7 @@ export function layerChoices({ scope, active }: LayerHost): LayerPickerModel | n
   if (offered.length === 0) {
     return null;
   }
+  const controls = layerControls(active);
   return {
     label: PICKER_LABEL,
     choices: [
@@ -21,6 +22,10 @@ export function layerChoices({ scope, active }: LayerHost): LayerPickerModel | n
         checked: active?.layer.id === layer.id,
       })),
     ],
-    controls: layerControls(active),
+    controls: controls.filter((control) => control.group === undefined),
+    groups: [...new Set(controls.flatMap((control) => control.group ?? []))].map((label) => ({
+      label,
+      controls: controls.filter((control) => control.group === label),
+    })),
   };
 }

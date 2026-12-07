@@ -17,8 +17,9 @@ function entryOf(
   };
 }
 
-function fileEntries(graph: Graph, fileValues: number[]): HotEntry[] {
-  return fileValues.flatMap((value, file) => {
+function fileEntries(graph: Graph, fileValues: number[], structure: Structure): HotEntry[] {
+  return [...structure.leafOf.keys()].flatMap((file) => {
+    const value = fileValues[file] ?? 0;
     const path = graph.files[file]?.path ?? '';
     return value > 0 ? [entryOf(path, path, value, { file })] : [];
   });
@@ -48,7 +49,7 @@ export function hotRanking(
   structure: Structure,
   nodes: ReadonlyMap<ItemKey, number>,
 ): HotEntry[] {
-  return [...fileEntries(graph, fileValues), ...externalEntries(structure, nodes)]
+  return [...fileEntries(graph, fileValues, structure), ...externalEntries(structure, nodes)]
     .toSorted(compareEntries)
     .slice(0, TOP_COUNT);
 }

@@ -3,6 +3,8 @@ import { hotMeasureAction, hotMeasureOf } from '#src/features/app/lib/hotMeasure
 
 type MeasureChoice = { measure: HotMeasure; label: string; hint: string };
 
+const GROUP_LABEL = 'Mesure';
+
 const CHOICES: MeasureChoice[] = [
   {
     measure: 'in',
@@ -26,5 +28,6 @@ export function hotControls(context: LayerContext): LayerControl[] {
     checked: choice.measure === current,
     action: hotMeasureAction(choice.measure),
     type: 'radio',
+    group: GROUP_LABEL,
   }));
 }
