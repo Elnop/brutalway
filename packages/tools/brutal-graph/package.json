@@ -1,6 +1,6 @@
 {
   "name": "brutal-graph",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Analyzes the import graph of a JS/TS/CSS repository and shows it as a navigable map of nested folders.",
   "keywords": [
     "import-graph",
