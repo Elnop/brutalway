@@ -20,5 +20,5 @@ export function layerHost(
   const context = layerContext(graph, state, dispatch);
   const active: ActiveLayer | null = layer === null ? null : { layer, context };
   const overlay = scope.overlay === undefined ? null : { layer: scope.overlay, context };
-  return { scope, active, shown: composeLayers(overlay, active) };
+  return { scope, active, composed: composeLayers(overlay, active) };
 }

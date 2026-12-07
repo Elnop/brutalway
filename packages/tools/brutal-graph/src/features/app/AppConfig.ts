@@ -5,6 +5,7 @@ import type {
   RoleLabels,
 } from '#src/features/app/AppTypes.ts';
 import { cyclesLayer } from '#src/features/app/lib/cyclesLayer.ts';
+import { hotLayer } from '#src/features/app/lib/hotLayer.ts';
 
 export const BUDGET = 60;
 export const DEFAULT_BUDGET = 24;
@@ -29,7 +30,7 @@ export const USE_SECTIONS = [
   { label: 'Paquets importés', kinds: ['package', 'builtin'] },
   { label: 'Appels réseau', kinds: ['http'] },
 ];
-export const LAYERS: LayerDeclaration[] = [cyclesLayer];
+export const LAYERS: LayerDeclaration[] = [cyclesLayer, hotLayer];
 export const NO_LAYERS: LayerScope = { view: 'simple', layers: [] };
 export const BUDGET_STORAGE_KEY = 'brutal-graph.budget';
 export const READABLE_ZOOM = 0.6;

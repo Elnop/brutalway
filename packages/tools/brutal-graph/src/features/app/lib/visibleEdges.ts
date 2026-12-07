@@ -34,7 +34,9 @@ function addEdge(
   aggregated.set(`${a}|${b}`, visible);
 }
 
-export function visibleEdges(graph: Graph, structure: Structure): VisibleEdge[] {
+const known = new WeakMap<Structure, VisibleEdge[]>();
+
+function computeEdges(graph: Graph, structure: Structure): VisibleEdge[] {
   const extFiles = new Map(structure.ext.map((item) => [item.key, new Set(item.files)]));
   const aggregated = new Map<string, VisibleEdge>();
   for (const [position, edge] of graph.edges.entries()) {
@@ -44,4 +46,14 @@ export function visibleEdges(graph: Graph, structure: Structure): VisibleEdge[] 
     }
   }
   return [...aggregated.values(), ...depEdges(graph, structure)];
+}
+
+export function visibleEdges(graph: Graph, structure: Structure): VisibleEdge[] {
+  const cached = known.get(structure);
+  if (cached !== undefined) {
+    return cached;
+  }
+  const computed = computeEdges(graph, structure);
+  known.set(structure, computed);
+  return computed;
 }

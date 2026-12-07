@@ -22,7 +22,7 @@ export function useSceneChrome(
     [input.scope, input.graph, state, dispatch],
   );
   const scene = useMemo(
-    () => sceneView(input.graph, state, layers.shown),
+    () => sceneView(input.graph, state, layers.composed),
     [input.graph, state, layers],
   );
   const chrome = useMemo(

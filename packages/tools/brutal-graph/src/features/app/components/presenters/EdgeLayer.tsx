@@ -27,6 +27,24 @@ function ArrowMarker({ tone }: ArrowMarkerProps): ReactElement {
   );
 }
 
+function EdgeCount({ stroke }: EdgeLineProps): ReactElement | null {
+  const text = stroke.decoration?.text;
+  if (text === undefined) {
+    return null;
+  }
+  return (
+    <text
+      className={`bg-edge-count bg-edge-count-${stroke.tone}`}
+      x={(stroke.from.x + stroke.to.x) / 2}
+      y={(stroke.from.y + stroke.to.y) / 2}
+      textAnchor="middle"
+      dominantBaseline="central"
+    >
+      {text}
+    </text>
+  );
+}
+
 function EdgeLine({ stroke }: EdgeLineProps): ReactElement {
   return (
     <line
@@ -51,6 +69,9 @@ export function EdgeLayer({ lines, width, height }: EdgeLayerProps): ReactElemen
       </defs>
       {lines.edges.map((stroke) => (
         <EdgeLine key={stroke.edge} stroke={stroke} />
+      ))}
+      {lines.edges.map((stroke) => (
+        <EdgeCount key={stroke.edge} stroke={stroke} />
       ))}
     </svg>
   );

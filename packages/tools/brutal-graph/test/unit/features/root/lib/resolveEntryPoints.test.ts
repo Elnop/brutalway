@@ -79,16 +79,17 @@ describe('resolveEntryPoints', () => {
     );
   });
 
-  it('adds Santé to the default entry points when the view offers the cycles layer', () => {
+  it('adds Santé and Points chauds when the view offers their layers', () => {
     const resolved = resolveEntryPoints(
       DEFAULT_ENTRY_POINTS,
-      [view('simple', undefined, ['cycles'])],
+      [view('simple', undefined, ['cycles', 'hot'])],
       {},
     );
     assert.deepEqual(
       resolved.map((item) => item.name),
-      ['Vue simple', 'Santé'],
+      ['Vue simple', 'Santé', 'Points chauds'],
     );
+    assert.deepEqual(resolved[2]?.state, { layer: 'hot' });
     assert.deepEqual(resolved[1]?.state, { layer: 'cycles' });
     assert.equal(resolved[1]?.view, 'simple');
   });

@@ -22,6 +22,14 @@ export const DEFAULT_ENTRY_POINTS: EntryPoint[] = [
     state: { layer: 'cycles' },
   },
   {
+    id: 'hotspots',
+    name: 'Points chauds',
+    description:
+      'Repérer les fichiers les plus importés ou qui importent le plus, et les dossiers couplés.',
+    view: SIMPLE_VIEW_ID,
+    state: { layer: 'hot' },
+  },
+  {
     id: CHANGES_VIEW_ID,
     name: CHANGES_VIEW_NAME,
     description: 'Voir ce qu’un commit, une pull request ou vos modifications changent.',
