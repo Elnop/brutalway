@@ -17,10 +17,34 @@ The CLI analyzes the directory (the current one by default), starts a server on 
 | `--no-open` | print the URL without opening the browser |
 | `--json <file>` | write the graph to `<file>` instead of starting a server, and print `N files, M edges → <file>` |
 | `--embed-sources` | store the text of each file in the graph, so the view can show sources without the server |
+| `--compare <ref>` or `--compare <base>..<head>` | compare two states of the code instead of showing the graph (see [Compare two states](#compare-two-states)) |
 
 The directory is the only positional argument. A bad flag or a second directory exits with code 2. A directory that does not exist, a `--json` file that cannot be written and a server that cannot bind a port exit with code 1, with a one-line message on stderr.
 
 Inside a Git work tree, the files are those that `git ls-files` lists, tracked or not, so what `.gitignore` excludes is left out. Outside one, the directory is walked. Either way, `node_modules`, `dist`, `build`, `.next`, `coverage`, `playwright-report` and `test-results` are left out of the analysis, and so is a file whose real path, through a symbolic link, leaves the directory.
+
+## Compare two states
+
+```sh
+npx brutal-graph --compare main
+npx brutal-graph path/to/repo --compare v1.0.0..v1.1.0 --json diff.json
+```
+
+`--compare <ref>` takes `<ref>` (a branch, a tag, a commit, `HEAD~3`, ...) as the base and the working tree as the head, untracked files included. `--compare <base>..<head>` compares two refs. Each side is analyzed by the same analysis as the graph; a ref is read from the Git objects (`git ls-tree` and `git cat-file`), without checking it out and without touching the working tree or the index. The directory must be inside a Git repository.
+
+With `--json <file>`, the CLI writes the diff JSON (see [The diff format](#the-diff-format)) and exits with 0. Without it, it prints a short summary of the counts and exits: the view of the changes is not served yet.
+
+```
+files: +1 -1 (5 kept, 1 renamed)
+edges: +2 -1 (3 kept)
+cycles: +1 -1
+externals: +1 -1
+external edges: +1 -1 (1 kept)
+```
+
+An unknown ref, or a directory outside a Git repository, exits with code 2 and a one-line message on stderr.
+
+Renames come from Git, with `git diff --find-renames` between the two sides (against the working tree, with a temporary index that holds the untracked files, so the real index is not touched). A renamed file counts as the same file: its imports are kept, not removed and added again.
 
 ## What it reads
 
@@ -196,6 +220,49 @@ The format 2.0 replaces the `externals` of 1.x, which were `{ name, count }` ent
 
 The version follows one policy. A file with a major version other than 1 or 2 is refused with an error that names the supported versions, because its meaning may have changed. A file with a newer minor version than the current one is read, with a warning, because it only adds fields and values: an unknown `role` is read as `module`, an unknown `lang` as `ts` and an unknown `kind` as `static`. With the supported version, an unknown value is an error. `parseGraphJson` applies it and returns either the graph, with its warning, or an error message.
 
+## The diff format
+
+`--compare ... --json` and `diffGraphs` produce a diff with a `diffFormatVersion`, currently `"1.0"`. It compares two graphs by file path, not by index:
+
+```json
+{
+  "diffFormatVersion": "1.0",
+  "tool": { "name": "brutal-graph", "version": "0.3.1" },
+  "base": { "label": "my-repo", "url": null, "commit": "3f2c..." },
+  "head": { "label": "my-repo", "url": null, "commit": null },
+  "files": {
+    "added": ["src/new.ts"],
+    "removed": ["src/gone.ts"],
+    "kept": 5,
+    "renamed": [{ "from": "src/old.ts", "to": "src/renamed.ts" }]
+  },
+  "edges": {
+    "added": [{ "from": "src/b.ts", "to": "src/a.ts", "kind": "static" }],
+    "removed": [{ "from": "src/d.ts", "to": "src/c.ts", "kind": "static" }],
+    "kept": 3
+  },
+  "cycles": {
+    "appeared": [{ "files": ["src/a.ts", "src/b.ts"] }],
+    "disappeared": [{ "files": ["src/c.ts", "src/d.ts"] }]
+  },
+  "externals": {
+    "added": [{ "id": "package:react", "kind": "package", "name": "react" }],
+    "removed": [{ "id": "builtin:node:path", "kind": "builtin", "name": "node:path" }]
+  },
+  "externalEdges": {
+    "added": [{ "path": "src/new.ts", "externalId": "package:react", "kind": "static" }],
+    "removed": [{ "path": "src/gone.ts", "externalId": "builtin:node:path", "kind": "static" }],
+    "kept": 1
+  }
+}
+```
+
+- `base` and `head` are the `repo` of each analysis. `head.commit` is `null` for the working tree. `tool` is the one of the head.
+- A rename maps the path of the base to the path of the head before anything is compared. `files.kept` counts the files of both sides, `renamed` among them, so `files.added` and `files.removed` never list a renamed file, and the paths of `edges`, `cycles` and `externalEdges` are the paths of the head.
+- An edge is identified by `from`, `to` and `kind`, an external edge by `path`, `externalId` and `kind`, an external by its `id`. `kept` counts those present on both sides.
+- A cycle is identified by its sorted set of files, as the « Cycles » layer groups them. A cycle that gains or loses a file appears in `disappeared` with its old files and in `appeared` with its new ones.
+- Lists are sorted. The diff of a graph with itself is empty: nothing added, nothing removed.
+
 ## Use it as a library
 
 `brutal-graph/analyze` has no dependency on a browser, on the file system or on React, which is an optional peer. A bundler that resolves the `browser` condition, such as Vite, takes the WebAssembly build of oxc, and the test suite bundles it that way and runs it in Chromium, on a page without cross-origin isolation:
@@ -210,7 +277,7 @@ const fs = memorySourceFs('/repo', {
 const graph = await analyzeRepo(fs, { label: 'demo', toolVersion: '0.1.0' });
 ```
 
-It also exports `parseGraphJson`, `checkFormatVersion`, `FORMAT_VERSION`, the `SourceFs` type, the graph types such as `Graph`, and the `GithubLoadOptions` and `GithubFetch` types of the GitHub loader.
+It also exports `diffGraphs`, `parseGraphJson`, `checkFormatVersion`, `FORMAT_VERSION`, the `SourceFs` type, the graph types such as `Graph`, and the `GithubLoadOptions` and `GithubFetch` types of the GitHub loader.
 
 ### Public GitHub repositories
 
@@ -240,6 +307,51 @@ Only public repositories are read, with no token, through the GitHub API and `ra
 - the API rate limit of anonymous requests applies, and shows as a `rate-limited` error.
 
 The error is `{ code, message }`, with `code` one of `not-found`, `rate-limited`, `truncated`, `too-many-files` and `network`. The `message` is written in French, ready to show to a user. For a repository that hits a limit, run `npx brutal-graph` on a local clone.
+
+### Diff between two analyses
+
+```ts
+import { analyzeRepo, diffGraphs } from 'brutal-graph/analyze';
+
+const base = await analyzeRepo(baseFs, { label: 'demo', toolVersion: '0.1.0' });
+const head = await analyzeRepo(headFs, { label: 'demo', toolVersion: '0.1.0' });
+const diff = diffGraphs(base, head, [{ from: 'src/old.ts', to: 'src/renamed.ts' }]);
+```
+
+`diffGraphs(base, head, renames?)` is pure and returns a `GraphDiff` (see [The diff format](#the-diff-format)). `renames` is a list of `Rename` (`{ from, to }`), where `from` is a path of the base and `to` a path of the head; one that matches neither graph is ignored. The `GraphDiff`, `Rename` and related types, and `DIFF_FORMAT_VERSION`, are exported too.
+
+### GitHub pull requests and commits
+
+```ts
+import {
+  analyzeRepo,
+  diffGraphs,
+  loadGithubComparison,
+  parseGithubPullUrl,
+} from 'brutal-graph/analyze';
+
+const pull = parseGithubPullUrl('https://github.com/owner/repo/pull/12');
+if (pull !== null) {
+  const loaded = await loadGithubComparison(
+    { owner: pull.owner, repo: pull.repo, pull: pull.number },
+    { fetch },
+  );
+  if (!('error' in loaded)) {
+    const options = { label: pull.repo, toolVersion: '0.1.0', url: loaded.base.url };
+    const base = await analyzeRepo(loaded.base.fs, { ...options, commit: loaded.base.commit });
+    const head = await analyzeRepo(loaded.head.fs, { ...options, commit: loaded.head.commit });
+    const diff = diffGraphs(base, head, loaded.renames);
+  }
+}
+```
+
+`loadGithubComparison(target, { fetch })` takes one of:
+
+- `{ owner, repo, pull }`, a pull request, through the pulls API;
+- `{ owner, repo, base, head }`, two refs (branches, tags or commits);
+- `{ owner, repo, commit }`, a commit against its first parent. A commit without parent gives a `not-found` error.
+
+The base is the merge base of the two sides, from the compare API, so the diff shows what the head adds to the base. It returns `{ base, head, renames }`, with `base` and `head` each a `{ fs, commit, url }` like `loadGithubRepo`, and `renames` read from the `previous_filename` of the renamed files, or `{ error }` with the same codes as `loadGithubRepo`. The base is loaded whole. For the head, the compare API gives the changed files, so only those are downloaded and the contents of the other files come from the base, which keeps a pull request inside the anonymous rate limit. When the compare API lists 300 files, which is its limit, the head is downloaded whole.
 
 ### React view
 

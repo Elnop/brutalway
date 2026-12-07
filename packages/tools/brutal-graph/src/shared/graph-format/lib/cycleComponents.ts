@@ -1,4 +1,4 @@
-import { cycleParents, rootOf } from '#src/features/app/lib/cycleParents.ts';
+import { cycleParents, rootOf } from '#src/shared/graph-format/lib/cycleParents.ts';
 import type { Graph, GraphEdge } from '#src/shared/graph-format/GraphTypes.ts';
 
 function addToGroup(members: Map<number, Set<number>>, root: number, edge: GraphEdge): void {

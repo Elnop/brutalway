@@ -58,3 +58,5 @@ export const BUILTIN_MODULES: Set<string> = new Set([
   'zlib',
 ]);
 export const NODE_PREFIX = 'node:';
+
+export const DIFF_FORMAT_VERSION = '1.0';

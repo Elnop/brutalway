@@ -31,6 +31,36 @@ export type Graph = {
 export type VersionCheck = 'ok' | 'newer-minor' | 'newer-major' | 'invalid';
 export type ParsedGraph = { graph: Graph; warning: string | null } | { error: string };
 
+export type Rename = { from: string; to: string };
+
+export type DiffEdge = { from: string; to: string; kind: ImportKind };
+
+export type DiffExternalEdge = { path: string; externalId: string; kind: string };
+
+export type DiffCycle = { files: string[] };
+
+export type Change<Item> = { added: Item[]; removed: Item[] };
+
+export type GraphDiff = {
+  diffFormatVersion: string;
+  tool: Graph['tool'];
+  base: Graph['repo'];
+  head: Graph['repo'];
+  files: Change<string> & { kept: number; renamed: Rename[] };
+  edges: Change<DiffEdge> & { kept: number };
+  cycles: { appeared: DiffCycle[]; disappeared: DiffCycle[] };
+  externals: Change<GraphExternal>;
+  externalEdges: Change<DiffExternalEdge> & { kept: number };
+};
+
+export type KeyedChange<Item> = Change<Item> & { kept: number };
+
+export type PathMapper = (path: string) => string;
+
+export type DiffSide = { graph: Graph; pathOf: PathMapper };
+
+export type DiffContents = Pick<GraphDiff, 'edges' | 'cycles' | 'externals' | 'externalEdges'>;
+
 export type FieldName =
   | 'path'
   | 'role'

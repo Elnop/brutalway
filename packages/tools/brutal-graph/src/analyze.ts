@@ -29,3 +29,21 @@ export type {
 } from '#src/features/github-source/GithubSourceTypes.ts';
 export { loadGithubRepo } from '#src/features/github-source/lib/loadGithubRepo.ts';
 export { parseGithubUrl } from '#src/features/github-source/lib/parseGithubUrl.ts';
+export { DIFF_FORMAT_VERSION } from '#src/shared/graph-format/GraphConfig.ts';
+export type {
+  Change,
+  DiffCycle,
+  DiffEdge,
+  DiffExternalEdge,
+  GraphDiff,
+  Rename,
+} from '#src/shared/graph-format/GraphTypes.ts';
+export { diffGraphs } from '#src/shared/graph-format/lib/diffGraphs.ts';
+export type {
+  GithubComparison,
+  GithubComparisonTarget,
+  GithubPullRef,
+  GithubSide,
+} from '#src/features/github-source/GithubSourceTypes.ts';
+export { loadGithubComparison } from '#src/features/github-source/lib/loadGithubComparison.ts';
+export { parseGithubPullUrl } from '#src/features/github-source/lib/parseGithubPullUrl.ts';

@@ -1,3 +1,4 @@
+import type { Rename } from '#src/shared/graph-format/GraphTypes.ts';
 import type { SourceFs } from '#src/shared/source-fs/SourceFsTypes.ts';
 
 export type GithubFetch = (url: string) => Promise<Response>;
@@ -35,4 +36,40 @@ export type DownloadRequest = {
   size: number;
   paths: string[];
   onProgress: ((done: number, total: number) => void) | undefined;
+};
+
+export type GithubPullRef = { owner: string; repo: string; number: number };
+
+export type GithubComparisonTarget =
+  | { owner: string; repo: string; pull: number }
+  | { owner: string; repo: string; base: string; head: string }
+  | { owner: string; repo: string; commit: string };
+
+export type GithubSide = { fs: SourceFs; commit: string; url: string };
+
+export type GithubComparison =
+  { base: GithubSide; head: GithubSide; renames: Rename[] } | { error: GithubLoadError };
+
+export type CommitPair = { base: string; head: string };
+
+export type ComparedFile = {
+  filename: string;
+  previous: string | null;
+  status: string;
+  changes: number;
+};
+
+export type CompareListing = { mergeBase: string; files: ComparedFile[] };
+
+export type HeadRequest = {
+  repository: GithubRepoRef;
+  head: string;
+  files: ComparedFile[];
+  base: GithubSide;
+};
+
+export type ComparisonRequest = {
+  repository: GithubRepoRef;
+  head: string;
+  compared: CompareListing;
 };

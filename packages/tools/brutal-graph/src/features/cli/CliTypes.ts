@@ -2,12 +2,26 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 import type { SourceFs } from '#src/shared/source-fs/SourceFsTypes.ts';
 
+export type Analyze = (fs: SourceFs, commit: string | null) => Promise<Graph>;
+
+export type CompareSpec = { base: string; head: string | null };
+
+export type TreeEntry = { path: string; oid: string };
+
+export type GitRun = {
+  args: string[];
+  cwd: string;
+  input?: string;
+  env?: NodeJS.ProcessEnv;
+};
+
 export type CliArgs = {
   dir: string;
   port: number;
   open: boolean;
   json: string | null;
   embedSources: boolean;
+  compare: CompareSpec | null;
 };
 
 export type ServeOptions = { graph: Graph; fs: SourceFs; uiDir: string; port: number };
