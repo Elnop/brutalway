@@ -1,32 +1,24 @@
 import { lazy, Suspense } from 'react';
-import type { ReactNode } from 'react';
 import { RouteErrorBoundary } from '@/app/RouteErrorBoundary.tsx';
 import { DocsPage } from '@/features/docs/components/DocsPage.tsx';
 import { LandingPage } from '@/features/landing/LandingPage.tsx';
-import { SiteLayout } from '@/features/site/SiteLayout.tsx';
+import { SiteLayout } from '@/features/site/orchestrators/SiteLayout.tsx';
+import { SiteScreenLayout } from '@/features/site/orchestrators/SiteScreenLayout.tsx';
 import { useHashRoute } from '@/features/site/useHashRoute.ts';
 
 const GraphPage = lazy(() =>
-  import('@/features/graph/components/GraphPage.tsx').then((module) => ({
+  import('@/features/graph/components/orchestrators/GraphPage.tsx').then((module) => ({
     default: module.GraphPage,
   })),
 );
-
-type BareProps = {
-  children: ReactNode;
-};
 
 type GraphRouteProps = {
   withLayout: boolean;
   hash: string;
 };
 
-function Bare({ children }: BareProps) {
-  return <>{children}</>;
-}
-
 function GraphRoute({ withLayout, hash }: GraphRouteProps) {
-  const Frame = withLayout ? SiteLayout : Bare;
+  const Frame = withLayout ? SiteLayout : SiteScreenLayout;
   return (
     <RouteErrorBoundary resetKey={hash} frame={Frame}>
       <Suspense
@@ -38,7 +30,7 @@ function GraphRoute({ withLayout, hash }: GraphRouteProps) {
           </Frame>
         }
       >
-        <GraphPage layout={SiteLayout} />
+        <GraphPage layout={SiteLayout} screenLayout={SiteScreenLayout} />
       </Suspense>
     </RouteErrorBoundary>
   );
