@@ -1,0 +1,67 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import { DEFAULT_ENTRY_POINTS } from '#src/features/root/RootConfig.ts';
+import type { EntryPoint, ViewRef } from '#src/features/root/RootTypes.ts';
+import { resolveEntryPoints } from '#src/features/root/lib/resolveEntryPoints.ts';
+
+function view(id: string, requires?: string[]): ViewRef {
+  return { id, ...(requires === undefined ? {} : { requires }) };
+}
+
+function entry(id: string, viewId: string, requires?: string[]): EntryPoint {
+  return {
+    id,
+    name: id,
+    description: '',
+    view: viewId,
+    state: {},
+    ...(requires === undefined ? {} : { requires }),
+  };
+}
+
+describe('resolveEntryPoints', () => {
+  it('hides an entry whose view is not registered', () => {
+    const resolved = resolveEntryPoints(
+      [entry('a', 'simple'), entry('b', 'gone')],
+      [view('simple')],
+      {},
+    );
+    assert.deepEqual(
+      resolved.map((item) => item.id),
+      ['a'],
+    );
+  });
+
+  it('hides an entry requiring a missing capability and keeps one with it', () => {
+    const entries = [entry('a', 'simple', ['loadRevision']), entry('b', 'simple')];
+    const without = resolveEntryPoints(entries, [view('simple')], {});
+    const withIt = resolveEntryPoints(entries, [view('simple')], {
+      loadRevision: () => Promise.reject(new Error('unused')),
+    });
+    assert.deepEqual(
+      without.map((item) => item.id),
+      ['b'],
+    );
+    assert.deepEqual(
+      withIt.map((item) => item.id),
+      ['a', 'b'],
+    );
+  });
+
+  it('hides an entry whose view requires a missing capability', () => {
+    const resolved = resolveEntryPoints(
+      [entry('a', 'changes')],
+      [view('changes', ['loadRevision'])],
+      {},
+    );
+    assert.deepEqual(resolved, []);
+  });
+
+  it('resolves the default entry points to the simple view alone', () => {
+    const resolved = resolveEntryPoints(DEFAULT_ENTRY_POINTS, [view('simple')], {});
+    assert.deepEqual(
+      resolved.map((item) => item.name),
+      ['Vue simple'],
+    );
+  });
+});

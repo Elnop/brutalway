@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { layerHostOf } from '#test/support/lib/layerHostOf.ts';
+import { NO_LAYERS } from '#src/features/app/AppConfig.ts';
 import { appChrome } from '#src/features/app/lib/appChrome.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 import { syntheticGraph } from '#test/support/lib/syntheticGraph.ts';
+import { fakeScope } from '#test/support/lib/fakeLayers.ts';
 import { viewOf } from '#test/support/lib/viewOf.ts';
 import { viewStateOf } from '#test/support/lib/viewStateOf.ts';
 
@@ -12,13 +15,16 @@ const GRAPH: Graph = {
   files: BASE.files.map((file, index) => (index === 0 ? { ...file, content: 'code' } : file)),
 };
 
-function chromeOf(changes: Parameters<typeof viewStateOf>[0]) {
+function chromeOf(changes: Parameters<typeof viewStateOf>[0], scope = NO_LAYERS) {
   const state = viewStateOf(changes);
   const view = viewOf(GRAPH, {
     cwd: state.cwd,
     ...(state.selected === null ? {} : { selected: state.selected }),
   });
-  return appChrome(GRAPH, state, view, 'brutal-graph');
+  return appChrome(GRAPH, state, view, {
+    title: 'brutal-graph',
+    layers: layerHostOf(GRAPH, state, scope),
+  });
 }
 
 describe('appChrome', () => {
@@ -45,7 +51,10 @@ describe('appChrome', () => {
   it('names the root crumb after the given title', () => {
     const state = viewStateOf({});
     const view = viewOf(GRAPH, { cwd: state.cwd });
-    const named = appChrome(GRAPH, state, view, 'owner/repo');
+    const named = appChrome(GRAPH, state, view, {
+      title: 'owner/repo',
+      layers: layerHostOf(GRAPH, state),
+    });
     assert.equal(named.trail.crumbs[0]?.label, 'owner/repo');
   });
 
@@ -68,5 +77,45 @@ describe('appChrome', () => {
       path: 'lib/a.ts',
       content: null,
     });
+  });
+
+  it('keeps the base legend with no layer and appends the active layer entries', () => {
+    const base = chromeOf({}).legend;
+    assert.deepEqual(chromeOf({}, fakeScope()).legend, base);
+    assert.deepEqual(chromeOf({ layer: 'a' }, fakeScope()).legend, [
+      ...base,
+      { label: 'marqué par A', swatch: 'bg-swatch-a' },
+    ]);
+    assert.deepEqual(chromeOf({ layer: 'b' }, fakeScope()).legend, [
+      ...base,
+      { label: 'marqué par B', swatch: 'bg-swatch-b' },
+    ]);
+  });
+
+  it('adds the details sections of the active layer to the info panel', () => {
+    const base = chromeOf({}).info.lists;
+    const lists = chromeOf({ layer: 'a' }, fakeScope()).info.lists;
+    assert.equal(lists.length, base.length + 1);
+    assert.equal(lists.at(-1)?.label, 'Détail A');
+    assert.deepEqual(chromeOf({ layer: 'b' }, fakeScope()).info.lists, base);
+  });
+
+  it('has no layer picker when no layer supports the view', () => {
+    assert.equal(chromeOf({}).layers, null);
+    assert.equal(chromeOf({}, fakeScope('other')).layers, null);
+  });
+
+  it('offers none then every supported layer, checking the active one', () => {
+    const picker = chromeOf({ layer: 'b' }, fakeScope()).layers;
+    assert.equal(picker?.label, 'Calque');
+    assert.deepEqual(
+      picker?.choices.map((choice) => [choice.id, choice.label, choice.checked]),
+      [
+        [null, 'Aucun', false],
+        ['a', 'Calque A', false],
+        ['b', 'Calque B', true],
+      ],
+    );
+    assert.equal(chromeOf({}, fakeScope()).layers?.choices[0]?.checked, true);
   });
 });

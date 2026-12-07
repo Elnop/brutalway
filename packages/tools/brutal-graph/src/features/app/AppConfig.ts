@@ -1,4 +1,9 @@
-import type { RoleLabels } from '#src/features/app/AppTypes.ts';
+import type {
+  Depth,
+  LayerDeclaration,
+  LayerScope,
+  RoleLabels,
+} from '#src/features/app/AppTypes.ts';
 
 export const BUDGET = 60;
 export const DEFAULT_BUDGET = 24;
@@ -6,6 +11,11 @@ export const MIN_BUDGET = 0;
 export const BUDGET_STEP = 10;
 export const BUDGET_FLOOR = 1;
 export const BUDGET_CEILING = 500;
+export const DEFAULT_DEPTH: Depth = 2;
+export const DEPTHS: Depth[] = [1, 2, 3, 'all'];
+export const EXTERNAL_KINDS: readonly string[] = ['package', 'builtin', 'http'];
+export const LAYERS: LayerDeclaration[] = [];
+export const NO_LAYERS: LayerScope = { view: 'simple', layers: [] };
 export const BUDGET_STORAGE_KEY = 'brutal-graph.budget';
 export const READABLE_ZOOM = 0.6;
 export const PAD = 40;

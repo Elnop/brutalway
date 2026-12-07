@@ -35,9 +35,20 @@ function hasContent(slot: ReactNode): boolean {
   return slot !== undefined && slot !== null && slot !== false;
 }
 
+type HomeButtonProps = { onHome: () => void };
+
+function HomeButton({ onHome }: HomeButtonProps): ReactElement {
+  return (
+    <button type="button" className="bg-home" title="Retour à l’accueil" onClick={onHome}>
+      Accueil
+    </button>
+  );
+}
+
 export function AppHeader({ header, trail, slots, onAction }: AppHeaderProps): ReactElement {
   return (
     <header className="bg-header">
+      {slots.onHome !== undefined && <HomeButton onHome={slots.onHome} />}
       {hasContent(slots.leading) && <div className="bg-header-slot">{slots.leading}</div>}
       <nav aria-label="Dossier courant" className="bg-trail">
         {trail.crumbs.map((crumb) => (

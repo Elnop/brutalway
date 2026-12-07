@@ -1,4 +1,5 @@
 import type { ReactElement } from 'react';
+import { decorationClass, decorationStyle } from '#src/features/app/lib/decorationView.ts';
 import type { EdgeLines, EdgeStroke, EdgeTone } from '#src/features/app/AppTypes.ts';
 
 type EdgeLayerProps = { lines: EdgeLines; width: number; height: number };
@@ -29,7 +30,8 @@ function ArrowMarker({ tone }: ArrowMarkerProps): ReactElement {
 function EdgeLine({ stroke }: EdgeLineProps): ReactElement {
   return (
     <line
-      className={`bg-edge bg-edge-${stroke.tone}`}
+      className={`bg-edge bg-edge-${stroke.tone}${decorationClass(stroke.decoration)}`}
+      style={decorationStyle(stroke.decoration)}
       x1={stroke.from.x}
       y1={stroke.from.y}
       x2={stroke.to.x}

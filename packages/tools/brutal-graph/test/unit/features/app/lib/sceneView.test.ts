@@ -3,6 +3,8 @@ import { describe, it } from 'node:test';
 import type { FitFrame, SceneView, ViewState } from '#src/features/app/AppTypes.ts';
 import { sceneView } from '#src/features/app/lib/sceneView.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
+import { layerHostOf } from '#test/support/lib/layerHostOf.ts';
+import { fakeScope } from '#test/support/lib/fakeLayers.ts';
 import { fitZoomOf } from '#test/support/lib/fitZoomOf.ts';
 import { fixtureGraph } from '#test/support/lib/fixtureGraph.ts';
 import { largeTree } from '#test/support/lib/largeTree.ts';
@@ -33,7 +35,7 @@ const GRAPH = syntheticGraph(
 const DEEP_COLLAPSED: Partial<ViewState> = { collapsed: new Set(['lib/deep']) };
 
 function viewOf(changes: Partial<ViewState>, graph: Graph = GRAPH): SceneView {
-  return sceneView(graph, viewStateOf(changes));
+  return sceneView(graph, viewStateOf(changes), null);
 }
 
 function unnamed(view: SceneView): string[] {
@@ -237,5 +239,24 @@ describe('sceneView', () => {
     });
     const hidden = viewOf({ ...DEEP_COLLAPSED, selected: 'f:3', hideInactive: true });
     assert.deepEqual(hidden.fit, { x: 0, y: 0, w: hidden.scene.width, h: hidden.scene.height });
+  });
+
+  it('decorates a layer while on and gives the plain scene back once off', () => {
+    const plain = viewOf(DEEP_COLLAPSED);
+    const base = viewStateOf({ ...DEEP_COLLAPSED, layer: 'a' });
+    const on = sceneView(GRAPH, base, layerHostOf(GRAPH, base, fakeScope()).active);
+    assert.deepEqual(found(on.model.nodes, 'f:0').decoration, {
+      className: 'bg-layer-a',
+      intensity: 0.5,
+    });
+    assert.deepEqual(found(on.model.nodes, 'd:lib/deep').badge, {
+      className: 'bg-badge-a',
+      text: '2',
+    });
+    assert.ok(on.model.edges.every((stroke) => stroke.decoration?.className === 'bg-layer-a-edge'));
+    const offState = { ...base, layer: null };
+    const off = sceneView(GRAPH, offState, layerHostOf(GRAPH, offState, fakeScope()).active);
+    assert.deepEqual(off, plain);
+    assert.ok(plain.model.nodes.every((node) => node.decoration === null && node.badge === null));
   });
 });

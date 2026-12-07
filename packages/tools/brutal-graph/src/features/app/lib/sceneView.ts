@@ -1,4 +1,4 @@
-import type { SceneView, ViewState } from '#src/features/app/AppTypes.ts';
+import type { ActiveLayer, SceneView, ViewState } from '#src/features/app/AppTypes.ts';
 import { filterInactive } from '#src/features/app/lib/filterInactive.ts';
 import { fitTarget } from '#src/features/app/lib/fitTarget.ts';
 import { layoutBoxes } from '#src/features/app/lib/layoutBoxes.ts';
@@ -8,7 +8,7 @@ import { stateStructure } from '#src/features/app/lib/stateStructure.ts';
 import { visibleEdges } from '#src/features/app/lib/visibleEdges.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 
-export function sceneView(graph: Graph, state: ViewState): SceneView {
+export function sceneView(graph: Graph, state: ViewState, layer: ActiveLayer | null): SceneView {
   const structure = stateStructure(graph, state);
   const edges = visibleEdges(graph, structure);
   const focus =
@@ -25,6 +25,7 @@ export function sceneView(graph: Graph, state: ViewState): SceneView {
     scene,
     selected: state.selected,
     query: state.query,
+    layer,
   });
   return { structure, focus, scene, model, fit: fitTarget(scene, focus, state.hideInactive) };
 }

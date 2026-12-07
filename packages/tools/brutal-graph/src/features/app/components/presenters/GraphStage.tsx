@@ -23,30 +23,29 @@ type GraphStageProps = {
   state: ViewState;
   actions: SceneActions;
   onAction: (action: ViewAction) => void;
+  onBudgetChange: (value: number | null) => void;
 };
 
-export function GraphStage({
-  scene,
-  chrome,
-  state,
-  actions,
-  onAction,
-}: GraphStageProps): ReactElement {
+export function GraphStage(props: GraphStageProps): ReactElement {
   const overlay = useRef<HTMLDivElement>(null);
   const section = useRef<HTMLElement>(null);
-  const pan = usePanZoom(scene.fit, fitKey(state), { overlay, floating: isFloating(state) });
-  useStageFrame({ stage: section, overlay }, state, onAction);
+  const pan = usePanZoom(props.scene.fit, fitKey(props.state), {
+    overlay,
+    floating: isFloating(props.state),
+  });
+  useStageFrame({ stage: section, overlay }, props.state, props.onAction);
   return (
     <section ref={section} aria-label="Graphe" className="bg-graph">
-      <SceneViewport model={scene.model} pan={pan} actions={actions} />
-      <FloatingToggles showInfo={state.showInfo} onAction={onAction} />
+      <SceneViewport model={props.scene.model} pan={pan} actions={props.actions} />
+      <FloatingToggles showInfo={props.state.showInfo} onAction={props.onAction} />
       <SettingsPanel
-        treeShown={state.showTree}
-        chrome={chrome}
-        zoom={zoomState(scene, pan.view, pan.controls)}
-        onAction={onAction}
+        treeShown={props.state.showTree}
+        chrome={props.chrome}
+        zoom={zoomState(props.scene, pan.view, pan.controls)}
+        onAction={props.onAction}
+        onBudgetChange={props.onBudgetChange}
       />
-      <ControlOverlay overlayRef={overlay} legend={chrome.legend} />
+      <ControlOverlay overlayRef={overlay} legend={props.chrome.legend} />
     </section>
   );
 }

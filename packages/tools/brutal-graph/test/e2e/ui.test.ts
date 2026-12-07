@@ -6,8 +6,10 @@ import { after, before, describe, it } from 'node:test';
 import { chromium } from 'playwright';
 import type { Browser, Page } from 'playwright';
 import { boxCountBelow } from '#test/support/lib/boxCountBelow.ts';
+import { lastCrumb } from '#test/support/lib/lastCrumb.ts';
 import { openMain } from '#test/support/lib/openMain.ts';
 import { openSettings } from '#test/support/lib/openSettings.ts';
+import { openView } from '#test/support/lib/openView.ts';
 import { startCli } from '#test/support/lib/startCli.ts';
 
 type RunningCli = Awaited<ReturnType<typeof startCli>>;
@@ -28,13 +30,8 @@ function boxName(page: Page, name: string) {
 async function openApp(): Promise<Page> {
   assert.ok(cli !== null && browser !== null);
   const page = await browser.newPage({ viewport: { width: 1400, height: 900 } });
-  await page.goto(cli.url);
-  await page.locator('.bg-box').first().waitFor();
+  await openView(page, cli.url);
   return page;
-}
-
-async function lastCrumb(page: Page): Promise<string> {
-  return (await page.locator('.bg-trail .bg-crumb').last().textContent()) ?? '';
 }
 
 async function recordingEditor(): Promise<string> {

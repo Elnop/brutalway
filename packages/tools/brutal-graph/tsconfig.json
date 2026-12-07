@@ -4,8 +4,10 @@
   "exclude": [
     "src/features/app/components",
     "src/features/app/hooks",
+    "src/features/root/components",
+    "src/features/root/hooks",
     "src/app.ts",
-    "src/uiMain.tsx",
+    "src/*.tsx",
     "test/support/fixtures"
   ]
 }

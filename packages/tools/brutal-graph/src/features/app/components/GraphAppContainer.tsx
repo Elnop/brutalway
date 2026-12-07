@@ -1,5 +1,7 @@
 import type { ReactElement } from 'react';
-import type { GraphAppProps } from '#src/features/app/components/ComponentTypes.ts';
+import { NO_LAYERS } from '#src/features/app/AppConfig.ts';
+import type { AppInput } from '#src/features/app/AppTypes.ts';
+import type { GraphAppContainerProps } from '#src/features/app/components/ComponentTypes.ts';
 import { AppHeader } from '#src/features/app/components/presenters/AppHeader.tsx';
 import { GraphStage } from '#src/features/app/components/presenters/GraphStage.tsx';
 import { InfoPanel } from '#src/features/app/components/presenters/InfoPanel.tsx';
@@ -20,26 +22,34 @@ function keyOf(graph: Graph): string {
   return String(graphCount.last);
 }
 
-type GraphViewProps = { app: GraphAppProps };
+type GraphViewProps = { app: GraphAppContainerProps };
+
+function appInput(app: GraphAppContainerProps): AppInput {
+  return {
+    graph: app.graph,
+    title: app.title ?? app.graph.repo.label,
+    scope: app.layers ?? NO_LAYERS,
+    ...(app.link === undefined ? {} : { link: app.link }),
+  };
+}
 
 function GraphView({ app }: GraphViewProps): ReactElement {
-  const { state, dispatch, scene, chrome, actions } = useGraphView(
-    app.graph,
-    app.title ?? app.graph.repo.label,
-  );
+  const view = useGraphView(appInput(app));
+  const { chrome, dispatch } = view;
   return (
     <div className="bg-app">
       <AppHeader header={chrome.header} trail={chrome.trail} slots={app} onAction={dispatch} />
       <div className="bg-body">
-        {state.showTree && <TreePanel tree={chrome.tree} onAction={dispatch} />}
+        {view.state.showTree && <TreePanel tree={chrome.tree} onAction={dispatch} />}
         <GraphStage
-          scene={scene}
+          scene={view.scene}
           chrome={chrome}
-          state={state}
-          actions={actions}
+          state={view.state}
+          actions={view.actions}
           onAction={dispatch}
+          onBudgetChange={view.onBudgetChange}
         />
-        {state.showInfo && (
+        {view.state.showInfo && (
           <InfoPanel info={chrome.info} sources={app.sources} onAction={dispatch} />
         )}
       </div>
@@ -47,6 +57,6 @@ function GraphView({ app }: GraphViewProps): ReactElement {
   );
 }
 
-export function GraphAppContainer(props: GraphAppProps): ReactElement {
+export function GraphAppContainer(props: GraphAppContainerProps): ReactElement {
   return <GraphView key={keyOf(props.graph)} app={props} />;
 }

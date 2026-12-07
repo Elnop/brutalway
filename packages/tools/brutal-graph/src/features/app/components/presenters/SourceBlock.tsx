@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
-import type { SourceFile, SourceOpener, SourceProvider } from '#src/features/app/AppTypes.ts';
+import type { SourceFile, SourceOpener } from '#src/features/app/AppTypes.ts';
+import type { SourceProvider } from '#src/shared/source-provider/SourceProviderTypes.ts';
 import { useSource } from '#src/features/app/hooks/useSource.ts';
 import { sourceOpener } from '#src/features/app/lib/sourceOpener.ts';
 

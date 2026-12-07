@@ -278,6 +278,41 @@ describe('viewReducer', () => {
   });
 });
 
+describe('viewReducer link', () => {
+  it('applies a link as a whole', () => {
+    const url = {
+      cwd: 'a',
+      selected: 'f:2',
+      depth: 3 as const,
+      hideTests: true,
+      hideInactive: false,
+      expanded: new Set<string>(),
+      collapsed: new Set<string>(),
+      budget: 30,
+      layer: null,
+      layerState: {},
+      ext: [],
+    };
+    const state = viewReducer(GRAPH, initialViewState(), { type: 'link', state: url });
+    assert.equal(state.cwd, 'a');
+    assert.equal(state.selected, 'f:2');
+    assert.equal(state.depth, 3);
+    assert.equal(state.budget, 30);
+    assert.deepEqual(state.treeOpen, new Set(['a']));
+  });
+
+  it('switches the active layer and turns it off', () => {
+    const on = viewReducer(GRAPH, initialViewState(), { type: 'layer', id: 'a' });
+    assert.equal(on.layer, 'a');
+    assert.deepEqual(viewReducer(GRAPH, on, { type: 'layer', id: null }), initialViewState());
+  });
+
+  it('initial state has no layer and no external kinds', () => {
+    assert.equal(initialViewState().layer, null);
+    assert.deepEqual(initialViewState().ext, []);
+  });
+});
+
 describe('viewReducer settings panel', () => {
   it('is closed at first, opens and closes without touching the rest', () => {
     const open = run(GRAPH, [{ type: 'settings', open: true }]);

@@ -1,27 +1,53 @@
 import type { ReactElement } from 'react';
-import type { SceneActions, SceneNode } from '#src/features/app/AppTypes.ts';
+import type { FolderBadge, SceneActions, SceneNode } from '#src/features/app/AppTypes.ts';
+import { decorationClass, decorationStyle } from '#src/features/app/lib/decorationView.ts';
 import { itemEvents } from '#src/features/app/lib/itemEvents.ts';
 
 type ItemNodeProps = { node: SceneNode; actions: SceneActions };
 
-export function ItemNode({ node, actions }: ItemNodeProps): ReactElement {
-  const { rect } = node;
+function classOf(node: SceneNode): string {
   const role = node.role === null ? '' : ` bg-role-${node.role}`;
   const shown = `${node.dim ? ' bg-dim' : ''}${node.selected ? ' bg-selected' : ''}`;
   const flags = `${shown}${node.match ? ' bg-match' : ''}`;
+  return `bg-node bg-node-${node.kind} bg-mono${role}${flags}${decorationClass(node.decoration)}`;
+}
+
+type NodeBadgeProps = { badge: FolderBadge };
+
+function NodeBadge({ badge }: NodeBadgeProps): ReactElement {
+  return (
+    <span className={`bg-node-badge${decorationClass(badge)}`} style={decorationStyle(badge)}>
+      {badge.text}
+    </span>
+  );
+}
+
+function styleOf(node: SceneNode): Record<string, number> {
+  const { rect } = node;
+  return {
+    left: rect.x,
+    top: rect.y,
+    width: rect.w,
+    height: rect.h,
+    ...decorationStyle(node.decoration),
+  };
+}
+
+export function ItemNode({ node, actions }: ItemNodeProps): ReactElement {
   return (
     <button
       type="button"
       title={node.title}
       aria-pressed={node.selected}
-      className={`bg-node bg-node-${node.kind} bg-mono${role}${flags}`}
-      style={{ left: rect.x, top: rect.y, width: rect.w, height: rect.h }}
+      className={classOf(node)}
+      style={styleOf(node)}
       {...itemEvents(node.key, actions)}
     >
       <span className="bg-node-line">
         {node.folder && <FolderIcon />}
         <span className="bg-ellipsis bg-node-label">{node.label}</span>
         <span className="bg-node-meta">{node.meta}</span>
+        {node.badge !== null && <NodeBadge badge={node.badge} />}
       </span>
       {node.sub !== null && <span className="bg-node-sub">{node.sub}</span>}
     </button>

@@ -1,0 +1,279 @@
+import assert from 'node:assert/strict';
+import { join } from 'node:path';
+import { after, afterEach, before, describe, it } from 'node:test';
+import { chromium } from 'playwright';
+import type { Browser, BrowserContext, Page } from 'playwright';
+import { clipboardText } from '#test/support/lib/clipboardText.ts';
+import { enterApps } from '#test/support/lib/enterApps.ts';
+import { historyLength } from '#test/support/lib/historyLength.ts';
+import { lastCrumb } from '#test/support/lib/lastCrumb.ts';
+import { openSettings } from '#test/support/lib/openSettings.ts';
+import { openView } from '#test/support/lib/openView.ts';
+import { pageHash } from '#test/support/lib/pageHash.ts';
+import { pressDepth } from '#test/support/lib/pressDepth.ts';
+import { selectMain } from '#test/support/lib/selectMain.ts';
+import { startCli } from '#test/support/lib/startCli.ts';
+import { waitForHash } from '#test/support/lib/waitForHash.ts';
+
+type RunningCli = Awaited<ReturnType<typeof startCli>>;
+
+const FIXTURE = join('test', 'support', 'fixtures', 'monorepo');
+const MAIN_PATH = 'apps/web/src/main.tsx';
+
+let cli: RunningCli | null = null;
+let browser: Browser | null = null;
+let contexts: BrowserContext[] = [];
+
+function runningCli(): RunningCli {
+  assert.ok(cli !== null);
+  return cli;
+}
+
+async function newContext(width = 1400, height = 900): Promise<BrowserContext> {
+  assert.ok(browser !== null);
+  const context = await browser.newContext({
+    viewport: { width, height },
+    permissions: ['clipboard-read', 'clipboard-write'],
+  });
+  contexts.push(context);
+  return context;
+}
+
+async function newPage(width = 1400, height = 900): Promise<Page> {
+  return (await newContext(width, height)).newPage();
+}
+
+async function openLanding(page: Page): Promise<void> {
+  await page.goto(runningCli().url);
+  await page.locator('.bg-card').first().waitFor();
+}
+
+before(async () => {
+  cli = await startCli([FIXTURE, '--no-open', '--port', '0']);
+  browser = await chromium.launch();
+});
+
+afterEach(async () => {
+  await Promise.all(contexts.map((context) => context.close()));
+  contexts = [];
+});
+
+after(async () => {
+  await browser?.close();
+  await cli?.stop();
+});
+
+describe('brutal-graph root', () => {
+  it('lands on the project name with one card that opens the simple view', async () => {
+    const page = await newPage();
+    await openLanding(page);
+    assert.equal(await page.locator('.bg-landing-name').textContent(), 'monorepo');
+    assert.equal(await page.locator('.bg-card').count(), 1);
+    assert.equal(await page.locator('.bg-card-name').textContent(), 'Vue simple');
+    await page.locator('.bg-card').click();
+    await page.locator('.bg-box').first().waitFor();
+    assert.equal(pageHash(page), '#simple');
+  });
+
+  it('goes back to the landing, forward to the view, and home from the header', async () => {
+    const page = await newPage();
+    await openLanding(page);
+    await page.locator('.bg-card').click();
+    await page.locator('.bg-box').first().waitFor();
+    await selectMain(page);
+    const state = pageHash(page);
+    await page.goBack();
+    await page.goBack();
+    await page.locator('.bg-card').waitFor();
+    await page.goForward();
+    await page.locator('.bg-box').first().waitFor();
+    await page.goForward();
+    await waitForHash(page, (hash) => hash === state);
+    await page.locator('.bg-node.bg-selected').first().waitFor();
+    await page.locator('.bg-home').click();
+    await page.locator('.bg-card').waitFor();
+    assert.ok(page.url().endsWith('#'));
+    await page.goBack();
+    await page.locator('.bg-box').first().waitFor();
+    assert.equal(pageHash(page), state);
+  });
+
+  it('stays on the landing after Accueil and a reload', async () => {
+    const page = await newPage();
+    await openView(page, runningCli().url);
+    await page.locator('.bg-home').click();
+    await page.locator('.bg-card').waitFor();
+    await page.reload();
+    await page.locator('.bg-card').waitFor();
+    assert.ok(page.url().endsWith('#'));
+    assert.equal(await page.locator('.bg-box').count(), 0);
+  });
+
+  it('keeps selection, folder and depth in the hash and groups history steps', async () => {
+    const page = await newPage();
+    await openView(page, runningCli().url);
+    await enterApps(page);
+    const afterFolder = await historyLength(page);
+    await selectMain(page);
+    const afterSelection = await historyLength(page);
+    assert.equal(afterSelection, afterFolder + 1);
+    await pressDepth(page, '3');
+    assert.equal(await historyLength(page), afterSelection);
+    const hash = pageHash(page);
+    assert.match(hash, /sel=/u);
+    assert.match(hash, /cwd=apps/u);
+    assert.match(hash, /depth=3/u);
+    await page.goBack();
+    await waitForHash(page, (hash) => !hash.includes('sel='));
+    assert.match(pageHash(page), /cwd=apps/u);
+    assert.doesNotMatch(pageHash(page), /depth=/u);
+  });
+
+  it('copies a link that reopens the same state in a new page', async () => {
+    const context = await newContext();
+    const page = await context.newPage();
+    await openView(page, runningCli().url);
+    await enterApps(page);
+    await selectMain(page);
+    await pressDepth(page, '3');
+    const button = page.locator('.bg-copy-link');
+    assert.match((await button.getAttribute('title')) ?? '', /cette machine/u);
+    await button.click();
+    await page.getByRole('button', { name: 'Lien copié' }).waitFor();
+    const link = await clipboardText(page);
+    assert.equal(link, page.url());
+    const copy = await context.newPage();
+    await copy.goto(link);
+    await copy.locator('.bg-box').first().waitFor();
+    assert.equal(await lastCrumb(copy), await lastCrumb(page));
+    assert.equal(pageHash(copy), pageHash(page));
+    await openSettings(copy);
+    await copy
+      .getByRole('group', { name: 'Profondeur du focus' })
+      .getByRole('button', { name: '3', exact: true })
+      .and(copy.locator('[aria-pressed="true"]'))
+      .waitFor();
+    await copy.locator('.bg-node.bg-selected').first().waitFor();
+    assert.match(
+      (await copy.locator('.bg-copy-link').getAttribute('title')) ?? '',
+      /cette machine/u,
+    );
+  });
+
+  it('copies the landing link from the landing', async () => {
+    const page = await newPage();
+    await openLanding(page);
+    await page.getByRole('button', { name: 'Copier le lien' }).click();
+    await page.getByRole('button', { name: 'Lien copié' }).waitFor();
+    assert.equal(await clipboardText(page), page.url());
+  });
+
+  it('keeps the folder of a deep link on reload without adding history entries', async () => {
+    const page = await newPage();
+    await page.goto(`${runningCli().url}#simple?cwd=apps`);
+    await page.locator('.bg-box').first().waitFor();
+    const length = await historyLength(page);
+    assert.equal(await lastCrumb(page), 'apps');
+    await page.reload();
+    await page.locator('.bg-box').first().waitFor();
+    assert.equal(await lastCrumb(page), 'apps');
+    assert.equal(await historyLength(page), length);
+  });
+
+  it('opens a deep link on its own without a default-state step behind it', async () => {
+    const page = await newPage();
+    await page.goto('about:blank');
+    const before = await historyLength(page);
+    const hash = `#simple?sel=${MAIN_PATH}&cwd=apps`;
+    await page.goto(`${runningCli().url}${hash}`);
+    await page.locator('.bg-box').first().waitFor();
+    await page.waitForTimeout(300);
+    assert.equal(await historyLength(page), before + 1);
+    assert.equal(pageHash(page), hash);
+    await page.goBack();
+    assert.equal(page.url(), 'about:blank');
+  });
+
+  it('names an ignored link value in a notice, cleans the hash and can dismiss it', async () => {
+    const page = await newPage();
+    await page.goto(`${runningCli().url}#simple?sel=nowhere/missing.ts&cwd=apps`);
+    await page.locator('.bg-box').first().waitFor();
+    const notice = page.locator('.bg-notice');
+    await notice.waitFor();
+    assert.match((await notice.textContent()) ?? '', /nowhere\/missing\.ts/u);
+    await waitForHash(page, (hash) => !hash.includes('missing'));
+    assert.equal(pageHash(page), '#simple?cwd=apps');
+    await notice.getByRole('button', { name: 'Fermer' }).click();
+    await notice.waitFor({ state: 'hidden' });
+  });
+
+  it('ignores a layer link and shows no layer picker while no layer is registered', async () => {
+    const page = await newPage();
+    await page.goto(`${runningCli().url}#simple?layer=x`);
+    await page.locator('.bg-box').first().waitFor();
+    const notice = page.locator('.bg-notice');
+    await notice.waitFor();
+    assert.match((await notice.textContent()) ?? '', /layer=x/u);
+    await waitForHash(page, (hash) => !hash.includes('layer'));
+    await openSettings(page);
+    assert.equal(await page.getByRole('radiogroup', { name: 'Calque' }).count(), 0);
+  });
+
+  it('replaces an unknown view address with the landing and still shows the notice', async () => {
+    const page = await newPage();
+    await page.goto(`${runningCli().url}#changes`);
+    await page.locator('.bg-card').waitFor();
+    const notice = page.locator('.bg-notice');
+    await notice.waitFor();
+    assert.match((await notice.textContent()) ?? '', /changes/u);
+    await waitForHash(page, (hash) => hash === '');
+    assert.ok(page.url().endsWith('#'));
+    await page.getByRole('button', { name: 'Copier le lien' }).click();
+    await page.getByRole('button', { name: 'Lien copié' }).waitFor();
+    assert.ok((await clipboardText(page)).endsWith('#'));
+    await notice.getByRole('button', { name: 'Fermer' }).click();
+    await notice.waitFor({ state: 'hidden' });
+  });
+
+  it('carries the stored budget into the entry hash, also in a fresh page', async () => {
+    const context = await newContext();
+    const page = await context.newPage();
+    await openView(page, runningCli().url);
+    await openSettings(page);
+    const input = page.getByRole('textbox', { name: 'Nombre d’éléments affichés' });
+    await input.fill('7');
+    await input.blur();
+    await page.locator('.bg-home').click();
+    await page.locator('.bg-card').click();
+    await page.locator('.bg-box').first().waitFor();
+    assert.equal(pageHash(page), '#simple?items=7');
+    await openSettings(page);
+    assert.equal(await input.inputValue(), '7');
+
+    assert.ok(browser !== null);
+    const fresh = await browser.newContext({
+      viewport: { width: 1400, height: 900 },
+      storageState: await context.storageState(),
+    });
+    contexts.push(fresh);
+    const reopened = await fresh.newPage();
+    await openLanding(reopened);
+    await reopened.locator('.bg-card').click();
+    await reopened.locator('.bg-box').first().waitFor();
+    assert.equal(pageHash(reopened), '#simple?items=7');
+    await openSettings(reopened);
+    assert.equal(await input.inputValue(), '7');
+  });
+
+  it('shows a clickable landing card without horizontal scroll on a narrow screen', async () => {
+    const page = await newPage(390, 800);
+    await openLanding(page);
+    const overflow = await page.evaluate(
+      'document.documentElement.scrollWidth > document.documentElement.clientWidth',
+    );
+    assert.equal(overflow, false);
+    await page.locator('.bg-card').click();
+    await page.locator('.bg-box').first().waitFor();
+    assert.equal(pageHash(page), '#simple');
+  });
+});
