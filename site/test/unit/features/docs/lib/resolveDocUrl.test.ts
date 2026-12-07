@@ -36,7 +36,7 @@ describe('resolveDocUrl', () => {
         docPath: 'docs/intent.md',
         knownPaths,
       }),
-    ).toBe('#/docs/brutalway/docs/inspirations.md');
+    ).toBe('/docs/brutalway/docs/inspirations/');
     expect(
       resolveDocUrl({
         url: 'docs/intent.md',
@@ -45,7 +45,7 @@ describe('resolveDocUrl', () => {
         docPath: 'README.md',
         knownPaths,
       }),
-    ).toBe('#/docs/brutalway/docs/intent.md');
+    ).toBe('/docs/brutalway/docs/intent/');
     expect(
       resolveDocUrl({
         url: '../README.md#anchor',
@@ -54,7 +54,7 @@ describe('resolveDocUrl', () => {
         docPath: 'docs/intent.md',
         knownPaths,
       }),
-    ).toBe('#/docs/brutalway/README.md#anchor');
+    ).toBe('/docs/brutalway/README/#anchor');
   });
 
   it('links a template doc to its page', () => {
@@ -66,7 +66,7 @@ describe('resolveDocUrl', () => {
         docPath: 'README.md',
         knownPaths: ['README.md', 'CHANGELOG.md'],
       }),
-    ).toBe('#/templates/vite/CHANGELOG.md');
+    ).toBe('/templates/vite/CHANGELOG/');
   });
 
   it('links a page of another source to its page on the site', () => {
@@ -78,7 +78,7 @@ describe('resolveDocUrl', () => {
         docPath: 'README.md',
         knownPaths: ['README.md'],
       }),
-    ).toBe('#/templates/vite/README.md');
+    ).toBe('/templates/vite/README/');
     expect(
       resolveDocUrl({
         url: 'fastify/CHANGELOG.md',
@@ -87,7 +87,7 @@ describe('resolveDocUrl', () => {
         docPath: 'README.md',
         knownPaths: ['README.md'],
       }),
-    ).toBe('#/templates/fastify/CHANGELOG.md');
+    ).toBe('/templates/fastify/CHANGELOG/');
     expect(
       resolveDocUrl({
         url: 'templates/vite/',
@@ -96,7 +96,7 @@ describe('resolveDocUrl', () => {
         docPath: 'README.md',
         knownPaths,
       }),
-    ).toBe('#/templates/vite/README.md');
+    ).toBe('/templates/vite/README/');
     expect(
       resolveDocUrl({
         url: '../README.md',
@@ -105,7 +105,7 @@ describe('resolveDocUrl', () => {
         docPath: 'README.md',
         knownPaths: ['README.md'],
       }),
-    ).toBe('#/docs/brutalway/README.md');
+    ).toBe('/docs/brutalway/README/');
   });
 
   it('sends a template link to its folder in the repository', () => {
@@ -141,7 +141,7 @@ describe('resolveDocUrl', () => {
         docPath: 'README.md',
         knownPaths: ['README.md'],
       }),
-    ).toBe('#/packages/check-tree/README.md');
+    ).toBe('/packages/check-tree/README/');
     expect(
       resolveDocUrl({
         url: 'packages/README.md',
@@ -150,7 +150,7 @@ describe('resolveDocUrl', () => {
         docPath: 'README.md',
         knownPaths,
       }),
-    ).toBe('#/packages/packages/README.md');
+    ).toBe('/packages/packages/README/');
     expect(
       resolveDocUrl({
         url: '../README.md#the-common-rules',
@@ -159,7 +159,7 @@ describe('resolveDocUrl', () => {
         docPath: 'README.md',
         knownPaths: ['README.md'],
       }),
-    ).toBe('#/docs/brutalway/README.md#the-common-rules');
+    ).toBe('/docs/brutalway/README/#the-common-rules');
   });
 
   it('sends other relative links to GitHub', () => {
@@ -180,7 +180,7 @@ describe('resolveDocUrl', () => {
         docPath: 'README.md',
         knownPaths,
       }),
-    ).toBe('#/docs/brutalway/README.md#the-common-rules');
+    ).toBe('/docs/brutalway/README/#the-common-rules');
   });
 
   it('loads relative images from the raw files', () => {

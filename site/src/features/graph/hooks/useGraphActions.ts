@@ -1,27 +1,29 @@
 import type { useJsonGraph } from '@/features/graph/hooks/useJsonGraph.ts';
 import type { useRepositoryInput } from '@/features/graph/hooks/useRepositoryInput.ts';
 import { repositoryTarget } from '@/features/graph/lib/repositoryTarget.ts';
-import { GRAPH_ROUTE } from '@/shared/links/LinksConfig.ts';
-
-const FILE_ROUTE = `${GRAPH_ROUTE}?file`;
+import { GRAPH_FILE_ROUTE } from '@/shared/links/LinksConfig.ts';
+import { useLocation } from '@/shared/location/useLocation.ts';
+import { navigate } from '@/features/graph/lib/navigate.ts';
 
 export function useGraphActions(
   source: ReturnType<typeof useRepositoryInput>,
   jsonGraph: ReturnType<typeof useJsonGraph>,
   dismissNotice: () => void,
 ) {
+  const { search } = useLocation();
+
   function submitRepository(url: string) {
     dismissNotice();
     jsonGraph.clear();
-    const target = repositoryTarget(window.location.hash, url);
+    const target = repositoryTarget(search, url);
     if (target.retry) source.retry();
-    else window.location.hash = target.hash;
+    else navigate(target.href);
   }
 
   function submitJsonFile(file: File) {
     dismissNotice();
     jsonGraph.loadFile(file);
-    window.location.hash = FILE_ROUTE;
+    navigate(GRAPH_FILE_ROUTE);
   }
 
   return { submitRepository, submitJsonFile };
