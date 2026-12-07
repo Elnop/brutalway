@@ -9,6 +9,7 @@ import { openView } from '#test/support/lib/openView.ts';
 import { hasPngSignature, pngDimensions } from '#test/support/lib/pngDimensions.ts';
 import { parseSvgInPage } from '#test/support/lib/parseSvgInPage.ts';
 import { startCli } from '#test/support/lib/startCli.ts';
+import { writeOddNamesRepo } from '#test/support/lib/writeOddNamesRepo.ts';
 import { writeBigRepo } from '#test/support/lib/writeBigRepo.ts';
 
 type RunningCli = Awaited<ReturnType<typeof startCli>>;
@@ -21,6 +22,8 @@ const SCENE_SCALE = /<g transform="translate\([^)]*\) scale\(([\d.]+)\)">/u;
 let cli: RunningCli | null = null;
 let bigCli: RunningCli | null = null;
 let bigRepo = '';
+let oddRepo = '';
+let oddCli: RunningCli | null = null;
 let browser: Browser | null = null;
 let contexts: BrowserContext[] = [];
 
@@ -30,6 +33,11 @@ async function newPage(width = 1400, height = 900, url = cli?.url ?? ''): Promis
   await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: url });
   contexts.push(context);
   return context.newPage();
+}
+
+function isAllowedCharacter(character: string): boolean {
+  const code = character.codePointAt(0) ?? 0;
+  return code >= 0x20 || code === 0x9 || code === 0xa || code === 0xd;
 }
 
 function sceneScale(bytes: Buffer): number {
@@ -46,6 +54,8 @@ before(async () => {
   cli = await startCli([FIXTURE, '--no-open', '--port', '0']);
   bigRepo = await writeBigRepo();
   bigCli = await startCli([bigRepo, '--no-open', '--port', '0']);
+  oddRepo = await writeOddNamesRepo();
+  oddCli = await startCli([oddRepo, '--no-open', '--port', '0']);
   browser = await chromium.launch();
 });
 
@@ -58,6 +68,8 @@ after(async () => {
   await browser?.close();
   await cli?.stop();
   await bigCli?.stop();
+  await oddCli?.stop();
+  await rm(oddRepo, { recursive: true, force: true });
   await rm(bigRepo, { recursive: true, force: true });
 });
 
@@ -175,5 +187,18 @@ describe('brutal-graph export', () => {
     await openExportMenu(page);
     await page.keyboard.press('Escape');
     await page.getByRole('group', { name: 'Exporter' }).waitFor({ state: 'detached' });
+  });
+
+  it('stays a valid SVG and PNG with XML-forbidden characters and emoji in names', async () => {
+    assert.ok(oddCli !== null);
+    const page = await newPage(1400, 900, oddCli.url);
+    await openView(page, oddCli.url);
+    const svg = await downloadExport(page, { format: 'SVG', framing: 'Tout' });
+    const parsed = await parseSvgInPage(page, svg.bytes.toString('utf8'));
+    assert.equal(parsed.valid, true);
+    assert.ok(parsed.texts.some((text) => text.includes('chars')));
+    assert.ok(Array.from(svg.bytes.toString('utf8')).every(isAllowedCharacter));
+    const png = await downloadExport(page, { format: 'PNG', framing: 'Tout' });
+    assert.equal(hasPngSignature(png.bytes), true);
   });
 });

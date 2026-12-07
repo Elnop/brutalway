@@ -30,4 +30,11 @@ describe('exportFileName', () => {
       'graph-simple.svg',
     );
   });
+
+  it('strips diacritics', () => {
+    assert.equal(
+      exportFileName({ project: 'café Ünï', view: 'simple', cwd: 'src/été' }, 'svg'),
+      'cafe-Uni-simple-src-ete.svg',
+    );
+  });
 });

@@ -4,6 +4,15 @@ import { legendElement } from '#test/support/lib/legendElement.ts';
 import { nodeElement } from '#test/support/lib/nodeElement.ts';
 import type { FakeElement } from '#test/support/types/FakeDomTypes.ts';
 
+function frameElements(): FakeElement[] {
+  const caret = fake({ tag: 'button', classes: ['bg-caret'], text: '▾' });
+  return [
+    fake({ tag: 'button', classes: ['bg-box'] }),
+    fake({ tag: 'button', classes: ['bg-box-head'] }),
+    caret,
+  ];
+}
+
 function viewportElement(): FakeElement {
   const edges = [
     lineElement('rgb(194, 65, 12)', '7px, 4px'),
@@ -13,7 +22,7 @@ function viewportElement(): FakeElement {
     tag: 'div',
     classes: ['bg-stage'],
     styles: { transform: 'matrix(2, 0, 0, 2, -100, -40)' },
-    children: [nodeElement(), ...edges, countElement()],
+    children: [...frameElements(), nodeElement(), ...edges, countElement()],
   });
   return fake({
     tag: 'div',

@@ -1,31 +1,45 @@
 import type {
   ElementPaint,
-  Point,
+  Rect,
   SceneModel,
   ScenePaints,
   SvgDefs,
 } from '#src/features/app/AppTypes.ts';
+import { meetsWindow } from '#src/features/app/lib/meetsWindow.ts';
 import { svgEdges } from '#src/features/app/lib/svgEdges.ts';
 import { svgElement } from '#src/features/app/lib/svgElement.ts';
 
-type Placed = { rect: Point } | Point;
+type Placed = { rect: Rect } | { x: number; y: number };
 
-type SceneDrawing = { model: SceneModel; paints: ScenePaints; scale: number; defs: SvgDefs };
+type SceneDrawing = {
+  model: SceneModel;
+  paints: ScenePaints;
+  scale: number;
+  defs: SvgDefs;
+  window: Rect;
+};
 
-function originOf(item: Placed): Point {
-  return 'rect' in item ? { x: item.rect.x, y: item.rect.y } : { x: item.x, y: item.y };
+const CARET_SIZE = 28;
+
+function boundsOf(item: Placed): Rect {
+  return 'rect' in item ? item.rect : { x: item.x, y: item.y, w: CARET_SIZE, h: CARET_SIZE };
 }
 
-function layerMarkup(items: Placed[], paints: ElementPaint[], defs: SvgDefs): string[] {
+function layerMarkup(items: Placed[], paints: ElementPaint[], drawing: SceneDrawing): string[] {
   return items.map((item, index) => {
     const paint = paints[index];
-    return paint === undefined ? '' : svgElement(paint, originOf(item), defs);
+    const bounds = boundsOf(item);
+    if (paint === undefined || !meetsWindow(bounds, drawing.window)) {
+      return '';
+    }
+    return svgElement(paint, { x: bounds.x, y: bounds.y }, drawing.defs);
   });
 }
 
-function boxMarkup({ model, paints, defs }: SceneDrawing): string[] {
-  const heads = layerMarkup(model.boxes, paints.heads, defs);
-  return layerMarkup(model.boxes, paints.boxes, defs).flatMap((body, index) => [
+function boxMarkup(drawing: SceneDrawing): string[] {
+  const { model, paints } = drawing;
+  const heads = layerMarkup(model.boxes, paints.heads, drawing);
+  return layerMarkup(model.boxes, paints.boxes, drawing).flatMap((body, index) => [
     body,
     heads[index] ?? '',
   ]);
@@ -34,7 +48,7 @@ function boxMarkup({ model, paints, defs }: SceneDrawing): string[] {
 export function svgScene(drawing: SceneDrawing): string {
   const { model, paints } = drawing;
   const edges = svgEdges(model.edges, paints.edges, drawing);
-  const nodes = layerMarkup(model.nodes, paints.nodes, drawing.defs);
-  const carets = layerMarkup(model.carets, paints.carets, drawing.defs);
+  const nodes = layerMarkup(model.nodes, paints.nodes, drawing);
+  const carets = layerMarkup(model.carets, paints.carets, drawing);
   return [...boxMarkup(drawing), edges, ...nodes, ...carets].join('');
 }

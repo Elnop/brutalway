@@ -1,3 +1,4 @@
+import { EXPORT_LEGEND_CHAR } from '#src/features/app/AppConfig.ts';
 import type {
   ExportDocument,
   ExportFrame,
@@ -14,7 +15,7 @@ import { readScenePaints } from '#src/features/app/lib/readScenePaints.ts';
 
 function legendMeasures<E>(input: ExportInput<E>, paints: ScenePaints): LegendMeasure[] {
   return input.source.legend.map((entry, index) => ({
-    label: entry.label,
+    labelWidth: paints.legend.labelWidths[index] ?? entry.label.length * EXPORT_LEGEND_CHAR,
     swatchWidth: paints.legend.swatches[index]?.w ?? 0,
   }));
 }

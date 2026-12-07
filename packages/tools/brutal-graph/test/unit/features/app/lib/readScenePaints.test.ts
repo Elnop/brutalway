@@ -60,4 +60,14 @@ describe('readScenePaints', () => {
       sansFamily: 'sans-serif',
     });
   });
+
+  it('measures the legend labels from the page', () => {
+    assert.deepEqual(paints().legend.labelWidths, [30, 60]);
+  });
+
+  it('fails clearly when the drawing and the model disagree', () => {
+    const { model } = exportScene();
+    const extra = { ...model, nodes: [...model.nodes, ...model.nodes] };
+    assert.throws(() => readScenePaints(fakeDom, fakeSection(), extra), /out of sync/u);
+  });
 });

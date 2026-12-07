@@ -54,7 +54,7 @@ describe('exportFrame', () => {
       view: { zoom: 1, panX: 0, panY: 0 },
       viewport: VIEWPORT,
       bounds: BOUNDS,
-      legend: [{ label: 'abc', swatchWidth: 12 }],
+      legend: [{ labelWidth: 21, swatchWidth: 12 }],
     });
     assert.equal(frame.legendTop, 44 + 648);
     assert.equal(frame.height, 44 + 648 + frame.legend.height);

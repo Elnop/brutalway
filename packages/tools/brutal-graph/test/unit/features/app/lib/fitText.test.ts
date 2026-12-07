@@ -22,4 +22,8 @@ describe('fitText', () => {
   it('keeps one character of a very narrow box', () => {
     assert.equal(fitText('abcdefghij', 1, 100), 'a…');
   });
+
+  it('never splits a surrogate pair', () => {
+    assert.equal(fitText('😀😀😀😀😀😀😀😀😀😀', 50, 100), '😀😀😀😀…');
+  });
 });

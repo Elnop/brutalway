@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { legendLayout } from '#src/features/app/lib/legendLayout.ts';
 
-const ENTRY = { label: 'abcdefghij', swatchWidth: 12 };
+const ENTRY = { labelWidth: 70, swatchWidth: 12 };
 
 describe('legendLayout', () => {
   it('takes no room without entries', () => {
@@ -28,7 +28,7 @@ describe('legendLayout', () => {
   });
 
   it('puts an entry wider than the legend alone on its row', () => {
-    const wide = { label: 'x'.repeat(100), swatchWidth: 12 };
+    const wide = { labelWidth: 700, swatchWidth: 12 };
     assert.deepEqual(legendLayout([wide, ENTRY], 100).slots, [
       { x: 10, y: 10 },
       { x: 10, y: 34 },

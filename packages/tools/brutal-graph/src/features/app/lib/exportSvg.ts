@@ -10,7 +10,13 @@ import { xmlEscape } from '#src/features/app/lib/xmlEscape.ts';
 
 function contentMarkup(input: SvgInput, defs: SvgDefs): string {
   const { frame, paints } = input;
-  const scene = svgScene({ model: input.model, paints, scale: frame.scale, defs });
+  const scene = svgScene({
+    model: input.model,
+    paints,
+    scale: frame.scale,
+    window: frame.window,
+    defs,
+  });
   const title = svgTitle({ text: input.title, width: frame.width, theme: paints.theme });
   const legend = svgLegend({ entries: input.legend, paint: paints.legend, frame }, defs);
   return `${title}${svgBody(input, scene)}${legend}`;

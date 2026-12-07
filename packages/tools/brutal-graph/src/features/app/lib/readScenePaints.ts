@@ -35,8 +35,24 @@ function readLayer<E>(dom: PaintDom<E>, section: E, selector: string): ElementPa
   return dom.all(section, selector).map((element) => readElementPaint(dom, element));
 }
 
+function assertAligned(paints: ScenePaints, model: SceneModel): void {
+  const pairs: Array<[string, number, number]> = [
+    ['boxes', paints.boxes.length, model.boxes.length],
+    ['box heads', paints.heads.length, model.boxes.length],
+    ['nodes', paints.nodes.length, model.nodes.length],
+    ['carets', paints.carets.length, model.carets.length],
+    ['edges', paints.edges.length, model.edges.length],
+  ];
+  const mismatch = pairs.find(([, drawn, expected]) => drawn !== expected);
+  if (mismatch !== undefined) {
+    throw new Error(
+      `Scene out of sync: ${mismatch[1]} ${mismatch[0]} drawn, ${mismatch[2]} expected`,
+    );
+  }
+}
+
 export function readScenePaints<E>(dom: PaintDom<E>, section: E, model: SceneModel): ScenePaints {
-  return {
+  const paints = {
     boxes: readLayer(dom, section, '.bg-stage > .bg-box'),
     heads: readLayer(dom, section, '.bg-stage > .bg-box-head'),
     nodes: readLayer(dom, section, '.bg-stage > .bg-node'),
@@ -45,4 +61,6 @@ export function readScenePaints<E>(dom: PaintDom<E>, section: E, model: SceneMod
     legend: readLegendPaint(dom, section),
     theme: readTheme(dom, section),
   };
+  assertAligned(paints, model);
+  return paints;
 }

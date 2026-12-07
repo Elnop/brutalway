@@ -93,6 +93,13 @@ const MODEL: SceneModel = {
       from: { x: 30, y: 100 },
       to: { x: 150, y: 98 },
     },
+    {
+      edge: '1>2',
+      tone: 'plain',
+      decoration: null,
+      from: { x: 30, y: 150 },
+      to: { x: 150, y: 150 },
+    },
   ],
 };
 
@@ -129,8 +136,10 @@ const PAINTS: ScenePaints = {
         haloWidth: 3,
       },
     },
+    { stroke: '#8a857a', width: 1.25, dash: null, opacity: 0.6, count: null },
   ],
   legend: {
+    labelWidths: [40],
     frame: { ...PLAIN_BOX, strokeWidth: 0, stroke: null },
     label: { fill: '#141414', size: 12, weight: '400', family: 'sans-serif', opacity: 1 },
     swatches: [element(12, 12, [], { ...PLAIN_BOX, fill: '#efece4', strokeWidth: 1, dash: '3 2' })],

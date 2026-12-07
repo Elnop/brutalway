@@ -52,4 +52,28 @@ describe('exportSvg', () => {
   it('falls back to generic font families', () => {
     assert.match(svgOfScene(), /font-family="[^"]*(?:monospace|sans-serif)"/u);
   });
+
+  it('serializes only what meets the framed window', () => {
+    const { model, paints, legend, frame } = exportScene();
+    const window = { x: 0, y: 0, w: 100, h: 50 };
+    const svg = exportSvg({ title: 't', model, paints, frame: { ...frame, window }, legend });
+    assert.match(svg, />src\/<\/text>/u);
+    assert.doesNotMatch(svg, /a &amp; &lt;b&gt;/u);
+    assert.doesNotMatch(svg, /<line [^>]*x1="30"/u);
+  });
+
+  it('keeps an edge that crosses the window although both ends are outside', () => {
+    const { model, paints, legend, frame } = exportScene();
+    const window = { x: 60, y: 90, w: 40, h: 20 };
+    const svg = exportSvg({ title: 't', model, paints, frame: { ...frame, window }, legend });
+    assert.match(svg, /<line [^>]*x1="30"/u);
+  });
+
+  it('ends a title longer than the image with an ellipsis', () => {
+    const { model, paints, legend, frame } = exportScene();
+    const title = 'p'.repeat(200);
+    const svg = exportSvg({ title, model, paints, frame, legend });
+    assert.match(svg, /<title>p{200}<\/title>/u);
+    assert.match(svg, />p+…<\/text>/u);
+  });
 });

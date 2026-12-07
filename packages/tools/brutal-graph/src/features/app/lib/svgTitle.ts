@@ -1,5 +1,6 @@
 import { EXPORT_TITLE_HEIGHT, EXPORT_TITLE_SIZE } from '#src/features/app/AppConfig.ts';
 import type { ThemePaint } from '#src/features/app/AppTypes.ts';
+import { fitText } from '#src/features/app/lib/fitText.ts';
 import { svgAttributes } from '#src/features/app/lib/svgAttributes.ts';
 import { svgText } from '#src/features/app/lib/svgText.ts';
 
@@ -7,6 +8,7 @@ type TitleBand = { text: string; width: number; theme: ThemePaint };
 
 const TITLE_INSET = 16;
 const RULE_WIDTH = 2;
+const GLYPH_RATIO = 0.62;
 
 function ruleMarkup(band: TitleBand): string {
   const y = EXPORT_TITLE_HEIGHT - 1;
@@ -19,6 +21,11 @@ function ruleMarkup(band: TitleBand): string {
     'stroke-width': RULE_WIDTH,
   });
   return `<line${attributes}/>`;
+}
+
+function titleText(band: TitleBand): string {
+  const estimated = Array.from(band.text).length * EXPORT_TITLE_SIZE * GLYPH_RATIO;
+  return fitText(band.text, band.width - 2 * TITLE_INSET, estimated);
 }
 
 export function svgTitle(band: TitleBand): string {
@@ -35,6 +42,6 @@ export function svgTitle(band: TitleBand): string {
     height: EXPORT_TITLE_HEIGHT,
     fill: theme.chrome,
   });
-  const place = { text: band.text, x: TITLE_INSET, y: EXPORT_TITLE_HEIGHT / 2 };
+  const place = { text: titleText(band), x: TITLE_INSET, y: EXPORT_TITLE_HEIGHT / 2 };
   return `<rect${background}/>${ruleMarkup(band)}${svgText(place, style)}`;
 }

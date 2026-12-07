@@ -1,5 +1,7 @@
-import type { EdgePaint, EdgeStroke, SvgDefs } from '#src/features/app/AppTypes.ts';
+import type { EdgePaint, EdgeStroke, Rect, SvgDefs } from '#src/features/app/AppTypes.ts';
 import { svgAttributes } from '#src/features/app/lib/svgAttributes.ts';
+import { edgeSpan } from '#src/features/app/lib/edgeSpan.ts';
+import { meetsWindow } from '#src/features/app/lib/meetsWindow.ts';
 import { arrowId } from '#src/features/app/lib/svgDefs.ts';
 import { svgText } from '#src/features/app/lib/svgText.ts';
 
@@ -47,19 +49,24 @@ function countMarkup({ stroke, paint }: EdgeDrawing): string {
   });
 }
 
-function drawingsOf(strokes: EdgeStroke[], paints: EdgePaint[], scale: number): EdgeDrawing[] {
+function drawingsOf(
+  strokes: EdgeStroke[],
+  paints: EdgePaint[],
+  frame: { scale: number; window: Rect },
+): EdgeDrawing[] {
   return strokes.flatMap((stroke, index) => {
     const paint = paints[index];
-    return paint === undefined ? [] : [{ stroke, paint, scale }];
+    const drawn = paint !== undefined && meetsWindow(edgeSpan(stroke), frame.window);
+    return drawn ? [{ stroke, paint, scale: frame.scale }] : [];
   });
 }
 
 export function svgEdges(
   strokes: EdgeStroke[],
   paints: EdgePaint[],
-  frame: { scale: number; defs: SvgDefs },
+  frame: { scale: number; defs: SvgDefs; window: Rect },
 ): string {
-  const drawings = drawingsOf(strokes, paints, frame.scale);
+  const drawings = drawingsOf(strokes, paints, frame);
   const lines = drawings.map((drawing) => lineMarkup(drawing, frame.defs));
   return [...lines, ...drawings.map((drawing) => countMarkup(drawing))].join('');
 }

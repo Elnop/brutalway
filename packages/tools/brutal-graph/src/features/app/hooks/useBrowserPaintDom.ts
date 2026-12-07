@@ -1,24 +1,6 @@
 import { useMemo } from 'react';
 import type { PaintDom } from '#src/features/app/AppTypes.ts';
-import { pixelColor } from '#src/features/app/lib/pixelColor.ts';
-import { plainColor } from '#src/features/app/lib/plainColor.ts';
-
-function browserColor(css: string): string {
-  const plain = plainColor(css);
-  if (plain !== null) {
-    return plain;
-  }
-  const canvas = document.createElement('canvas');
-  canvas.width = 1;
-  canvas.height = 1;
-  const context = canvas.getContext('2d', { willReadFrequently: true });
-  if (context === null) {
-    return css;
-  }
-  context.fillStyle = css;
-  context.fillRect(0, 0, 1, 1);
-  return pixelColor(context.getImageData(0, 0, 1, 1).data);
-}
+import { useBrowserColor } from '#src/features/app/hooks/useBrowserColor.ts';
 
 function rectOf(rect: DOMRect): { x: number; y: number; w: number; h: number } {
   return { x: rect.left, y: rect.top, w: rect.width, h: rect.height };
@@ -40,6 +22,7 @@ function measured(
 }
 
 export function useBrowserPaintDom(): PaintDom<Element> {
+  const color = useBrowserColor();
   return useMemo(
     () => ({
       all: (root, selector) => Array.from(root.querySelectorAll(selector)),
@@ -50,8 +33,8 @@ export function useBrowserPaintDom(): PaintDom<Element> {
       clipWidth: (element) => measured(element, 'clientWidth'),
       clipHeight: (element) => measured(element, 'clientHeight'),
       text: (element) => element.textContent ?? '',
-      color: browserColor,
+      color,
     }),
-    [],
+    [color],
   );
 }

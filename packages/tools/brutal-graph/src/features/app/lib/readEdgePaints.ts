@@ -21,13 +21,21 @@ function countOf<E>(dom: PaintDom<E>, element: E): CountPaint {
   };
 }
 
+function countRanks(strokes: EdgeStroke[]): number[] {
+  let seen = 0;
+  return strokes.map((stroke) => {
+    const rank = seen;
+    seen += stroke.decoration?.text === undefined ? 0 : 1;
+    return rank;
+  });
+}
+
 export function readEdgePaints<E>(dom: PaintDom<E>, root: E, strokes: EdgeStroke[]): EdgePaint[] {
-  const lines = dom.all(root, LINES);
   const counts = dom.all(root, COUNTS);
-  const counted = strokes.map((stroke) => stroke.decoration?.text !== undefined);
-  return lines.map((line, index) => {
-    const rank = counted.slice(0, index).filter(Boolean).length;
-    const countElement = counted[index] ? counts[rank] : undefined;
+  const ranks = countRanks(strokes);
+  return dom.all(root, LINES).map((line, index) => {
+    const hasCount = strokes[index]?.decoration?.text !== undefined;
+    const countElement = hasCount ? counts[ranks[index] ?? 0] : undefined;
     return {
       stroke: inkColor(dom, dom.style(line, 'stroke')),
       width: Number.parseFloat(dom.style(line, 'stroke-width')),

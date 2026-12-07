@@ -137,7 +137,7 @@ The image holds the nodes and edges as drawn (selection, search matches, dimmed 
 
 - The SVG is standalone: shapes, colors and fonts are written inline, with generic font families as fallback, and it refers to nothing outside itself, so it opens in a browser and in a vector editor. It is built from the scene model and the computed styles of the page, not from a screenshot. The dotted background and the soft shadows of the interface are not drawn.
 - The PNG is drawn at 2x from that SVG. A PNG of more than 16 million pixels, or with a side over 16 384 pixels, is not rendered: the menu says « Trop grand pour un PNG, utilisez SVG » and nothing is downloaded. The SVG has no such limit.
-- Files are named `<project>-<view>[-<folder>].svg` or `.png`, with anything outside letters, digits, `.`, `_` and `-` replaced, for instance `brutalway-simple-apps-web.svg`.
+- Files are named `<project>-<view>[-<folder>].svg` or `.png`, with anything outside letters, digits, `.`, `_` and `-` replaced, for instance `myproject-simple-apps-web.svg`.
 
 ## Import path
 

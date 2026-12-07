@@ -18,20 +18,41 @@ function downloadBlob(blob: Blob, fileName: string): void {
   setTimeout(() => URL.revokeObjectURL(url), REVOKE_DELAY_MS);
 }
 
-async function renderPng(svg: string, size: { width: number; height: number }): Promise<Blob> {
-  const image = new Image();
-  image.src = `data:${EXPORT_MIME.svg};charset=utf-8,${encodeURIComponent(svg)}`;
-  await image.decode();
+async function canvasBlob(
+  image: HTMLImageElement,
+  size: { width: number; height: number },
+): Promise<Blob> {
   const canvas = document.createElement('canvas');
   canvas.width = size.width;
   canvas.height = size.height;
-  canvas.getContext('2d')?.drawImage(image, 0, 0, size.width, size.height);
-  return new Promise((resolve, reject) => {
-    canvas.toBlob(
-      (blob) => (blob === null ? reject(new Error('png failed')) : resolve(blob)),
-      EXPORT_MIME.png,
-    );
-  });
+  const context = canvas.getContext('2d');
+  if (context === null) {
+    throw new Error('Canvas 2d context unavailable');
+  }
+  context.drawImage(image, 0, 0, size.width, size.height);
+  try {
+    return await new Promise((resolve, reject) => {
+      canvas.toBlob(
+        (blob) => (blob === null ? reject(new Error('PNG encoding failed')) : resolve(blob)),
+        EXPORT_MIME.png,
+      );
+    });
+  } finally {
+    canvas.width = 0;
+    canvas.height = 0;
+  }
+}
+
+async function renderPng(svg: string, size: { width: number; height: number }): Promise<Blob> {
+  const url = URL.createObjectURL(new Blob([svg], { type: EXPORT_MIME.svg }));
+  try {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    return await canvasBlob(image, size);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
 }
 
 async function copyPng(blob: Blob): Promise<void> {

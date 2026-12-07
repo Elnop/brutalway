@@ -769,6 +769,7 @@ export type EdgePaint = {
 export type LegendPaint = {
   frame: BoxPaint;
   label: TextStyle;
+  labelWidths: number[];
   swatches: Array<ElementPaint | null>;
 };
 
@@ -810,7 +811,7 @@ export type ExportSource<E> = {
   legend: LegendEntry[];
 };
 
-export type LegendMeasure = { label: string; swatchWidth: number };
+export type LegendMeasure = { labelWidth: number; swatchWidth: number };
 
 export type LegendSlot = { x: number; y: number };
 

@@ -1,5 +1,4 @@
 import {
-  EXPORT_LEGEND_CHAR,
   EXPORT_LEGEND_GAP,
   EXPORT_LEGEND_PAD,
   EXPORT_LEGEND_ROW,
@@ -10,7 +9,7 @@ import type { LegendLayout, LegendMeasure, LegendSlot } from '#src/features/app/
 type Cursor = { x: number; row: number };
 
 function entryWidth(measure: LegendMeasure): number {
-  return measure.swatchWidth + EXPORT_LEGEND_SWATCH_GAP + measure.label.length * EXPORT_LEGEND_CHAR;
+  return measure.swatchWidth + EXPORT_LEGEND_SWATCH_GAP + measure.labelWidth;
 }
 
 export function legendLayout(measures: LegendMeasure[], width: number): LegendLayout {

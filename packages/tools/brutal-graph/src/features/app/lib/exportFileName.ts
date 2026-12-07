@@ -2,7 +2,11 @@ import { EXPORT_DEFAULT_FILE } from '#src/features/app/AppConfig.ts';
 import type { ExportNaming } from '#src/features/app/AppTypes.ts';
 
 function sanitized(text: string): string {
-  return text.replaceAll(/[^A-Za-z0-9._-]+/gu, '-').replaceAll(/^-+|-+$/gu, '');
+  return text
+    .normalize('NFKD')
+    .replaceAll(/\p{M}+/gu, '')
+    .replaceAll(/[^A-Za-z0-9._-]+/gu, '-')
+    .replaceAll(/^-+|-+$/gu, '');
 }
 
 export function exportFileName(naming: ExportNaming, extension: string): string {

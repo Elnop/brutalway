@@ -1,6 +1,15 @@
 import { fake } from '#test/support/lib/fakeDom.ts';
 import type { FakeElement } from '#test/support/types/FakeDomTypes.ts';
 
+function entryOf(swatch: FakeElement, width: number): FakeElement {
+  return fake({
+    tag: 'span',
+    classes: ['bg-legend-entry'],
+    box: { x: 0, y: 0, w: width, h: 16 },
+    children: [swatch],
+  });
+}
+
 export function legendElement(): FakeElement {
   const hidden = fake({
     tag: 'span',
@@ -21,6 +30,6 @@ export function legendElement(): FakeElement {
       'border-top-style': 'solid',
       'box-shadow': 'rgb(20, 20, 20) 3px 3px 0px 0px',
     },
-    children: [hidden, shown],
+    children: [entryOf(hidden, 45), entryOf(shown, 105)],
   });
 }
