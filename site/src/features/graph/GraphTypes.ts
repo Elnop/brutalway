@@ -17,4 +17,4 @@ export type StoredAnalysis = {
   state: AnalysisState;
 };
 
-export type JsonInput = { id: number; state: AnalysisState };
+export type JsonInput = { id: number; name: string; state: AnalysisState };

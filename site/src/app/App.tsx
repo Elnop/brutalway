@@ -13,22 +13,24 @@ const GraphPage = lazy(() =>
 
 export function App() {
   const { page, hash } = useHashRoute();
+  if (page === 'graph-form' || page === 'graph-view') {
+    return (
+      <RouteErrorBoundary resetKey={hash}>
+        <Suspense
+          fallback={
+            <p className="container" role="status">
+              Loading…
+            </p>
+          }
+        >
+          <GraphPage layout={SiteLayout} />
+        </Suspense>
+      </RouteErrorBoundary>
+    );
+  }
   return (
     <SiteLayout>
       {page === 'docs' && <DocsPage />}
-      {page === 'graph' && (
-        <RouteErrorBoundary resetKey={hash}>
-          <Suspense
-            fallback={
-              <p className="container" role="status">
-                Loading…
-              </p>
-            }
-          >
-            <GraphPage />
-          </Suspense>
-        </RouteErrorBoundary>
-      )}
       {page === 'landing' && <LandingPage />}
     </SiteLayout>
   );

@@ -13,6 +13,10 @@ export function useCopyToClipboard(text: string): { status: CopyStatus; copy: ()
   }, [status]);
 
   function copy(): void {
+    if (!('clipboard' in navigator)) {
+      setStatus('failed');
+      return;
+    }
     navigator.clipboard.writeText(text).then(
       () => setStatus('copied'),
       () => setStatus('failed'),

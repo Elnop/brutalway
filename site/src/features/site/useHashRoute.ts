@@ -7,7 +7,7 @@ export function useHashRoute(): { page: SitePage; hash: string } {
   const hash = useHash();
   const page = pageOfHash(hash);
   useEffect(() => {
-    if (page === 'graph') window.scrollTo(0, 0);
+    if (page === 'graph-form' || page === 'graph-view') window.scrollTo(0, 0);
   }, [page]);
   useEffect(() => {
     if (page !== 'landing') return;

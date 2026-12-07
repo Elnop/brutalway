@@ -1,26 +1,36 @@
-import { GraphError } from '@/features/graph/components/presenters/GraphError.tsx';
-import { GraphInputForm } from '@/features/graph/components/presenters/GraphInputForm.tsx';
-import { GraphResult } from '@/features/graph/components/presenters/GraphResult.tsx';
+import type { ComponentType, ReactNode } from 'react';
+import { GraphFormPage } from '@/features/graph/components/presenters/GraphFormPage.tsx';
+import { GraphScreen } from '@/features/graph/components/presenters/GraphScreen.tsx';
 import { useGraphPage } from '@/features/graph/hooks/useGraphPage.ts';
 import 'brutal-graph/app.css';
 import '@/features/graph/graph-page.css';
 
-export function GraphPage() {
-  const { source, view, submitRepository, submitJsonFile } = useGraphPage();
+type GraphPageProps = {
+  layout: ComponentType<{ children: ReactNode }>;
+};
+
+export function GraphPage({ layout: Layout }: GraphPageProps) {
+  const page = useGraphPage();
+  if (page.screen === 'form') {
+    return (
+      <Layout>
+        <GraphFormPage
+          initialUrl={page.lastRepository}
+          notice={page.fileLost ? 'Load the file again.' : ''}
+          onRepository={page.submitRepository}
+          onJsonFile={page.submitJsonFile}
+        />
+      </Layout>
+    );
+  }
   return (
-    <section className="container graph-page">
-      <h1>Dependency graph</h1>
-      <p>Analyze a public GitHub repository, or open a graph exported as JSON.</p>
-      <GraphInputForm
-        key={source.repository}
-        initialUrl={source.repository}
-        onRepository={submitRepository}
-        onJsonFile={submitJsonFile}
-      />
-      {source.input?.kind === 'error' && (
-        <GraphError message={source.input.message} cliHint={false} />
-      )}
-      <GraphResult analysis={view.analysis} viewKey={view.viewKey} />
-    </section>
+    <GraphScreen
+      screen={page.screen}
+      repository={page.repository}
+      fileName={page.fileName}
+      analysis={page.analysis}
+      viewKey={page.viewKey}
+      onRetry={page.retry}
+    />
   );
 }

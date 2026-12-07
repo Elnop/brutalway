@@ -1,4 +1,4 @@
-import { repoOfHash } from '@/features/graph/lib/repoOfHash.ts';
+import { repoOfHash } from '@/shared/graph-route/lib/repoOfHash.ts';
 import { GRAPH_ROUTE } from '@/shared/links/LinksConfig.ts';
 
 type RepositoryTarget = {

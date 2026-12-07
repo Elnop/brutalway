@@ -14,7 +14,7 @@ describe('chooseAnalysis', () => {
   });
 
   it('replaces the github graph with a dropped json', () => {
-    const json = { id: 3, state: JSON_STATE };
+    const json = { id: 3, name: 'g.json', state: JSON_STATE };
     expect(chooseAnalysis(GITHUB, json, '')).toStrictEqual({
       analysis: JSON_STATE,
       viewKey: 'json-3',
@@ -22,13 +22,13 @@ describe('chooseAnalysis', () => {
   });
 
   it('gives each dropped json its own view key', () => {
-    const first = chooseAnalysis(GITHUB, { id: 1, state: JSON_STATE }, '');
-    const second = chooseAnalysis(GITHUB, { id: 2, state: JSON_STATE }, '');
+    const first = chooseAnalysis(GITHUB, { id: 1, name: 'a.json', state: JSON_STATE }, '');
+    const second = chooseAnalysis(GITHUB, { id: 2, name: 'b.json', state: JSON_STATE }, '');
     expect(first.viewKey).not.toBe(second.viewKey);
   });
 
   it('gives the page back to a submitted repository', () => {
-    const json = { id: 3, state: JSON_STATE };
+    const json = { id: 3, name: 'g.json', state: JSON_STATE };
     expect(chooseAnalysis(GITHUB, json, 'o/r').analysis).toBe(GITHUB);
   });
 });
