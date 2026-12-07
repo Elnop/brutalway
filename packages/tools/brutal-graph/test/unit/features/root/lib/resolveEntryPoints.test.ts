@@ -92,4 +92,20 @@ describe('resolveEntryPoints', () => {
     assert.deepEqual(resolved[1]?.state, { layer: 'cycles' });
     assert.equal(resolved[1]?.view, 'simple');
   });
+  it('offers Changements only to a host that can load a comparison', () => {
+    const views = [view('simple', undefined, ['cycles']), view('changes', ['loadComparison'])];
+    const without = resolveEntryPoints(DEFAULT_ENTRY_POINTS, views, {});
+    const withIt = resolveEntryPoints(DEFAULT_ENTRY_POINTS, views, {
+      loadComparison: () => Promise.reject(new Error('unused')),
+    });
+    assert.deepEqual(
+      without.map((item) => item.name),
+      ['Vue simple', 'Santé'],
+    );
+    assert.deepEqual(
+      withIt.map((item) => item.name),
+      ['Vue simple', 'Santé', 'Changements'],
+    );
+    assert.equal(withIt[2]?.view, 'changes');
+  });
 });

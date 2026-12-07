@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react';
 import { NO_LAYERS } from '#src/features/app/AppConfig.ts';
 import type { AppInput } from '#src/features/app/AppTypes.ts';
-import type { GraphAppContainerProps } from '#src/features/app/components/ComponentTypes.ts';
+import type { AppContainerProps } from '#src/features/app/components/ComponentTypes.ts';
 import { AppHeader } from '#src/features/app/components/presenters/AppHeader.tsx';
 import { GraphStage } from '#src/features/app/components/presenters/GraphStage.tsx';
 import { InfoPanel } from '#src/features/app/components/presenters/InfoPanel.tsx';
@@ -23,9 +23,9 @@ function keyOf(graph: Graph): string {
   return String(graphCount.last);
 }
 
-type GraphViewProps = { app: GraphAppContainerProps };
+type GraphViewProps = { app: AppContainerProps };
 
-function appInput(app: GraphAppContainerProps): AppInput {
+function appInput(app: AppContainerProps): AppInput {
   return {
     graph: app.graph,
     title: app.title ?? app.graph.repo.label,
@@ -41,6 +41,7 @@ function GraphView({ app }: GraphViewProps): ReactElement {
   return (
     <div className="bg-app">
       <AppHeader header={chrome.header} trail={chrome.trail} slots={app} onAction={dispatch} />
+      {app.banner}
       <div className="bg-body">
         {view.state.showTree && <TreePanel tree={chrome.tree} onAction={dispatch} />}
         <GraphStage
@@ -59,6 +60,6 @@ function GraphView({ app }: GraphViewProps): ReactElement {
   );
 }
 
-export function GraphAppContainer(props: GraphAppContainerProps): ReactElement {
+export function AppContainer(props: AppContainerProps): ReactElement {
   return <GraphView key={keyOf(props.graph)} app={props} />;
 }

@@ -60,3 +60,6 @@ export const BUILTIN_MODULES: Set<string> = new Set([
 export const NODE_PREFIX = 'node:';
 
 export const DIFF_FORMAT_VERSION = '1.0';
+
+export const SOURCE_KEYS: readonly string[] = ['pr', 'base', 'head', 'commit'];
+export const MAX_REF_LENGTH = 200;

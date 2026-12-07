@@ -52,15 +52,15 @@ export function appChrome(
   return {
     header: {
       stats: headerStats(graph, state.hideTests),
-      figures: layerHeader(shell.layers.active),
+      figures: layerHeader(shell.layers.shown),
     },
     settings: settingsModel(state),
     trail: { crumbs: crumbsOf(state.cwd, shell.title) },
     tree: treeModel(graph, state),
-    info: infoPanel(graph, view, state, layerDetails(shell.layers.active)),
+    info: infoPanel(graph, view, state, layerDetails(shell.layers.shown)),
     depth: view.focus === null ? null : depthBar(view.focus, state.depth),
     budget: budgetControl(graph, state),
-    legend: [...legendEntries(graph, view.structure), ...layerLegend(shell.layers.active)],
+    legend: [...legendEntries(graph, view.structure), ...layerLegend(shell.layers.shown)],
     layers: layerChoices(shell.layers),
   };
 }

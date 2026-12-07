@@ -3,6 +3,7 @@ import type {
   GraphRootContainerProps,
   GraphRootModel,
 } from '#src/features/root/components/ComponentTypes.ts';
+import { NO_CAPABILITIES } from '#src/features/root/RootConfig.ts';
 import { CopyContainer } from '#src/features/root/components/orchestrators/CopyContainer.tsx';
 import { Landing } from '#src/features/root/components/presenters/Landing.tsx';
 import { LinkNotice } from '#src/features/root/components/presenters/LinkNotice.tsx';
@@ -27,8 +28,11 @@ function ViewScreen({ props, root, copyButton }: RootBodyProps): ReactElement | 
     </>
   );
   const { graph, leading } = props;
-  const render = { graph, title: root.title, leading, trailing, link: root.link };
-  return <ViewHost view={root.route.view} props={{ ...render, onHome: root.goHome }} />;
+  const capabilities = props.capabilities ?? NO_CAPABILITIES;
+  const hosted = { graph, title: root.title, leading, trailing, link: root.link };
+  return (
+    <ViewHost view={root.route.view} props={{ ...hosted, onHome: root.goHome, capabilities }} />
+  );
 }
 
 function RootBody(body: RootBodyProps): ReactElement {

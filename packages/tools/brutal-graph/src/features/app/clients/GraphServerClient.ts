@@ -1,3 +1,4 @@
+import { UNREACHABLE } from '#src/features/app/AppConfig.ts';
 import type { ParsedGraph } from '#src/shared/graph-format/GraphTypes.ts';
 import { parseGraphJson } from '#src/shared/graph-format/lib/parseGraphJson.ts';
 
@@ -5,10 +6,7 @@ function pathQuery(path: string): string {
   return `?${new URLSearchParams({ path }).toString()}`;
 }
 
-const UNREACHABLE =
-  'Serveur brutal-graph injoignable : relancez brutal-graph, puis rechargez la page.';
-
-async function serverResponse(url: string): Promise<Response | null> {
+export async function serverResponse(url: string): Promise<Response | null> {
   try {
     return await fetch(url);
   } catch {

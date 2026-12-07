@@ -3,37 +3,71 @@ import type { ReactElement } from 'react';
 import { LAYERS } from '#src/features/app/AppConfig.ts';
 import type { LayerScope } from '#src/features/app/AppTypes.ts';
 import type { SourceProvider } from '#src/shared/source-provider/SourceProviderTypes.ts';
-import { GraphAppContainer } from '#src/features/app/components/GraphAppContainer.tsx';
+import { ChangesContainer } from '#src/features/app/components/orchestrators/ChangesContainer.tsx';
+import { AppContainer } from '#src/features/app/components/orchestrators/AppContainer.tsx';
 import { preferredItems } from '#src/features/app/lib/preferredItems.ts';
-import { SIMPLE_VIEW_ID, SIMPLE_VIEW_NAME } from '#src/features/root/RootConfig.ts';
+import {
+  CHANGES_VIEW_ID,
+  CHANGES_VIEW_NAME,
+  SIMPLE_VIEW_ID,
+  SIMPLE_VIEW_NAME,
+} from '#src/features/root/RootConfig.ts';
 import type {
   GraphRootProps,
   ViewDeclaration,
+  ViewRenderProps,
 } from '#src/features/root/components/ComponentTypes.ts';
 import { RootContainer } from '#src/features/root/components/orchestrators/RootContainer.tsx';
 
 const SIMPLE_LAYERS: LayerScope = { view: SIMPLE_VIEW_ID, layers: LAYERS };
+const CHANGES_LAYERS: LayerScope = { view: CHANGES_VIEW_ID, layers: LAYERS };
 
-function viewDeclarations(sources: SourceProvider | undefined): ViewDeclaration[] {
-  return [
-    {
-      id: SIMPLE_VIEW_ID,
-      name: SIMPLE_VIEW_NAME,
-      layers: LAYERS.filter((layer) => layer.views.includes(SIMPLE_VIEW_ID)).map(
-        (layer) => layer.id,
-      ),
-      render: (view) => (
-        <GraphAppContainer
-          {...view}
-          layers={SIMPLE_LAYERS}
-          {...(sources === undefined ? {} : { sources })}
-        />
-      ),
-    },
-  ];
+function layerIdsOf(view: string): string[] {
+  return LAYERS.filter((layer) => layer.views.includes(view)).map((layer) => layer.id);
+}
+
+function simpleDeclaration(sources: SourceProvider | undefined): ViewDeclaration {
+  return {
+    id: SIMPLE_VIEW_ID,
+    name: SIMPLE_VIEW_NAME,
+    layers: layerIdsOf(SIMPLE_VIEW_ID),
+    render: (view) => (
+      <AppContainer
+        {...view}
+        layers={SIMPLE_LAYERS}
+        {...(sources === undefined ? {} : { sources })}
+      />
+    ),
+  };
+}
+
+function renderChanges(view: ViewRenderProps, sources: SourceProvider | undefined): ReactElement {
+  const { loadComparison, listCommits } = view.capabilities;
+  if (loadComparison === undefined) {
+    return <></>;
+  }
+  const capabilities = { loadComparison, ...(listCommits === undefined ? {} : { listCommits }) };
+  return (
+    <ChangesContainer
+      {...view}
+      layers={CHANGES_LAYERS}
+      capabilities={capabilities}
+      {...(sources === undefined ? {} : { sources })}
+    />
+  );
+}
+
+function changesDeclaration(sources: SourceProvider | undefined): ViewDeclaration {
+  return {
+    id: CHANGES_VIEW_ID,
+    name: CHANGES_VIEW_NAME,
+    requires: ['loadComparison'],
+    layers: layerIdsOf(CHANGES_VIEW_ID),
+    render: (view) => renderChanges(view, sources),
+  };
 }
 
 export function GraphRoot({ sources, ...rest }: GraphRootProps): ReactElement {
-  const views = useMemo(() => viewDeclarations(sources), [sources]);
+  const views = useMemo(() => [simpleDeclaration(sources), changesDeclaration(sources)], [sources]);
   return <RootContainer {...rest} views={views} preferredItems={preferredItems} />;
 }

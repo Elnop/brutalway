@@ -14,7 +14,7 @@ export const cyclesLayer: LayerDeclaration = {
   id: 'cycles',
   name: 'Cycles',
   description: 'Met en évidence les imports circulaires',
-  views: ['simple'],
+  views: ['simple', 'changes'],
   edgeDecoration: cycleEdgeDecoration,
   folderBadge: cycleFolderBadge,
   legend: (context) =>

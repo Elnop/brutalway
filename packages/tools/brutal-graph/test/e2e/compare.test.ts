@@ -9,6 +9,7 @@ import type { GraphDiff } from '#src/shared/graph-format/GraphTypes.ts';
 import { firstState, secondStateChanges } from '#test/support/lib/historyFiles.ts';
 import type { HistoryRepo } from '#test/support/types/HistoryTypes.ts';
 import { historyRepo } from '#test/support/lib/historyRepo.ts';
+import { startCli } from '#test/support/lib/startCli.ts';
 
 const run = promisify(execFile);
 const PACKAGE_ROOT = join(import.meta.dirname, '..', '..');
@@ -80,12 +81,22 @@ describe('brutal-graph --compare', () => {
     assert.deepEqual(diff.edges.removed, []);
   });
 
-  it('prints a short summary without --json', async () => {
-    const { stdout } = await run('node', ['dist/cli.js', repo.root, '--compare', 'first..second'], {
-      cwd: PACKAGE_ROOT,
-    });
-    assert.match(stdout, /^files: \+1 -1 \(5 kept, 1 renamed, 2 changed\)\n/u);
-    assert.match(stdout, /\ncycles: \+1 -1\n/u);
+  it('serves the app on the comparison without --json', async () => {
+    const cli = await startCli([
+      repo.root,
+      '--compare',
+      'first..second',
+      '--no-open',
+      '--port',
+      '0',
+    ]);
+    try {
+      assert.match(cli.url, /^http:\/\/127\.0\.0\.1:\d+\/#changes\?/u);
+      assert.match(cli.url, /base=first/u);
+      assert.match(cli.url, /head=second/u);
+    } finally {
+      await cli.stop();
+    }
   });
 
   it('exits 2 with a clear message on an unknown ref', async () => {

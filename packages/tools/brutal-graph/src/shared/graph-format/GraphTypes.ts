@@ -53,6 +53,21 @@ export type GraphDiff = {
   externalEdges: Change<DiffExternalEdge> & { kept: number };
 };
 
+export type ComparisonSource =
+  | { kind: 'pr'; number: number }
+  | { kind: 'commits'; base: string; head: string }
+  | { kind: 'commit'; sha: string }
+  | { kind: 'worktree'; base: string }
+  | { kind: 'default' };
+
+export type Comparison = { base: Graph; head: Graph; diff: GraphDiff; truncated?: boolean };
+
+export type CommitInfo = { sha: string; parent: string | null; subject: string; date: string };
+
+export type SourceRecord = Record<string, string[]>;
+
+export type ParsedSource = { source: ComparisonSource; ignored: string[] };
+
 export type ContentReader = { read: (path: string) => Promise<string | null> };
 
 export type KeyedChange<Item> = Change<Item> & { kept: number };
@@ -97,6 +112,12 @@ export type FieldName =
   | 'locations'
   | 'line'
   | 'column'
-  | 'target';
+  | 'target'
+  | 'error'
+  | 'diff'
+  | 'diffFormatVersion'
+  | 'base'
+  | 'head'
+  | 'truncated';
 
 export type JsonObject = Partial<Record<FieldName, unknown>>;

@@ -17,7 +17,7 @@ The CLI analyzes the directory (the current one by default), starts a server on 
 | `--no-open` | print the URL without opening the browser |
 | `--json <file>` | write the graph to `<file>` instead of starting a server, and print `N files, M edges → <file>` |
 | `--embed-sources` | store the text of each file in the graph, so the view can show sources without the server |
-| `--compare <ref>` or `--compare <base>..<head>` | compare two states of the code instead of showing the graph (see [Compare two states](#compare-two-states)) |
+| `--compare <ref>` or `--compare <base>..<head>` | compare two states of the code: with `--json`, write the diff; without, open the changes view (see [Compare two states](#compare-two-states)) |
 
 The directory is the only positional argument. A bad flag or a second directory exits with code 2. A directory that does not exist, a `--json` file that cannot be written and a server that cannot bind a port exit with code 1, with a one-line message on stderr.
 
@@ -32,17 +32,9 @@ npx brutal-graph path/to/repo --compare v1.0.0..v1.1.0 --json diff.json
 
 `--compare <ref>` takes `<ref>` (a branch, a tag, a commit, `HEAD~3`, ...) as the base and the working tree as the head, untracked files included. `--compare <base>..<head>` compares two refs. Each side is analyzed by the same analysis as the graph; a ref is read from the Git objects (`git ls-tree` and `git cat-file`), without checking it out and without touching the working tree or the index. The directory must be inside a Git repository.
 
-With `--json <file>`, the CLI writes the diff JSON (see [The diff format](#the-diff-format)) and exits with 0. Without it, it prints a short summary of the counts and exits: the view of the changes is not served yet.
+With `--json <file>`, the CLI writes the diff JSON (see [The diff format](#the-diff-format)) and exits with 0. Without `--json`, it serves the app like a plain run and opens it on the changes view, `#changes?base=<ref>` or `#changes?base=<base>&head=<head>` (see [Changes view](#changes-view)).
 
-```
-files: +1 -1 (5 kept, 1 renamed, 2 changed)
-edges: +2 -1 (3 kept)
-cycles: +1 -1
-externals: +1 -1
-external edges: +1 -1 (1 kept)
-```
-
-An unknown ref exits with code 2 and a one-line message on stderr, and so does a directory outside a Git repository (`<dir> is not a git repository`). `--port`, `--no-open` and `--embed-sources` have no effect with `--compare`: giving one prints a warning on stderr. The command can run from a subfolder of the repository: paths are then relative to that folder, and files outside it are not compared.
+An unknown ref exits with code 2 and a one-line message on stderr, and so does a directory outside a Git repository (`<dir> is not a git repository`). With `--json`, `--port`, `--no-open` and `--embed-sources` have no effect: giving one prints a warning on stderr. Without `--json`, the refs are checked before the server starts, and one that does not exist or that starts with `-` exits with code 2. The command can run from a subfolder of the repository: paths are then relative to that folder, and files outside it are not compared.
 
 A symbolic link is analyzed, on both sides, only when its target, followed through other links, is a file inside the compared folder; the link is read as its target. A link that points outside, or to nothing, is left out.
 
@@ -69,6 +61,9 @@ The server only listens on `127.0.0.1`. It answers a request only when its `Host
 |---|---|
 | `GET /graph.json` | the graph |
 | `GET /source?path=...` | the text of a file, only if the path is listed in the graph. An absolute path or a `..` segment is refused with 404 |
+| `GET /capabilities` | `{ "comparison": true }` when the directory is a Git repository |
+| `GET /compare?...` | the comparison of a source: `{ base, head, diff, truncated? }`, or `{ "error" }` with 400. The query holds the source keys of the link (`pr` is not served here): `commit`, `base`, `head`, or nothing for the default |
+| `GET /commits?from=<ref>` | the first-parent history from `<ref>` (default `HEAD`), 200 commits at most, as `{ sha, parent, subject, date }` |
 | `POST /open` | opens a listed file in your editor, from a JSON body `{ "path": "..." }`. The `Origin` must be the server itself and the content type `application/json`, otherwise 403. Another method gets 405, and a path that is not listed gets 404 |
 
 The editor is the command in `VISUAL`, then `EDITOR`, then `code`; an empty or blank variable is skipped. It is run without a shell, with the absolute path of the file as its last argument. On Windows, `VISUAL` or `EDITOR` must point to an executable (`.exe`): a `.cmd` launcher such as the `code` of VS Code cannot start without a shell.
@@ -154,6 +149,17 @@ The « Cycles » layer is the first one in the registry, for the simple view. A 
 - « Seulement les fichiers en cycle » (`cycles.only=1` in the link) keeps only the files in a cycle in the layout, and the folders that hold them. Folder counts keep counting the whole folder. Turning the layer off gives back the plain display, whatever the option.
 
 « Santé » on the landing is the shortcut: the simple view with this layer on.
+
+### Changes view
+
+The « Changements » view shows what a change did to the dependencies: the simple view of the head graph, plus the files and imports that were removed, drawn as ghosts. It is offered on the landing (card « Changements ») only when the host gives the `loadComparison` capability; the CLI gives it inside a Git repository.
+
+- The source is in the link: `pr=<number>`, `base=<ref>` (the working tree against `<ref>`), `base=<ref>&head=<ref>`, or `commit=<sha>` (a commit against its parent). With none of them it is the default: in the CLI the working tree against `HEAD` when it has changes, otherwise the last commit against its parent; on GitHub the last commit against its parent. Changing the source pushes a history entry and loads without reloading the page. The usual keys (`sel`, `cwd`, `open`, `layer`, `ext`, ...) apply too.
+- Added files and imports, changed files and removed ones have their own colors; removed ones are faded and dashed, and the legend says so. A collapsed folder shows a badge when something changed inside it. Unless the link names folders to open, only the changed parts and their direct neighbours are open.
+- The header counts added and removed imports, new cycles, new external dependencies and changed files. Each count selects the first matching file, and the next click goes to the next one, wrapping around.
+- When the comparison has no dependency change, the view says « Aucun changement de dépendances entre ... et ... » and the navigation stays available. A `truncated` comparison (GitHub lists 300 files at most) shows a notice.
+- With the `listCommits` capability the bar offers « Commit précédent », « Commit suivant » and a list of commits; choosing one pushes `commit=<sha>`.
+- The layers work in this view (the cycles layer, for instance) and so does the external dependencies switch. The source panel shows the working tree, so it is not reliable for a past commit or a removed file.
 
 ## The JSON format
 
@@ -384,6 +390,8 @@ It returns `{ error }`, with the same codes as `loadGithubRepo`, or:
 
 For a pull request, and for two refs where the head is ahead of the base, the compare API lists the changed files, so only those are downloaded for the head and the contents of the other files come from the base. That keeps a pull request inside the anonymous rate limit. For two refs that have diverged (the merge base is not the requested base, which includes a head that is behind), the base is loaded at the requested ref and the head is downloaded whole, and `renames` is empty because GitHub lists the changes from the merge base. When `truncated` is `true` the head is downloaded whole too, and `renames` only holds the renames of the 300 files that were listed, so it may be incomplete; a display of the result should say so. `onProgress(done, total, phase)` is called with `phase` `'base'` then `'head'`, each phase counting its own downloads.
 
+`githubCapabilities(repository, { fetch, toolVersion })` builds `loadComparison` and `listCommits` for a public repository `{ owner, repo }` from `loadGithubComparison` and `loadGithubCommits(target, { fetch })`, which lists the commits of a repository (100 at most, optionally from `sha`). The result goes straight to the `capabilities` of `GraphRoot`; `fetch` is injected, so it is testable without a network.
+
 ### React view
 
 `brutal-graph/app` exports the view as `GraphApp`, with its `GraphAppProps` and `SourceProvider` types. It needs React 19, and you must import the stylesheet `brutal-graph/app.css` once:
@@ -440,8 +448,8 @@ import type { GraphRootProps } from 'brutal-graph/app';
 | `shareUrl` | optional, returns the URL « Copier le lien » copies. It defaults to the current address |
 | `entryPoints` | optional, the cards of the landing. It defaults to the simple view |
 | `initialFragment` | optional, the fragment to open, for a host that keeps its own routing. It is used only when the address of the page has no `#`, and is then written into the address with `replaceState` |
-| `capabilities` | optional, what the host can do, such as `loadRevision(ref)`. A view that requires a capability the host does not give is not offered |
+| `capabilities` | optional, what the host can do: `loadRevision(ref)`, `loadComparison(source)` returning `{ base, head, diff, truncated? }` for a `ComparisonSource` (`{ kind: 'pr', number }`, `{ kind: 'commits', base, head }`, `{ kind: 'commit', sha }`, `{ kind: 'worktree', base }` or `{ kind: 'default' }`), and `listCommits(from?)` returning `CommitInfo[]` (`{ sha, parent, subject, date }`). A view that requires a capability the host does not give is not offered |
 
-An `EntryPoint` has an `id`, a `name`, a `description`, the `view` it opens, the `state` of that view as `key: value` fragment pairs, and optionally `requires`, a list of capabilities. The landing hides an entry whose view is unknown or whose required capability is missing. `GraphRootProps`, the props of `GraphRoot` for a host that types them, `Capabilities` and `EntryPoint` are exported as types.
+An `EntryPoint` has an `id`, a `name`, a `description`, the `view` it opens, the `state` of that view as `key: value` fragment pairs, and optionally `requires`, a list of capabilities. The « Changements » entry requires `loadComparison`, and the commit navigation of the changes view requires `listCommits`. The landing hides an entry whose view is unknown or whose required capability is missing. `GraphRootProps`, the props of `GraphRoot` for a host that types them, `Capabilities` and `EntryPoint` are exported as types.
 
 The site documentation follows once the site switches to this version.

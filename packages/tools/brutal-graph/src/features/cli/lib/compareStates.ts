@@ -1,4 +1,5 @@
-import type { Analyze, Comparison, CompareSpec } from '#src/features/cli/CliTypes.ts';
+import type { Analyze, CompareSpec } from '#src/features/cli/CliTypes.ts';
+import type { Comparison } from '#src/shared/graph-format/GraphTypes.ts';
 import { commitOf } from '#src/features/cli/lib/commitOf.ts';
 import { compareFileSystems } from '#src/features/cli/lib/compareFileSystems.ts';
 import { errorMessage } from '#src/features/cli/lib/errorMessage.ts';

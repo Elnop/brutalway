@@ -2,6 +2,8 @@ import type { Capabilities, EntryPoint } from '#src/features/root/RootTypes.ts';
 
 export const SIMPLE_VIEW_ID = 'simple';
 export const SIMPLE_VIEW_NAME = 'Vue simple';
+export const CHANGES_VIEW_ID = 'changes';
+export const CHANGES_VIEW_NAME = 'Changements';
 export const LANDING_FRAGMENT = '#';
 export const NO_CAPABILITIES: Capabilities = {};
 export const DEFAULT_ENTRY_POINTS: EntryPoint[] = [
@@ -18,6 +20,14 @@ export const DEFAULT_ENTRY_POINTS: EntryPoint[] = [
     description: 'Repérer les imports circulaires et les fichiers pris dans un cycle.',
     view: SIMPLE_VIEW_ID,
     state: { layer: 'cycles' },
+  },
+  {
+    id: CHANGES_VIEW_ID,
+    name: CHANGES_VIEW_NAME,
+    description: 'Voir ce qu’un commit, une pull request ou vos modifications changent.',
+    view: CHANGES_VIEW_ID,
+    state: {},
+    requires: ['loadComparison'],
   },
 ];
 export const COPY_LABELS = {

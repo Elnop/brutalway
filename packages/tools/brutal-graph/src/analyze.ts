@@ -1,3 +1,4 @@
+import { analyzeRepo } from '#src/features/analysis/lib/analyzeRepo.ts';
 export { FORMAT_VERSION } from '#src/shared/graph-format/GraphConfig.ts';
 export type {
   Graph,
@@ -47,5 +48,39 @@ export type {
   GithubPullRef,
   GithubSide,
 } from '#src/features/github-source/GithubSourceTypes.ts';
+import type {
+  GithubCapabilities,
+  GithubFetch,
+} from '#src/features/github-source/GithubSourceTypes.ts';
+import { githubLoaders } from '#src/features/github-source/lib/githubLoaders.ts';
 export { loadGithubComparison } from '#src/features/github-source/lib/loadGithubComparison.ts';
 export { parseGithubPullUrl } from '#src/features/github-source/lib/parseGithubPullUrl.ts';
+export type {
+  Comparison,
+  ComparisonSource,
+  CommitInfo,
+} from '#src/shared/graph-format/GraphTypes.ts';
+export { loadGithubCommits } from '#src/features/github-source/lib/loadGithubCommits.ts';
+export type {
+  GithubCapabilities,
+  GithubCommits,
+  GithubCommitsTarget,
+} from '#src/features/github-source/GithubSourceTypes.ts';
+
+type GithubCapabilitiesOptions = { fetch: GithubFetch; toolVersion: string };
+
+export function githubCapabilities(
+  repository: { owner: string; repo: string },
+  options: GithubCapabilitiesOptions,
+): GithubCapabilities {
+  return githubLoaders(repository, {
+    fetch: options.fetch,
+    analyze: (side, label) =>
+      analyzeRepo(side.fs, {
+        label,
+        toolVersion: options.toolVersion,
+        url: side.url,
+        commit: side.commit,
+      }),
+  });
+}

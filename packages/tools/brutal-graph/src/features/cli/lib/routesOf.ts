@@ -1,8 +1,10 @@
 import { join } from 'node:path';
 import type { Route, ServeOptions, Served } from '#src/features/cli/CliTypes.ts';
 import { listedPath } from '#src/features/cli/lib/listedPath.ts';
+import { comparisonRoutes } from '#src/features/cli/lib/comparisonRoutes.ts';
 import { openInEditor } from '#src/features/cli/lib/openInEditor.ts';
 import { readOpenRequest } from '#src/features/cli/lib/readOpenRequest.ts';
+import { sameOriginOnly } from '#src/features/cli/lib/sameOriginOnly.ts';
 
 function sourceRoute({ graph, fs }: ServeOptions): Route {
   return async (_request, response, url) => {
@@ -35,17 +37,6 @@ function openRoute({ graph, fs }: ServeOptions, served: Served): Route {
   };
 }
 
-function sameOriginOnly(route: Route): Route {
-  return async (request, response, url) => {
-    const site = request.headers['sec-fetch-site'];
-    if (site !== undefined && site !== 'same-origin' && site !== 'none') {
-      response.writeHead(403).end();
-      return;
-    }
-    await route(request, response, url);
-  };
-}
-
 export function routesOf(options: ServeOptions, served: Served): Record<string, Route> {
   const body = JSON.stringify(options.graph);
   return {
@@ -54,5 +45,6 @@ export function routesOf(options: ServeOptions, served: Served): Record<string, 
     }),
     '/source': sameOriginOnly(sourceRoute(options)),
     '/open': openRoute(options, served),
+    ...comparisonRoutes(options.comparison),
   };
 }

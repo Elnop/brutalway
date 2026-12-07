@@ -1,4 +1,5 @@
-import type { CompareInput, Comparison } from '#src/features/cli/CliTypes.ts';
+import type { CompareInput } from '#src/features/cli/CliTypes.ts';
+import type { Comparison } from '#src/shared/graph-format/GraphTypes.ts';
 import { readGitRenames } from '#src/features/cli/lib/readGitRenames.ts';
 import { changedPaths } from '#src/shared/graph-format/lib/changedPaths.ts';
 import { diffGraphs } from '#src/shared/graph-format/lib/diffGraphs.ts';

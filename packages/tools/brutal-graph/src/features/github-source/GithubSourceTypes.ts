@@ -1,4 +1,10 @@
-import type { Rename } from '#src/shared/graph-format/GraphTypes.ts';
+import type {
+  CommitInfo,
+  Comparison,
+  ComparisonSource,
+  Graph,
+  Rename,
+} from '#src/shared/graph-format/GraphTypes.ts';
 import type { SourceFs } from '#src/shared/source-fs/SourceFsTypes.ts';
 
 export type GithubFetch = (url: string) => Promise<Response>;
@@ -85,4 +91,21 @@ export type ComparisonRequest = {
   pair: CommitPair;
   compared: CompareListing;
   useMergeBase: boolean;
+};
+
+export type GithubCommits = { commits: CommitInfo[] } | { error: GithubLoadError };
+
+export type GithubCommitsTarget = { owner: string; repo: string; from: string | null };
+
+export type GithubAnalyze = (side: GithubSide, label: string) => Promise<Graph>;
+
+export type GithubComparisonOptions = {
+  fetch: GithubFetch;
+  analyze: GithubAnalyze;
+  onProgress?: GithubLoadOptions['onProgress'];
+};
+
+export type GithubCapabilities = {
+  loadComparison: (source: ComparisonSource) => Promise<Comparison>;
+  listCommits: (from?: string) => Promise<CommitInfo[]>;
 };

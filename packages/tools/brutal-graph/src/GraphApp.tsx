@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react';
 import type { GraphAppProps } from '#src/features/app/components/ComponentTypes.ts';
-import { GraphAppContainer } from '#src/features/app/components/GraphAppContainer.tsx';
+import { AppContainer } from '#src/features/app/components/orchestrators/AppContainer.tsx';
 
 export function GraphApp(props: GraphAppProps): ReactElement {
-  return <GraphAppContainer {...props} />;
+  return <AppContainer {...props} />;
 }

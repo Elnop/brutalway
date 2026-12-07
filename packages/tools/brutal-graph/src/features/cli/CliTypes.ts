@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import type { Graph, GraphDiff } from '#src/shared/graph-format/GraphTypes.ts';
+import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 import type { SourceFs } from '#src/shared/source-fs/SourceFsTypes.ts';
 
 export type Analyze = (fs: SourceFs, commit: string | null) => Promise<Graph>;
@@ -15,8 +15,6 @@ export type CompareInput = {
   baseFs: SourceFs;
   headFs: SourceFs;
 };
-
-export type Comparison = { base: Graph; head: Graph; diff: GraphDiff };
 
 export type GitRun = {
   args: string[];
@@ -35,7 +33,15 @@ export type CliArgs = {
   ignoredWithCompare: string[];
 };
 
-export type ServeOptions = { graph: Graph; fs: SourceFs; uiDir: string; port: number };
+export type ComparisonContext = { root: string; analyze: Analyze };
+
+export type ServeOptions = {
+  graph: Graph;
+  fs: SourceFs;
+  uiDir: string;
+  port: number;
+  comparison?: ComparisonContext;
+};
 
 export type Served = { hosts: string[] };
 

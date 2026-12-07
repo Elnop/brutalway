@@ -1,5 +1,10 @@
 import type { FragmentRecord, LinkBinding } from '#src/shared/fragment-format/FragmentTypes.ts';
-import type { Graph, GraphExternal, Role } from '#src/shared/graph-format/GraphTypes.ts';
+import type {
+  Comparison,
+  Graph,
+  GraphExternal,
+  Role,
+} from '#src/shared/graph-format/GraphTypes.ts';
 
 export type FolderEntry = {
   files: number[];
@@ -532,11 +537,15 @@ export type PanelItem = { id: string; label: string; swatch: string; action: Vie
 
 export type PanelList = { label: string; empty: string; items: PanelItem[] };
 
-export type LayerScope = { view: string; layers: LayerDeclaration[] };
+export type LayerScope = { view: string; layers: LayerDeclaration[]; overlay?: LayerDeclaration };
 
 export type ActiveLayer = { layer: LayerDeclaration; context: LayerContext };
 
-export type LayerHost = { scope: LayerScope; active: ActiveLayer | null };
+export type LayerHost = {
+  scope: LayerScope;
+  active: ActiveLayer | null;
+  shown: ActiveLayer | null;
+};
 
 export type LayerChoice = { id: string | null; label: string; hint: string; checked: boolean };
 
@@ -688,3 +697,25 @@ export type LayerDeclaration = {
   controls?: (context: LayerContext) => LayerControl[];
   options?: LayerOptions;
 };
+
+export type ChangesIndex = {
+  addedFiles: ReadonlySet<number>;
+  removedFiles: ReadonlySet<number>;
+  changedFiles: ReadonlySet<number>;
+  touched: ReadonlySet<number>;
+  addedEdges: ReadonlySet<number>;
+  removedEdges: ReadonlySet<number>;
+  newCycles: number[][];
+  newCycleEdges: ReadonlySet<number>;
+  externalFiles: number[];
+};
+
+export type ChangesModel = { graph: Graph; comparison: Comparison; index: ChangesIndex };
+
+export type Opening = { expanded: string[]; collapsed: string[] };
+
+export type ComparisonOutcome = { model: ChangesModel } | { error: string };
+
+export type FilePositions = ReadonlyMap<string, number>;
+
+export type ChangeFigure = { label: string; hint: string; value: number; files: number[] };
