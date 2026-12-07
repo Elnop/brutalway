@@ -1,7 +1,7 @@
 export type PageMeta = {
   title: string;
   description: string;
-  canonicalUrl: string;
+  canonicalUrl: string | undefined;
   ogType: 'website' | 'article';
   jsonLd: object[];
   modifiedAt: string | undefined;
@@ -9,7 +9,7 @@ export type PageMeta = {
 };
 
 export type MetaRoute = {
-  kind: 'landing' | 'graph' | 'docs';
+  kind: 'landing' | 'graph' | 'docs' | 'not-found';
   urlPath: string;
   canonicalPath?: string;
 };

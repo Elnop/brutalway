@@ -22,6 +22,14 @@ describe('pageMeta', () => {
     expect(meta.jsonLd).toHaveLength(2);
   });
 
+  it('keeps the not-found page out of the index without a canonical', () => {
+    const meta = pageMeta({ kind: 'not-found', urlPath: '/404.html' }, undefined, undefined);
+    expect(meta.robots).toBe('noindex');
+    expect(meta.canonicalUrl).toBeUndefined();
+    expect(meta.title).toBe('Page not found · brutalway');
+    expect(meta.jsonLd).toStrictEqual([]);
+  });
+
   it('always points the graph canonical at /graph/', () => {
     const meta = pageMeta({ kind: 'graph', urlPath: '/graph/' }, undefined, undefined);
     expect(meta.title).toBe('Dependency graph · brutalway');
@@ -66,7 +74,7 @@ describe('pageMeta', () => {
     const route = { kind: 'docs' as const, urlPath: '/docs/a/My%20Doc/' };
     const meta = pageMeta(route, PAGE, 'A');
     expect(meta.canonicalUrl).toBe('https://brutalway.elnop.dev/docs/a/My%20Doc/');
-    expect(meta.canonicalUrl.endsWith('/')).toBe(true);
+    expect(meta.canonicalUrl).toMatch(/\/$/u);
   });
 
   it('falls back to a doc-specific description for a doc without prose', () => {

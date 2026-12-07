@@ -1,5 +1,4 @@
 import { SITE_NAME, LANDING_DESCRIPTION } from '@/features/seo/SeoConfig.ts';
-import type { PageMeta } from '@/features/seo/types/PageMetaTypes.ts';
 import { REPOSITORY_URL, SITE_URL } from '@/shared/links/LinksConfig.ts';
 
 const SCHEMA_CONTEXT = 'https://schema.org';
@@ -29,7 +28,7 @@ export function landingJsonLd(): object[] {
 
 export function docJsonLd(
   page: { title: string },
-  meta: Pick<PageMeta, 'description' | 'canonicalUrl' | 'modifiedAt'>,
+  meta: { description: string; canonicalUrl: string; modifiedAt: string | undefined },
 ): object[] {
   return [
     {

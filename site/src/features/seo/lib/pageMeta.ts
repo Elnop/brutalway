@@ -39,6 +39,18 @@ function graphMeta(): PageMeta {
   };
 }
 
+function notFoundMeta(): PageMeta {
+  return {
+    title: `Page not found · ${SITE_NAME}`,
+    description: 'This page does not exist.',
+    canonicalUrl: undefined,
+    ogType: 'website',
+    jsonLd: [],
+    modifiedAt: undefined,
+    robots: 'noindex',
+  };
+}
+
 function landingMeta(): PageMeta {
   return {
     ...NO_DATES,
@@ -57,6 +69,7 @@ export function pageMeta(
 ): PageMeta {
   if (route.kind === 'graph') return graphMeta();
   if (route.kind === 'landing') return landingMeta();
+  if (route.kind === 'not-found') return notFoundMeta();
   if (page === undefined || sourceLabel === undefined) {
     throw new Error(`No content for ${route.urlPath}`);
   }

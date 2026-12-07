@@ -14,6 +14,7 @@ const SOURCE: DocSource = {
   repo: 'o/r',
   directory: '',
   files: [],
+  moved: { 'docs/old.md': 'docs/a b.md' },
 };
 
 const CONTENT: SiteContent = {
@@ -42,7 +43,8 @@ const ROUTES: SiteRoute[] = [
   },
 ];
 
-const TEMPLATE = '<head><!--head--></head><div id="root"><!--app--></div><!--page-data-->';
+const TEMPLATE =
+  '<head><!--legacy-redirect--><!--head--></head><div id="root"><!--app--></div><!--page-data-->';
 
 let directory = '';
 
@@ -67,10 +69,43 @@ describe('writePages', () => {
     await expect(readFile(join(directory, 'graph/index.html'), 'utf8')).resolves.toContain('<form');
   });
 
+  it('inlines the legacy redirect script in the landing only', async () => {
+    directory = await mkdtemp(join(tmpdir(), 'pages-'));
+    await writePages(directory, ROUTES, CONTENT, TEMPLATE);
+    const landing = await readFile(join(directory, 'index.html'), 'utf8');
+    expect(landing).toContain('location.replace');
+    expect(landing).toContain('#/docs/brutalway/docs/a b.md');
+    const doc = await readFile(join(directory, 'docs/brutalway/docs/a b/index.html'), 'utf8');
+    expect(doc).not.toContain('location.replace');
+    const graph = await readFile(join(directory, 'graph/index.html'), 'utf8');
+    expect(graph).not.toContain('location.replace');
+  });
+
+  it('writes a noindex 404 page', async () => {
+    directory = await mkdtemp(join(tmpdir(), 'pages-'));
+    await writePages(directory, ROUTES, CONTENT, TEMPLATE);
+    const notFound = await readFile(join(directory, '404.html'), 'utf8');
+    expect(notFound).toContain('This page does not exist.');
+    expect(notFound).toContain('<meta name="robots" content="noindex" />');
+    expect(notFound).not.toContain('rel="canonical"');
+    expect(notFound).not.toContain('location.replace');
+    expect(notFound).not.toContain('id="page-data"');
+  });
+
+  it('writes redirect stubs for section roots and moved paths', async () => {
+    directory = await mkdtemp(join(tmpdir(), 'pages-'));
+    await writePages(directory, ROUTES, CONTENT, TEMPLATE);
+    const root = await readFile(join(directory, 'docs/index.html'), 'utf8');
+    expect(root).toContain('http-equiv="refresh"');
+    expect(root).toContain('url=/docs/brutalway/docs/a%20b/');
+    const moved = await readFile(join(directory, 'docs/brutalway/docs/old/index.html'), 'utf8');
+    expect(moved).toContain('url=/docs/brutalway/docs/a%20b/');
+  });
+
   it('fails when a template placeholder is missing', async () => {
     directory = await mkdtemp(join(tmpdir(), 'pages-'));
     await expect(
-      writePages(directory, ROUTES, CONTENT, '<head><!--head--></head>'),
+      writePages(directory, ROUTES, CONTENT, '<head><!--legacy-redirect--><!--head--></head>'),
     ).rejects.toThrow('<!--app-->');
   });
 });

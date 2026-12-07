@@ -65,4 +65,10 @@ describe('renderHead', () => {
     const json = /<script type="application\/ld\+json">(.*?)<\/script>/su.exec(head)?.[1] ?? '';
     expect(JSON.parse(json)).toStrictEqual({ headline: 'x</script><script>alert(1)</script>' });
   });
+
+  it('omits the canonical and og:url when there is no canonical url', () => {
+    const head = renderHead({ ...META, canonicalUrl: undefined });
+    expect(head).not.toContain('rel="canonical"');
+    expect(head).not.toContain('og:url');
+  });
 });
