@@ -6,7 +6,7 @@ import { parseGitRenames } from '#src/features/cli/lib/parseGitRenames.ts';
 import { runGit } from '#src/features/cli/lib/runGit.ts';
 import type { Rename } from '#src/shared/graph-format/GraphTypes.ts';
 
-const DIFF_ARGS = ['diff', '--find-renames', '--name-status', '-z', '--relative'];
+const DIFF_ARGS = ['diff', '--find-renames', '--name-status', '-z', '--relative', '-l0'];
 
 async function temporaryIndexRun(
   root: string,

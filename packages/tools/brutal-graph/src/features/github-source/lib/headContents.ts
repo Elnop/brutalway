@@ -13,7 +13,7 @@ export async function headContents(
   selected: SelectedPaths,
   options: GithubLoadOptions,
 ): Promise<Fetched<Record<string, string>>> {
-  const cut = request.files.length >= COMPARE_FILES_LIMIT;
+  const cut = request.whole || request.files.length >= COMPARE_FILES_LIMIT;
   const reused = cut ? {} : await reusedContents(selected.kept, request.files, request.base);
   const listing = {
     commit: request.head,

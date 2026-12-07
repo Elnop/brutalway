@@ -57,10 +57,14 @@ async function compare(root: string, args: CliArgs & { compare: CompareSpec }): 
   function analyze(fs: SourceFs, commit: string | null) {
     return analyzeRepo(fs, { label: basename(root), toolVersion, commit });
   }
-  const diff = await compareStates(root, args.compare, analyze);
-  if ('error' in diff) {
-    reportFailure(diff.error);
+  const compared = await compareStates(root, args.compare, analyze);
+  if ('error' in compared) {
+    reportFailure(compared.error);
     return 2;
+  }
+  const { diff } = compared;
+  if (args.ignoredWithCompare.length > 0) {
+    reportFailure(`${args.ignoredWithCompare.join(', ')} ignored with --compare`);
   }
   if (args.json === null) {
     process.stdout.write(`${diffSummary(diff)}\n`);

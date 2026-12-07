@@ -1,6 +1,7 @@
 import type { TreeEntry } from '#src/features/cli/CliTypes.ts';
-import { parseBlobs } from '#src/features/cli/lib/parseBlobs.ts';
 import { parseGitTree } from '#src/features/cli/lib/parseGitTree.ts';
+import { readBlobs } from '#src/features/cli/lib/readBlobs.ts';
+import { resolveSymlinks } from '#src/features/cli/lib/resolveSymlinks.ts';
 import { runGit } from '#src/features/cli/lib/runGit.ts';
 import { IGNORED_FOLDERS, SOURCE_EXTENSIONS } from '#src/shared/source-fs/IgnoreConfig.ts';
 import type { SourceFs } from '#src/shared/source-fs/SourceFsTypes.ts';
@@ -14,16 +15,12 @@ function isReadable(path: string): boolean {
 async function blobsOf(root: string, entries: TreeEntry[]): Promise<Map<string, string>> {
   const readable = entries.filter((entry) => isReadable(entry.path));
   const oids = [...new Set(readable.map((entry) => entry.oid))];
-  const output = await runGit({
-    cwd: root,
-    args: ['cat-file', '--batch'],
-    input: oids.map((oid) => `${oid}\n`).join(''),
-  });
-  return parseBlobs(output, oids);
+  return readBlobs(root, oids);
 }
 
 export async function gitSourceFs(root: string, commit: string): Promise<SourceFs> {
-  const entries = parseGitTree(await runGit({ cwd: root, args: ['ls-tree', '-r', '-z', commit] }));
+  const listing = await runGit({ cwd: root, args: ['ls-tree', '-r', '-z', commit] });
+  const entries = await resolveSymlinks(root, parseGitTree(listing));
   const blobs = await blobsOf(root, entries);
   const oidOf = new Map(entries.map((entry) => [entry.path, entry.oid] as const));
   return {

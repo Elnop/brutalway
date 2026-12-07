@@ -25,7 +25,7 @@ describe('diffGraphs on analyzed states', () => {
   it('gives an empty diff when a graph is compared with itself', async () => {
     const graph = await graphOf(firstState(), 'one');
     const diff = diffGraphs(graph, graph);
-    assert.deepEqual(diff.files, { added: [], removed: [], kept: 6, renamed: [] });
+    assert.deepEqual(diff.files, { added: [], removed: [], kept: 6, renamed: [], changed: [] });
     assert.deepEqual(diff.edges, { added: [], removed: [], kept: 4 });
     assert.deepEqual(diff.cycles, { appeared: [], disappeared: [] });
     assert.deepEqual(diff.externals, { added: [], removed: [] });
@@ -51,6 +51,7 @@ describe('diffGraphs on analyzed states', () => {
       removed: ['src/gone.ts'],
       kept: 5,
       renamed: RENAMES,
+      changed: [],
     });
     assert.deepEqual(diff.edges, {
       added: [

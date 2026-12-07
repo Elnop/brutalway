@@ -11,6 +11,7 @@ describe('readArgs', () => {
       json: null,
       embedSources: false,
       compare: null,
+      ignoredWithCompare: [],
     });
   });
 
@@ -32,12 +33,17 @@ describe('readArgs', () => {
         json: 'out.json',
         embedSources: true,
         compare: null,
+        ignoredWithCompare: ['--port', '--no-open', '--embed-sources'],
       },
     );
   });
 
   it('accepts port 0', () => {
-    assert.deepEqual(readArgs(['--port', '0']), { ...defaults(), port: 0 });
+    assert.deepEqual(readArgs(['--port', '0']), {
+      ...defaults(),
+      port: 0,
+      ignoredWithCompare: ['--port'],
+    });
   });
 
   it('rejects an unknown flag', () => {
@@ -82,5 +88,13 @@ describe('readArgs', () => {
 });
 
 function defaults() {
-  return { dir: '.', port: 4321, open: true, json: null, embedSources: false, compare: null };
+  return {
+    dir: '.',
+    port: 4321,
+    open: true,
+    json: null,
+    embedSources: false,
+    compare: null,
+    ignoredWithCompare: [],
+  };
 }

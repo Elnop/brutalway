@@ -26,7 +26,7 @@ describe('diffGraphs', () => {
       ['b.ts', 'a.ts'],
     ]);
     const diff = diffGraphs(graph, graph);
-    assert.deepEqual(diff.files, { added: [], removed: [], kept: 3, renamed: [] });
+    assert.deepEqual(diff.files, { added: [], removed: [], kept: 3, renamed: [], changed: [] });
     assert.deepEqual(diff.edges, { added: [], removed: [], kept: 2 });
     assert.deepEqual(diff.cycles, { appeared: [], disappeared: [] });
   });
@@ -45,7 +45,13 @@ describe('diffGraphs', () => {
     );
     const renames = [{ from: 'b.ts', to: 'z.ts' }];
     const diff = diffGraphs(base, head, renames);
-    assert.deepEqual(diff.files, { added: [], removed: [], kept: 3, renamed: renames });
+    assert.deepEqual(diff.files, {
+      added: [],
+      removed: [],
+      kept: 3,
+      renamed: renames,
+      changed: [],
+    });
     assert.deepEqual(diff.edges, { added: [], removed: [], kept: 2 });
     assert.deepEqual(diff.cycles, { appeared: [], disappeared: [] });
     const without = diffGraphs(base, head);
@@ -99,6 +105,18 @@ describe('diffGraphs', () => {
       removed: [{ path: 'b.ts', externalId: 'package:y', kind: 'static' }],
       kept: 1,
     });
+  });
+
+  it('lists the changed paths of kept files only, renamed ones included', () => {
+    const base = cyclicGraph(PATHS, []);
+    const head = cyclicGraph(['a.ts', 'z.ts', 'n.ts'], []);
+    const diff = diffGraphs(
+      base,
+      head,
+      [{ from: 'b.ts', to: 'z.ts' }],
+      ['z.ts', 'a.ts', 'n.ts', 'a.ts', 'ghost.ts'],
+    );
+    assert.deepEqual(diff.files.changed, ['a.ts', 'z.ts']);
   });
 
   it('ignores a rename that matches neither graph and describes both sides', () => {

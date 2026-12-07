@@ -12,11 +12,11 @@ function treeOf(paths: string[]) {
   return { truncated: false, tree: paths.map((path) => ({ path, type: 'blob' })) };
 }
 
-function routes() {
+function routes(mergeBase = 'merge1') {
   return {
     [`${API}/compare/base1...head1`]: {
       body: {
-        merge_base_commit: { sha: 'merge1' },
+        merge_base_commit: { sha: mergeBase },
         files: [
           {
             filename: 'src/renamed.ts',
@@ -30,13 +30,13 @@ function routes() {
         ],
       },
     },
-    [`${API}/commits/merge1`]: { body: { sha: 'merge1' } },
-    [`${API}/git/trees/merge1?recursive=1`]: { body: treeOf(BASE_TREE) },
+    [`${API}/commits/${mergeBase}`]: { body: { sha: mergeBase } },
+    [`${API}/git/trees/${mergeBase}?recursive=1`]: { body: treeOf(BASE_TREE) },
     [`${API}/git/trees/head1?recursive=1`]: { body: treeOf(HEAD_TREE) },
-    [`${RAW}/merge1/src/a.ts`]: { body: 'export const a = 1;' },
-    [`${RAW}/merge1/src/old.ts`]: { body: 'export const old = 1;' },
-    [`${RAW}/merge1/src/gone.ts`]: { body: 'export const gone = 1;' },
-    [`${RAW}/merge1/package.json`]: { body: '{}' },
+    [`${RAW}/${mergeBase}/src/a.ts`]: { body: 'export const a = 1;' },
+    [`${RAW}/${mergeBase}/src/old.ts`]: { body: 'export const old = 1;' },
+    [`${RAW}/${mergeBase}/src/gone.ts`]: { body: 'export const gone = 1;' },
+    [`${RAW}/${mergeBase}/package.json`]: { body: '{}' },
     [`${RAW}/head1/src/new.ts`]: { body: "import './a.ts';" },
   };
 }
@@ -47,12 +47,17 @@ describe('loadGithubComparison', () => {
       ...routes(),
       [`${API}/pulls/7`]: { body: { base: { sha: 'base1' }, head: { sha: 'head1' } } },
     });
+    const phases: string[] = [];
     const result = await loadGithubComparison(
       { owner: 'o', repo: 'r', pull: 7 },
-      { fetch: fake.fetch },
+      { fetch: fake.fetch, onProgress: (_done, _total, phase) => phases.push(phase ?? '') },
     );
     assert.ok('base' in result);
+    assert.deepEqual(phases, ['base', 'head']);
     assert.equal(result.base.commit, 'merge1');
+    assert.equal(result.requestedBase, 'base1');
+    assert.equal(result.mergeBase, 'merge1');
+    assert.equal(result.truncated, false);
     assert.equal(result.head.commit, 'head1');
     assert.equal(result.head.url, 'https://github.com/o/r');
     assert.deepEqual(result.renames, [{ from: 'src/old.ts', to: 'src/renamed.ts' }]);
@@ -69,9 +74,9 @@ describe('loadGithubComparison', () => {
     assert.deepEqual(headDownloads, [`${RAW}/head1/src/new.ts`]);
   });
 
-  it('loads two commits', async () => {
+  it('compares two ahead commits exactly, reusing the base for unchanged files', async () => {
     const fake = fakeGithubFetch({
-      ...routes(),
+      ...routes('base1'),
       [`${API}/commits/b`]: { body: { sha: 'base1' } },
       [`${API}/commits/h`]: { body: { sha: 'head1' } },
     });
@@ -80,12 +85,48 @@ describe('loadGithubComparison', () => {
       { fetch: fake.fetch },
     );
     assert.ok('base' in result);
-    assert.equal(result.head.commit, 'head1');
+    assert.equal(result.base.commit, 'base1');
+    assert.equal(result.requestedBase, 'base1');
+    assert.equal(result.mergeBase, 'base1');
+    assert.equal(result.truncated, false);
+    assert.deepEqual(result.renames, [{ from: 'src/old.ts', to: 'src/renamed.ts' }]);
+    const headDownloads = fake.calls.filter((call) => call.startsWith(`${RAW}/head1/`));
+    assert.deepEqual(headDownloads, [`${RAW}/head1/src/new.ts`]);
+  });
+
+  it('compares diverged commits from the requested base, head downloaded whole', async () => {
+    const fake = fakeGithubFetch({
+      ...routes('merge1'),
+      [`${API}/commits/b`]: { body: { sha: 'base1' } },
+      [`${API}/commits/h`]: { body: { sha: 'head1' } },
+      [`${API}/commits/base1`]: { body: { sha: 'base1' } },
+      [`${API}/git/trees/base1?recursive=1`]: { body: treeOf(BASE_TREE) },
+      [`${RAW}/base1/src/a.ts`]: { body: 'export const a = 0;' },
+      [`${RAW}/base1/src/old.ts`]: { body: 'export const old = 1;' },
+      [`${RAW}/base1/src/gone.ts`]: { body: 'export const gone = 1;' },
+      [`${RAW}/base1/package.json`]: { body: '{}' },
+      [`${RAW}/head1/src/a.ts`]: { body: 'export const a = 1;' },
+      [`${RAW}/head1/src/renamed.ts`]: { body: 'export const old = 1;' },
+      [`${RAW}/head1/package.json`]: { body: '{}' },
+    });
+    const result = await loadGithubComparison(
+      { owner: 'o', repo: 'r', base: 'b', head: 'h' },
+      { fetch: fake.fetch },
+    );
+    assert.ok('base' in result);
+    assert.equal(result.base.commit, 'base1');
+    assert.equal(result.requestedBase, 'base1');
+    assert.equal(result.mergeBase, 'merge1');
+    assert.deepEqual(result.renames, []);
+    assert.deepEqual(result.changed, ['src/a.ts']);
+    assert.equal(result.truncated, false);
+    assert.equal(await result.head.fs.read('src/a.ts'), 'export const a = 1;');
+    assert.equal(fake.calls.filter((call) => call.startsWith(`${RAW}/head1/`)).length, 4);
   });
 
   it('loads a commit against its parent', async () => {
     const fake = fakeGithubFetch({
-      ...routes(),
+      ...routes('base1'),
       [`${API}/commits/c`]: { body: { sha: 'head1', parents: [{ sha: 'base1' }] } },
     });
     const result = await loadGithubComparison(
@@ -93,7 +134,7 @@ describe('loadGithubComparison', () => {
       { fetch: fake.fetch },
     );
     assert.ok('base' in result);
-    assert.equal(result.base.commit, 'merge1');
+    assert.equal(result.base.commit, 'base1');
   });
 
   it('reports a commit without parent', async () => {
@@ -135,6 +176,7 @@ describe('loadGithubComparison', () => {
       { fetch: fake.fetch },
     );
     assert.ok('base' in result);
+    assert.equal(result.truncated, true);
     assert.equal(await result.head.fs.read('src/a.ts'), 'export const a = 2;');
     assert.deepEqual(result.renames, []);
   });

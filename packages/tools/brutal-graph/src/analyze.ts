@@ -32,12 +32,14 @@ export { parseGithubUrl } from '#src/features/github-source/lib/parseGithubUrl.t
 export { DIFF_FORMAT_VERSION } from '#src/shared/graph-format/GraphConfig.ts';
 export type {
   Change,
+  ContentReader,
   DiffCycle,
   DiffEdge,
   DiffExternalEdge,
   GraphDiff,
   Rename,
 } from '#src/shared/graph-format/GraphTypes.ts';
+export { changedPaths } from '#src/shared/graph-format/lib/changedPaths.ts';
 export { diffGraphs } from '#src/shared/graph-format/lib/diffGraphs.ts';
 export type {
   GithubComparison,

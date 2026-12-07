@@ -7,14 +7,22 @@ function counts(change: Counted): string {
   return change.kept === undefined ? signs : `${signs} (${change.kept} kept)`;
 }
 
-export function diffSummary(diff: GraphDiff): string {
-  const { files, cycles } = diff;
-  const filesLine = `files: +${files.added.length} -${files.removed.length}`;
-  return [
-    `${filesLine} (${files.kept} kept, ${files.renamed.length} renamed)`,
+const TRUNCATED_NOTE = 'note: the changed files list was cut, so renames may be incomplete';
+
+function filesLine(diff: GraphDiff): string {
+  const { files } = diff;
+  const sizes = [files.kept, files.renamed.length, files.changed.length];
+  const counted = `${sizes[0]} kept, ${sizes[1]} renamed, ${sizes[2]} changed`;
+  return `files: +${files.added.length} -${files.removed.length} (${counted})`;
+}
+
+export function diffSummary(diff: GraphDiff, truncated = false): string {
+  const lines = [
+    filesLine(diff),
     `edges: ${counts(diff.edges)}`,
-    `cycles: ${counts({ added: cycles.appeared, removed: cycles.disappeared })}`,
+    `cycles: ${counts({ added: diff.cycles.appeared, removed: diff.cycles.disappeared })}`,
     `externals: ${counts(diff.externals)}`,
     `external edges: ${counts(diff.externalEdges)}`,
-  ].join('\n');
+  ];
+  return (truncated ? [...lines, TRUNCATED_NOTE] : lines).join('\n');
 }

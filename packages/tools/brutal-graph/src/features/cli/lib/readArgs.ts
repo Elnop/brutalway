@@ -1,5 +1,6 @@
 import { parseArgs } from 'node:util';
 import type { CliArgs, CompareSpec } from '#src/features/cli/CliTypes.ts';
+import { ignoredFlags } from '#src/features/cli/lib/ignoredFlags.ts';
 import { parseCompareSpec } from '#src/features/cli/lib/parseCompareSpec.ts';
 
 const DEFAULT_PORT = 4321;
@@ -55,6 +56,7 @@ function argsOf({ values, positionals }: Parsed): CliArgs | { error: string } {
     json: values.json ?? null,
     embedSources: values['embed-sources'] === true,
     compare,
+    ignoredWithCompare: ignoredFlags(values),
   };
 }
 

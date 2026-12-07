@@ -20,5 +20,8 @@ export async function loadGithubComparison(
   if ('error' in compared) {
     return compared;
   }
-  return loadSides({ repository, head: pair.value.head, compared: compared.value }, options);
+  return loadSides(
+    { repository, pair: pair.value, compared: compared.value, useMergeBase: 'pull' in target },
+    options,
+  );
 }

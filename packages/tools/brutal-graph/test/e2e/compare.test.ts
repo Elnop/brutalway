@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
@@ -49,6 +49,7 @@ describe('brutal-graph --compare', () => {
     assert.equal(diff.head.commit, repo.git('rev-parse', 'second'));
     assert.deepEqual(diff.files.renamed, [{ from: 'src/old.ts', to: 'src/renamed.ts' }]);
     assert.deepEqual(diff.files.added, ['src/new.ts']);
+    assert.deepEqual(diff.files.changed, ['src/b.ts', 'src/d.ts']);
     assert.deepEqual(diff.edges.added, [
       { from: 'src/b.ts', to: 'src/a.ts', kind: 'static' },
       { from: 'src/new.ts', to: 'src/a.ts', kind: 'static' },
@@ -83,7 +84,7 @@ describe('brutal-graph --compare', () => {
     const { stdout } = await run('node', ['dist/cli.js', repo.root, '--compare', 'first..second'], {
       cwd: PACKAGE_ROOT,
     });
-    assert.match(stdout, /^files: \+1 -1 \(5 kept, 1 renamed\)\n/u);
+    assert.match(stdout, /^files: \+1 -1 \(5 kept, 1 renamed, 2 changed\)\n/u);
     assert.match(stdout, /\ncycles: \+1 -1\n/u);
   });
 
@@ -98,5 +99,69 @@ describe('brutal-graph --compare', () => {
     assert.ok('code' in failure && 'stderr' in failure);
     assert.equal(failure.code, 2);
     assert.equal(failure.stderr, 'brutal-graph: unknown ref "nope"\n');
+  });
+
+  it('runs from a subdirectory of the repository', async () => {
+    const file = join(outputs, 'sub.json');
+    await run(
+      'node',
+      [join(PACKAGE_ROOT, 'dist/cli.js'), '.', '--compare', 'first..second', '--json', file],
+      {
+        cwd: join(repo.root, 'src'),
+      },
+    );
+    const diff: GraphDiff = JSON.parse(await readFile(file, 'utf8'));
+    assert.deepEqual(diff.files.added, ['new.ts']);
+    assert.deepEqual(diff.files.renamed, [{ from: 'old.ts', to: 'renamed.ts' }]);
+    assert.deepEqual(diff.cycles.appeared, [{ files: ['a.ts', 'b.ts'] }]);
+  });
+
+  it('warns about the flags that --compare ignores', async () => {
+    const file = join(outputs, 'warn.json');
+    const { stderr } = await run(
+      'node',
+      ['dist/cli.js', repo.root, '--compare', 'second', '--no-open', '--port', '0', '--json', file],
+      { cwd: PACKAGE_ROOT },
+    );
+    assert.equal(stderr, 'brutal-graph: --port, --no-open ignored with --compare\n');
+  });
+
+  it('exits 2 outside a git repository', async () => {
+    const folder = await mkdtemp(join(tmpdir(), 'brutal-graph-nogit-'));
+    try {
+      const failure = await run('node', ['dist/cli.js', folder, '--compare', 'main'], {
+        cwd: PACKAGE_ROOT,
+      }).then(
+        () => null,
+        (error: unknown) => error,
+      );
+      assert.ok(failure !== null && typeof failure === 'object');
+      assert.ok('code' in failure && 'stderr' in failure);
+      assert.equal(failure.code, 2);
+      assert.equal(failure.stderr, `brutal-graph: ${folder} is not a git repository\n`);
+    } finally {
+      await rm(folder, { recursive: true, force: true });
+    }
+  });
+
+  it('gives an empty diff on a clean tree that holds symlinks', async () => {
+    const linked = await historyRepo();
+    try {
+      await linked.write(firstState());
+      await symlink('a.ts', join(linked.root, 'src/alias.ts'));
+      await symlink('../../outside.ts', join(linked.root, 'src/leak.ts'));
+      linked.git('add', '-A');
+      linked.git('commit', '--quiet', '-m', 'linked');
+      const file = join(outputs, 'links.json');
+      await run('node', ['dist/cli.js', linked.root, '--compare', 'HEAD', '--json', file], {
+        cwd: PACKAGE_ROOT,
+      });
+      const diff: GraphDiff = JSON.parse(await readFile(file, 'utf8'));
+      assert.deepEqual(diff.files.added, []);
+      assert.deepEqual(diff.files.removed, []);
+      assert.deepEqual(diff.edges, { added: [], removed: [], kept: 5 });
+    } finally {
+      await linked.remove();
+    }
   });
 });

@@ -8,7 +8,12 @@ function unchangedPath(path: string): string {
   return path;
 }
 
-export function diffGraphs(base: Graph, head: Graph, renames: Rename[] = []): GraphDiff {
+export function diffGraphs(
+  base: Graph,
+  head: Graph,
+  renames: Rename[] = [],
+  changed: string[] = [],
+): GraphDiff {
   const from: DiffSide = { graph: base, pathOf: renamedPathMapper(base, head, renames) };
   const to: DiffSide = { graph: head, pathOf: unchangedPath };
   return {
@@ -16,7 +21,7 @@ export function diffGraphs(base: Graph, head: Graph, renames: Rename[] = []): Gr
     tool: head.tool,
     base: base.repo,
     head: head.repo,
-    files: diffFiles(from, to, renames),
+    files: diffFiles(from, to, renames, changed),
     ...diffContents(from, to),
   };
 }

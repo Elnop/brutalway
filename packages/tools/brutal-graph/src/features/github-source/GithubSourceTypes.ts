@@ -20,7 +20,7 @@ export type GithubLoad = { fs: SourceFs; commit: string; url: string } | { error
 export type GithubLoadOptions = {
   fetch: GithubFetch;
   concurrency?: number;
-  onProgress?: (done: number, total: number) => void;
+  onProgress?: (done: number, total: number, phase?: 'base' | 'head') => void;
 };
 
 export type Fetched<Value> = { value: Value } | { error: GithubLoadError };
@@ -48,7 +48,16 @@ export type GithubComparisonTarget =
 export type GithubSide = { fs: SourceFs; commit: string; url: string };
 
 export type GithubComparison =
-  { base: GithubSide; head: GithubSide; renames: Rename[] } | { error: GithubLoadError };
+  | {
+      base: GithubSide;
+      head: GithubSide;
+      renames: Rename[];
+      changed: string[];
+      requestedBase: string;
+      mergeBase: string;
+      truncated: boolean;
+    }
+  | { error: GithubLoadError };
 
 export type CommitPair = { base: string; head: string };
 
@@ -66,10 +75,14 @@ export type HeadRequest = {
   head: string;
   files: ComparedFile[];
   base: GithubSide;
+  whole: boolean;
 };
+
+export type ComparisonPlan = { baseRef: string; files: ComparedFile[]; exact: boolean };
 
 export type ComparisonRequest = {
   repository: GithubRepoRef;
-  head: string;
+  pair: CommitPair;
   compared: CompareListing;
+  useMergeBase: boolean;
 };

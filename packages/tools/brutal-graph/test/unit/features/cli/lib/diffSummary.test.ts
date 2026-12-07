@@ -11,7 +11,13 @@ function diff(): GraphDiff {
     tool: { name: 'brutal-graph', version: '0.0.0' },
     base: REPO,
     head: REPO,
-    files: { added: ['b.ts'], removed: [], kept: 4, renamed: [{ from: 'x.ts', to: 'y.ts' }] },
+    files: {
+      added: ['b.ts'],
+      removed: [],
+      kept: 4,
+      renamed: [{ from: 'x.ts', to: 'y.ts' }],
+      changed: ['a.ts', 'y.ts'],
+    },
     edges: { added: [], removed: [{ from: 'a.ts', to: 'b.ts', kind: 'static' }], kept: 7 },
     cycles: { appeared: [{ files: ['a.ts', 'b.ts'] }], disappeared: [] },
     externals: { added: [], removed: [] },
@@ -24,12 +30,21 @@ describe('diffSummary', () => {
     assert.equal(
       diffSummary(diff()),
       [
-        'files: +1 -0 (4 kept, 1 renamed)',
+        'files: +1 -0 (4 kept, 1 renamed, 2 changed)',
         'edges: +0 -1 (7 kept)',
         'cycles: +1 -0',
         'externals: +0 -0',
         'external edges: +0 -0 (2 kept)',
       ].join('\n'),
     );
+  });
+
+  it('says when the changed files list was cut', () => {
+    const lines = diffSummary(diff(), true).split('\n');
+    assert.equal(
+      lines.at(-1),
+      'note: the changed files list was cut, so renames may be incomplete',
+    );
+    assert.equal(lines.length, 6);
   });
 });

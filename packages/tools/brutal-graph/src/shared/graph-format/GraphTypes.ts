@@ -46,12 +46,14 @@ export type GraphDiff = {
   tool: Graph['tool'];
   base: Graph['repo'];
   head: Graph['repo'];
-  files: Change<string> & { kept: number; renamed: Rename[] };
+  files: Change<string> & { kept: number; renamed: Rename[]; changed: string[] };
   edges: Change<DiffEdge> & { kept: number };
   cycles: { appeared: DiffCycle[]; disappeared: DiffCycle[] };
   externals: Change<GraphExternal>;
   externalEdges: Change<DiffExternalEdge> & { kept: number };
 };
+
+export type ContentReader = { read: (path: string) => Promise<string | null> };
 
 export type KeyedChange<Item> = Change<Item> & { kept: number };
 
