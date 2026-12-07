@@ -17,7 +17,7 @@ export function App() {
     <SiteLayout>
       {page === 'docs' && <DocsPage />}
       {page === 'graph' && (
-        <RouteErrorBoundary key={hash}>
+        <RouteErrorBoundary resetKey={hash}>
           <Suspense
             fallback={
               <p className="container" role="status">

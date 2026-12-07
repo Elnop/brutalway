@@ -1,3 +1,4 @@
+import { repoOfHash } from '@/features/graph/lib/repoOfHash.ts';
 import { GRAPH_ROUTE } from '@/shared/links/LinksConfig.ts';
 
 type RepositoryTarget = {
@@ -7,5 +8,5 @@ type RepositoryTarget = {
 
 export function repositoryTarget(currentHash: string, url: string): RepositoryTarget {
   const hash = `${GRAPH_ROUTE}?repo=${encodeURIComponent(url)}`;
-  return { hash, retry: hash === currentHash };
+  return { hash, retry: repoOfHash(currentHash) === url };
 }

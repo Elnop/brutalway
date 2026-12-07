@@ -14,4 +14,12 @@ describe('repositoryTarget', () => {
 
     expect(repositoryTarget(hash, 'https://github.com/o/r')).toStrictEqual({ hash, retry: true });
   });
+
+  it('retries when the current hash holds the same repository unencoded', () => {
+    expect(repositoryTarget('#/graph?repo=o/r', 'o/r').retry).toBe(true);
+  });
+
+  it('does not retry another repository', () => {
+    expect(repositoryTarget('#/graph?repo=o/r', 'o/other').retry).toBe(false);
+  });
 });
