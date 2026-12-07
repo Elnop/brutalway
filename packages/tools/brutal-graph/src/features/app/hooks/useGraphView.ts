@@ -39,6 +39,7 @@ export function useGraphView(graph: Graph, title: string): GraphViewModel {
       ...initialViewState(),
       budget: readStoredBudget(),
       showTree: !isNarrowViewport(),
+      exclusivePanels: isNarrowViewport(),
     }),
   );
   useEffect(() => storeBudget(state.budget), [state.budget]);

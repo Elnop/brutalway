@@ -160,6 +160,7 @@ export type ViewState = {
   query: string;
   treeOpen: Set<string>;
   showTree: boolean;
+  exclusivePanels: boolean;
   showInfo: boolean;
   showSettings: boolean;
   frame: FitFrame | null;
