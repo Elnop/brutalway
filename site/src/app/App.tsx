@@ -1,15 +1,31 @@
+import { lazy, Suspense } from 'react';
 import { DocsPage } from '@/features/docs/components/DocsPage.tsx';
-import { GraphPage } from '@/features/graph/components/GraphPage.tsx';
 import { LandingPage } from '@/features/landing/LandingPage.tsx';
 import { SiteLayout } from '@/features/site/SiteLayout.tsx';
 import { useHashRoute } from '@/features/site/useHashRoute.ts';
+
+const GraphPage = lazy(() =>
+  import('@/features/graph/components/GraphPage.tsx').then((module) => ({
+    default: module.GraphPage,
+  })),
+);
 
 export function App() {
   const { page } = useHashRoute();
   return (
     <SiteLayout>
       {page === 'docs' && <DocsPage />}
-      {page === 'graph' && <GraphPage />}
+      {page === 'graph' && (
+        <Suspense
+          fallback={
+            <p className="container" role="status">
+              Loading…
+            </p>
+          }
+        >
+          <GraphPage />
+        </Suspense>
+      )}
       {page === 'landing' && <LandingPage />}
     </SiteLayout>
   );

@@ -18,6 +18,7 @@ export function GraphResult({ analysis }: GraphResultProps) {
   return (
     <div className="graph-viewer">
       <GraphApp
+        key={`${analysis.graph.repo.url}@${analysis.graph.repo.commit}`}
         graph={analysis.graph}
         sources={analysis.sources}
         title={analysis.graph.repo.label}

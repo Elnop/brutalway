@@ -42,6 +42,23 @@ describe('useGithubAnalysis', () => {
     ]);
   });
 
+  it('publishes an error state when the analysis rejects', async () => {
+    const states: AnalysisState[] = [];
+
+    runGithubAnalysis(REF, {
+      analyze: () => Promise.reject(new Error('boom')),
+      onState: (state) => states.push(state),
+    });
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(states.at(-1)).toStrictEqual({
+      status: 'error',
+      message: 'Analysis failed.',
+      cliHint: false,
+    });
+  });
+
   it('reports loading first', () => {
     const { analyze } = deferredAnalyzer();
     const states: AnalysisState[] = [];

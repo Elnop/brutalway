@@ -1,6 +1,12 @@
 import type { GithubRepoRef } from 'brutal-graph/analyze';
 import type { AnalysisState } from '@/features/graph/GraphTypes.ts';
 
+const ANALYSIS_FAILED: AnalysisState = {
+  status: 'error',
+  message: 'Analysis failed.',
+  cliHint: false,
+};
+
 type GithubAnalysisRun = {
   analyze: (
     ref: GithubRepoRef,
@@ -19,7 +25,7 @@ export function runGithubAnalysis(ref: GithubRepoRef, run: GithubAnalysisRun): (
   publish({ status: 'loading', done: 0, total: 0 });
   void run
     .analyze(ref, controller.signal, (done, total) => publish({ status: 'loading', done, total }))
-    .then(publish);
+    .then(publish, () => publish(ANALYSIS_FAILED));
   return () => {
     current = false;
     controller.abort();

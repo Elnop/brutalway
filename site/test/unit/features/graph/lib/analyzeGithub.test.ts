@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { MAX_GITHUB_FILES } from 'brutal-graph/analyze';
 import type { GithubFetch, GithubRepoRef } from 'brutal-graph/analyze';
 import { analyzeGithub } from '@/features/graph/lib/analyzeGithub.ts';
 
@@ -58,9 +59,39 @@ describe('analyzeGithub', () => {
   });
 
   it('surfaces too-many-files with the cli hint flag', async () => {
-    const paths = Array.from({ length: 5001 }, (_, index) => `f${index}.ts`);
+    const paths = Array.from({ length: MAX_GITHUB_FILES + 1 }, (_, index) => `f${index}.ts`);
     const state = await analyzeGithub(REF, {
       fetch: fakeGithub(paths, {}),
+      onProgress: () => undefined,
+    });
+
+    expect(state).toMatchObject({ status: 'error', cliHint: true });
+  });
+
+  it('surfaces a rate limit during the file download as an error', async () => {
+    const api = fakeGithub(['a.ts'], {});
+    const state = await analyzeGithub(REF, {
+      fetch: (url) =>
+        url.includes('raw.githubusercontent.com')
+          ? Promise.resolve(
+              new Response('', {
+                status: 403,
+                headers: { 'x-ratelimit-remaining': '0', 'x-ratelimit-reset': '1' },
+              }),
+            )
+          : api(url),
+      onProgress: () => undefined,
+    });
+
+    expect(state).toMatchObject({ status: 'error', cliHint: false });
+  });
+
+  it('gives the cli hint when the tree is truncated', async () => {
+    const state = await analyzeGithub(REF, {
+      fetch: (url) =>
+        url.includes('/git/trees/')
+          ? Promise.resolve(json({ truncated: true, tree: [] }))
+          : fakeGithub([], {})(url),
       onProgress: () => undefined,
     });
 

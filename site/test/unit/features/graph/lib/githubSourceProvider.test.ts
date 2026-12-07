@@ -18,4 +18,12 @@ describe('githubSourceProvider', () => {
     expect(await provider.read('src/a.ts')).toBe('export {};');
     expect(await provider.read('missing.ts')).toBeNull();
   });
+
+  it('encodes every segment of the blob url', () => {
+    const encoded = githubSourceProvider(memorySourceFs('r', {}), 'o w', 'r#', 'a b');
+
+    expect(encoded.openUrl('src/my file#1.ts')).toBe(
+      'https://github.com/o%20w/r%23/blob/a%20b/src/my%20file%231.ts',
+    );
+  });
 });
