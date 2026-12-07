@@ -55,7 +55,7 @@ What is not in the repository is an external node: an npm package, a Node.js bui
 
 ## The local server
 
-The server only listens on `127.0.0.1`. It answers a request only when its `Host` header is `127.0.0.1:<port>` or `localhost:<port>`, which stops DNS rebinding. A request to the graph or the sources whose `Sec-Fetch-Site` header is anything other than `same-origin` or `none` is refused with 403.
+The server only listens on `127.0.0.1`. Every request must carry a `Host` header of `127.0.0.1:<port>` or `localhost:<port>`, which stops DNS rebinding; any other host is refused with 403. The data routes (`/graph.json`, `/source`, `/capabilities`, `/compare` and `/commits`) also refuse with 403 a request whose `Sec-Fetch-Site` header is anything other than `same-origin` or `none`, or whose `Origin` is not the server itself (`http://` followed by the `Host`).
 
 | Route | Answer |
 |---|---|
@@ -128,11 +128,11 @@ The « Dépendances externes » checkbox of the settings panel shows the package
 
 The « Exporter » button of the header, in every view, opens a small menu to save what is on screen as an image. Pick a format, SVG or PNG, then a framing: « Ce que je vois » exports the current viewport, at the current zoom, and « Tout » exports the whole visible graph whatever the zoom, with a margin around it. « Télécharger » saves the file. For a PNG, « Copier » puts the image in the clipboard; it is shown only when the browser lets a page write an image to the clipboard (`navigator.clipboard.write` and `ClipboardItem`). The menu closes with Escape or a click outside, and works the same on a phone.
 
-The image holds the nodes and edges as drawn (selection, search matches, dimmed items and the import path included), the decorations of the active layer, the legend for what is shown, and a title made of the breadcrumb, whose first segment is the project name. The colors are read from the theme the page is using, so the image looks like the screen.
+The image holds the nodes and edges as drawn (selection, search matches, dimmed items and the import path included), the decorations of the active layer, the legend for what is shown, and a title made of the breadcrumb, whose first segment is the project name. In the changes view the title ends with the comparison: ` · PR #12` for a pull request, or ` · base..head` otherwise, where each side is a short commit (7 characters) or `worktree` for the working tree. The colors are read from the theme the page is using, so the image looks like the screen.
 
 - The SVG is standalone: shapes, colors and fonts are written inline, with generic font families as fallback, and it refers to nothing outside itself, so it opens in a browser and in a vector editor. It is built from the scene model and the computed styles of the page, not from a screenshot. The dotted background and the soft shadows of the interface are not drawn.
 - The PNG is drawn at 2x from that SVG. A PNG of more than 16 million pixels, or with a side over 16 384 pixels, is not rendered: the menu says « Trop grand pour un PNG, utilisez SVG » and nothing is downloaded. The SVG has no such limit.
-- Files are named `<project>-<view>[-<folder>].svg` or `.png`, with anything outside letters, digits, `.`, `_` and `-` replaced, for instance `myproject-simple-apps-web.svg`.
+- Files are named `<project>-<view>[-<comparison>][-<folder>].svg` or `.png`, with anything outside letters, digits, `.`, `_` and `-` replaced, for instance `myproject-simple-apps-web.svg`. In the changes view the comparison is the title's, sanitized: `PR #12` becomes `-PR-12`, and `base..head` stays as it is.
 
 ## Import path
 
