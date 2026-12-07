@@ -2,9 +2,7 @@
   "extends": "@brutalway/tsconfig/react-vite.json",
   "include": [
     "src/app.ts",
-    "src/uiMain.tsx",
-    "src/GraphApp.tsx",
-    "src/GraphRoot.tsx",
+    "src/*.tsx",
     "src/features/app",
     "src/features/root",
     "src/shared/fragment-format",

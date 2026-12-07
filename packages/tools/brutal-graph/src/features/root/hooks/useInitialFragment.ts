@@ -1,12 +1,11 @@
 import { useEffect } from 'react';
-import { currentHref } from '#src/features/root/lib/currentHref.ts';
+import { historyWrite } from '#src/features/root/lib/historyWrite.ts';
 import { hasFragment } from '#src/features/root/lib/startingFragment.ts';
-import { writeLocation } from '#src/features/root/lib/writeLocation.ts';
 
 export function useInitialFragment(initialFragment: string | undefined): void {
   useEffect(() => {
-    if (initialFragment !== undefined && !hasFragment(currentHref())) {
-      writeLocation('replace', initialFragment);
+    if (initialFragment !== undefined && !hasFragment(window.location.href)) {
+      historyWrite(window.history, window.location.hash, 'replace', initialFragment);
     }
   }, [initialFragment]);
 }

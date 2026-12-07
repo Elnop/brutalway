@@ -77,10 +77,10 @@ The part before `?` is the view id. The part after is a list of `key=value` pair
 | `tests` | `1` shows the tests, which are hidden by default |
 | `inactive` | `1` hides the inactive folders |
 | `layer` | id of the active layer |
-| `ext` | kinds of external dependencies shown, comma separated, or `all`. read and kept in links, no effect yet |
+| `ext` | kinds of external dependencies shown, comma separated, or `all` (read and kept in links, no effect yet) |
 | `<layerId>.<key>` | an option of a layer, written only while that layer is active |
 
-`to` and `selx` are reserved for later views and are not read yet. `ext` is read and kept in links but has no effect yet.
+`to` and `selx` are reserved for later views and are not read yet.
 
 Values are encoded with `encodeURIComponent`, except that `/ : @ ,` stay readable so paths and lists can be read in the address; `+ & = # %` are always encoded, and `+` is never read as a space. A key at its default is left out, so a view with nothing changed is only `#simple`. `items` is left out when it equals the default of 24, and `auto` is written as `items=auto`. Zoom and pan are never stored: a link frames the selection, or the whole structure when nothing is selected.
 

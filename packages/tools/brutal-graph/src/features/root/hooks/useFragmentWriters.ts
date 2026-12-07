@@ -1,14 +1,14 @@
 import { useCallback } from 'react';
 import type { SetLocationState } from '#src/features/root/components/ComponentTypes.ts';
 import type { HistoryMode } from '#src/features/root/RootTypes.ts';
-import { writeLocation } from '#src/features/root/lib/writeLocation.ts';
+import { historyWrite } from '#src/features/root/lib/historyWrite.ts';
 
 type FragmentWriters = { push: (fragment: string) => void; replace: (fragment: string) => void };
 
 export function useFragmentWriters(setState: SetLocationState): FragmentWriters {
   const write = useCallback(
     (mode: HistoryMode, fragment: string) => {
-      writeLocation(mode, fragment);
+      historyWrite(window.history, window.location.hash, mode, fragment);
       setState((previous) => ({ ...previous, fragment }));
     },
     [setState],
