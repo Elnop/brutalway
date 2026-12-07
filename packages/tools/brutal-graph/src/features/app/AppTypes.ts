@@ -546,12 +546,17 @@ export type LayerControl = {
   hint: string;
   checked: boolean;
   action: ViewAction;
+  type?: 'checkbox' | 'radio';
+  group?: string;
 };
+
+export type LayerControlGroup = { label: string; controls: LayerControl[] };
 
 export type LayerPickerModel = {
   label: string;
   choices: LayerChoice[];
   controls: LayerControl[];
+  groups: LayerControlGroup[];
 };
 
 export type ChromeShell = { title: string; layers: LayerHost };
@@ -645,7 +650,7 @@ export type Decoration = { className: string; intensity?: number };
 
 export type NodeDecoration = Decoration;
 
-export type EdgeDecoration = Decoration;
+export type EdgeDecoration = Decoration & { text?: string };
 
 export type FolderBadge = Decoration & { text?: string };
 
@@ -660,9 +665,26 @@ export type CycleIndex = { groups: number[][]; groupOf: ReadonlyMap<number, numb
 
 export type DetailsSection = { label: string; items: InfoItem[] };
 
+export type HotMeasure = 'in' | 'out' | 'both';
+
+export type HotEntry = { sortLabel: string; value: number; item: InfoItem };
+
+export type HotCoupling = { label: string | null; value: number };
+
+export type HotValues = {
+  max: number;
+  nodes: ReadonlyMap<ItemKey, number>;
+  folderKeys: ReadonlySet<ItemKey>;
+  couplingMax: number;
+  couplings: ReadonlyMap<string, HotCoupling>;
+  ranking: HotEntry[];
+};
+
 export type LayerContext = {
   graph: Graph;
   state: UrlViewState;
+  structure: () => Structure;
+  shown: () => Structure;
   layerState: Record<string, string[]>;
   select: (key: ItemKey | null) => void;
   dispatch: (action: ViewAction) => void;

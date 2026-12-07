@@ -136,4 +136,10 @@ describe('visibleEdges with external dependencies', () => {
     assert.equal(targets.has('x:package:react'), false);
     assert.equal(targets.has('x:http:api.github.com'), true);
   });
+
+  it('computes once per structure', () => {
+    const graph = syntheticGraph(['main.ts', 'a.ts'], [['main.ts', 'a.ts']]);
+    const { structure } = viewOf(graph);
+    assert.equal(visibleEdges(graph, structure), visibleEdges(graph, structure));
+  });
 });

@@ -273,6 +273,16 @@
   background: #ffffff;
 }
 
+.bg-swatch.bg-swatch-hot {
+  width: 40px;
+  background: linear-gradient(90deg, #ffffff, #ea580c);
+}
+
+.bg-swatch.bg-swatch-hot-link {
+  height: 3px;
+  background: #ea580c;
+}
+
 .bg-graph {
   position: relative;
   display: flex;
@@ -747,6 +757,12 @@
   color: #be123c;
 }
 
+.bg-node-badge.bg-badge-hot {
+  border-color: #c2410c;
+  background: #ffedd5;
+  color: #9a3412;
+}
+
 .bg-node-sub {
   width: 100%;
   overflow: hidden;
@@ -919,6 +935,29 @@
   border-color: #1d4ed8;
   background: #dbe5fb;
   box-shadow: 3px 3px 0 #1d4ed8;
+}
+
+.bg-node.bg-hot:not(.bg-selected):not(.bg-on-path) {
+  background: color-mix(in srgb, #ea580c calc(var(--bg-intensity) * 75%), #ffffff);
+}
+
+.bg-edge.bg-edge-hot.bg-edge-plain {
+  stroke: color-mix(in srgb, #ea580c calc(var(--bg-intensity) * 100%), #8a857a);
+  stroke-width: calc(1.25px + var(--bg-intensity) * 3px);
+  opacity: 1;
+}
+
+.bg-edge-count-dim {
+  opacity: 0.2;
+}
+
+.bg-edge-count {
+  fill: #9a3412;
+  stroke: #ffffff;
+  stroke-width: 3px;
+  paint-order: stroke;
+  font-size: 12px;
+  font-weight: 700;
 }
 
 .bg-edge.bg-edge-cycle {
