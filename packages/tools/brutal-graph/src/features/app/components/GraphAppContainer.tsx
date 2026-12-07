@@ -23,7 +23,7 @@ function keyOf(graph: Graph): string {
 type GraphViewProps = { app: GraphAppProps };
 
 function GraphView({ app }: GraphViewProps): ReactElement {
-  const view = useGraphView(app.graph, app.title ?? app.graph.repo.label);
+  const view = useGraphView(app.graph, app.title ?? app.graph.repo.label, app.link);
   const { chrome, dispatch } = view;
   return (
     <div className="bg-app">

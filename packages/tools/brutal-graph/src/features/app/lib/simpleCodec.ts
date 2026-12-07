@@ -1,11 +1,10 @@
-import type { UrlViewState, ViewCodec } from '#src/features/app/AppTypes.ts';
+import type { FragmentRecord, UrlViewState, ViewCodec } from '#src/features/app/AppTypes.ts';
 import { entry } from '#src/features/app/lib/fragmentValue.ts';
 import { knownFolders } from '#src/features/app/lib/knownFolders.ts';
 import { parseDecor } from '#src/features/app/lib/parseDecor.ts';
 import { parsePlace } from '#src/features/app/lib/parsePlace.ts';
 import { parseSettings } from '#src/features/app/lib/parseSettings.ts';
 import { serializeSimple } from '#src/features/app/lib/serializeSimple.ts';
-import type { FragmentRecord } from '#src/shared/fragment-format/FragmentTypes.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 
 const KNOWN_KEYS = new Set([

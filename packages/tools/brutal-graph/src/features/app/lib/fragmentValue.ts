@@ -1,4 +1,4 @@
-import type { FragmentRecord } from '#src/shared/fragment-format/FragmentTypes.ts';
+import type { FragmentRecord } from '#src/features/app/AppTypes.ts';
 
 export function entry(key: string, value: string): string {
   return `${key}=${value}`;

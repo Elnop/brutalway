@@ -1,5 +1,8 @@
-import type { FragmentRecord } from '#src/shared/fragment-format/FragmentTypes.ts';
 import type { Graph, Role } from '#src/shared/graph-format/GraphTypes.ts';
+
+export type FragmentRecord = Record<string, string[]>;
+
+export type ParsedFragment = { view: string; record: FragmentRecord };
 
 export type FolderEntry = {
   files: number[];
@@ -174,6 +177,12 @@ export type ViewCodec<S> = {
   parse: (record: FragmentRecord, graph: Graph) => { state: S; ignored: string[] };
   serialize: (state: S, graph: Graph) => FragmentRecord;
 };
+
+export type RoutedState = { view: string } & UrlViewState;
+
+export type WrittenLink = { routed: RoutedState; fragment: string };
+
+export type LinkWrite = { write: 'push' | 'replace' | null; written: WrittenLink };
 
 export type Parsed<T> = { patch: T; ignored: string[] };
 

@@ -1,6 +1,5 @@
-import type { ItemKey, Parsed, UrlViewState } from '#src/features/app/AppTypes.ts';
+import type { FragmentRecord, ItemKey, Parsed, UrlViewState } from '#src/features/app/AppTypes.ts';
 import { firstOf, ignoredWhen } from '#src/features/app/lib/fragmentValue.ts';
-import type { FragmentRecord } from '#src/shared/fragment-format/FragmentTypes.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 
 function selectionKey(graph: Graph, folders: ReadonlySet<string>, path: string): ItemKey | null {

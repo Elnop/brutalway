@@ -1,8 +1,7 @@
 import { DEFAULT_BUDGET, DEFAULT_DEPTH, DEPTHS } from '#src/features/app/AppConfig.ts';
-import type { Depth, Parsed, UrlViewState } from '#src/features/app/AppTypes.ts';
+import type { Depth, FragmentRecord, Parsed, UrlViewState } from '#src/features/app/AppTypes.ts';
 import { parseBudgetInput } from '#src/features/app/lib/budgetSetting.ts';
 import { firstOf, ignoredWhen } from '#src/features/app/lib/fragmentValue.ts';
-import type { FragmentRecord } from '#src/shared/fragment-format/FragmentTypes.ts';
 
 type Settings = Pick<UrlViewState, 'depth' | 'hideTests' | 'hideInactive' | 'budget'>;
 

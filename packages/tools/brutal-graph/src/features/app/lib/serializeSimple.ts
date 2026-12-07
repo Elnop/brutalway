@@ -1,7 +1,6 @@
 import { DEFAULT_BUDGET, DEFAULT_DEPTH } from '#src/features/app/AppConfig.ts';
-import type { ItemKey, UrlViewState } from '#src/features/app/AppTypes.ts';
+import type { FragmentRecord, ItemKey, UrlViewState } from '#src/features/app/AppTypes.ts';
 import { serializeBudget } from '#src/features/app/lib/budgetSetting.ts';
-import type { FragmentRecord } from '#src/shared/fragment-format/FragmentTypes.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 
 function selectedPath(graph: Graph, selected: ItemKey | null): string | null {

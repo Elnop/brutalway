@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { formatFragment } from '#src/features/link/lib/formatFragment.ts';
+import { formatFragment } from '#src/features/app/lib/formatFragment.ts';
 
 describe('formatFragment', () => {
   it('escapes unsafe characters', () => {

@@ -1,7 +1,6 @@
-import type { Parsed, UrlViewState } from '#src/features/app/AppTypes.ts';
+import type { FragmentRecord, Parsed, UrlViewState } from '#src/features/app/AppTypes.ts';
 import { entry, firstOf, ignoredWhen } from '#src/features/app/lib/fragmentValue.ts';
 import { parseSelection } from '#src/features/app/lib/parseSelection.ts';
-import type { FragmentRecord } from '#src/shared/fragment-format/FragmentTypes.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 
 type Folders = ReadonlySet<string>;
