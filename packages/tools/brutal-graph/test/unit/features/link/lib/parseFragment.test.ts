@@ -41,4 +41,12 @@ describe('parseFragment', () => {
   it('accepts a hash without leading sharp', () => {
     assert.deepEqual(parseFragment('simple?a=1'), { view: 'simple', record: { a: ['1'] } });
   });
+
+  it('keeps keys named like Object.prototype members as own keys', () => {
+    const { record } = parseFragment('#v?constructor=x&hasOwnProperty=y&__proto__=z&a=1');
+    assert.deepEqual(Object.keys(record), ['constructor', 'hasOwnProperty', '__proto__', 'a']);
+    assert.deepEqual(Object.getOwnPropertyDescriptor(record, '__proto__')?.value, ['z']);
+    assert.deepEqual(record.constructor, ['x']);
+    assert.equal(Object.getPrototypeOf(record), Object.prototype);
+  });
 });

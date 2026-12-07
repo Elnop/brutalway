@@ -1,4 +1,4 @@
-import type { FragmentRecord, ParsedFragment } from '#src/features/link/LinkTypes.ts';
+import type { ParsedFragment } from '#src/features/link/LinkTypes.ts';
 
 function decodeComponent(text: string): string | null {
   try {
@@ -13,12 +13,12 @@ function splitPair(pair: string): [string, string] {
   return separator === -1 ? [pair, ''] : [pair.slice(0, separator), pair.slice(separator + 1)];
 }
 
-function addPair(record: FragmentRecord, pair: string): void {
+function addPair(collected: Map<string, string[]>, pair: string): void {
   const [rawKey, rawValue] = splitPair(pair);
   const key = decodeComponent(rawKey);
   const value = decodeComponent(rawValue);
   if (key === null || value === null || key === '') return;
-  (record[key] ??= []).push(value);
+  collected.set(key, [...(collected.get(key) ?? []), value]);
 }
 
 function splitView(body: string): [string, string] {
@@ -28,9 +28,9 @@ function splitView(body: string): [string, string] {
 
 export function parseFragment(hash: string): ParsedFragment {
   const [view, query] = splitView(hash.startsWith('#') ? hash.slice(1) : hash);
-  const record: FragmentRecord = {};
+  const collected = new Map<string, string[]>();
   for (const pair of query.split('&')) {
-    if (pair !== '') addPair(record, pair);
+    if (pair !== '') addPair(collected, pair);
   }
-  return { view, record };
+  return { view, record: Object.fromEntries(collected) };
 }

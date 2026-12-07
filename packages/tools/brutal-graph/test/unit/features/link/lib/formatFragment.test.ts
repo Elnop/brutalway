@@ -36,4 +36,12 @@ describe('formatFragment', () => {
   it('keeps insertion order', () => {
     assert.equal(formatFragment('v', { z: ['1'], a: ['2'] }), '#v?z=1&a=2');
   });
+
+  it('skips a value that cannot be encoded', () => {
+    assert.equal(formatFragment('v', { a: ['\uD800', 'ok'] }), '#v?a=ok');
+  });
+
+  it('drops empty keys', () => {
+    assert.equal(formatFragment('v', { '': ['x'], a: ['1'] }), '#v?a=1');
+  });
 });
