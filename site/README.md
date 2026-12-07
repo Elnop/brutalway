@@ -50,6 +50,6 @@ npm install
 npm run dev
 ```
 
-`npm run dev` serves every page from the Vite dev server. A docs page is rendered on the server side from the Markdown files on disk, with an empty roadmap and no `lastmod`, so a doc edit shows after a reload. The landing page and the graph are rendered by the client (`createRoot`, no prerendered HTML, no hydration). The redirect stubs (`/docs/`, `/templates/`, `/packages/`), the 404 page and the generated files (`sitemap.xml`, `llms.txt`, raw `.md` copies) only exist in a build: use `npm run build` then `npm run preview:pages` to see them.
+`npm run dev` serves every page from the Vite dev server. A docs page is rendered on the server side from the Markdown files on disk, with an empty roadmap and no `lastmod`, loaded once when the server starts, so a doc edit shows after restarting `npm run dev`. The landing page and the graph are rendered by the client (`createRoot`, no prerendered HTML, no hydration). The redirect stubs (`/docs/`, `/templates/`, `/packages/`), the 404 page and the generated files (`sitemap.xml`, `llms.txt`, raw `.md` copies) only exist in a build: use `npm run build` then `npm run preview:pages` to see them.
 
 The Vite `base` is `/`: the site is served from the root of its own domain, and every page is a real path.
