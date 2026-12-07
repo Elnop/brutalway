@@ -22,6 +22,13 @@ const CONTENT: SiteContent = {
   pages: [
     {
       sourceKey: 'brutalway',
+      path: 'README.md',
+      markdown: '# Home',
+      title: 'Home',
+      lastModified: undefined,
+    },
+    {
+      sourceKey: 'brutalway',
       path: 'docs/a b.md',
       markdown: '# Spaced',
       title: 'Spaced',
@@ -35,6 +42,12 @@ const CONTENT: SiteContent = {
 const ROUTES: SiteRoute[] = [
   { urlPath: '/', kind: 'landing' },
   { urlPath: '/graph/', kind: 'graph' },
+  {
+    urlPath: '/docs/brutalway/README/',
+    kind: 'docs',
+    sourceKey: 'brutalway',
+    docPath: 'README.md',
+  },
   {
     urlPath: '/docs/brutalway/docs/a%20b/',
     kind: 'docs',
@@ -97,7 +110,7 @@ describe('writePages', () => {
     await writePages(directory, ROUTES, CONTENT, TEMPLATE);
     const root = await readFile(join(directory, 'docs/index.html'), 'utf8');
     expect(root).toContain('http-equiv="refresh"');
-    expect(root).toContain('url=/docs/brutalway/docs/a%20b/');
+    expect(root).toContain('url=/docs/brutalway/README/');
     const moved = await readFile(join(directory, 'docs/brutalway/docs/old/index.html'), 'utf8');
     expect(moved).toContain('url=/docs/brutalway/docs/a%20b/');
   });

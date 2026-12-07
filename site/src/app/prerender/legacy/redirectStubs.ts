@@ -1,4 +1,5 @@
 import { docHref } from '@/features/docs/lib/docsUrls.ts';
+import { sectionHomeRoute } from '@/features/seo/lib/sectionHomeRoute.ts';
 import { redirectPage } from '@/features/seo/lib/redirectPage.ts';
 import type { SiteContent } from '@/app/prerender/content/ContentTypes.ts';
 import { legacyRedirectTable } from '@/app/prerender/legacy/legacyRedirectTable.ts';
@@ -14,7 +15,7 @@ export function redirectStubs(content: SiteContent, routes: SiteRoute[]): Redire
   const pageUrls = new Set(routes.map((route) => route.urlPath));
   const sectionRoots = [...new Set(content.sources.map((source) => source.route))].map((route) => ({
     urlPath: `${route}/`,
-    target: table[`#${route}`],
+    target: sectionHomeRoute(route, pageUrls),
   }));
   const sourceRoots = content.sources.map((source) => ({
     urlPath: `${source.route}/${source.key}/`,

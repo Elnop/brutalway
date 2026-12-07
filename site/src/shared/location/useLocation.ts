@@ -1,4 +1,5 @@
 import { useContext, useMemo, useSyncExternalStore } from 'react';
+import { directoryPathname } from '@/shared/location/directoryPathname.ts';
 import { ServerPathnameContext } from '@/shared/location/ServerPathnameConfig.ts';
 
 type LocationParts = { pathname: string; search: string; hash: string };
@@ -14,7 +15,7 @@ function subscribe(onChange: () => void): () => void {
 
 function readLocation(): string {
   const { pathname, search, hash } = window.location;
-  return `${pathname}${search}${hash}`;
+  return `${directoryPathname(pathname)}${search}${hash}`;
 }
 
 function splitLocation(snapshot: string): LocationParts {

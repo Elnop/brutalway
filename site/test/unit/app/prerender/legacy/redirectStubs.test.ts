@@ -42,6 +42,24 @@ function page(sourceKey: string, path: string): ContentPage {
   return { sourceKey, path, markdown: '# T', title: 'T', lastModified: undefined };
 }
 
+const TEMPLATES_ALL: DocSource = {
+  key: 'all',
+  label: 'templates',
+  route: '/templates',
+  repo: 'o/r',
+  directory: 'templates',
+  files: [],
+};
+
+const PACKAGES_INDEX_SOURCE: DocSource = {
+  key: 'packages',
+  label: 'packages',
+  route: '/packages',
+  repo: 'o/r',
+  directory: 'packages',
+  files: [],
+};
+
 const CONTENT: SiteContent = {
   entries: [],
   pages: [
@@ -53,9 +71,11 @@ const CONTENT: SiteContent = {
     page('vite', 'README.md'),
     page('vite', 'docs/concepts/architecture.md'),
     page('create-brutal', 'README.md'),
+    page('all', 'README.md'),
+    page('packages', 'README.md'),
   ],
   categories: [],
-  sources: [BRUTALWAY, VITE, CREATE_BRUTAL],
+  sources: [BRUTALWAY, TEMPLATES_ALL, VITE, PACKAGES_INDEX_SOURCE, CREATE_BRUTAL],
 };
 
 function docRoute(
@@ -89,6 +109,8 @@ const ROUTES: SiteRoute[] = [
   docRoute('vite', 'README.md', '/templates/vite/README/'),
   docRoute('vite', 'docs/concepts/architecture.md', '/templates/vite/docs/concepts/architecture/'),
   docRoute('create-brutal', 'README.md', '/packages/create-brutal/README/'),
+  docRoute('all', 'README.md', '/templates/all/README/'),
+  docRoute('packages', 'README.md', '/packages/packages/README/'),
 ];
 
 const STUBS = redirectStubs(CONTENT, ROUTES);
@@ -105,8 +127,13 @@ describe('redirectStubs', () => {
     expect(html).toContain('http-equiv="refresh"');
     expect(html).toContain('url=/docs/brutalway/README/');
     expect(html).toContain('noindex');
-    expect(stubAt('/templates/')).toContain('url=/templates/vite/README/');
-    expect(stubAt('/packages/')).toContain('url=/packages/create-brutal/README/');
+    expect(stubAt('/templates/')).toContain('url=/templates/all/README/');
+    expect(stubAt('/packages/')).toContain('url=/packages/packages/README/');
+  });
+
+  it('fails when a section home page does not exist', () => {
+    const withoutHomes = ROUTES.filter((route) => route.urlPath !== '/templates/all/README/');
+    expect(() => redirectStubs(CONTENT, withoutHomes)).toThrow('/templates/all/README/');
   });
 
   it('redirects a source root to the first page of that source', () => {

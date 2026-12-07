@@ -4,7 +4,8 @@
     "scripts/checkWasm.js!",
     "scripts/checkPrerender.js!",
     "scripts/previewPages.js!",
-    "src/app/prerender/main.ts!"
+    "src/app/prerender/main.ts!",
+    "src/app/prerender/dev/devPage.ts!"
   ],
   "ignoreDependencies": ["@swc/core", "@brutalway/dependency-cruiser-config"]
 }
