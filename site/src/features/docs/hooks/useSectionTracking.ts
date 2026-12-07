@@ -35,9 +35,12 @@ function writeSectionHash(
   path: string,
   visible: string | undefined,
 ): void {
-  const hash =
-    visible === undefined ? docHref(source, path) : `${docHref(source, path)}#${visible}`;
-  if (window.location.hash !== hash) window.history.replaceState(window.history.state, '', hash);
+  const base = docHref(source, path);
+  const target = visible === undefined ? base : `${base}#${visible}`;
+  const { pathname, hash } = window.location;
+  if (`${pathname}${hash}` !== target) {
+    window.history.replaceState(window.history.state, '', target);
+  }
   if (visible !== undefined) revealCurrentNavItem();
 }
 

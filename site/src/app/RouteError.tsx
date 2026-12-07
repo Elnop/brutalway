@@ -5,7 +5,7 @@ export function RouteError() {
       <button type="button" onClick={() => window.location.reload()}>
         Reload
       </button>{' '}
-      <a href="#/graph">← New analysis</a>
+      <a href="/graph/">← New analysis</a>
     </div>
   );
 }

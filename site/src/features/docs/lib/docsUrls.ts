@@ -2,7 +2,11 @@ import type { DocSource } from '@/features/docs/DocsTypes.ts';
 import { githubFileUrl } from '@/features/docs/lib/githubUrls.ts';
 
 export function docHref(source: DocSource, path: string): string {
-  return `${source.route}/${source.key}/${path}`;
+  return `${source.route}/${source.key}/${path.replace(/\.md$/u, '')}/`;
+}
+
+export function docFilePath(source: DocSource, segment: string): string {
+  return segment === source.roadmap ? segment : `${segment}.md`;
 }
 
 export function sourcePath(source: DocSource, path: string): string {

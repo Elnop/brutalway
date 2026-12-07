@@ -1,11 +1,7 @@
 import { useEffect } from 'react';
-import { pageOfHash } from '@/features/site/pageOfHash.ts';
 import type { SitePage } from '@/features/site/SiteTypes.ts';
-import { useHash } from '@/shared/hash/useHash.ts';
 
-export function useHashRoute(): { page: SitePage; hash: string } {
-  const hash = useHash();
-  const page = pageOfHash(hash);
+export function usePageScroll(page: SitePage, hash: string): void {
   useEffect(() => {
     if (page === 'graph-form' || page === 'graph-view') window.scrollTo(0, 0);
   }, [page]);
@@ -17,5 +13,4 @@ export function useHashRoute(): { page: SitePage; hash: string } {
     }
     document.getElementById(hash.slice(1))?.scrollIntoView();
   }, [hash, page]);
-  return { page, hash };
 }

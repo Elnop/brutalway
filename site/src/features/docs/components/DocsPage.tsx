@@ -15,7 +15,8 @@ import { useSectionTracking } from '@/features/docs/hooks/useSectionTracking.ts'
 import { docHeadings } from '@/features/docs/lib/docHeadings.ts';
 import { docNavGroups } from '@/features/docs/lib/docNavGroups.ts';
 import { parseDocsRoute } from '@/features/docs/lib/parseDocsRoute.ts';
-import { useHash } from '@/shared/hash/useHash.ts';
+import { DOCS_ROUTE } from '@/shared/links/LinksConfig.ts';
+import { useLocation } from '@/shared/location/useLocation.ts';
 import '@/features/docs/docs.css';
 
 type DocsViewProps = {
@@ -70,12 +71,13 @@ function DocsView({ route }: DocsViewProps) {
 }
 
 export function DocsPage() {
-  const route = parseDocsRoute(useHash());
+  const { pathname, hash } = useLocation();
+  const route = parseDocsRoute(pathname, hash);
   if (route === undefined) {
     return (
       <div className="docs">
         <p className="docs-status">
-          This page does not exist. <a href="#/docs">Back to the docs</a>.
+          This page does not exist. <a href={DOCS_ROUTE}>Back to the docs</a>.
         </p>
       </div>
     );

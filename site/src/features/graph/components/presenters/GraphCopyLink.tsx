@@ -1,5 +1,7 @@
+import { SITE_URL } from '@/shared/links/LinksConfig.ts';
 import type { CopyStatus } from '@/shared/command-line/ClipboardTypes.ts';
 import { useCopyToClipboard } from '@/shared/command-line/useCopyToClipboard.ts';
+import { useLocation } from '@/shared/location/useLocation.ts';
 
 const STATUS_LABELS: Record<CopyStatus, string> = {
   idle: 'Copy link',
@@ -8,7 +10,8 @@ const STATUS_LABELS: Record<CopyStatus, string> = {
 };
 
 export function GraphCopyLink() {
-  const { status, copy } = useCopyToClipboard(window.location.href);
+  const { pathname, search } = useLocation();
+  const { status, copy } = useCopyToClipboard(`${SITE_URL}${pathname}${search}`);
   return (
     <button type="button" className="graph-copy-link" onClick={copy}>
       <span aria-live="polite">{STATUS_LABELS[status]}</span>

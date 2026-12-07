@@ -58,7 +58,7 @@ export function LayersDiagram() {
         <Diagram />
       </div>
       <p>
-        <a href={`${DOCS_ROUTE}/brutalway/docs/reference/rules.md#layers`}>
+        <a href={`${DOCS_ROUTE}/brutalway/docs/reference/rules/#layers`}>
           The layers in the common rules
         </a>
       </p>
