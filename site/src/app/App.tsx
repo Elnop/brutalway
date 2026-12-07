@@ -1,4 +1,5 @@
 import { lazy, Suspense } from 'react';
+import { RouteErrorBoundary } from '@/app/RouteErrorBoundary.tsx';
 import { DocsPage } from '@/features/docs/components/DocsPage.tsx';
 import { LandingPage } from '@/features/landing/LandingPage.tsx';
 import { SiteLayout } from '@/features/site/SiteLayout.tsx';
@@ -16,15 +17,17 @@ export function App() {
     <SiteLayout>
       {page === 'docs' && <DocsPage />}
       {page === 'graph' && (
-        <Suspense
-          fallback={
-            <p className="container" role="status">
-              Loading…
-            </p>
-          }
-        >
-          <GraphPage />
-        </Suspense>
+        <RouteErrorBoundary>
+          <Suspense
+            fallback={
+              <p className="container" role="status">
+                Loading…
+              </p>
+            }
+          >
+            <GraphPage />
+          </Suspense>
+        </RouteErrorBoundary>
       )}
       {page === 'landing' && <LandingPage />}
     </SiteLayout>

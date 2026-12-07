@@ -64,9 +64,6 @@
   height: 80vh;
   margin-top: 2rem;
   border: var(--border);
-}
-
-.graph-viewer {
   color-scheme: light;
 }
 
@@ -75,11 +72,13 @@
 .graph-viewer h3 {
   text-transform: none;
   line-height: normal;
-  letter-spacing: normal;
 }
 
-.graph-viewer a,
-.graph-viewer a:hover {
+.graph-viewer a {
   background: none;
-  color: inherit;
+  color: #c2410c;
+}
+
+.graph-viewer a:hover {
+  color: #7c2d12;
 }
