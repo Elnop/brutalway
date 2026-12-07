@@ -1,5 +1,5 @@
 import { FORMAT_VERSION } from '#src/shared/graph-format/GraphConfig.ts';
-import { countExternals } from '#src/features/analysis/lib/countExternals.ts';
+import { buildExternals } from '#src/features/analysis/lib/buildExternals.ts';
 import { createResolver } from '#src/features/analysis/lib/createResolver.ts';
 import { dedupeLinks } from '#src/features/analysis/lib/dedupeLinks.ts';
 import { fileRole } from '#src/features/analysis/lib/fileRole.ts';
@@ -69,7 +69,7 @@ export async function analyzeRepo(fs: SourceFs, options: AnalyzeOptions): Promis
       describeFile(repo.projects, path, repo.codes[index] ?? '', options.embedSources === true),
     ),
     edges: links.map((link, index) => ({ ...link, cycle: cycles[index] ?? false })),
-    externals: countExternals(repo.scans.flatMap((scan) => scan.externals)),
+    ...buildExternals(repo.scans.map((scan) => scan.externalUses)),
     unresolved: unresolvedImports.length,
     unresolvedImports,
     assets: repo.scans.reduce((total, scan) => total + scan.assets, 0),

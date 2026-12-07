@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
 import { before, describe, it } from 'node:test';
 import { resolveImport } from '#src/features/analysis/lib/resolveImport.ts';
-import type { RawImport } from '#src/features/analysis/types/ImportsTypes.ts';
+import type { ImportRequest } from '#src/features/analysis/types/ImportsTypes.ts';
 import type { ImportContext } from '#src/features/analysis/types/ResolutionTypes.ts';
 import { fixtureImportContext } from '#test/support/lib/fixtureImportContext.ts';
 import { stubImportContext } from '#test/support/lib/stubImportContext.ts';
 
 const MAIN = 'apps/web/src/main.tsx';
 
-function staticImport(specifier: string): RawImport {
+function staticImport(specifier: string): ImportRequest {
   return { specifier, kind: 'static' };
 }
 

@@ -62,6 +62,21 @@ describe('brutal-graph cli', () => {
     const expected = await analyzeRepo(await fixtureFs(), { label: 'x', toolVersion: '0' });
     assert.equal(parsed.graph.files.length, expected.files.length);
     assert.equal(parsed.graph.edges.length, expected.edges.length);
+    assert.equal(parsed.graph.formatVersion, '2.0');
+    assert.deepEqual(parsed.graph.externals, expected.externals);
+    assert.deepEqual(parsed.graph.externalEdges, expected.externalEdges);
+    assert.deepEqual(
+      parsed.graph.externals.map((external) => external.id),
+      [
+        'builtin:node:fs',
+        'http:/api',
+        'http:?',
+        'http:api.counter.dev',
+        'package:axios',
+        'package:lodash',
+        'package:react',
+      ],
+    );
     assert.equal(
       stdout.trim(),
       `${expected.files.length} files, ${expected.edges.length} edges → ${file}`,

@@ -1,5 +1,7 @@
-import { readImports } from '#src/features/analysis/lib/readImports.ts';
-import { resolveImport } from '#src/features/analysis/lib/resolveImport.ts';
+import { createLocator } from '#src/features/analysis/lib/createLocator.ts';
+import { externalUseOfCall } from '#src/features/analysis/lib/externalUseOfCall.ts';
+import { extractSource } from '#src/features/analysis/lib/extractSource.ts';
+import { recordImport } from '#src/features/analysis/lib/recordImport.ts';
 import type { FileScan } from '#src/features/analysis/types/AnalyzeTypes.ts';
 import type { ImportContext } from '#src/features/analysis/types/ResolutionTypes.ts';
 
@@ -9,22 +11,12 @@ export function scanFile(
   path: string,
   code: string,
 ): FileScan {
-  const scan: FileScan = { links: [], externals: [], unresolved: [], assets: 0 };
-  const from = indexOf.get(path);
-  for (const raw of readImports(path, code)) {
-    const resolution = resolveImport(context, path, raw);
-    const to = resolution.kind === 'file' ? indexOf.get(resolution.path) : undefined;
-    if (from !== undefined && to !== undefined) {
-      scan.links.push({ from, to, kind: raw.kind });
-    } else if (resolution.kind === 'external') {
-      scan.externals.push(resolution.name);
-    } else if (resolution.kind === 'asset') {
-      scan.assets += 1;
-    } else {
-      if (!scan.unresolved.includes(raw.specifier)) {
-        scan.unresolved.push(raw.specifier);
-      }
-    }
+  const scan: FileScan = { links: [], externalUses: [], unresolved: [], assets: 0 };
+  const site = { context, indexOf, path, locate: createLocator(code) };
+  const { imports, calls } = extractSource(path, code);
+  for (const raw of imports) {
+    recordImport(scan, site, raw);
   }
+  scan.externalUses.push(...calls.map((call) => externalUseOfCall(call, site.locate)));
   return scan;
 }

@@ -3,7 +3,7 @@ import type { VersionCheck } from '#src/shared/graph-format/GraphTypes.ts';
 
 const VERSION_PATTERN = /^(\d+)\.(\d+)$/u;
 
-function readVersion(version: string): { major: number; minor: number } | null {
+export function readFormatVersion(version: string): { major: number; minor: number } | null {
   const match = VERSION_PATTERN.exec(version);
   if (match === null) {
     return null;
@@ -15,8 +15,8 @@ export function checkFormatVersion(version: unknown, supported = FORMAT_VERSION)
   if (typeof version !== 'string') {
     return 'invalid';
   }
-  const found = readVersion(version);
-  const reference = readVersion(supported);
+  const found = readFormatVersion(version);
+  const reference = readFormatVersion(supported);
   if (found === null || reference === null) {
     return 'invalid';
   }

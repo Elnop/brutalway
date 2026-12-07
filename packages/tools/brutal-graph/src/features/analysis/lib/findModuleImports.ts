@@ -6,6 +6,7 @@ const QUOTES = new Set(['"', "'"]);
 function findStaticImports(module: EcmaScriptModule): RawImport[] {
   return module.staticImports.map((entry) => ({
     specifier: entry.moduleRequest.value,
+    offset: entry.moduleRequest.start,
     kind:
       entry.entries.length > 0 && entry.entries.every((binding) => binding.isType)
         ? 'type'
@@ -18,7 +19,13 @@ function findReexports(module: EcmaScriptModule): RawImport[] {
     statement.entries.flatMap((entry) =>
       entry.moduleRequest === null
         ? []
-        : [{ specifier: entry.moduleRequest.value, kind: 'reexport' as const }],
+        : [
+            {
+              specifier: entry.moduleRequest.value,
+              kind: 'reexport' as const,
+              offset: entry.moduleRequest.start,
+            },
+          ],
     ),
   );
 }
@@ -30,7 +37,7 @@ function findDynamicImports(module: EcmaScriptModule, code: string): RawImport[]
     if (!QUOTES.has(quote) || !raw.endsWith(quote)) {
       return [];
     }
-    return [{ specifier: raw.slice(1, -1), kind: 'dynamic' as const }];
+    return [{ specifier: raw.slice(1, -1), kind: 'dynamic' as const, offset: moduleRequest.start }];
   });
 }
 
