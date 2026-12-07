@@ -6,9 +6,10 @@ import { sectionAtTop } from '@/features/docs/lib/sectionAtTop.ts';
 
 type WrittenSection = { section: string | undefined } | undefined;
 
-function scrollToSection(section: string | undefined): void {
-  if (section === undefined) window.scrollTo(0, 0);
-  else document.getElementById(section)?.scrollIntoView();
+function scrollToSection(section: string | undefined, instant: boolean): void {
+  const behavior = instant ? 'instant' : 'auto';
+  if (section === undefined) window.scrollTo({ top: 0, left: 0, behavior });
+  else document.getElementById(section)?.scrollIntoView({ behavior });
 }
 
 function trackVisibleSection(
@@ -55,7 +56,9 @@ export function useSectionTracking(
 
   useEffect(() => {
     if (written.current !== undefined && written.current.section === section) return;
-    if (section === undefined || ready) scrollToSection(section);
+    const isInitialLoad = written.current === undefined;
+    if (isInitialLoad && section === undefined && window.location.hash !== '') return;
+    if (section === undefined || ready) scrollToSection(section, isInitialLoad);
   }, [section, ready]);
 
   useEffect(() => (ready ? trackVisibleSection(slugs, setVisible) : undefined), [slugs, ready]);

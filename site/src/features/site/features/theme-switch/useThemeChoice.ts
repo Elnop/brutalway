@@ -1,4 +1,4 @@
-import { useLayoutEffect, useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from 'react';
 import {
   readThemeChoice,
   writeThemeChoice,
@@ -23,13 +23,11 @@ function serverChoice(): ThemeChoice {
 
 export function useThemeChoice(): { choice: ThemeChoice; choose: (choice: ThemeChoice) => void } {
   const choice = useSyncExternalStore(subscribe, clientChoice, serverChoice);
-  useLayoutEffect(() => {
-    if (choice === 'system') delete document.documentElement.dataset['theme'];
-    else document.documentElement.dataset['theme'] = choice;
-  }, [choice]);
   function choose(next: ThemeChoice): void {
     writeThemeChoice(next);
     chosen = next;
+    if (next === 'system') delete document.documentElement.dataset['theme'];
+    else document.documentElement.dataset['theme'] = next;
     for (const listener of listeners) listener();
   }
   return { choice, choose };
