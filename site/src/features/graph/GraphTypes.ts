@@ -9,3 +9,5 @@ export type AnalysisState =
   | { status: 'loading'; done: number; total: number }
   | { status: 'ready'; graph: Graph; sources: SourceProvider; warning: string | null }
   | { status: 'error'; message: string; cliHint: boolean };
+
+export type JsonInput = { id: number; state: AnalysisState };
