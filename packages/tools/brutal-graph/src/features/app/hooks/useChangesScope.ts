@@ -2,13 +2,15 @@ import { useMemo } from 'react';
 import { CHANGES_VIEW_ID } from '#src/features/app/AppConfig.ts';
 import type { ChangesModel, LayerScope } from '#src/features/app/AppTypes.ts';
 import type { ChangesContainerProps } from '#src/features/app/components/ComponentTypes.ts';
+import { useSourceProvider } from '#src/features/app/hooks/useSourceProvider.ts';
 import { changesLink } from '#src/features/app/lib/changesLink.ts';
 import { changesOverlay } from '#src/features/app/lib/changesOverlay.ts';
 import { initialOpening } from '#src/features/app/lib/initialOpening.ts';
 import type { LinkBinding } from '#src/shared/fragment-format/FragmentTypes.ts';
+import type { SourceProvider } from '#src/shared/source-provider/SourceProviderTypes.ts';
 import type { ParsedSource } from '#src/shared/graph-format/GraphTypes.ts';
 
-type ChangesScope = { scope: LayerScope; link: LinkBinding };
+type ChangesScope = { scope: LayerScope; link: LinkBinding; sources: SourceProvider | undefined };
 
 export function useChangesScope(
   app: ChangesContainerProps,
@@ -24,5 +26,6 @@ export function useChangesScope(
     () => changesLink(app.link, { ...parsed, opening }),
     [app.link, parsed, opening],
   );
-  return { scope, link };
+  const sources = useSourceProvider(app, model);
+  return { scope, link, sources };
 }

@@ -114,3 +114,4 @@ export const CHANGES_TEXTS = {
 };
 export const UNREACHABLE =
   'Serveur brutal-graph injoignable : relancez brutal-graph, puis rechargez la page.';
+export const COMMIT_PAGES = 25;

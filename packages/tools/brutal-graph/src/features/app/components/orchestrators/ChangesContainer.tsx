@@ -37,7 +37,7 @@ type ReadyProps = {
 };
 
 function ChangesReady({ app, model, parsed, bar }: ReadyProps): ReactElement {
-  const { scope, link } = useChangesScope(app, model, parsed);
+  const { scope, link, sources } = useChangesScope(app, model, parsed);
   const { diff } = model.comparison;
   if (!hasDependencyChanges(diff)) {
     return (
@@ -55,6 +55,7 @@ function ChangesReady({ app, model, parsed, bar }: ReadyProps): ReactElement {
       onHome={app.onHome}
       banner={<ChangesBar bar={bar} />}
       {...slotsOf(app)}
+      {...(sources === undefined ? {} : { sources })}
     />
   );
 }

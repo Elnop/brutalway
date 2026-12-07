@@ -1,6 +1,7 @@
 import type {
   CommitInfo,
   Comparison,
+  ComparisonLoadOptions,
   ComparisonSource,
   Graph,
   Rename,
@@ -106,6 +107,10 @@ export type GithubComparisonOptions = {
 };
 
 export type GithubCapabilities = {
-  loadComparison: (source: ComparisonSource) => Promise<Comparison>;
+  loadComparison: (
+    source: ComparisonSource,
+    options?: ComparisonLoadOptions,
+  ) => Promise<Comparison>;
   listCommits: (from?: string) => Promise<CommitInfo[]>;
+  readSource: (revision: string, path: string) => Promise<string | null>;
 };

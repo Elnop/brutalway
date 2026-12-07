@@ -8,7 +8,7 @@ const PULL_MESSAGE = 'Les pull requests ne sont lisibles que depuis GitHub.';
 
 async function compareDefault(context: ComparisonContext): Promise<Comparison | { error: string }> {
   if (await isWorktreeDirty(context.root)) {
-    return compareStates(context.root, { base: 'HEAD', head: null }, context.analyze);
+    return compareStates(context.root, { base: 'HEAD', head: null }, context.load);
   }
   return compareCommit(context, 'HEAD');
 }
@@ -23,9 +23,9 @@ export function comparisonOfSource(
     case 'commit':
       return compareCommit(context, source.sha);
     case 'commits':
-      return compareStates(context.root, { base: source.base, head: source.head }, context.analyze);
+      return compareStates(context.root, { base: source.base, head: source.head }, context.load);
     case 'worktree':
-      return compareStates(context.root, { base: source.base, head: null }, context.analyze);
+      return compareStates(context.root, { base: source.base, head: null }, context.load);
     case 'default':
       return compareDefault(context);
   }

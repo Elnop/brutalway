@@ -5,6 +5,7 @@ import { isCommitList } from '#src/features/app/lib/isCommitList.ts';
 import type {
   CommitInfo,
   Comparison,
+  ComparisonLoadOptions,
   ComparisonSource,
 } from '#src/shared/graph-format/GraphTypes.ts';
 import { parseComparisonJson } from '#src/features/app/lib/parseComparisonJson.ts';
@@ -18,8 +19,11 @@ export async function fetchComparisonOffer(): Promise<boolean> {
   return typeof offer === 'object' && offer !== null && Reflect.get(offer, 'comparison') === true;
 }
 
-export async function fetchComparison(source: ComparisonSource): Promise<Comparison> {
-  const response = await serverResponse(`/compare?${comparisonQuery(source)}`);
+export async function fetchComparison(
+  source: ComparisonSource,
+  options?: ComparisonLoadOptions,
+): Promise<Comparison> {
+  const response = await serverResponse(`/compare?${comparisonQuery(source)}`, options?.signal);
   if (response === null) {
     throw new Error(UNREACHABLE);
   }

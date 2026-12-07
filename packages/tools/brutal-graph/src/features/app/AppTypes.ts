@@ -1,8 +1,14 @@
 import type { FragmentRecord, LinkBinding } from '#src/shared/fragment-format/FragmentTypes.ts';
 import type {
+  CommitInfo,
   Comparison,
+  ComparisonLoadOptions,
+  ComparisonSource,
   Graph,
+  GraphEdge,
   GraphExternal,
+  GraphExternalEdge,
+  GraphFile,
   Role,
 } from '#src/shared/graph-format/GraphTypes.ts';
 
@@ -86,7 +92,13 @@ export type StructureDraft = {
   leafOf: Map<number, ItemKey>;
 };
 
-export type VisibleEdge = { a: ItemKey; b: ItemKey; n: number; graphEdges: number[] };
+export type VisibleEdge = {
+  a: ItemKey;
+  b: ItemKey;
+  n: number;
+  graphEdges: number[];
+  depEdges?: number[];
+};
 
 export type Depth = 1 | 2 | 3 | 'all';
 
@@ -464,6 +476,7 @@ export type SceneModel = EdgeLines & {
 
 export type SceneInput = {
   graph: Graph;
+  head: Graph;
   structure: Structure;
   edges: VisibleEdge[];
   focus: Focus | null;
@@ -537,7 +550,16 @@ export type PanelItem = { id: string; label: string; swatch: string; action: Vie
 
 export type PanelList = { label: string; empty: string; items: PanelItem[] };
 
-export type LayerScope = { view: string; layers: LayerDeclaration[]; overlay?: LayerDeclaration };
+export type Ghosts = {
+  files: GraphFile[];
+  edges: GraphEdge[];
+  externals: GraphExternal[];
+  externalEdges: GraphExternalEdge[];
+};
+
+export type ChangesOverlay = { layer: LayerDeclaration; ghosts: Ghosts };
+
+export type LayerScope = { view: string; layers: LayerDeclaration[]; overlay?: ChangesOverlay };
 
 export type ActiveLayer = { layer: LayerDeclaration; context: LayerContext };
 
@@ -730,9 +752,17 @@ export type ChangesIndex = {
   newCycles: number[][];
   newCycleEdges: ReadonlySet<number>;
   externalFiles: number[];
+  removedDepEdges: ReadonlySet<number>;
+  removedDeps: ReadonlySet<string>;
 };
 
-export type ChangesModel = { graph: Graph; comparison: Comparison; index: ChangesIndex };
+export type ChangesModel = {
+  graph: Graph;
+  drawn: Graph;
+  ghosts: Ghosts;
+  comparison: Comparison;
+  index: ChangesIndex;
+};
 
 export type Opening = { expanded: string[]; collapsed: string[] };
 
@@ -741,3 +771,12 @@ export type ComparisonOutcome = { model: ChangesModel } | { error: string };
 export type FilePositions = ReadonlyMap<string, number>;
 
 export type ChangeFigure = { label: string; hint: string; value: number; files: number[] };
+
+export type ComparisonCapabilities = {
+  loadComparison: (
+    source: ComparisonSource,
+    options?: ComparisonLoadOptions,
+  ) => Promise<Comparison>;
+  listCommits?: (from?: string) => Promise<CommitInfo[]>;
+  readSource?: (revision: string, path: string) => Promise<string | null>;
+};

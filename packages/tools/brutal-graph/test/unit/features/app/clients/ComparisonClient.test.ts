@@ -44,6 +44,17 @@ describe('fetchComparison', () => {
     assert.match(requested[0] ?? '', /^\/compare\?commit=nope$/u);
   });
 
+  it('hands the abort signal to the request', async () => {
+    let received: AbortSignal | null | undefined;
+    globalThis.fetch = (_input, init) => {
+      received = init?.signal;
+      return Promise.reject(new TypeError('aborted'));
+    };
+    const controller = new AbortController();
+    await assert.rejects(fetchComparison({ kind: 'default' }, { signal: controller.signal }));
+    assert.equal(received, controller.signal);
+  });
+
   it('rejects with a French message when the server is unreachable', async () => {
     globalThis.fetch = () => Promise.reject(new TypeError('Failed to fetch'));
     await assert.rejects(fetchComparison({ kind: 'default' }), /injoignable/u);

@@ -11,7 +11,7 @@ export const hotLayer: LayerDeclaration = {
   id: 'hot',
   name: 'Points chauds',
   description: 'Colore les fichiers et les dossiers les plus importés ou qui importent le plus',
-  views: ['simple'],
+  views: ['simple', 'changes'],
   nodeDecoration: hotNodeDecoration,
   edgeDecoration: hotEdgeDecoration,
   folderBadge: hotFolderBadge,

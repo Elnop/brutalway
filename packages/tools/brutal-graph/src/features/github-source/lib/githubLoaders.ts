@@ -6,10 +6,16 @@ import { analyzedComparison } from '#src/features/github-source/lib/analyzedComp
 import { comparisonTargetOf } from '#src/features/github-source/lib/comparisonTargetOf.ts';
 import { loadGithubCommits } from '#src/features/github-source/lib/loadGithubCommits.ts';
 import { loadGithubComparison } from '#src/features/github-source/lib/loadGithubComparison.ts';
+import { recordedSides } from '#src/features/github-source/lib/recordedSides.ts';
 import { rejectedWith } from '#src/features/github-source/lib/rejectedWith.ts';
 import type { Comparison, ComparisonSource } from '#src/shared/graph-format/GraphTypes.ts';
 
 type Repository = { owner: string; repo: string };
+
+function loadOptions(options: GithubComparisonOptions) {
+  const { fetch, onProgress } = options;
+  return { fetch, ...(onProgress === undefined ? {} : { onProgress }) };
+}
 
 async function loadComparison(
   repository: Repository,
@@ -22,11 +28,6 @@ async function loadComparison(
   return 'error' in loaded
     ? rejectedWith(loaded.error)
     : analyzedComparison(loaded, repository.repo, options.analyze);
-}
-
-function loadOptions(options: GithubComparisonOptions) {
-  const { fetch, onProgress } = options;
-  return { fetch, ...(onProgress === undefined ? {} : { onProgress }) };
 }
 
 async function listCommits(
@@ -42,8 +43,11 @@ export function githubLoaders(
   repository: Repository,
   options: GithubComparisonOptions,
 ): GithubCapabilities {
+  const recorded = recordedSides(options.analyze);
+  const recording = { ...options, analyze: recorded.analyze };
   return {
-    loadComparison: (source) => loadComparison(repository, options, source),
+    loadComparison: (source) => loadComparison(repository, recording, source),
     listCommits: (from) => listCommits(repository, options, from),
+    readSource: recorded.read,
   };
 }

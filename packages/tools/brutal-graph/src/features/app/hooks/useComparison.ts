@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import type { ComparisonOutcome } from '#src/features/app/AppTypes.ts';
+import type { ComparisonCapabilities, ComparisonOutcome } from '#src/features/app/AppTypes.ts';
 import { outcomeOf } from '#src/features/app/lib/outcomeOf.ts';
 import { sourceKey } from '#src/features/app/lib/sourceKey.ts';
-import type { Comparison, ComparisonSource } from '#src/shared/graph-format/GraphTypes.ts';
+import type { ComparisonSource } from '#src/shared/graph-format/GraphTypes.ts';
 
 type Loaded = { key: string; outcome: ComparisonOutcome };
 
-type Loader = (source: ComparisonSource) => Promise<Comparison>;
+type Loader = ComparisonCapabilities['loadComparison'];
 
 export function useComparison(source: ComparisonSource, load: Loader): ComparisonOutcome | null {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
@@ -16,15 +16,15 @@ export function useComparison(source: ComparisonSource, load: Loader): Compariso
     latest.current = { source, load };
   });
   useEffect(() => {
-    let live = true;
-    void outcomeOf(latest.current.load, latest.current.source).then((outcome) => {
-      if (live) {
-        setLoaded({ key, outcome });
-      }
-    });
-    return () => {
-      live = false;
-    };
+    const controller = new AbortController();
+    void outcomeOf(latest.current.load, latest.current.source, controller.signal).then(
+      (outcome) => {
+        if (!controller.signal.aborted) {
+          setLoaded({ key, outcome });
+        }
+      },
+    );
+    return () => controller.abort();
   }, [key]);
   return loaded?.key === key ? loaded.outcome : null;
 }

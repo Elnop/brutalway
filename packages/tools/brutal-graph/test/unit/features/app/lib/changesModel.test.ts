@@ -11,7 +11,7 @@ function pathsOf(indexes: ReadonlySet<number>, files: string[]): string[] {
 }
 
 describe('changesModel', () => {
-  const { graph, index } = changesModel(COMPARISON);
+  const { graph: head, drawn: graph, index } = changesModel(COMPARISON);
   const files = graph.files.map((file) => file.path);
 
   it('keeps the files of the head in place and appends the removed ones as ghosts', () => {
@@ -19,6 +19,12 @@ describe('changesModel', () => {
     assert.deepEqual(pathsOf(index.removedFiles, files), ['gone.ts']);
     assert.deepEqual(pathsOf(index.addedFiles, files), ['new.ts']);
     assert.deepEqual(pathsOf(index.changedFiles, files), ['a.ts', 'b.ts']);
+  });
+
+  it('leaves the graph as the head, ghosts apart', () => {
+    assert.equal(head, COMPARISON.head);
+    assert.equal(head.files.length, 4);
+    assert.equal(head.edges.length, 3);
   });
 
   it('keeps the edges of the head and appends the removed ones, never in a cycle', () => {
@@ -51,7 +57,7 @@ describe('changesModel', () => {
     );
     const model = changesModel(renamed);
     assert.deepEqual(
-      model.graph.files.map((file) => file.path),
+      model.drawn.files.map((file) => file.path),
       ['renamed.ts', 'x.ts'],
     );
     assert.equal(model.index.removedFiles.size, 0);
@@ -71,5 +77,45 @@ describe('changesModel', () => {
       },
     };
     assert.deepEqual(changesModel(withExternal).index.externalFiles, [2]);
+  });
+
+  it('makes ghosts of the removed external edges, and of an external that left', () => {
+    const REACT = { id: 'package:react', kind: 'package', name: 'react' };
+    const LODASH = { id: 'package:lodash', kind: 'package', name: 'lodash' };
+    const head = {
+      ...COMPARISON.head,
+      externals: [REACT],
+      externalEdges: [{ from: 0, to: 0, kind: 'static', locations: [] }],
+    };
+    const removing = {
+      ...COMPARISON,
+      head,
+      diff: {
+        ...COMPARISON.diff,
+        externals: { added: [], removed: [LODASH] },
+        externalEdges: {
+          added: [],
+          removed: [
+            { path: 'gone.ts', externalId: 'package:lodash', kind: 'static' },
+            { path: 'b.ts', externalId: 'package:react', kind: 'static' },
+            { path: 'a.ts', externalId: 'package:react', kind: 'type' },
+          ],
+          kept: 1,
+        },
+      },
+    };
+    const model = changesModel(removing);
+    assert.deepEqual(model.ghosts.externals, [LODASH]);
+    assert.deepEqual(
+      model.ghosts.externalEdges.map((edge) => [edge.from, edge.to]),
+      [
+        [4, 1],
+        [1, 0],
+      ],
+    );
+    assert.deepEqual([...model.index.removedDepEdges], [1, 2]);
+    assert.deepEqual([...model.index.removedDeps], ['x:package:lodash']);
+    assert.equal(model.graph.externals.length, 1);
+    assert.equal(model.drawn.externals.length, 2);
   });
 });

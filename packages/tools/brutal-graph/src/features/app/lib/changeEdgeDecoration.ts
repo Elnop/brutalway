@@ -11,6 +11,10 @@ export function changeEdgeDecoration(
 ): EdgeDecoration | null {
   const positions = edge.graphEdges;
   const { index } = model;
+  const deps = edge.depEdges ?? [];
+  if (deps.length > 0 && deps.every((position) => index.removedDepEdges.has(position))) {
+    return { className: 'bg-edge-removed' };
+  }
   if (positions.some((position) => index.addedEdges.has(position))) {
     return { className: addedClass(model, positions) };
   }

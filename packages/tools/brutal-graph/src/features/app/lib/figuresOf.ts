@@ -40,12 +40,12 @@ function externalFigure(model: ChangesModel): ChangeFigure {
 
 function fileFigure(model: ChangesModel): ChangeFigure {
   const { addedFiles, removedFiles, changedFiles } = model.index;
-  const files = sortedUnique(model, [...addedFiles, ...removedFiles, ...changedFiles]);
+  const all = [...addedFiles, ...removedFiles, ...changedFiles];
   return {
     label: 'Fichiers modifiés',
     hint: 'Sélectionner le fichier modifié suivant',
-    value: files.length,
-    files,
+    value: new Set(all).size,
+    files: sortedUnique(model, all),
   };
 }
 

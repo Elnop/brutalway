@@ -31,7 +31,7 @@ function closedChildren(everything: Set<string>, open: Set<string>): string[] {
 }
 
 export function initialOpening(model: ChangesModel): Opening {
-  const { graph } = model;
+  const graph = model.drawn;
   const open = foldersOf(graph, neighboursOf(graph, model.index.touched));
   return {
     expanded: [...open].toSorted(),

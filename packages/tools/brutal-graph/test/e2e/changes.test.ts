@@ -104,12 +104,58 @@ describe('brutal-graph changes view', () => {
   it('goes to the previous and next commits without reloading the page', async () => {
     const page = await newPage();
     await openChanges(page, `?commit=${shaOf('second')}`);
+    const title = page.locator('.bg-changes-title');
+    await page.getByText('Nouveaux cycles 1').waitFor();
+    const before = await title.textContent();
     await page.evaluate('window.stillHere = true');
     await page.getByRole('button', { name: 'Commit suivant' }).click();
     await waitForHash(page, (hash) => hash.includes(`commit=${shaOf('HEAD~1')}`));
+    await page.getByText(/Aucun changement de dépendances entre/u).waitFor();
+    assert.notEqual(await title.textContent(), before);
     await page.getByRole('button', { name: 'Commit précédent' }).click();
     await waitForHash(page, (hash) => hash.includes(`commit=${shaOf('second')}`));
+    await page.getByText('Nouveaux cycles 1').waitFor();
+    assert.equal(await title.textContent(), before);
     assert.equal(await page.evaluate('window.stillHere === true'), true);
+  });
+
+  it('leaves ghosts unselectable and the link short', async () => {
+    const page = await newPage();
+    await openChanges(page, `?commit=${shaOf('second')}`);
+    const ghost = page.locator('.bg-node.bg-change-removed').first();
+    await ghost.waitFor();
+    await ghost.click();
+    assert.ok(!pageHash(page).includes('sel='));
+    await page.locator('.bg-node.bg-change-added').first().click();
+    await waitForHash(page, (hash) => hash.includes('sel='));
+    assert.ok(!pageHash(page).includes('open='));
+    assert.ok(!pageHash(page).includes('shut='));
+  });
+
+  it('serves a source at the revision asked, and only for a path listed there', async () => {
+    async function source(query: string): Promise<{ status: number; text: string }> {
+      const response = await fetch(`${urlOf(plain)}/source?${query}`);
+      return { status: response.status, text: await response.text() };
+    }
+    const first = shaOf('first');
+    const second = shaOf('second');
+    assert.deepEqual(await source(`path=src/b.ts&rev=${first}`), {
+      status: 200,
+      text: 'export const b = 1;\n',
+    });
+    assert.match((await source(`path=src/b.ts&rev=${second}`)).text, /import \{ a \}/u);
+    assert.equal((await source(`path=src/gone.ts&rev=${first}`)).status, 200);
+    assert.equal((await source(`path=src/gone.ts&rev=${second}`)).status, 404);
+    for (const bad of [
+      `path=src/b.ts&rev=--upload-pack=x`,
+      `path=src/b.ts&rev=nope`,
+      `path=../package.json&rev=${first}`,
+      `path=/etc/passwd&rev=${first}`,
+      `path=src/b.ts%00&rev=${first}`,
+      `path=package.json&rev=${first}`,
+    ]) {
+      assert.equal((await source(bad)).status, 404, bad);
+    }
   });
 
   it('says nothing changed when only the code of a file changed', async () => {

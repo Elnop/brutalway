@@ -60,7 +60,7 @@ The server only listens on `127.0.0.1`. It answers a request only when its `Host
 | Route | Answer |
 |---|---|
 | `GET /graph.json` | the graph |
-| `GET /source?path=...` | the text of a file, only if the path is listed in the graph. An absolute path or a `..` segment is refused with 404 |
+| `GET /source?path=...&rev=...` | the text of a file, only if the path is listed in the graph. An absolute path, a `..` segment or a NUL is refused with 404. With `rev`, the file is read at that commit (`git show`), only if the path is listed in the graph analyzed for it; a `rev` that is not a safe, existing ref gets 404 |
 | `GET /capabilities` | `{ "comparison": true }` when the directory is a Git repository |
 | `GET /compare?...` | the comparison of a source: `{ base, head, diff, truncated? }`, or `{ "error" }` with 400. The query holds the source keys of the link (`pr` is not served here): `commit`, `base`, `head`, or nothing for the default |
 | `GET /commits?from=<ref>` | the first-parent history from `<ref>` (default `HEAD`), 200 commits at most, as `{ sha, parent, subject, date }` |
@@ -173,8 +173,11 @@ The « Changements » view shows what a change did to the dependencies: the simp
 - Added files and imports, changed files and removed ones have their own colors; removed ones are faded and dashed, and the legend says so. A collapsed folder shows a badge when something changed inside it. Unless the link names folders to open, only the changed parts and their direct neighbours are open.
 - The header counts added and removed imports, new cycles, new external dependencies and changed files. Each count selects the first matching file, and the next click goes to the next one, wrapping around.
 - When the comparison has no dependency change, the view says « Aucun changement de dépendances entre ... et ... » and the navigation stays available. A `truncated` comparison (GitHub lists 300 files at most) shows a notice.
-- With the `listCommits` capability the bar offers « Commit précédent », « Commit suivant » and a list of commits; choosing one pushes `commit=<sha>`.
-- The layers work in this view (the cycles layer, for instance) and so does the external dependencies switch. The source panel shows the working tree, so it is not reliable for a past commit or a removed file.
+- The ghosts are only drawn: the graph of the view stays the head. The header counts, the details panel, the tree, the import path search, the reach of a selection, the cycles and hotspots layers read the head only, and a ghost cannot be selected. Removed external dependencies are drawn the same way, as ghost edges (and ghost nodes for an external that left).
+- The link does not carry the computed opening of folders, only the folders you changed.
+- The source panel reads the file at the revision of the head (the working tree when the head is the working tree), and a removed file at the base.
+- With the `listCommits` capability the bar offers « Commit précédent », « Commit suivant » and a list of commits; choosing one pushes `commit=<sha>`. The list is paged back from the tip until it holds the commit shown, so « Commit suivant » works from an old commit.
+- The cycles and hotspots layers work in this view, and so does the external dependencies switch.
 
 ## The JSON format
 
@@ -405,7 +408,7 @@ It returns `{ error }`, with the same codes as `loadGithubRepo`, or:
 
 For a pull request, and for two refs where the head is ahead of the base, the compare API lists the changed files, so only those are downloaded for the head and the contents of the other files come from the base. That keeps a pull request inside the anonymous rate limit. For two refs that have diverged (the merge base is not the requested base, which includes a head that is behind), the base is loaded at the requested ref and the head is downloaded whole, and `renames` is empty because GitHub lists the changes from the merge base. When `truncated` is `true` the head is downloaded whole too, and `renames` only holds the renames of the 300 files that were listed, so it may be incomplete; a display of the result should say so. `onProgress(done, total, phase)` is called with `phase` `'base'` then `'head'`, each phase counting its own downloads.
 
-`githubCapabilities(repository, { fetch, toolVersion })` builds `loadComparison` and `listCommits` for a public repository `{ owner, repo }` from `loadGithubComparison` and `loadGithubCommits(target, { fetch })`, which lists the commits of a repository (100 at most, optionally from `sha`). The result goes straight to the `capabilities` of `GraphRoot`; `fetch` is injected, so it is testable without a network.
+`githubCapabilities(repository, { fetch, toolVersion })` builds `loadComparison` and `listCommits` for a public repository `{ owner, repo }` from `loadGithubComparison` and `loadGithubCommits(target, { fetch })`, which lists the commits of a repository (100 at most, optionally from `sha`), plus `readSource` that reads the files of the sides it loaded. The result goes straight to the `capabilities` of `GraphRoot`; `fetch` is injected, so it is testable without a network.
 
 ### React view
 
@@ -444,7 +447,7 @@ Keep `sources` stable, declared outside the component as above or memoized: a ne
 
 A `SourceProvider` has:
 
-- `read(path)`: the text of a file, or `null` when it is not available;
+- `read(path, revision?)`: the text of a file, or `null` when it is not available. The changes view passes the commit to read it at (absent for the working tree), and a host that cannot read other revisions ignores it;
 - `openUrl(path)`: a link to the file, or `null`. It is used when `open` is missing;
 - `open?(path)`: opens the file itself, in an editor for instance. When set, it replaces the link.
 
@@ -463,7 +466,7 @@ import type { GraphRootProps } from 'brutal-graph/app';
 | `shareUrl` | optional, returns the URL « Copier le lien » copies. It defaults to the current address |
 | `entryPoints` | optional, the cards of the landing. It defaults to the simple view |
 | `initialFragment` | optional, the fragment to open, for a host that keeps its own routing. It is used only when the address of the page has no `#`, and is then written into the address with `replaceState` |
-| `capabilities` | optional, what the host can do: `loadRevision(ref)`, `loadComparison(source)` returning `{ base, head, diff, truncated? }` for a `ComparisonSource` (`{ kind: 'pr', number }`, `{ kind: 'commits', base, head }`, `{ kind: 'commit', sha }`, `{ kind: 'worktree', base }` or `{ kind: 'default' }`), and `listCommits(from?)` returning `CommitInfo[]` (`{ sha, parent, subject, date }`). A view that requires a capability the host does not give is not offered |
+| `capabilities` | optional, what the host can do: `loadRevision(ref)`, `loadComparison(source)` returning `{ base, head, diff, truncated? }` for a `ComparisonSource` (`{ kind: 'pr', number }`, `{ kind: 'commits', base, head }`, `{ kind: 'commit', sha }`, `{ kind: 'worktree', base }` or `{ kind: 'default' }`), `listCommits(from?)` returning `CommitInfo[]` (`{ sha, parent, subject, date }`), and `readSource(revision, path)` to read a file at a commit when the host has no `sources` that can (`loadComparison` also receives `{ signal }`, aborted when the source changes before the answer). A view that requires a capability the host does not give is not offered |
 
 An `EntryPoint` has an `id`, a `name`, a `description`, the `view` it opens, the `state` of that view as `key: value` fragment pairs, and optionally `requires`, a list of capabilities. The « Changements » entry requires `loadComparison`, and the commit navigation of the changes view requires `listCommits`. The landing hides an entry whose view is unknown or whose required capability is missing. `GraphRootProps`, the props of `GraphRoot` for a host that types them, `Capabilities` and `EntryPoint` are exported as types.
 

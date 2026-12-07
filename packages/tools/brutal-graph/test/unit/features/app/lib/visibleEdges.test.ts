@@ -92,11 +92,19 @@ describe('visibleEdges with external dependencies', () => {
   it('links each file to the externals it uses', () => {
     const { structure } = viewOf(graph, { deps: ALL });
     const toReact = visibleEdges(graph, structure).filter((edge) => edge.b === 'x:package:react');
-    assert.deepEqual(toReact, [
-      { a: 'f:0', b: 'x:package:react', n: 1, graphEdges: [] },
-      { a: 'f:1', b: 'x:package:react', n: 1, graphEdges: [] },
-      { a: 'f:2', b: 'x:package:react', n: 1, graphEdges: [] },
-    ]);
+    assert.deepEqual(
+      toReact.map((edge) => [edge.a, edge.n, edge.graphEdges, edge.depEdges?.length]),
+      [
+        ['f:0', 1, [], 1],
+        ['f:1', 1, [], 1],
+        ['f:2', 1, [], 1],
+      ],
+    );
+    const positions = toReact.flatMap((edge) => edge.depEdges ?? []);
+    assert.deepEqual(
+      positions.map((position) => graph.externals[graph.externalEdges[position]?.to ?? -1]?.id),
+      ['package:react', 'package:react', 'package:react'],
+    );
   });
 
   it('groups the externals of a collapsed folder with a count', () => {

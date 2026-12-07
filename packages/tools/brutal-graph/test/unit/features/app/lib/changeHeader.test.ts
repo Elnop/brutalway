@@ -8,7 +8,7 @@ import { layerContextOf } from '#test/support/lib/layerContextOf.ts';
 const MODEL = changesModelOf();
 
 function figures(selected: string | null = null): HeaderFigure[] {
-  return changeHeader(MODEL, layerContextOf(MODEL.graph, { selected }));
+  return changeHeader(MODEL, layerContextOf(MODEL.drawn, { selected }));
 }
 
 function figureOf(label: string, selected: string | null = null): HeaderFigure | undefined {
@@ -38,7 +38,7 @@ describe('changeHeader', () => {
   it('moves to the next item from the selected file, and wraps around', () => {
     assert.deepEqual(figureOf('Imports ajoutés', 'f:1')?.action, { type: 'revealFile', file: 2 });
     assert.deepEqual(figureOf('Imports ajoutés', 'f:2')?.action, { type: 'revealFile', file: 1 });
-    assert.deepEqual(figureOf('Fichiers modifiés', 'f:1')?.action, { type: 'revealFile', file: 4 });
+    assert.deepEqual(figureOf('Fichiers modifiés', 'f:1')?.action, { type: 'revealFile', file: 2 });
   });
 
   it('starts from the first item when the selection is not one of them', () => {

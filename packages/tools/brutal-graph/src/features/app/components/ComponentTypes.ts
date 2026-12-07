@@ -1,12 +1,7 @@
 import type { ReactNode } from 'react';
-import type { LayerScope } from '#src/features/app/AppTypes.ts';
+import type { ComparisonCapabilities, LayerScope } from '#src/features/app/AppTypes.ts';
 import type { LinkBinding } from '#src/shared/fragment-format/FragmentTypes.ts';
-import type {
-  CommitInfo,
-  Comparison,
-  ComparisonSource,
-  Graph,
-} from '#src/shared/graph-format/GraphTypes.ts';
+import type { CommitInfo, Graph } from '#src/shared/graph-format/GraphTypes.ts';
 import type { SourceProvider } from '#src/shared/source-provider/SourceProviderTypes.ts';
 
 export type GraphAppProps = {
@@ -32,11 +27,6 @@ export type ChangesContainerProps = Omit<GraphAppProps, 'graph'> & {
   link: LinkBinding;
   onHome: () => void;
   capabilities: ComparisonCapabilities;
-};
-
-export type ComparisonCapabilities = {
-  loadComparison: (source: ComparisonSource) => Promise<Comparison>;
-  listCommits?: (from?: string) => Promise<CommitInfo[]>;
 };
 
 export type CommitNavigation = { previous: string | null; next: string | null };

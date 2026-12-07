@@ -1,6 +1,9 @@
 import type { ChangesModel, ItemKey, NodeDecoration } from '#src/features/app/AppTypes.ts';
 
 export function changeNodeDecoration(model: ChangesModel, key: ItemKey): NodeDecoration | null {
+  if (model.index.removedDeps.has(key)) {
+    return { className: 'bg-change-removed' };
+  }
   if (!key.startsWith('f:')) {
     return null;
   }

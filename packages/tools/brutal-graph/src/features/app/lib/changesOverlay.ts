@@ -1,11 +1,11 @@
-import type { ChangesModel, LayerDeclaration } from '#src/features/app/AppTypes.ts';
+import type { ChangesModel, ChangesOverlay } from '#src/features/app/AppTypes.ts';
 import { changeEdgeDecoration } from '#src/features/app/lib/changeEdgeDecoration.ts';
 import { changeFolderBadge } from '#src/features/app/lib/changeFolderBadge.ts';
 import { changeHeader } from '#src/features/app/lib/changeHeader.ts';
 import { changeLegend } from '#src/features/app/lib/changeLegend.ts';
 import { changeNodeDecoration } from '#src/features/app/lib/changeNodeDecoration.ts';
 
-export function changesOverlay(model: ChangesModel): LayerDeclaration {
+function overlayLayer(model: ChangesModel): ChangesOverlay['layer'] {
   return {
     id: 'changes',
     name: 'Changements',
@@ -17,4 +17,8 @@ export function changesOverlay(model: ChangesModel): LayerDeclaration {
     legend: () => changeLegend(model),
     header: (context) => changeHeader(model, context),
   };
+}
+
+export function changesOverlay(model: ChangesModel): ChangesOverlay {
+  return { layer: overlayLayer(model), ghosts: model.ghosts };
 }

@@ -96,4 +96,14 @@ describe('githubLoaders', () => {
     assert.deepEqual(commits, [{ sha: 'head1', parent: 'base1', subject: 'm', date: 'd' }]);
     await assert.rejects(listCommits('nowhere'));
   });
+
+  it('reads a source at the commit of a side it loaded', async () => {
+    const { loadComparison, readSource } = loaders();
+    assert.equal(await readSource('head1', 'src/new.ts'), null);
+    await loadComparison({ kind: 'pr', number: 9 });
+    assert.equal(await readSource('head1', 'src/new.ts'), "import './a.ts';");
+    assert.equal(await readSource('base1', 'src/a.ts'), 'export const a = 1;');
+    assert.equal(await readSource('head1', 'src/missing.ts'), null);
+    assert.equal(await readSource('other', 'src/a.ts'), null);
+  });
 });

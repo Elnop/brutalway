@@ -16,4 +16,5 @@ export const CONTENT_TYPES: Record<string, string> = {
 };
 
 export const COMMITS_LIMIT = 200;
+export const CACHED_COMMITS = 8;
 export const CHANGES_VIEW_ID = 'changes';

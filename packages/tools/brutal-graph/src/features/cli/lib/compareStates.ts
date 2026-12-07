@@ -1,26 +1,23 @@
-import type { Analyze, CompareSpec } from '#src/features/cli/CliTypes.ts';
+import type { CompareSpec, LoadSide } from '#src/features/cli/CliTypes.ts';
 import type { Comparison } from '#src/shared/graph-format/GraphTypes.ts';
 import { commitOf } from '#src/features/cli/lib/commitOf.ts';
 import { compareFileSystems } from '#src/features/cli/lib/compareFileSystems.ts';
 import { errorMessage } from '#src/features/cli/lib/errorMessage.ts';
-import { gitSourceFs } from '#src/features/cli/lib/gitSourceFs.ts';
-import { nodeSourceFs } from '#src/features/cli/lib/nodeSourceFs.ts';
 import { requireGitRepository } from '#src/features/cli/lib/requireGitRepository.ts';
 
 async function compareCommits(
   root: string,
   refs: CompareSpec,
-  analyze: Analyze,
+  load: LoadSide,
 ): Promise<Comparison> {
-  const headFs = refs.head === null ? await nodeSourceFs(root) : await gitSourceFs(root, refs.head);
-  const baseFs = await gitSourceFs(root, refs.base);
-  return compareFileSystems({ root, refs, analyze, baseFs, headFs });
+  const [base, head] = await Promise.all([load(refs.base), load(refs.head)]);
+  return compareFileSystems({ root, refs, base, head });
 }
 
 export async function compareStates(
   root: string,
   spec: CompareSpec,
-  analyze: Analyze,
+  load: LoadSide,
 ): Promise<Comparison | { error: string }> {
   const notGit = await requireGitRepository(root);
   const base = notGit ?? (await commitOf(root, spec.base));
@@ -33,7 +30,7 @@ export async function compareStates(
     return head;
   }
   try {
-    return await compareCommits(root, { base, head }, analyze);
+    return await compareCommits(root, { base, head }, load);
   } catch (error) {
     return { error: errorMessage(error) };
   }

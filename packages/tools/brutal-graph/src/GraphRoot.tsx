@@ -42,11 +42,15 @@ function simpleDeclaration(sources: SourceProvider | undefined): ViewDeclaration
 }
 
 function renderChanges(view: ViewRenderProps, sources: SourceProvider | undefined): ReactElement {
-  const { loadComparison, listCommits } = view.capabilities;
+  const { loadComparison, listCommits, readSource } = view.capabilities;
   if (loadComparison === undefined) {
     return <></>;
   }
-  const capabilities = { loadComparison, ...(listCommits === undefined ? {} : { listCommits }) };
+  const capabilities = {
+    loadComparison,
+    ...(listCommits === undefined ? {} : { listCommits }),
+    ...(readSource === undefined ? {} : { readSource }),
+  };
   return (
     <ChangesContainer
       {...view}

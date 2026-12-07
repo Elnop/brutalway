@@ -16,5 +16,5 @@ export async function compareCommit(
   if (typeof parent === 'object') {
     return parent;
   }
-  return compareStates(context.root, { base: parent, head: commit }, context.analyze);
+  return compareStates(context.root, { base: parent, head: commit }, context.load);
 }

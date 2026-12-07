@@ -1,16 +1,10 @@
-import type { ChangesIndex } from '#src/features/app/AppTypes.ts';
+import type { ChangesIndex, Ghosts } from '#src/features/app/AppTypes.ts';
 import { addedEdgePositions } from '#src/features/app/lib/addedEdgePositions.ts';
 import { changedFilesOf, externalFilesOf } from '#src/features/app/lib/changedFiles.ts';
+import { depKeyOf } from '#src/features/app/lib/depKey.ts';
 import { indexesOf, positionsOf } from '#src/features/app/lib/filePositions.ts';
 import { newCycleEdgePositions, newCyclesOf } from '#src/features/app/lib/newCycles.ts';
-import type {
-  Comparison,
-  Graph,
-  GraphEdge,
-  GraphFile,
-} from '#src/shared/graph-format/GraphTypes.ts';
-
-type Ghosts = { files: GraphFile[]; edges: GraphEdge[] };
+import type { Comparison, Graph } from '#src/shared/graph-format/GraphTypes.ts';
 
 type Parts = Omit<ChangesIndex, 'touched'>;
 
@@ -38,6 +32,8 @@ export function changesIndex(comparison: Comparison, graph: Graph, ghosts: Ghost
     newCycles,
     newCycleEdges: newCycleEdgePositions(graph, newCycles),
     externalFiles: externalFilesOf(comparison, positions, graph),
+    removedDepEdges: rangeFrom(comparison.head.externalEdges.length, ghosts.externalEdges.length),
+    removedDeps: new Set(ghosts.externals.map((external) => depKeyOf(external.id))),
   };
   return { ...parts, touched: touchedFiles(parts, graph) };
 }

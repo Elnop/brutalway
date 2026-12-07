@@ -7,16 +7,12 @@ import { listSourceFiles } from '#src/shared/source-fs/lib/listSourceFiles.ts';
 
 export async function compareFileSystems(input: CompareInput): Promise<Comparison> {
   const { refs } = input;
-  const [base, head, renames] = await Promise.all([
-    input.analyze(input.baseFs, refs.base),
-    input.analyze(input.headFs, refs.head),
-    readGitRenames(input.root, refs.base, refs.head),
-  ]);
-  const changed = await changedPaths(
-    input.baseFs,
-    input.headFs,
-    listSourceFiles(input.headFs),
-    renames,
-  );
-  return { base, head, diff: diffGraphs(base, head, renames, changed) };
+  const renames = await readGitRenames(input.root, refs.base, refs.head);
+  const { base, head } = input;
+  const changed = await changedPaths(base.fs, head.fs, listSourceFiles(head.fs), renames);
+  return {
+    base: base.graph,
+    head: head.graph,
+    diff: diffGraphs(base.graph, head.graph, renames, changed),
+  };
 }

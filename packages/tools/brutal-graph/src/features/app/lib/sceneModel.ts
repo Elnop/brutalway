@@ -13,7 +13,7 @@ export function sceneModel(input: SceneInput): SceneModel {
     ...input,
     held: heldKeys(input.scene, input.focus),
     matched: searchMatches(input.graph, input.structure, input.query),
-    degrees: fileDegrees(input.graph),
+    degrees: fileDegrees(input.head),
     unknownCallers: unknownCallers(input.structure),
   };
   const { items, width, height } = input.scene;

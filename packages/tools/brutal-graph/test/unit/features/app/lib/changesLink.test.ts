@@ -37,10 +37,16 @@ describe('changesLink', () => {
 
   it('gives the source back in what the view writes', () => {
     const { link, writes } = binding('#changes?commit=abc');
-    changesLink(link, SCOPE).onWrite('push', '#changes?sel=src/a.ts&open=src');
+    changesLink(link, SCOPE).onWrite('push', '#changes?sel=src/a.ts&open=src&open=lib');
     assert.deepEqual(writes, [
-      { mode: 'push', fragment: '#changes?commit=abc&sel=src/a.ts&open=src' },
+      { mode: 'push', fragment: '#changes?commit=abc&sel=src/a.ts&open=src&open=lib' },
     ]);
+  });
+
+  it('does not write the computed opening, only the folders the user changed', () => {
+    const { link, writes } = binding('#changes?commit=abc');
+    changesLink(link, SCOPE).onWrite('replace', '#changes?sel=src/a.ts&open=src');
+    assert.deepEqual(writes, [{ mode: 'replace', fragment: '#changes?commit=abc&sel=src/a.ts' }]);
   });
 
   it('reports the values it ignored with the ones of the source, and keeps the source', () => {

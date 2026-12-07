@@ -5,3 +5,4 @@ export const GITHUB_RAW_ORIGIN = 'https://raw.githubusercontent.com';
 export const MANIFEST_FILE_PATTERN = /^(package|tsconfig(\..+)?)\.json$/u;
 export const COMPARE_FILES_LIMIT = 300;
 export const COMMITS_PER_PAGE = 100;
+export const RECORDED_SIDES = 8;

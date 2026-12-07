@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 import type {
   AppChrome,
   AppInput,
@@ -9,6 +10,7 @@ import type {
 } from '#src/features/app/AppTypes.ts';
 import { useLinkSync } from '#src/features/app/hooks/useLinkSync.ts';
 import { useSceneChrome } from '#src/features/app/hooks/useSceneChrome.ts';
+import { isGhostKey } from '#src/features/app/lib/isGhostKey.ts';
 import { useViewState } from '#src/features/app/hooks/useViewState.ts';
 
 type GraphViewModel = {
@@ -20,9 +22,13 @@ type GraphViewModel = {
   actions: SceneActions;
 };
 
-function sceneActions(dispatch: (action: ViewAction) => void): SceneActions {
+function sceneActions(dispatch: (action: ViewAction) => void, head: Graph): SceneActions {
   return {
-    onSelect: (key) => dispatch({ type: 'select', key }),
+    onSelect: (key) => {
+      if (!isGhostKey(key, head)) {
+        dispatch({ type: 'select', key });
+      }
+    },
     onEnter: (key) => dispatch({ type: 'enter', key }),
     onExpand: (path) => dispatch({ type: 'expand', path }),
     onCollapse: (path) => dispatch({ type: 'collapse', path }),
@@ -43,6 +49,9 @@ export function useGraphView(input: AppInput): GraphViewModel {
   );
   useLinkSync(sync);
   const shown = useSceneChrome(input, model.state, model.dispatch);
-  const actions = useMemo(() => sceneActions(model.dispatch), [model.dispatch]);
+  const actions = useMemo(
+    () => sceneActions(model.dispatch, input.graph),
+    [model.dispatch, input.graph],
+  );
   return { ...model, ...shown, actions };
 }

@@ -4,6 +4,10 @@ import type { SourceFs } from '#src/shared/source-fs/SourceFsTypes.ts';
 
 export type Analyze = (fs: SourceFs, commit: string | null) => Promise<Graph>;
 
+export type Side = { fs: SourceFs; graph: Graph };
+
+export type LoadSide = (commit: string | null) => Promise<Side>;
+
 export type CompareSpec = { base: string; head: string | null };
 
 export type TreeEntry = { path: string; oid: string; symlink: boolean };
@@ -11,9 +15,8 @@ export type TreeEntry = { path: string; oid: string; symlink: boolean };
 export type CompareInput = {
   root: string;
   refs: CompareSpec;
-  analyze: Analyze;
-  baseFs: SourceFs;
-  headFs: SourceFs;
+  base: Side;
+  head: Side;
 };
 
 export type GitRun = {
@@ -33,7 +36,7 @@ export type CliArgs = {
   ignoredWithCompare: string[];
 };
 
-export type ComparisonContext = { root: string; analyze: Analyze };
+export type ComparisonContext = { root: string; load: LoadSide };
 
 export type ServeOptions = {
   graph: Graph;
