@@ -37,6 +37,26 @@ describe('graphInput', () => {
     expect(graphInput('https://github.com/o/r/blame/main/x.ts')).toStrictEqual(expected);
   });
 
+  it('reads schemeless and short forms', () => {
+    expect(graphInput('github.com/o/r/tree/main/src')).toStrictEqual({
+      kind: 'github',
+      ref: { owner: 'o', repo: 'r', ref: 'main', subdir: 'src' },
+    });
+    expect(graphInput('www.github.com/o/r/tree/main')).toStrictEqual({
+      kind: 'github',
+      ref: { owner: 'o', repo: 'r', ref: 'main', subdir: null },
+    });
+    expect(graphInput('github.com/o/r/blob/main/x.ts')).toStrictEqual({
+      kind: 'github',
+      ref: { owner: 'o', repo: 'r', ref: 'main', subdir: null },
+    });
+    expect(graphInput('github.com/o/r/issues/1')).toMatchObject({ kind: 'github' });
+    expect(graphInput('o/r')).toStrictEqual({
+      kind: 'github',
+      ref: { owner: 'o', repo: 'r', ref: null, subdir: null },
+    });
+  });
+
   it('refuses gitlab.com/o/r with a message', () => {
     const result = graphInput('gitlab.com/o/r');
     expect(result.kind).toBe('error');

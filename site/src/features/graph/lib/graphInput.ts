@@ -9,25 +9,12 @@ const SSH_PREFIX = /^git@github\.com:/u;
 const QUERY_OR_FRAGMENT = /[?#].*$/u;
 const GIT_SUFFIX = /\.git$/u;
 const TRAILING_SLASHES = /\/+$/u;
-const OTHER_PAGE =
-  /^((?:(?:https?:\/\/)?(?:www\.)?github\.com\/)?[^/]+\/[^/]+)\/(?!tree\/|blob\/).*$/u;
-const BLOB_FORM = /^(.*?)\/blob\/([^/]+)\/(.+)$/u;
+const HOST_PREFIX = /^(?:https?:\/\/)?(?:www\.)?github\.com\//u;
 
-function folderOf(path: string): string {
-  const index = path.lastIndexOf('/');
-  return index === -1 ? '' : path.slice(0, index);
-}
-
-function blobToTree(text: string): string {
-  const match = BLOB_FORM.exec(text);
-  if (match === null) return text;
-  const [, base = '', ref = '', path = ''] = match;
-  const folder = folderOf(path);
-  return folder === '' ? `${base}/tree/${ref}` : `${base}/tree/${ref}/${folder}`;
-}
-
-function keepOwnerAndRepo(text: string): string {
-  return text.replace(OTHER_PAGE, '$1');
+function treeSegments(segments: string[]): string[] {
+  const [owner = '', repo = '', kind = '', ref = '', ...path] = segments;
+  if (kind === 'blob') return [owner, repo, 'tree', ref, ...path.slice(0, -1)];
+  return kind === 'tree' || kind === '' ? segments : [owner, repo];
 }
 
 function normalize(text: string): string {
@@ -37,7 +24,9 @@ function normalize(text: string): string {
     .replace(GIT_SUFFIX, '')
     .replace(TRAILING_SLASHES, '')
     .replace(SSH_PREFIX, '');
-  return keepOwnerAndRepo(blobToTree(stripped));
+  const path = stripped.replace(HOST_PREFIX, '');
+  const isGithubPath = path !== stripped || !(path.split('/')[0] ?? '').includes('.');
+  return isGithubPath ? treeSegments(path.split('/')).join('/') : path;
 }
 
 export function graphInput(text: string): GraphInput {
