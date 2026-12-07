@@ -9,7 +9,7 @@ import { writePages } from '@/app/prerender/render/writePages.ts';
 
 const SOURCE: DocSource = {
   key: 'brutalway',
-  label: 'brutalway',
+  label: 'Brutalway docs',
   route: '/docs',
   repo: 'o/r',
   directory: '',
@@ -42,7 +42,7 @@ const ROUTES: SiteRoute[] = [
   },
 ];
 
-const TEMPLATE = '<div id="root"><!--app--></div><!--page-data-->';
+const TEMPLATE = '<head><!--head--></head><div id="root"><!--app--></div><!--page-data-->';
 
 let directory = '';
 
@@ -59,13 +59,18 @@ describe('writePages', () => {
     const doc = await readFile(join(directory, 'docs/brutalway/docs/a b/index.html'), 'utf8');
     expect(doc).toMatch(/<h1[^>]*>Spaced<\/h1>/u);
     expect(doc).toContain('id="page-data"');
+    expect(doc).toContain('<title>Spaced · Brutalway docs · brutalway</title>');
+    expect(doc).toContain(
+      '<link rel="canonical" href="https://brutalway.elnop.dev/docs/brutalway/docs/a%20b/" />',
+    );
+    expect(landing).toContain('<title>brutalway</title>');
     await expect(readFile(join(directory, 'graph/index.html'), 'utf8')).resolves.toContain('<form');
   });
 
   it('fails when a template placeholder is missing', async () => {
     directory = await mkdtemp(join(tmpdir(), 'pages-'));
-    await expect(writePages(directory, ROUTES, CONTENT, '<div></div>')).rejects.toThrow(
-      '<!--app-->',
-    );
+    await expect(
+      writePages(directory, ROUTES, CONTENT, '<head><!--head--></head>'),
+    ).rejects.toThrow('<!--app-->');
   });
 });

@@ -1,5 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
+import { pageMeta } from '@/features/seo/lib/pageMeta.ts';
+import { renderHead } from '@/features/seo/lib/renderHead.ts';
 import { fillTemplate } from '@/features/seo/lib/fillTemplate.ts';
 import { serializePageData } from '@/features/seo/lib/serializePageData.ts';
 import type { SiteContent } from '@/app/prerender/content/ContentTypes.ts';
@@ -13,6 +15,14 @@ function pageFile(distDirectory: string, route: SiteRoute): string {
   return join(distDirectory, decodeURIComponent(route.urlPath), 'index.html');
 }
 
+function headOf(content: SiteContent, route: SiteRoute): string {
+  const page = content.pages.find(
+    (candidate) => candidate.sourceKey === route.sourceKey && candidate.path === route.docPath,
+  );
+  const source = content.sources.find((candidate) => candidate.key === route.sourceKey);
+  return renderHead(pageMeta(route, page, source?.label));
+}
+
 async function writePage(
   distDirectory: string,
   route: SiteRoute,
@@ -23,7 +33,8 @@ async function writePage(
   const app = await renderPage({ pathname: route.urlPath, docs });
   const file = pageFile(distDirectory, route);
   await mkdir(dirname(file), { recursive: true });
-  await writeFile(file, fillTemplate(template, { app, pageData: serializePageData(docs) }));
+  const head = headOf(content, route);
+  await writeFile(file, fillTemplate(template, { head, app, pageData: serializePageData(docs) }));
 }
 
 export async function writePages(

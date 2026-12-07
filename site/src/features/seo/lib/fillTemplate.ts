@@ -1,7 +1,9 @@
+const HEAD_PLACEHOLDER = '<!--head-->';
 const APP_PLACEHOLDER = '<!--app-->';
 const PAGE_DATA_PLACEHOLDER = '<!--page-data-->';
 
 type TemplateParts = {
+  head: string;
   app: string;
   pageData: string;
 };
@@ -20,6 +22,7 @@ function pageDataScript(pageData: string): string {
 }
 
 export function fillTemplate(template: string, parts: TemplateParts): string {
-  const withApp = replacePlaceholder(template, APP_PLACEHOLDER, parts.app);
+  const withHead = replacePlaceholder(template, HEAD_PLACEHOLDER, parts.head);
+  const withApp = replacePlaceholder(withHead, APP_PLACEHOLDER, parts.app);
   return replacePlaceholder(withApp, PAGE_DATA_PLACEHOLDER, pageDataScript(parts.pageData));
 }
