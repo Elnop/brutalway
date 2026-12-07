@@ -236,6 +236,33 @@ export type SourceOpener = { kind: 'call'; open: () => void } | { kind: 'link'; 
 
 export type Drag = { x: number; y: number; from: View; moved: boolean; pointer: number };
 
+export type Surface = {
+  getBoundingClientRect: () => { left: number; top: number };
+  setPointerCapture: (pointer: number) => void;
+  style: {
+    setProperty: (name: string, value: string) => void;
+    removeProperty: (name: string) => void;
+  };
+};
+
+export type PointerInput = {
+  button: number;
+  pointerId: number;
+  pointerType: string;
+  clientX: number;
+  clientY: number;
+  currentTarget: Surface;
+};
+
+export type Pinch = { distance: number; midpoint: Point; view: View };
+
+export type PointerLive = LiveView & {
+  drag: Drag | null;
+  dragged: boolean;
+  pointers: Map<number, Point>;
+  pinch: Pinch | null;
+};
+
 export type EdgeTone = 'plain' | 'direct' | 'chain' | 'dim';
 
 export type SceneBox = {

@@ -893,10 +893,3 @@
   border: 0;
   box-shadow: none;
 }
-
-@media (max-width: 900px) {
-  .bg-float-row,
-  .bg-settings {
-    z-index: 6;
-  }
-}
