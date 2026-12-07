@@ -372,7 +372,7 @@ export type HeaderModel = {
   hideTests: boolean;
 };
 
-export type TrailModel = { crumbs: Crumb[]; parent: string | null };
+export type TrailModel = { crumbs: Crumb[] };
 
 export type TreeModel = {
   label: string;

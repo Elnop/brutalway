@@ -40,7 +40,7 @@ describe('viewReducer', () => {
     assert.equal(state.hideTests, true);
     assert.equal(state.hideInactive, false);
     assert.equal(state.showTree, true);
-    assert.equal(state.showInfo, true);
+    assert.equal(state.showInfo, false);
     assert.equal(state.query, '');
     assert.deepEqual(state.expanded, new Set());
     assert.deepEqual(state.collapsed, new Set());
@@ -273,7 +273,7 @@ describe('viewReducer', () => {
     assert.equal(state.query, 'Util');
     assert.deepEqual(state.treeOpen, new Set(['a']));
     assert.equal(state.showTree, false);
-    assert.equal(state.showInfo, true);
+    assert.equal(state.showInfo, false);
   });
 });
 

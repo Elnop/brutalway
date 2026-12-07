@@ -31,7 +31,6 @@ describe('appChrome', () => {
       hideInactive: false,
       hideTests: true,
     });
-    assert.equal(chrome.trail.parent, '');
     assert.deepEqual(
       chrome.trail.crumbs.map((crumb) => crumb.label),
       ['synthetic', 'lib'],
@@ -54,7 +53,6 @@ describe('appChrome', () => {
     const idle = chromeOf({});
     assert.equal(idle.depth, null);
     assert.equal(idle.info.source, null);
-    assert.equal(idle.trail.parent, null);
     const chrome = chromeOf({ selected: 'f:0' });
     assert.equal(chrome.depth?.text, '↓ 1 niv. · ↑ 0 niv.');
     assert.equal(chrome.info.kind, 'Fichier · logique');

@@ -33,7 +33,7 @@ An import is resolved through:
 - the `exports`, `main` and `imports` (`#...` specifiers) of `package.json`;
 - packages of the same repository, where a path into `dist` is mapped back to its `src`.
 
-What is not in the repository is counted by package name as an external. An import that resolves to nothing is counted as unresolved and listed with its source file, and imports of existing files that are not source (images, fonts, `.json`, `.md`) are counted apart as assets, whether the specifier is relative or goes through a `paths` alias. A `?query` suffix such as `?raw` or `?inline` is dropped before resolving. A name equal to an ignored folder, such as `./build`, still resolves to `build.ts`: only paths inside those folders are skipped. The info panel of a folder lists the unresolved imports of the files it contains.
+What is not in the repository is counted by package name as an external. An import that resolves to nothing is counted as unresolved and listed with its source file, and imports of existing files that are not source (images, fonts, `.json`, `.md`) are counted apart as assets, whether the specifier is relative or goes through a `paths` alias. A `?query` suffix such as `?raw` or `?inline` is dropped before resolving. A name equal to an ignored folder, such as `./build`, still resolves to `build.ts`: only paths inside those folders are skipped. The info panel of a folder lists the unresolved imports of the files it contains. The info panel is hidden when the graph opens: the `Détails «` button on the right edge shows it, and the `»` button in its header hides it again. Selecting a file or a folder does not open it. To go up a folder, use the breadcrumb above the graph.
 
 ## The local server
 

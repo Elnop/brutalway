@@ -86,21 +86,32 @@ describe('brutal-graph ui', () => {
     assert.equal(await page.locator('.bg-box').count(), boxes);
   });
 
-  it('a double click on libs enters it and the parent button goes back', async () => {
+  it('a double click on libs enters it and the breadcrumb goes back', async () => {
     const page = await openApp();
     await boxName(page, 'libs').dblclick();
-    await page.locator('.bg-trail-up').waitFor({ timeout: 5000 });
+    await page.locator('.bg-crumb', { hasText: 'libs' }).waitFor({ timeout: 5000 });
     assert.equal(await lastCrumb(page), 'libs');
-    await page.locator('.bg-trail-up', { hasText: '↑ Dossier parent' }).click();
-    await page.locator('.bg-trail-up').waitFor({ state: 'detached' });
+    assert.equal(await page.locator('.bg-trail-up').count(), 0);
+    await page.locator('.bg-crumb').first().click();
+    await page.locator('.bg-crumb', { hasText: 'libs' }).waitFor({ state: 'detached' });
     assert.notEqual(await lastCrumb(page), 'libs');
     assert.ok(await boxName(page, 'apps').isVisible());
+  });
+
+  it('the details panel is hidden on load and opens from its floating button', async () => {
+    const page = await openApp();
+    const open = page.getByRole('button', { name: 'Afficher les détails' });
+    assert.equal(await page.locator('.bg-info-hide').count(), 0);
+    await open.click();
+    await page.locator('.bg-info-hide').waitFor({ timeout: 5000 });
+    assert.equal(await open.count(), 0);
   });
 
   it('« Ouvrir » asks the server to open the selected file in the editor', async () => {
     const page = await openApp();
     await openMain(page);
     await page.locator('.bg-node').filter({ hasText: 'main.tsx' }).first().click();
+    await page.getByRole('button', { name: 'Afficher les détails' }).click();
     await page.getByRole('button', { name: 'Ouvrir', exact: true }).click();
     assert.equal(
       await openedPath(),

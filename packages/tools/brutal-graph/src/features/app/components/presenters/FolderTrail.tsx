@@ -26,18 +26,8 @@ function CrumbLink({ crumb, first, onAction }: CrumbLinkProps): ReactElement {
 }
 
 export function FolderTrail({ trail, onAction }: FolderTrailProps): ReactElement {
-  const { parent } = trail;
   return (
     <nav aria-label="Dossier courant" className="bg-trail">
-      {parent !== null && (
-        <button
-          type="button"
-          className="bg-trail-up"
-          onClick={() => onAction({ type: 'go', cwd: parent })}
-        >
-          ↑ Dossier parent
-        </button>
-      )}
       {trail.crumbs.map((crumb) => (
         <CrumbLink key={crumb.path} crumb={crumb} first={crumb.path === ''} onAction={onAction} />
       ))}

@@ -7,7 +7,6 @@ import { folderIndex } from '#src/features/app/lib/folderIndex.ts';
 import { headerStats } from '#src/features/app/lib/headerStats.ts';
 import { infoPanel } from '#src/features/app/lib/infoPanel.ts';
 import { legendEntries } from '#src/features/app/lib/legendEntries.ts';
-import { parentOf } from '#src/features/app/lib/parentOf.ts';
 import { treeEntries } from '#src/features/app/lib/treeEntries.ts';
 import { treeRows } from '#src/features/app/lib/treeRows.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
@@ -37,10 +36,7 @@ export function appChrome(
       hideInactive: state.hideInactive,
       hideTests: state.hideTests,
     },
-    trail: {
-      crumbs: crumbsOf(state.cwd, graph.repo.label),
-      parent: state.cwd === '' ? null : parentOf(state.cwd),
-    },
+    trail: { crumbs: crumbsOf(state.cwd, graph.repo.label) },
     tree: treeModel(graph, state),
     info: infoPanel(graph, view.structure, view.focus, state),
     depth: view.focus === null ? null : depthBar(view.focus, state.depth),
