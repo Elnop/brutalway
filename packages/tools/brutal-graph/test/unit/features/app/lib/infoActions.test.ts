@@ -22,7 +22,7 @@ function actionsOf(cwd: string, selected: ItemKey | null) {
     cwd,
     overrides: { expanded: new Set(), collapsed: new Set(['lib/deep']) },
   });
-  return infoActions(structure, viewStateOf({ cwd, selected }));
+  return infoActions(GRAPH, structure, viewStateOf({ cwd, selected }));
 }
 
 describe('infoActions', () => {
@@ -33,9 +33,24 @@ describe('infoActions', () => {
     ]);
   });
 
-  it('only unfocuses a file or the current folder', () => {
-    assert.deepEqual(actionsOf('', 'f:0'), [UNFOCUS]);
+  it('only unfocuses the current folder', () => {
     assert.deepEqual(actionsOf('', 'd:'), [UNFOCUS]);
+  });
+
+  it('offers a path from a file, and from the file selected before', () => {
+    const pick = { label: 'Chemin vers…', action: { type: 'pick', open: true }, primary: false };
+    assert.deepEqual(actionsOf('', 'f:0'), [pick, UNFOCUS]);
+    const fromPrevious = {
+      label: 'Chemin depuis a.ts',
+      action: { type: 'pathFromPrevious' },
+      primary: false,
+    };
+    const state = viewStateOf({ selected: 'f:0', previousFile: 'f:1' });
+    assert.deepEqual(infoActions(GRAPH, viewOf(GRAPH).structure, state), [
+      pick,
+      fromPrevious,
+      UNFOCUS,
+    ]);
   });
 
   it('enters, folds or opens a folder', () => {
@@ -68,7 +83,7 @@ describe('infoActions', () => {
     const graph = sampleExternalGraph();
     const { structure } = viewOf(graph, { deps: ['package'] });
     assert.deepEqual(
-      infoActions(structure, viewStateOf({ selected: 'x:package:react', ext: ['package'] })),
+      infoActions(graph, structure, viewStateOf({ selected: 'x:package:react', ext: ['package'] })),
       [UNFOCUS],
     );
   });

@@ -1,4 +1,4 @@
-import type { ViewAction, ViewState } from '#src/features/app/AppTypes.ts';
+import type { InteractionAction, ViewState } from '#src/features/app/AppTypes.ts';
 import { chromeState } from '#src/features/app/lib/chromeState.ts';
 import { displayState } from '#src/features/app/lib/displayState.ts';
 import { keepVisibleSelection } from '#src/features/app/lib/keepVisibleSelection.ts';
@@ -8,7 +8,7 @@ import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 export function interactionState(
   graph: Graph,
   state: ViewState,
-  action: Exclude<ViewAction, { type: 'budget' | 'link' | 'layer' | 'layerState' | 'externals' }>,
+  action: InteractionAction,
 ): ViewState {
   switch (action.type) {
     case 'select':

@@ -5,6 +5,7 @@ export function historyMode(previous: RoutedState, next: RoutedState): 'push' | 
   const moved =
     previous.view !== next.view ||
     previous.cwd !== next.cwd ||
-    (sameKinds && previous.selected !== next.selected);
+    (sameKinds && previous.selected !== next.selected) ||
+    previous.target !== next.target;
   return moved ? 'push' : 'replace';
 }

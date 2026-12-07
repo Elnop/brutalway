@@ -37,10 +37,13 @@ export function serializeSimple(
 ): FragmentRecord {
   const path = selectedPath(graph, state.selected);
   const external = externalIdOf(state.selected);
+  const targetPath =
+    state.selected?.startsWith('f:') === true ? selectedPath(graph, state.target) : null;
   const layer = activeLayer(scope.layers, scope.view, state.layer);
   return {
     ...optional('sel', when(path !== null, path ?? '')),
     ...optional('selx', when(external !== null, external ?? '')),
+    ...optional('to', when(targetPath !== null, targetPath ?? '')),
     ...optional('cwd', when(state.cwd !== '', state.cwd)),
     ...optional('open', [...state.expanded]),
     ...optional('shut', [...state.collapsed]),

@@ -9,6 +9,8 @@ export function fitKey(state: ViewState): string {
     state.hideTests,
     state.budget,
     state.ext,
+    state.target,
+    state.pathIndex,
     state.frame === null,
     [...state.expanded].toSorted(),
     [...state.collapsed].toSorted(),

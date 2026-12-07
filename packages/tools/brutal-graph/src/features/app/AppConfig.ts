@@ -12,6 +12,7 @@ export const MIN_BUDGET = 0;
 export const BUDGET_STEP = 10;
 export const BUDGET_FLOOR = 1;
 export const BUDGET_CEILING = 500;
+export const MAX_IMPORT_PATHS = 5;
 export const DEFAULT_DEPTH: Depth = 2;
 export const DEPTHS: Depth[] = [1, 2, 3, 'all'];
 export const EXTERNAL_KINDS: readonly string[] = ['package', 'builtin', 'http'];
@@ -95,3 +96,5 @@ export const EMPTY_TEXTS: Record<string, string> = {
   'Utilisé depuis l’extérieur par': 'Personne.',
   Cycle: 'Ce fichier n’est dans aucun cycle.',
 };
+export const PATH_TITLE = 'Chemin d’import';
+export const PICK_MESSAGE = 'Cliquez sur le fichier cible, dans le graphe ou dans l’arborescence.';

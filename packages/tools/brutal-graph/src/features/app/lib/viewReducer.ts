@@ -4,8 +4,13 @@ import { displayState } from '#src/features/app/lib/displayState.ts';
 import { externalsState } from '#src/features/app/lib/externalsState.ts';
 import { interactionState } from '#src/features/app/lib/interactionState.ts';
 import { budgetState } from '#src/features/app/lib/budgetState.ts';
+import { pathState } from '#src/features/app/lib/pathState.ts';
+import { pickedAction } from '#src/features/app/lib/pickedAction.ts';
+import { settledPath } from '#src/features/app/lib/settledPath.ts';
 import { linkState } from '#src/features/app/lib/linkState.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
+
+const NO_PATH = { target: null, picking: false, pathIndex: 0, previousFile: null, stepFocus: null };
 
 export function initialViewState(): ViewState {
   return {
@@ -27,10 +32,21 @@ export function initialViewState(): ViewState {
     layer: null,
     layerState: {},
     ext: [],
+    ...NO_PATH,
   };
 }
 
-export function viewReducer(graph: Graph, state: ViewState, action: ViewAction): ViewState {
+function reduced(graph: Graph, state: ViewState, action: ViewAction): ViewState {
+  if (
+    action.type === 'pick' ||
+    action.type === 'target' ||
+    action.type === 'pathStep' ||
+    action.type === 'pathReverse' ||
+    action.type === 'pathFromPrevious' ||
+    action.type === 'focusStep'
+  ) {
+    return pathState(graph, state, action);
+  }
   if (action.type === 'budget') {
     return budgetState(graph, state, action.value);
   }
@@ -44,4 +60,8 @@ export function viewReducer(graph: Graph, state: ViewState, action: ViewAction):
     return displayState(state, action);
   }
   return interactionState(graph, state, action);
+}
+
+export function viewReducer(graph: Graph, state: ViewState, action: ViewAction): ViewState {
+  return settledPath(graph, state, reduced(graph, state, pickedAction(state, action)));
 }

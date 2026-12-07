@@ -24,6 +24,7 @@ function link(changes: Partial<UrlViewState>): ReturnType<typeof linkState> {
     layer,
     layerState,
     ext,
+    target,
   } = viewStateOf(changes);
   const url = {
     cwd,
@@ -37,11 +38,20 @@ function link(changes: Partial<UrlViewState>): ReturnType<typeof linkState> {
     layer,
     layerState,
     ext,
+    target,
   };
   return linkState(GRAPH, viewStateOf({ query: 'kept', showInfo: true }), url);
 }
 
 describe('linkState', () => {
+  it('applies the target and shows the tests when the target is a test file', () => {
+    const state = link({ selected: 'f:0', target: 'f:3' });
+    assert.equal(state.target, 'f:3');
+    assert.equal(state.hideTests, false);
+    assert.equal(state.pathIndex, 0);
+    assert.equal(stateStructureOf(GRAPH, state).leafOf.has(3), true);
+  });
+
   it('applies the settings and keeps the local state', () => {
     const state = link({
       depth: 'all',
