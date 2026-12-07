@@ -161,6 +161,7 @@ export type ViewState = {
   treeOpen: Set<string>;
   showTree: boolean;
   showInfo: boolean;
+  showSettings: boolean;
   frame: FitFrame | null;
   budget: number | null;
 };
@@ -178,6 +179,7 @@ export type ViewAction =
   | { type: 'toggleTreeDir'; path: string }
   | { type: 'revealFile'; file: number }
   | { type: 'panel'; side: 'tree' | 'info'; open: boolean }
+  | { type: 'settings'; open: boolean }
   | { type: 'stage'; frame: FitFrame }
   | { type: 'budget'; value: number | null };
 
@@ -193,7 +195,7 @@ export type TreeRow = {
 
 export type ChromeAction = Extract<
   ViewAction,
-  { type: 'query' | 'toggleTreeDir' | 'panel' | 'stage' }
+  { type: 'query' | 'toggleTreeDir' | 'panel' | 'settings' | 'stage' }
 >;
 
 export type MoveAction = Extract<
@@ -368,9 +370,9 @@ export type HeaderModel = {
   title: string;
   project: string;
   stats: string;
-  hideInactive: boolean;
-  hideTests: boolean;
 };
+
+export type SettingsModel = { open: boolean; hideInactive: boolean; hideTests: boolean };
 
 export type TrailModel = { crumbs: Crumb[] };
 
@@ -394,6 +396,7 @@ export type InfoPanelModel = {
 
 export type AppChrome = {
   header: HeaderModel;
+  settings: SettingsModel;
   trail: TrailModel;
   tree: TreeModel;
   info: InfoPanelModel;

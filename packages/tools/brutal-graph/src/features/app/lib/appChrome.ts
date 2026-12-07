@@ -33,6 +33,9 @@ export function appChrome(
       title,
       project: graph.repo.label,
       stats: headerStats(graph, state.hideTests),
+    },
+    settings: {
+      open: state.showSettings,
       hideInactive: state.hideInactive,
       hideTests: state.hideTests,
     },

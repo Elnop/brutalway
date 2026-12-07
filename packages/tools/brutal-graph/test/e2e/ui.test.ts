@@ -7,6 +7,7 @@ import { chromium } from 'playwright';
 import type { Browser, Page } from 'playwright';
 import { boxCountBelow } from '#test/support/lib/boxCountBelow.ts';
 import { openMain } from '#test/support/lib/openMain.ts';
+import { openSettings } from '#test/support/lib/openSettings.ts';
 import { startCli } from '#test/support/lib/startCli.ts';
 
 type RunningCli = Awaited<ReturnType<typeof startCli>>;
@@ -107,6 +108,69 @@ describe('brutal-graph ui', () => {
     assert.equal(await open.count(), 0);
   });
 
+  it('the settings panel is closed on load and opens from « Réglages »', async () => {
+    const page = await openApp();
+    const button = page.getByRole('button', { name: 'Réglages', exact: true });
+    assert.equal(await button.getAttribute('aria-expanded'), 'false');
+    assert.equal(await page.getByRole('group', { name: 'Réglages' }).count(), 0);
+    assert.equal(await page.getByRole('group', { name: 'Zoom' }).count(), 0);
+    await button.click();
+    await page.getByRole('group', { name: 'Réglages' }).waitFor();
+    assert.equal(await button.getAttribute('aria-expanded'), 'true');
+    assert.equal(await page.locator('.bg-header').getByText('Masquer les tests').count(), 0);
+    await button.click();
+    await page.getByRole('group', { name: 'Réglages' }).waitFor({ state: 'detached' });
+  });
+
+  it('the « Masquer les tests » checkbox of the panel toggles and keeps it open', async () => {
+    const page = await openApp();
+    await openSettings(page);
+    const checkbox = page.getByRole('checkbox', { name: 'Masquer les tests' });
+    assert.equal(await checkbox.isChecked(), true);
+    await checkbox.click();
+    assert.equal(await checkbox.isChecked(), false);
+    await page.getByRole('group', { name: 'Réglages' }).waitFor();
+  });
+
+  it('zoom + in the panel raises the zoom value', async () => {
+    const page = await openApp();
+    await openSettings(page);
+    const value = page.locator('.bg-zoom-value');
+    const before = Number.parseInt((await value.textContent()) ?? '0', 10);
+    await page.getByRole('button', { name: 'Zoomer', exact: true }).click();
+    for (let attempt = 0; attempt < 50; attempt += 1) {
+      const now = Number.parseInt((await value.textContent()) ?? '0', 10);
+      if (now > before) {
+        return;
+      }
+      await page.waitForTimeout(50);
+    }
+    assert.fail('the zoom value did not rise');
+  });
+
+  it('Escape closes the settings panel', async () => {
+    const page = await openApp();
+    await openSettings(page);
+    await page.keyboard.press('Escape');
+    await page.getByRole('group', { name: 'Réglages' }).waitFor({ state: 'detached' });
+    assert.equal(
+      await page
+        .getByRole('button', { name: 'Réglages', exact: true })
+        .getAttribute('aria-expanded'),
+      'false',
+    );
+  });
+
+  it('shows the depth section only while a file is selected', async () => {
+    const page = await openApp();
+    await openSettings(page);
+    const depth = page.getByRole('group', { name: 'Profondeur du focus' });
+    assert.equal(await depth.count(), 0);
+    await openMain(page);
+    await page.locator('.bg-node').filter({ hasText: 'main.tsx' }).first().click();
+    await depth.waitFor();
+  });
+
   it('« Ouvrir » asks the server to open the selected file in the editor', async () => {
     const page = await openApp();
     await openMain(page);
@@ -130,6 +194,7 @@ describe('brutal-graph ui', () => {
 
   it('the element budget input changes the opened folders and survives a reload', async () => {
     const page = await openApp();
+    await openSettings(page);
     const input = page.getByRole('textbox', { name: 'Nombre d’éléments affichés' });
     const auto = page.getByRole('button', { name: 'Auto', exact: true });
     assert.equal(await auto.getAttribute('aria-pressed'), 'true');
@@ -143,6 +208,7 @@ describe('brutal-graph ui', () => {
     await boxCountBelow(page, automatic);
     await page.reload();
     await page.locator('.bg-box').first().waitFor();
+    await openSettings(page);
     assert.equal(await input.inputValue(), '1');
     await input.fill('abc');
     await input.blur();
@@ -153,6 +219,7 @@ describe('brutal-graph ui', () => {
     assert.equal(await auto.getAttribute('aria-pressed'), 'true');
     await page.reload();
     await page.locator('.bg-box').first().waitFor();
+    await openSettings(page);
     assert.equal(await auto.getAttribute('aria-pressed'), 'true');
   });
 

@@ -41,6 +41,7 @@ describe('viewReducer', () => {
     assert.equal(state.hideInactive, false);
     assert.equal(state.showTree, true);
     assert.equal(state.showInfo, false);
+    assert.equal(state.showSettings, false);
     assert.equal(state.query, '');
     assert.deepEqual(state.expanded, new Set());
     assert.deepEqual(state.collapsed, new Set());
@@ -274,6 +275,28 @@ describe('viewReducer', () => {
     assert.deepEqual(state.treeOpen, new Set(['a']));
     assert.equal(state.showTree, false);
     assert.equal(state.showInfo, false);
+  });
+});
+
+describe('viewReducer settings panel', () => {
+  it('is closed at first, opens and closes without touching the rest', () => {
+    const open = run(GRAPH, [{ type: 'settings', open: true }]);
+    assert.equal(open.showSettings, true);
+    assert.equal(open.hideTests, true);
+    assert.equal(open.selected, null);
+    const closed = run(GRAPH, [{ type: 'settings', open: false }], open);
+    assert.equal(closed.showSettings, false);
+  });
+
+  it('keeps open while its own controls are used', () => {
+    const state = run(GRAPH, [
+      { type: 'settings', open: true },
+      { type: 'toggleTests' },
+      { type: 'toggleInactive' },
+      { type: 'depth', depth: 'all' },
+      { type: 'budget', value: 5 },
+    ]);
+    assert.equal(state.showSettings, true);
   });
 });
 

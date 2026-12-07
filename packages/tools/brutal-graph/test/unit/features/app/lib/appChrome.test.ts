@@ -28,9 +28,8 @@ describe('appChrome', () => {
       title: 'brutal-graph',
       project: 'synthetic',
       stats: '2 fichiers · 1 imports',
-      hideInactive: false,
-      hideTests: true,
     });
+    assert.deepEqual(chrome.settings, { open: false, hideInactive: false, hideTests: true });
     assert.deepEqual(
       chrome.trail.crumbs.map((crumb) => crumb.label),
       ['synthetic', 'lib'],
@@ -40,6 +39,11 @@ describe('appChrome', () => {
       chrome.tree.entries.map((entry) => entry.label),
       ['lib/', 'a.ts', 'main.ts'],
     );
+  });
+
+  it('reports the settings panel state and the display options', () => {
+    const chrome = chromeOf({ showSettings: true, hideTests: false, hideInactive: true });
+    assert.deepEqual(chrome.settings, { open: true, hideInactive: true, hideTests: false });
   });
 
   it('tells when the search matches nothing, and only then', () => {

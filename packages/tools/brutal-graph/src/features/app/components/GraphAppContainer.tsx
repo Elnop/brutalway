@@ -31,7 +31,7 @@ function GraphView({ graph, sources, title }: GraphViewProps): ReactElement {
   const { state, dispatch, scene, chrome, actions } = useGraphView(graph, title ?? graph.tool.name);
   return (
     <div className="bg-app">
-      <AppHeader header={chrome.header} onAction={dispatch} />
+      <AppHeader header={chrome.header} />
       <FolderTrail trail={chrome.trail} onAction={dispatch} />
       <div className="bg-body">
         {state.showTree && <TreePanel tree={chrome.tree} onAction={dispatch} />}

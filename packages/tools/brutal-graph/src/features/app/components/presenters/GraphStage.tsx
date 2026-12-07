@@ -9,6 +9,7 @@ import type {
 } from '#src/features/app/AppTypes.ts';
 import { ControlOverlay } from '#src/features/app/components/presenters/ControlOverlay.tsx';
 import { FloatingToggles } from '#src/features/app/components/presenters/FloatingToggles.tsx';
+import { SettingsPanel } from '#src/features/app/components/presenters/SettingsPanel.tsx';
 import { SceneViewport } from '#src/features/app/components/presenters/SceneViewport.tsx';
 import { usePanZoom } from '#src/features/app/hooks/usePanZoom.ts';
 import { useStageFrame } from '#src/features/app/hooks/useStageFrame.ts';
@@ -39,12 +40,13 @@ export function GraphStage({
     <section ref={section} aria-label="Graphe" className="bg-graph">
       <SceneViewport model={scene.model} pan={pan} actions={actions} />
       <FloatingToggles showTree={state.showTree} showInfo={state.showInfo} onAction={onAction} />
-      <ControlOverlay
-        overlayRef={overlay}
+      <SettingsPanel
+        treeShown={state.showTree}
         chrome={chrome}
         zoom={zoomState(scene, pan.view, pan.controls)}
         onAction={onAction}
       />
+      <ControlOverlay overlayRef={overlay} legend={chrome.legend} />
     </section>
   );
 }
