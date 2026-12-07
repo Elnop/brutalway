@@ -8,6 +8,8 @@ The landing page is one feature, `src/features/landing/`, and each of its sectio
 
 The docs pages under `#/docs` are not part of the build. When someone opens them, the site lists the `docs/` folder of each repository with the GitHub API, fetches the Markdown from `raw.githubusercontent.com` and renders it. A push to `main` that adds or changes a doc shows up within a few minutes, without a redeploy. The repositories and the files outside `docs/` are listed in `src/features/docs/configs/DocsConfig.ts`, with the npm name of each package, which the end of its page links to next to the GitHub file and a link to open an issue. The roadmap page has no file: it is built from the issues of the repository, read with the GitHub API in the same way.
 
+The dependency graph page under `#/graph` is the feature `src/features/graph/`, loaded on demand. It analyses a GitHub repository, the one in the `?repo=` parameter or `Elnop/brutalway` by default, or a JSON file produced by `brutal-graph --json`. Its package is listed with the others in `src/features/docs/configs/DocsConfig.ts`.
+
 ```sh
 nvm use
 npm install

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { useHideOnScrollDown } from '@/features/site/features/header/useHideOnScrollDown.ts';
 import {
   DOCS_ROUTE,
+  GRAPH_ROUTE,
   NEW_ISSUE_URL,
   PACKAGES_ROUTE,
   REPOSITORY_URL,
@@ -49,6 +50,7 @@ export function SiteHeader({ actions }: SiteHeaderProps) {
           <a href={DOCS_ROUTE}>Docs</a>
           <a href={TEMPLATES_ROUTE}>Templates</a>
           <a href={PACKAGES_ROUTE}>Packages</a>
+          <a href={GRAPH_ROUTE}>Graph</a>
           <SiteLink href={REPOSITORY_URL}>GitHub</SiteLink>
           <SiteLink href={NEW_ISSUE_URL}>Contribute</SiteLink>
         </div>

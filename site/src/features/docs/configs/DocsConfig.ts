@@ -18,6 +18,8 @@ const TEMPLATE_MOVED_DOCS = {
   'docs/verifications.md': 'docs/reference/verifications.md',
 };
 
+const UNSCOPED_PACKAGES = ['create-brutal', 'brutal-graph'];
+
 const PUBLISHED_PACKAGES = [
   'configs/oxlint-config-typescript',
   'configs/oxlint-config-react',
@@ -50,12 +52,13 @@ const PUBLISHED_PACKAGES = [
   'tools/playwright-fixtures',
   'tools/agent-hook',
   'tools/create-brutal',
+  'tools/brutal-graph',
   'utils/lint-utils',
 ];
 
 function packageSource(folder: string): DocSource {
   const key = folder.slice(folder.indexOf('/') + 1);
-  const name = key === 'create-brutal' ? key : `@brutalway/${key}`;
+  const name = UNSCOPED_PACKAGES.includes(key) ? key : `@brutalway/${key}`;
   return {
     key,
     label: name,
