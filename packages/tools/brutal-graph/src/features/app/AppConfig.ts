@@ -1,6 +1,7 @@
 import type { RoleLabels } from '#src/features/app/AppTypes.ts';
 
 export const BUDGET = 60;
+export const DEFAULT_BUDGET = 24;
 export const MIN_BUDGET = 0;
 export const BUDGET_STEP = 10;
 export const BUDGET_FLOOR = 1;

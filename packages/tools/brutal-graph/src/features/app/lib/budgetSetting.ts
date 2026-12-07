@@ -1,4 +1,9 @@
-import { BUDGET_CEILING, BUDGET_FLOOR, BUDGET_STEP } from '#src/features/app/AppConfig.ts';
+import {
+  BUDGET_CEILING,
+  BUDGET_FLOOR,
+  BUDGET_STEP,
+  DEFAULT_BUDGET,
+} from '#src/features/app/AppConfig.ts';
 
 const WHOLE_NUMBER = /^\d+$/u;
 
@@ -20,9 +25,12 @@ export function serializeBudget(budget: number | null): string {
 }
 
 export function parseStoredBudget(raw: string | null): number | null {
-  if (raw === null || !WHOLE_NUMBER.test(raw)) {
+  if (raw === 'auto') {
     return null;
   }
+  if (raw === null || !WHOLE_NUMBER.test(raw)) {
+    return DEFAULT_BUDGET;
+  }
   const value = Number(raw);
-  return value >= BUDGET_FLOOR && value <= BUDGET_CEILING ? value : null;
+  return value >= BUDGET_FLOOR && value <= BUDGET_CEILING ? value : DEFAULT_BUDGET;
 }

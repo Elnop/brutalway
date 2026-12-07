@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { BUDGET_STORAGE_KEY } from '#src/features/app/AppConfig.ts';
+import { BUDGET_STORAGE_KEY, DEFAULT_BUDGET } from '#src/features/app/AppConfig.ts';
 import type { BudgetStorage } from '#src/features/app/AppTypes.ts';
 import { readStoredBudget, storeBudget } from '#src/features/app/lib/budgetStorage.ts';
 
@@ -41,18 +41,25 @@ describe('budgetStorage', () => {
     assert.equal(readStoredBudget(storage), null);
   });
 
-  it('reads auto when nothing or something bad is stored', () => {
-    assert.equal(readStoredBudget(memoryStorage()), null);
-    assert.equal(readStoredBudget(memoryStorage({ [BUDGET_STORAGE_KEY]: 'zzz' })), null);
+  it('reads 24 when nothing or something bad is stored', () => {
+    assert.equal(DEFAULT_BUDGET, 24);
+    assert.equal(readStoredBudget(memoryStorage()), 24);
+    assert.equal(readStoredBudget(memoryStorage({ [BUDGET_STORAGE_KEY]: 'zzz' })), 24);
+    assert.equal(readStoredBudget(memoryStorage({ [BUDGET_STORAGE_KEY]: '9999' })), 24);
+  });
+
+  it('keeps a stored auto and a stored number', () => {
+    assert.equal(readStoredBudget(memoryStorage({ [BUDGET_STORAGE_KEY]: 'auto' })), null);
+    assert.equal(readStoredBudget(memoryStorage({ [BUDGET_STORAGE_KEY]: '7' })), 7);
   });
 
   it('never throws when the storage does', () => {
-    assert.equal(readStoredBudget(THROWING), null);
+    assert.equal(readStoredBudget(THROWING), 24);
     assert.doesNotThrow(() => storeBudget(80, THROWING));
   });
 
   it('never throws when there is no storage at all', () => {
-    assert.equal(readStoredBudget(null), null);
+    assert.equal(readStoredBudget(null), 24);
     assert.doesNotThrow(() => storeBudget(80, null));
   });
 });
