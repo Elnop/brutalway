@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { analyzeFiles } from '@/features/graph/analyzeFiles.ts';
+import { analyzeFiles } from '@/features/graph/lib/analyzeFiles.ts';
 
 describe('analyzeFiles', () => {
   it('builds a graph from three in-memory files', async () => {
