@@ -267,9 +267,16 @@
   background: #ffffff;
 }
 
-.bg-float {
+.bg-float-row {
   position: absolute;
   top: 12px;
+  left: 12px;
+  z-index: 2;
+  display: flex;
+  gap: 8px;
+}
+
+.bg-float {
   z-index: 2;
   display: flex;
   align-items: center;
@@ -282,12 +289,13 @@
   box-shadow: 3px 3px 0 #141414;
 }
 
-.bg-float-left {
-  left: 12px;
+.bg-float-row .bg-float {
   padding: 0 14px 0 10px;
 }
 
 .bg-float-right {
+  position: absolute;
+  top: 12px;
   right: 12px;
   padding: 0 10px 0 14px;
 }
@@ -892,8 +900,4 @@
   padding: 0;
   border: 0;
   box-shadow: none;
-}
-
-.bg-float-after-tree {
-  left: 168px;
 }

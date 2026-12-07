@@ -15,11 +15,15 @@ function treeModel(graph: Graph, state: ViewState): TreeModel {
   const rows = treeRows(graph, state, folderIndex(graph, state.hideTests));
   const noMatch = rows.length === 0 && state.query.trim() !== '';
   return {
-    label: graph.repo.label,
+    label: 'Arborescence',
     query: state.query,
     entries: treeEntries(graph, rows),
     emptyText: noMatch ? NO_SEARCH_RESULT : null,
   };
+}
+
+function subtitleOf(label: string, title: string, stats: string): string {
+  return label === title ? stats : `${label} · ${stats}`;
 }
 
 export function appChrome(
@@ -31,8 +35,7 @@ export function appChrome(
   return {
     header: {
       title,
-      project: graph.repo.label,
-      stats: headerStats(graph, state.hideTests),
+      subtitle: subtitleOf(graph.repo.label, title, headerStats(graph, state.hideTests)),
     },
     settings: {
       open: state.showSettings,

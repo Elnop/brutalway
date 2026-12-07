@@ -75,6 +75,19 @@ describe('brutal-graph ui', () => {
     }
   });
 
+  it('names the project once in the header and heads the tree with « Arborescence »', async () => {
+    const page = await openApp();
+    assert.equal(await page.locator('.bg-title').textContent(), 'brutal-graph');
+    assert.match(
+      (await page.locator('.bg-project').textContent()) ?? '',
+      /^monorepo · \d+ fichiers/u,
+    );
+    assert.equal(
+      (await page.locator('.bg-tree-head').textContent())?.startsWith('Arborescence'),
+      true,
+    );
+  });
+
   it('a click on main.tsx adds an orange edge and keeps the boxes', async () => {
     const page = await openApp();
     await openMain(page);

@@ -26,15 +26,14 @@ describe('appChrome', () => {
     const chrome = chromeOf({ cwd: 'lib', treeOpen: new Set(['lib']) });
     assert.deepEqual(chrome.header, {
       title: 'brutal-graph',
-      project: 'synthetic',
-      stats: '2 fichiers · 1 imports',
+      subtitle: 'synthetic · 2 fichiers · 1 imports',
     });
     assert.deepEqual(chrome.settings, { open: false, hideInactive: false, hideTests: true });
     assert.deepEqual(
       chrome.trail.crumbs.map((crumb) => crumb.label),
       ['synthetic', 'lib'],
     );
-    assert.equal(chrome.tree.label, 'synthetic');
+    assert.equal(chrome.tree.label, 'Arborescence');
     assert.deepEqual(
       chrome.tree.entries.map((entry) => entry.label),
       ['lib/', 'a.ts', 'main.ts'],
@@ -44,6 +43,13 @@ describe('appChrome', () => {
   it('reports the settings panel state and the display options', () => {
     const chrome = chromeOf({ showSettings: true, hideTests: false, hideInactive: true });
     assert.deepEqual(chrome.settings, { open: true, hideInactive: true, hideTests: false });
+  });
+
+  it('never repeats the project label in the header', () => {
+    const state = viewStateOf({});
+    const view = viewOf(GRAPH, { cwd: state.cwd });
+    const same = appChrome(GRAPH, state, view, 'synthetic');
+    assert.deepEqual(same.header, { title: 'synthetic', subtitle: '2 fichiers · 1 imports' });
   });
 
   it('tells when the search matches nothing, and only then', () => {

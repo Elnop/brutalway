@@ -39,7 +39,7 @@ export function GraphStage({
   return (
     <section ref={section} aria-label="Graphe" className="bg-graph">
       <SceneViewport model={scene.model} pan={pan} actions={actions} />
-      <FloatingToggles showTree={state.showTree} showInfo={state.showInfo} onAction={onAction} />
+      <FloatingToggles showInfo={state.showInfo} onAction={onAction} />
       <SettingsPanel
         treeShown={state.showTree}
         chrome={chrome}

@@ -368,8 +368,7 @@ export type PanelList = { label: string; empty: string; items: PanelItem[] };
 
 export type HeaderModel = {
   title: string;
-  project: string;
-  stats: string;
+  subtitle: string;
 };
 
 export type SettingsModel = { open: boolean; hideInactive: boolean; hideTests: boolean };

@@ -2,6 +2,7 @@ import type { ReactElement } from 'react';
 import type { AppChrome, ViewAction, ZoomState } from '#src/features/app/AppTypes.ts';
 import { BudgetBar } from '#src/features/app/components/presenters/BudgetBar.tsx';
 import { DepthPicker } from '#src/features/app/components/presenters/DepthPicker.tsx';
+import { FloatingToggle } from '#src/features/app/components/presenters/FloatingToggles.tsx';
 import { useEscapeKey } from '#src/features/app/hooks/useEscapeKey.ts';
 import { ZoomBar } from '#src/features/app/components/presenters/ZoomBar.tsx';
 
@@ -23,7 +24,7 @@ type DisplaySectionProps = Pick<SettingsPanelProps, 'onAction'> & {
   settings: AppChrome['settings'];
 };
 
-type SettingsButtonProps = Pick<SettingsPanelProps, 'treeShown' | 'onAction'> & { open: boolean };
+type SettingsButtonProps = Pick<SettingsPanelProps, 'onAction'> & { open: boolean };
 
 const PANEL_ID = 'bg-settings-panel';
 
@@ -56,14 +57,13 @@ function DisplaySection({ settings, onAction }: DisplaySectionProps): ReactEleme
   );
 }
 
-function SettingsButton({ treeShown, open, onAction }: SettingsButtonProps): ReactElement {
-  const place = treeShown ? '' : ' bg-float-after-tree';
+function SettingsButton({ open, onAction }: SettingsButtonProps): ReactElement {
   return (
     <button
       type="button"
       aria-expanded={open}
       aria-controls={PANEL_ID}
-      className={`bg-float bg-float-left${place}`}
+      className="bg-float"
       onClick={() => onAction({ type: 'settings', open: !open })}
     >
       Réglages
@@ -81,7 +81,10 @@ export function SettingsPanel({
   useEscapeKey(open, onAction);
   return (
     <>
-      <SettingsButton treeShown={treeShown} open={open} onAction={onAction} />
+      <div className="bg-float-row">
+        {!treeShown && <FloatingToggle side="tree" onAction={onAction} />}
+        <SettingsButton open={open} onAction={onAction} />
+      </div>
       {open && (
         <div id={PANEL_ID} role="group" aria-label="Réglages" className="bg-settings">
           <DisplaySection settings={chrome.settings} onAction={onAction} />

@@ -8,9 +8,7 @@ export function AppHeader({ header }: AppHeaderProps): ReactElement {
     <header className="bg-header">
       <div className="bg-heading">
         <h1 className="bg-title">{header.title}</h1>
-        <span className="bg-mono bg-project">
-          {header.project} · {header.stats}
-        </span>
+        <span className="bg-mono bg-project">{header.subtitle}</span>
       </div>
     </header>
   );
