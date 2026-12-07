@@ -2,6 +2,8 @@ import type { ReactElement } from 'react';
 import type { InfoPanelModel, ViewAction } from '#src/features/app/AppTypes.ts';
 import type { SourceProvider } from '#src/shared/source-provider/SourceProviderTypes.ts';
 import { InfoListBlock } from '#src/features/app/components/presenters/InfoListBlock.tsx';
+import { ExternalUseBlock } from '#src/features/app/components/presenters/ExternalUseBlock.tsx';
+import { sourceOpener } from '#src/features/app/lib/sourceOpener.ts';
 import { SourceBlock } from '#src/features/app/components/presenters/SourceBlock.tsx';
 
 type InfoPanelProps = {
@@ -76,6 +78,14 @@ export function InfoPanel({ info, sources, onAction }: InfoPanelProps): ReactEle
       <InfoHead info={info} onAction={onAction} />
       {info.lists.map((list) => (
         <InfoListBlock key={list.label} list={list} onAction={onAction} />
+      ))}
+      {info.uses.map((section) => (
+        <ExternalUseBlock
+          key={section.label}
+          section={section}
+          opener={info.source === null ? null : sourceOpener(sources, info.source.path)}
+          onAction={onAction}
+        />
       ))}
       {info.source !== null && (
         <SourceBlock key={info.source.path} source={info.source} sources={sources} />

@@ -1,14 +1,24 @@
 import { EMPTY_TEXTS } from '#src/features/app/AppConfig.ts';
 import type { InfoItem, InfoList, PanelItem, PanelList } from '#src/features/app/AppTypes.ts';
+import { depKeyOf } from '#src/features/app/lib/depKey.ts';
+import { depSwatchOf } from '#src/features/app/lib/depSwatchOf.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 
 function roleSwatch(graph: Graph, file: number): string {
   return `bg-role-${graph.files[file]?.role ?? 'module'}`;
 }
 
+function depSwatch(graph: Graph, key: string): string {
+  const external = graph.externals.find((candidate) => depKeyOf(candidate.id) === key);
+  return external === undefined ? 'bg-swatch-ext' : depSwatchOf(external);
+}
+
 function swatchOf(graph: Graph, key: string): string {
   if (key.startsWith('f:')) {
     return roleSwatch(graph, Number(key.slice(2)));
+  }
+  if (key.startsWith('x:')) {
+    return depSwatch(graph, key);
   }
   return key.startsWith('d:') ? 'bg-swatch-folded' : 'bg-swatch-ext';
 }

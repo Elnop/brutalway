@@ -6,6 +6,7 @@ import type {
   VisibleEdge,
 } from '#src/features/app/AppTypes.ts';
 import { crossingOf } from '#src/features/app/lib/crossingOf.ts';
+import { depEdges } from '#src/features/app/lib/depEdges.ts';
 import type { Graph, GraphEdge } from '#src/shared/graph-format/GraphTypes.ts';
 
 function endKeyOf(ends: GraphEnds, crossing: Crossing | null, file: number): ItemKey | undefined {
@@ -42,5 +43,5 @@ export function visibleEdges(graph: Graph, structure: Structure): VisibleEdge[] 
       addEdge(aggregated, ends, position);
     }
   }
-  return [...aggregated.values()];
+  return [...aggregated.values(), ...depEdges(graph, structure)];
 }

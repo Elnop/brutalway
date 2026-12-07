@@ -4,6 +4,7 @@ import type { ViewAction, ViewState } from '#src/features/app/AppTypes.ts';
 import { initialViewState, viewReducer } from '#src/features/app/lib/viewReducer.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 import { chainedFolders } from '#test/support/lib/chainedFolders.ts';
+import { sampleExternalGraph } from '#test/support/lib/externalGraph.ts';
 import { largeTree } from '#test/support/lib/largeTree.ts';
 import { stateStructureOf } from '#test/support/lib/stateStructureOf.ts';
 import { syntheticGraph } from '#test/support/lib/syntheticGraph.ts';
@@ -487,5 +488,60 @@ describe('viewReducer budget', () => {
       assert.equal(state.showTree, true);
       assert.equal(state.showSettings, true);
     });
+  });
+});
+
+describe('viewReducer externals', () => {
+  const external = sampleExternalGraph();
+
+  it('sets the shown kinds in the canonical order', () => {
+    const state = run(external, [{ type: 'externals', kinds: ['http', 'package'] }]);
+    assert.deepEqual(state.ext, ['package', 'http']);
+    assert.deepEqual(run(external, [{ type: 'externals', kinds: [] }], state).ext, []);
+  });
+
+  it('ignores kinds this version does not draw', () => {
+    assert.deepEqual(run(external, [{ type: 'externals', kinds: ['database', 'http'] }]).ext, [
+      'http',
+    ]);
+  });
+
+  it('keeps the selected external while its kind is shown', () => {
+    const state = run(external, [
+      { type: 'externals', kinds: ['package', 'http'] },
+      { type: 'select', key: 'x:http:api.github.com' },
+      { type: 'externals', kinds: ['http'] },
+    ]);
+    assert.equal(state.selected, 'x:http:api.github.com');
+  });
+
+  it('drops the selection of an external that is hidden', () => {
+    const state = run(external, [
+      { type: 'externals', kinds: ['package', 'http'] },
+      { type: 'select', key: 'x:package:react' },
+      { type: 'externals', kinds: ['http'] },
+    ]);
+    assert.equal(state.selected, null);
+  });
+
+  it('keeps a selected file when the externals are turned off', () => {
+    const state = run(external, [
+      { type: 'externals', kinds: ['package'] },
+      { type: 'select', key: 'f:0' },
+      { type: 'externals', kinds: [] },
+    ]);
+    assert.equal(state.selected, 'f:0');
+  });
+
+  it('selects an external from a link without moving the folder', () => {
+    const url = {
+      ...initialViewState(),
+      selected: 'x:package:react',
+      ext: ['package'],
+      cwd: 'lib',
+    };
+    const state = run(external, [{ type: 'link', state: url }]);
+    assert.equal(state.selected, 'x:package:react');
+    assert.equal(state.cwd, 'lib');
   });
 });

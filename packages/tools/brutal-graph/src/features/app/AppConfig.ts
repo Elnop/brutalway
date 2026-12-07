@@ -15,6 +15,19 @@ export const BUDGET_CEILING = 500;
 export const DEFAULT_DEPTH: Depth = 2;
 export const DEPTHS: Depth[] = [1, 2, 3, 'all'];
 export const EXTERNAL_KINDS: readonly string[] = ['package', 'builtin', 'http'];
+export const EXTERNAL_FILTERS: Record<string, { label: string; hint: string }> = {
+  package: { label: 'Paquets', hint: 'Paquets npm importés' },
+  builtin: { label: 'Modules Node', hint: 'Modules intégrés de Node.js' },
+  http: { label: 'Origines HTTP', hint: 'Cibles des appels réseau, groupées par origine' },
+};
+export const EXTERNALS_SWITCH = {
+  label: 'Dépendances externes',
+  hint: 'Affiche les paquets, les modules Node et les origines HTTP utilisés par les fichiers',
+};
+export const USE_SECTIONS = [
+  { label: 'Paquets importés', kinds: ['package', 'builtin'] },
+  { label: 'Appels réseau', kinds: ['http'] },
+];
 export const LAYERS: LayerDeclaration[] = [cyclesLayer];
 export const NO_LAYERS: LayerScope = { view: 'simple', layers: [] };
 export const BUDGET_STORAGE_KEY = 'brutal-graph.budget';
@@ -31,6 +44,7 @@ export const SIZE = {
   file: { w: 210, h: 30 },
   dir: { w: 240, h: 58 },
   ext: { w: 240, h: 46 },
+  dep: { w: 240, h: 46 },
 } as const;
 export const ASPECT = 1.6;
 export const TARGET_HEIGHTS = [1, 1.4, 2, 2.8, 4];
@@ -77,6 +91,7 @@ export const EMPTY_TEXTS: Record<string, string> = {
   'Utilisé par (à ce niveau)': 'Rien à ce niveau.',
   'Sous-dossiers': 'Aucun sous-dossier.',
   'Dépendances extérieures': 'Aucune.',
+  'Fichiers qui l’utilisent': 'Aucun.',
   'Utilisé depuis l’extérieur par': 'Personne.',
   Cycle: 'Ce fichier n’est dans aucun cycle.',
 };

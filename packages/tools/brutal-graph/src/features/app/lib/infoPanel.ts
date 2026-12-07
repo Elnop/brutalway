@@ -1,6 +1,7 @@
 import type { InfoList, InfoPanelModel, SceneView, ViewState } from '#src/features/app/AppTypes.ts';
 import { infoActions } from '#src/features/app/lib/infoActions.ts';
 import { infoLists } from '#src/features/app/lib/infoLists.ts';
+import { externalUses } from '#src/features/app/lib/externalUses.ts';
 import { infoModel } from '#src/features/app/lib/infoModel.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 
@@ -18,6 +19,7 @@ export function infoPanel(
     facts: info.facts,
     actions: infoActions(view.structure, state),
     lists: infoLists(graph, [...info.lists, ...layerLists]),
+    uses: info.file === null ? [] : externalUses(graph, info.file, state.ext),
     source: file === undefined ? null : { path: file.path, content: file.content ?? null },
   };
 }

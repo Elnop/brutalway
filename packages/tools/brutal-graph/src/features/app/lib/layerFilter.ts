@@ -11,6 +11,8 @@ export function layerFilter(structure: Structure, active: ActiveLayer | null): S
   );
   return pruneStructure(
     structure,
-    (node) => keptKeys.has(node.key) || (node.kind === 'ext' && node.files.some(keeps)),
+    (node) =>
+      keptKeys.has(node.key) ||
+      ((node.kind === 'ext' || node.kind === 'dep') && node.files.some(keeps)),
   );
 }

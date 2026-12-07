@@ -26,6 +26,9 @@ function withSelection(graph: Graph, state: ViewState, selected: string | null):
   if (selected.startsWith('f:')) {
     return revealedState(graph, state, Number(selected.slice(2)));
   }
+  if (selected.startsWith('x:')) {
+    return { ...state, selected };
+  }
   return selected.startsWith('d:') ? selectedFolder(graph, state, selected) : state;
 }
 

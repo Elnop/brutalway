@@ -9,7 +9,9 @@ function classOf(node: SceneNode): string {
   const role = node.role === null ? '' : ` bg-role-${node.role}`;
   const shown = `${node.dim ? ' bg-dim' : ''}${node.selected ? ' bg-selected' : ''}`;
   const flags = `${shown}${node.match ? ' bg-match' : ''}`;
-  return `bg-node bg-node-${node.kind} bg-mono${role}${flags}${decorationClass(node.decoration)}`;
+  const variant = node.variant === null ? '' : ` bg-node-${node.variant}`;
+  const decoration = decorationClass(node.decoration);
+  return `bg-node bg-node-${node.kind}${variant} bg-mono${role}${flags}${decoration}`;
 }
 
 type NodeBadgeProps = { badge: FolderBadge };

@@ -8,7 +8,7 @@ import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 export function interactionState(
   graph: Graph,
   state: ViewState,
-  action: Exclude<ViewAction, { type: 'budget' | 'link' | 'layer' | 'layerState' }>,
+  action: Exclude<ViewAction, { type: 'budget' | 'link' | 'layer' | 'layerState' | 'externals' }>,
 ): ViewState {
   switch (action.type) {
     case 'select':

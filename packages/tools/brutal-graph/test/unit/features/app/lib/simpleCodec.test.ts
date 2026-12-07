@@ -4,9 +4,13 @@ import { DEFAULT_BUDGET, NO_LAYERS } from '#src/features/app/AppConfig.ts';
 import type { UrlViewState } from '#src/features/app/AppTypes.ts';
 import { simpleCodec } from '#src/features/app/lib/simpleCodec.ts';
 import { cyclesScope } from '#test/support/lib/cyclesScope.ts';
+import { externalGraph } from '#test/support/lib/externalGraph.ts';
+import { REACT, UNKNOWN_TARGET } from '#test/support/lib/ExternalsConfig.ts';
 import { fakeScope } from '#test/support/lib/fakeLayers.ts';
 import { syntheticGraph } from '#test/support/lib/syntheticGraph.ts';
 import { viewStateOf } from '#test/support/lib/viewStateOf.ts';
+
+const SCOPED = { id: 'package:@scope/name', kind: 'package', name: '@scope/name' };
 
 const GRAPH = syntheticGraph(
   ['main.ts', 'src/a.ts', 'src/deep/b.ts', 'lib/c.ts'],
@@ -190,5 +194,93 @@ describe('simpleCodec', () => {
     const parsed = codec.parse({ depth: ['3', '1'], layer: [''] }, GRAPH);
     assert.equal(parsed.state.depth, 3);
     assert.deepEqual(parsed.ignored, ['depth=1', 'layer=']);
+  });
+
+  it('writes every kind as ext=all and keeps the canonical order', () => {
+    assert.deepEqual(codec.serialize(urlPart({ ext: ['package', 'builtin', 'http'] }), GRAPH), {
+      ext: ['all'],
+    });
+    assert.deepEqual(codec.serialize(urlPart({ ext: ['http', 'package'] }), GRAPH), {
+      ext: ['package,http'],
+    });
+    assert.deepEqual(codec.parse({ ext: ['http,package'] }, GRAPH).state.ext, ['package', 'http']);
+    assert.deepEqual(codec.parse({ ext: ['all'] }, GRAPH).state.ext, [
+      'package',
+      'builtin',
+      'http',
+    ]);
+  });
+
+  it('reads an empty ext as off', () => {
+    assert.deepEqual(codec.parse({ ext: [''] }, GRAPH).state.ext, []);
+  });
+});
+
+describe('simpleCodec selx', () => {
+  const graph = externalGraph(
+    ['main.ts', 'src/a.ts'],
+    [['main.ts', 'src/a.ts']],
+    [REACT, SCOPED, UNKNOWN_TARGET],
+    [
+      { file: 'main.ts', external: 'package:react' },
+      { file: 'src/a.ts', external: 'package:@scope/name' },
+    ],
+  );
+  const kinds = ['package', 'builtin', 'http'];
+
+  it('round-trips the selection of an external', () => {
+    const state = urlPart({ selected: 'x:package:@scope/name', ext: kinds });
+    const record = codec.serialize(state, graph);
+    assert.deepEqual(record, { selx: ['package:@scope/name'], ext: ['all'] });
+    assert.deepEqual(codec.parse(record, graph), { state, ignored: [] });
+  });
+
+  it('round-trips the unknown network target', () => {
+    const state = urlPart({ selected: 'x:http:?', ext: ['http'] });
+    const record = codec.serialize(state, graph);
+    assert.deepEqual(record, { selx: ['http:?'], ext: ['http'] });
+    assert.deepEqual(codec.parse(record, graph).state, state);
+  });
+
+  it('never writes sel together with selx', () => {
+    assert.equal(
+      'sel' in codec.serialize(urlPart({ selected: 'x:package:react', ext: kinds }), graph),
+      false,
+    );
+    assert.equal('selx' in codec.serialize(urlPart({ selected: 'f:0' }), graph), false);
+  });
+
+  it('keeps sel and lists selx as ignored when both are given', () => {
+    const parsed = codec.parse({ sel: ['main.ts'], selx: ['package:react'], ext: ['all'] }, graph);
+    assert.equal(parsed.state.selected, 'f:0');
+    assert.deepEqual(parsed.ignored, ['selx=package:react']);
+  });
+
+  it('uses selx when sel does not apply', () => {
+    const parsed = codec.parse({ sel: ['gone.ts'], selx: ['package:react'], ext: ['all'] }, graph);
+    assert.equal(parsed.state.selected, 'x:package:react');
+    assert.deepEqual(parsed.ignored, ['sel=gone.ts']);
+  });
+
+  it('ignores an external that does not exist or whose kind is not shown', () => {
+    assert.deepEqual(codec.parse({ selx: ['package:nope'], ext: ['all'] }, graph), {
+      state: urlPart({ ext: ['package', 'builtin', 'http'] }),
+      ignored: ['selx=package:nope'],
+    });
+    const hidden = codec.parse({ selx: ['package:react'], ext: ['http'] }, graph);
+    assert.equal(hidden.state.selected, null);
+    assert.deepEqual(hidden.ignored, ['selx=package:react']);
+    assert.deepEqual(codec.parse({ selx: ['package:react'] }, graph).ignored, [
+      'selx=package:react',
+    ]);
+  });
+
+  it('lists a second selx as ignored', () => {
+    const parsed = codec.parse(
+      { selx: ['package:react', 'package:@scope/name'], ext: ['all'] },
+      graph,
+    );
+    assert.equal(parsed.state.selected, 'x:package:react');
+    assert.deepEqual(parsed.ignored, ['selx=package:@scope/name']);
   });
 });

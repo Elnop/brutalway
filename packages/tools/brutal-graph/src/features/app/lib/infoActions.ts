@@ -45,5 +45,6 @@ export function infoActions(structure: Structure, state: ViewState): InfoAction[
           },
         ];
   }
-  return item.kind === 'file' || item.key === structure.root.key ? [UNFOCUS] : itemActions(item);
+  const unfocusOnly = item.kind === 'file' || item.kind === 'dep';
+  return unfocusOnly || item.key === structure.root.key ? [UNFOCUS] : itemActions(item);
 }

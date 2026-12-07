@@ -11,7 +11,12 @@ export function structureAt(
   overrides: Overrides,
 ): Structure {
   const budget = effectiveBudget(graph, state, cwd);
-  return buildStructure(graph, folderIndex(graph, state.hideTests), { cwd, overrides, budget });
+  return buildStructure(graph, folderIndex(graph, state.hideTests), {
+    cwd,
+    overrides,
+    budget,
+    deps: state.ext,
+  });
 }
 
 export function stateStructure(graph: Graph, state: ViewState): Structure {

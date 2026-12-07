@@ -20,6 +20,7 @@ type ViewSetup = {
   budget?: number;
   selected?: ItemKey;
   depth?: Depth;
+  deps?: readonly string[];
 };
 
 type View = {
@@ -37,6 +38,7 @@ export function viewOf(graph: Graph, setup: ViewSetup = {}): View {
     cwd: setup.cwd ?? '',
     overrides: setup.overrides ?? NO_OVERRIDES,
     ...(setup.budget === undefined ? {} : { budget: setup.budget }),
+    ...(setup.deps === undefined ? {} : { deps: setup.deps }),
   });
   const edges = visibleEdges(graph, structure);
   const focus =

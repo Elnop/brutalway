@@ -21,6 +21,7 @@ export function pruneStructure(structure: Structure, kept: Kept): Structure {
     cwd: structure.cwd,
     root,
     ext: structure.ext.filter(kept),
+    deps: structure.deps.filter(kept),
     leafOf: new Map([...structure.leafOf].filter(([, key]) => leaves.has(key))),
     leaves: leaves.size,
   };

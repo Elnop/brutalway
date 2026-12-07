@@ -8,6 +8,7 @@ import type {
   StructureScope,
   StructureDraft,
 } from '#src/features/app/AppTypes.ts';
+import { depNodes } from '#src/features/app/lib/depNodes.ts';
 import { openFolders } from '#src/features/app/lib/openFolders.ts';
 import { outsideItems } from '#src/features/app/lib/outsideItems.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
@@ -77,5 +78,12 @@ export function buildStructure(graph: Graph, index: FolderIndex, scope: Structur
   const draft: StructureDraft = { graph, index, open: walk.open, leafOf: new Map() };
   const root = openDirNode(draft, scope.cwd);
   const ext = outsideItems(graph, index, scope.cwd);
-  return { cwd: scope.cwd, root, ext, leafOf: draft.leafOf, leaves: walk.leaves };
+  return {
+    cwd: scope.cwd,
+    root,
+    ext,
+    deps: depNodes(graph, draft.leafOf, scope.deps ?? []),
+    leafOf: draft.leafOf,
+    leaves: walk.leaves,
+  };
 }
