@@ -8,7 +8,7 @@ export function extractCssImports(code: string): RawImport[] {
   for (const match of code.matchAll(IMPORT_RULE)) {
     const specifier = match[1] ?? match[2] ?? match[3];
     if (specifier !== undefined && !REMOTE_URL.test(specifier)) {
-      imports.push({ specifier, kind: 'css' });
+      imports.push({ specifier, kind: 'css', offset: match.index });
     }
   }
   return imports;

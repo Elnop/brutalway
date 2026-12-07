@@ -5,7 +5,7 @@ import { packageNameOf } from '#src/features/analysis/lib/packageNameOf.ts';
 import { projectOf } from '#src/features/analysis/lib/projectOf.ts';
 import { sourceOfBuild } from '#src/features/analysis/lib/sourceOfBuild.ts';
 import { withoutQuery } from '#src/features/analysis/lib/withoutQuery.ts';
-import type { RawImport } from '#src/features/analysis/types/ImportsTypes.ts';
+import type { ImportRequest } from '#src/features/analysis/types/ImportsTypes.ts';
 import type { Project } from '#src/features/analysis/types/ProjectsTypes.ts';
 import type { ImportContext, Resolution } from '#src/features/analysis/types/ResolutionTypes.ts';
 
@@ -37,7 +37,7 @@ function internalPackageFile(context: ImportContext, specifier: string): Resolut
 function stylesheetSibling(
   context: ImportContext,
   fromPath: string,
-  raw: RawImport,
+  raw: ImportRequest,
 ): Resolution | null {
   if (raw.kind !== 'css' || isPathSpecifier(raw.specifier)) {
     return null;
@@ -50,7 +50,7 @@ function stylesheetSibling(
 export function resolveImport(
   context: ImportContext,
   fromPath: string,
-  queried: RawImport,
+  queried: ImportRequest,
 ): Resolution {
   const raw = { ...queried, specifier: withoutQuery(queried.specifier) };
   const sibling = stylesheetSibling(context, fromPath, raw);

@@ -67,10 +67,3 @@ export function findUnresolvedError(
   const { from } = unresolved;
   return isCount(from) && from < fileCount ? null : `Invalid ${label}: index outside files.`;
 }
-
-export function findExternalError(external: unknown, index: number): string | null {
-  if (!isRecord(external) || !isString(external.name) || !isCount(external.count)) {
-    return `Invalid externals[${index}]: expected a name and a count.`;
-  }
-  return null;
-}

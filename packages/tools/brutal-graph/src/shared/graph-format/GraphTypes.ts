@@ -5,7 +5,14 @@ export type ImportKind = 'static' | 'dynamic' | 'require' | 'reexport' | 'type' 
 export type GraphFile = { path: string; role: Role; lang: Lang; size: number; content?: string };
 export type GraphEdge = { from: number; to: number; kind: ImportKind; cycle: boolean };
 export type GraphProject = { path: string; name: string | null };
-export type GraphExternal = { name: string; count: number };
+export type GraphExternal = { id: string; kind: string; name: string; scope?: string };
+export type ExternalLocation = { line: number; column: number; target?: string };
+export type GraphExternalEdge = {
+  from: number;
+  to: number;
+  kind: string;
+  locations: ExternalLocation[];
+};
 export type GraphUnresolved = { from: number; specifier: string };
 export type Graph = {
   formatVersion: string;
@@ -16,6 +23,7 @@ export type Graph = {
   files: GraphFile[];
   edges: GraphEdge[];
   externals: GraphExternal[];
+  externalEdges: GraphExternalEdge[];
   unresolved: number;
   unresolvedImports: GraphUnresolved[];
   assets?: number;
@@ -34,6 +42,7 @@ export type FieldName =
   | 'kind'
   | 'cycle'
   | 'name'
+  | 'scope'
   | 'count'
   | 'version'
   | 'label'
@@ -50,6 +59,12 @@ export type FieldName =
   | 'projects'
   | 'files'
   | 'edges'
-  | 'externals';
+  | 'externals'
+  | 'externalEdges'
+  | 'id'
+  | 'locations'
+  | 'line'
+  | 'column'
+  | 'target';
 
 export type JsonObject = Partial<Record<FieldName, unknown>>;

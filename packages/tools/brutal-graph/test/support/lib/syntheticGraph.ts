@@ -29,7 +29,7 @@ export function syntheticGraph(
   unresolved: Array<[string, string]> = [],
 ): Graph {
   return {
-    formatVersion: '1.0',
+    formatVersion: '2.0',
     tool: { name: 'brutal-graph', version: '0.0.0' },
     createdAt: '2026-01-01T00:00:00.000Z',
     repo: { label: 'synthetic', url: null, commit: null },
@@ -42,6 +42,7 @@ export function syntheticGraph(
       cycle: false,
     })),
     externals: [],
+    externalEdges: [],
     unresolved: unresolved.length,
     unresolvedImports: unresolvedOf(paths, unresolved),
   };
