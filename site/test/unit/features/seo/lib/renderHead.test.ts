@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { PageMeta } from '@/features/seo/PageMetaTypes.ts';
+import type { PageMeta } from '@/features/seo/types/PageMetaTypes.ts';
 import { renderHead } from '@/features/seo/lib/renderHead.ts';
 
 const META: PageMeta = {

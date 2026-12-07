@@ -13,3 +13,5 @@ export const OG_IMAGE_PATH = '/og-image.png';
 export const DESCRIPTION_MAX_LENGTH = 160;
 
 export const ELLIPSIS = '…';
+
+export const LLMS_SECTIONS = ['Docs', 'Templates', 'Packages', 'Optional'] as const;

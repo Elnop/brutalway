@@ -6,7 +6,7 @@ import {
 } from '@/features/seo/SeoConfig.ts';
 import { firstParagraph } from '@/features/seo/lib/firstParagraph.ts';
 import { docJsonLd, landingJsonLd } from '@/features/seo/lib/jsonLd.ts';
-import type { MetaPage, MetaRoute, PageMeta } from '@/features/seo/PageMetaTypes.ts';
+import type { MetaPage, MetaRoute, PageMeta } from '@/features/seo/types/PageMetaTypes.ts';
 import { GRAPH_ROUTE, SITE_URL } from '@/shared/links/LinksConfig.ts';
 
 const NO_DATES = { modifiedAt: undefined, robots: undefined };

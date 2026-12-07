@@ -6,6 +6,7 @@ import { gitLastModified } from '@/app/prerender/content/gitLastModified.ts';
 import { gitTrackedFiles } from '@/app/prerender/content/gitTrackedFiles.ts';
 import { fetchIssues, issuesTimeout } from '@/app/prerender/content/issuesClient.ts';
 import { loadSiteData } from '@/app/prerender/content/loadSiteData.ts';
+import { writeSiteFiles } from '@/app/prerender/outputs/writeSiteFiles.ts';
 import { writePages } from '@/app/prerender/render/writePages.ts';
 import { listRoutes } from '@/app/prerender/routes/listRoutes.ts';
 
@@ -26,5 +27,6 @@ const template = await readFile(resolve(distDirectory, 'index.html'), 'utf8');
 const routes = listRoutes(content);
 
 await writePages(distDirectory, routes, content, template);
+await writeSiteFiles(distDirectory, content, routes);
 
 process.stdout.write(`Prerender: ${String(routes.length)} pages\n`);

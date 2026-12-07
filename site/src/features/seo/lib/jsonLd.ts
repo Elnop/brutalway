@@ -1,5 +1,5 @@
 import { SITE_NAME, LANDING_DESCRIPTION } from '@/features/seo/SeoConfig.ts';
-import type { PageMeta } from '@/features/seo/PageMetaTypes.ts';
+import type { PageMeta } from '@/features/seo/types/PageMetaTypes.ts';
 import { REPOSITORY_URL, SITE_URL } from '@/shared/links/LinksConfig.ts';
 
 const SCHEMA_CONTEXT = 'https://schema.org';
