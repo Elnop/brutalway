@@ -32,6 +32,48 @@ function structureOf(graph: Graph, state: ViewState): ReturnType<typeof viewOf>[
 }
 
 describe('viewReducer', () => {
+  it('drops the options of the layer that is turned off or replaced', () => {
+    const on = run(GRAPH, [
+      { type: 'layer', id: 'a' },
+      { type: 'layerState', key: 'a.only', values: ['1'] },
+    ]);
+    assert.deepEqual(run(GRAPH, [{ type: 'layer', id: null }], on).layerState, {});
+    assert.deepEqual(run(GRAPH, [{ type: 'layer', id: 'b' }], on).layerState, {});
+    assert.deepEqual(run(GRAPH, [{ type: 'layer', id: 'a' }], on).layerState, {
+      'a.only': ['1'],
+    });
+  });
+
+  it('clears the selection with a layer option change that asks for it', () => {
+    const selected = run(GRAPH, [{ type: 'select', key: 'f:0' }]);
+    const kept = run(GRAPH, [{ type: 'layerState', key: 'a.only', values: ['1'] }], selected);
+    assert.equal(kept.selected, 'f:0');
+    const cleared = run(
+      GRAPH,
+      [{ type: 'layerState', key: 'a.only', values: ['1'], clearSelection: true }],
+      selected,
+    );
+    assert.equal(cleared.selected, null);
+  });
+
+  it('keeps a revealed hidden test file selected', () => {
+    const state = run(GRAPH, [{ type: 'revealFile', file: 3 }]);
+    assert.equal(state.selected, 'f:3');
+    assert.equal(state.hideTests, false);
+  });
+
+  it('sets, replaces and clears a layer option without touching the layer', () => {
+    const on = run(GRAPH, [
+      { type: 'layer', id: 'a' },
+      { type: 'layerState', key: 'a.only', values: ['1'] },
+    ]);
+    assert.deepEqual(on.layerState, { 'a.only': ['1'] });
+    assert.equal(on.layer, 'a');
+    const off = run(GRAPH, [{ type: 'layerState', key: 'a.only', values: [] }], on);
+    assert.deepEqual(off.layerState, {});
+    assert.equal(off.layer, 'a');
+  });
+
   it('initial state hides tests and shows inactive items', () => {
     const state = initialViewState();
     assert.equal(state.cwd, '');

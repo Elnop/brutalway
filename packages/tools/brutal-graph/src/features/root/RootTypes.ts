@@ -11,7 +11,7 @@ export type EntryPoint = {
 
 export type Capabilities = { loadRevision?: (ref: string) => Promise<Graph> };
 
-export type ViewRef = { id: string; requires?: string[] };
+export type ViewRef = { id: string; requires?: string[]; layers?: string[] };
 
 export type Route<V extends { id: string }> =
   | { kind: 'landing' }

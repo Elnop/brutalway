@@ -57,7 +57,7 @@ The « Réglages » button, at the top left of the graph, opens a settings panel
 
 ### Landing and links
 
-The page opens on a landing that lists the entry points of the host. The CLI offers one, « Vue simple », which opens the simple view. The « Accueil » button of the header goes back to the landing, and « Copier le lien » copies the current address. In the CLI that address is the local one, and the tooltip of the button says that it only works on this machine.
+The page opens on a landing that lists the entry points of the host. The CLI offers two: « Vue simple », which opens the simple view, and « Santé », which opens it with the cycles layer on (`#simple?layer=cycles`). An entry point whose state names a layer is shown only when its view offers that layer. The « Accueil » button of the header goes back to the landing, and « Copier le lien » copies the current address. In the CLI that address is the local one, and the tooltip of the button says that it only works on this machine.
 
 The address fragment holds the state of the view, so a link restores it: `#` is the landing, `#simple` the simple view with nothing changed, and
 
@@ -90,11 +90,21 @@ The browser history follows the state: a change of view, of selection or of fold
 
 ## Layers
 
-A layer adds information over a view without changing its layout: a class and an intensity on nodes and edges, a badge on collapsed folders, legend entries and sections in the details panel. A layer is declared once, as a `LayerDeclaration` with an `id`, a `name`, a `description` and the `views` it supports, plus any of `nodeDecoration`, `edgeDecoration`, `folderBadge`, `legend`, `details`, `header`, `filter` and `options`. `header` and `filter` are declared but take effect only with the first analysis layer. Registering it in `LAYERS` (in `src/features/app/AppConfig.ts`) is all a view needs to offer it.
+A layer adds information over a view without changing its layout: a class and an intensity on nodes and edges, a badge on collapsed folders, legend entries and sections in the details panel. A layer is declared once, as a `LayerDeclaration` with an `id`, a `name`, a `description` and the `views` it supports, plus any of `nodeDecoration`, `edgeDecoration`, `folderBadge`, `legend`, `details`, `header`, `filter`, `controls` and `options`. `header` returns figures for the header row (a figure may carry an `action`, which makes it a button), `filter` returns a predicate that keeps only some files in the layout, and `controls` returns checkboxes shown under the layer choices, each carrying the `ViewAction` it triggers (`{ type: 'layerState', key, values }` sets an option, empty `values` clears it). A `VisibleEdge` lists the `graphEdges` it aggregates, so an edge decoration can read the underlying edges. Registering it in `LAYERS` (in `src/features/app/AppConfig.ts`) is all a view needs to offer it.
 
-One layer is active at a time, all off by default. The « Calque » group of the settings panel, with its « Aucun » choice, picks it; it is hidden while no layer supports the view. The legend and the details panel follow the active layer, and turning it off gives back exactly the plain display. The active layer is the `layer` key of the link (`#simple?layer=cycles`), and a layer's own options are keys prefixed by its id (`cycles.only=1`), written only while that layer is active. A `layer` the view does not support, and the options of another layer, are ignored and listed in the notice.
+One layer is active at a time, all off by default. The « Calque » group of the settings panel, with its « Aucun » choice, picks it; it is hidden while no layer supports the view. The controls of the active layer follow the choices. The legend and the details panel follow the active layer, and turning it off gives back exactly the plain display. The active layer is the `layer` key of the link (`#simple?layer=cycles`), and a layer's own options are keys prefixed by its id (`cycles.only=1`), written only while that layer is active. A `layer` the view does not support, and the options of another layer, are ignored and listed in the notice.
 
-No layer ships yet: the registry is empty, so `layer=` values are ignored and the picker is absent.
+### Cycles layer
+
+The « Cycles » layer is the first one in the registry, for the simple view. A cycle is a group of files that import each other in a loop, or a file importing itself. The analysis already flags the edges inside a cycle (`cycle` in the JSON), and the layer reads that flag, so a repository from the CLI, from GitHub or from a loaded JSON file gives the same result. A repository without cycles shows no count and no legend entry.
+
+- Cycle edges are drawn in a dedicated color and dashed, so they read without color; the legend explains it.
+- A collapsed folder that touches cycle edges (one end inside it) shows a badge `↻ n` with their count.
+- The header shows « Cycles n ». Clicking it selects the first file, by path, of the first cycle and reveals it; each further click moves to the next cycle, from the cycle of the selected file, and wraps around after the last. With nothing selected, or a file outside any cycle, it goes to the first cycle.
+- The details panel of a file has a « Cycle » list: the files of its cycle, each one a button that selects and reveals it, or an empty list when the file is in none.
+- « Seulement les fichiers en cycle » (`cycles.only=1` in the link) keeps only the files in a cycle in the layout, and the folders that hold them. Folder counts keep counting the whole folder. Turning the layer off gives back the plain display, whatever the option.
+
+« Santé » on the landing is the shortcut: the simple view with this layer on.
 
 ## The JSON format
 

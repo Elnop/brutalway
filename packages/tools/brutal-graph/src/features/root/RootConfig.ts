@@ -12,6 +12,13 @@ export const DEFAULT_ENTRY_POINTS: EntryPoint[] = [
     view: SIMPLE_VIEW_ID,
     state: {},
   },
+  {
+    id: 'health',
+    name: 'Santé',
+    description: 'Repérer les imports circulaires et les fichiers pris dans un cycle.',
+    view: SIMPLE_VIEW_ID,
+    state: { layer: 'cycles' },
+  },
 ];
 export const COPY_LABELS = {
   idle: 'Copier le lien',

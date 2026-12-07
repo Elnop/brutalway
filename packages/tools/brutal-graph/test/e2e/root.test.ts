@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { after, afterEach, before, describe, it } from 'node:test';
 import { chromium } from 'playwright';
-import type { Browser, BrowserContext, Page } from 'playwright';
+import type { Browser, BrowserContext, Locator, Page } from 'playwright';
 import { clipboardText } from '#test/support/lib/clipboardText.ts';
 import { enterApps } from '#test/support/lib/enterApps.ts';
 import { historyLength } from '#test/support/lib/historyLength.ts';
@@ -43,6 +43,10 @@ async function newPage(width = 1400, height = 900): Promise<Page> {
   return (await newContext(width, height)).newPage();
 }
 
+function simpleCard(page: Page): Locator {
+  return page.locator('.bg-card').filter({ hasText: 'Vue simple' });
+}
+
 async function openLanding(page: Page): Promise<void> {
   await page.goto(runningCli().url);
   await page.locator('.bg-card').first().waitFor();
@@ -68,9 +72,11 @@ describe('brutal-graph root', () => {
     const page = await newPage();
     await openLanding(page);
     assert.equal(await page.locator('.bg-landing-name').textContent(), 'monorepo');
-    assert.equal(await page.locator('.bg-card').count(), 1);
-    assert.equal(await page.locator('.bg-card-name').textContent(), 'Vue simple');
-    await page.locator('.bg-card').click();
+    assert.deepEqual(await page.locator('.bg-card-name').allTextContents(), [
+      'Vue simple',
+      'Santé',
+    ]);
+    await simpleCard(page).click();
     await page.locator('.bg-box').first().waitFor();
     assert.equal(pageHash(page), '#simple');
   });
@@ -78,20 +84,20 @@ describe('brutal-graph root', () => {
   it('goes back to the landing, forward to the view, and home from the header', async () => {
     const page = await newPage();
     await openLanding(page);
-    await page.locator('.bg-card').click();
+    await simpleCard(page).click();
     await page.locator('.bg-box').first().waitFor();
     await selectMain(page);
     const state = pageHash(page);
     await page.goBack();
     await page.goBack();
-    await page.locator('.bg-card').waitFor();
+    await page.locator('.bg-card').first().waitFor();
     await page.goForward();
     await page.locator('.bg-box').first().waitFor();
     await page.goForward();
     await waitForHash(page, (hash) => hash === state);
     await page.locator('.bg-node.bg-selected').first().waitFor();
     await page.locator('.bg-home').click();
-    await page.locator('.bg-card').waitFor();
+    await page.locator('.bg-card').first().waitFor();
     assert.ok(page.url().endsWith('#'));
     await page.goBack();
     await page.locator('.bg-box').first().waitFor();
@@ -102,9 +108,9 @@ describe('brutal-graph root', () => {
     const page = await newPage();
     await openView(page, runningCli().url);
     await page.locator('.bg-home').click();
-    await page.locator('.bg-card').waitFor();
+    await page.locator('.bg-card').first().waitFor();
     await page.reload();
-    await page.locator('.bg-card').waitFor();
+    await page.locator('.bg-card').first().waitFor();
     assert.ok(page.url().endsWith('#'));
     assert.equal(await page.locator('.bg-box').count(), 0);
   });
@@ -207,7 +213,7 @@ describe('brutal-graph root', () => {
     await notice.waitFor({ state: 'hidden' });
   });
 
-  it('ignores a layer link and shows no layer picker while no layer is registered', async () => {
+  it('ignores a link to an unknown layer and still offers the registered ones', async () => {
     const page = await newPage();
     await page.goto(`${runningCli().url}#simple?layer=x`);
     await page.locator('.bg-box').first().waitFor();
@@ -216,13 +222,14 @@ describe('brutal-graph root', () => {
     assert.match((await notice.textContent()) ?? '', /layer=x/u);
     await waitForHash(page, (hash) => !hash.includes('layer'));
     await openSettings(page);
-    assert.equal(await page.getByRole('radiogroup', { name: 'Calque' }).count(), 0);
+    await page.getByRole('radiogroup', { name: 'Calque' }).waitFor();
+    assert.equal(await page.getByRole('radio', { name: 'Cycles' }).isChecked(), false);
   });
 
   it('replaces an unknown view address with the landing and still shows the notice', async () => {
     const page = await newPage();
     await page.goto(`${runningCli().url}#changes`);
-    await page.locator('.bg-card').waitFor();
+    await page.locator('.bg-card').first().waitFor();
     const notice = page.locator('.bg-notice');
     await notice.waitFor();
     assert.match((await notice.textContent()) ?? '', /changes/u);
@@ -244,7 +251,7 @@ describe('brutal-graph root', () => {
     await input.fill('7');
     await input.blur();
     await page.locator('.bg-home').click();
-    await page.locator('.bg-card').click();
+    await simpleCard(page).click();
     await page.locator('.bg-box').first().waitFor();
     assert.equal(pageHash(page), '#simple?items=7');
     await openSettings(page);
@@ -258,7 +265,7 @@ describe('brutal-graph root', () => {
     contexts.push(fresh);
     const reopened = await fresh.newPage();
     await openLanding(reopened);
-    await reopened.locator('.bg-card').click();
+    await simpleCard(reopened).click();
     await reopened.locator('.bg-box').first().waitFor();
     assert.equal(pageHash(reopened), '#simple?items=7');
     await openSettings(reopened);
@@ -272,7 +279,7 @@ describe('brutal-graph root', () => {
       'document.documentElement.scrollWidth > document.documentElement.clientWidth',
     );
     assert.equal(overflow, false);
-    await page.locator('.bg-card').click();
+    await simpleCard(page).click();
     await page.locator('.bg-box').first().waitFor();
     assert.equal(pageHash(page), '#simple');
   });

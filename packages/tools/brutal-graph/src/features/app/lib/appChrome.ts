@@ -13,6 +13,7 @@ import { folderIndex } from '#src/features/app/lib/folderIndex.ts';
 import { headerStats } from '#src/features/app/lib/headerStats.ts';
 import { infoPanel } from '#src/features/app/lib/infoPanel.ts';
 import { layerChoices } from '#src/features/app/lib/layerChoices.ts';
+import { layerHeader } from '#src/features/app/lib/layerHeader.ts';
 import { layerDetails } from '#src/features/app/lib/layerDetails.ts';
 import { layerLegend } from '#src/features/app/lib/layerLegend.ts';
 import { legendEntries } from '#src/features/app/lib/legendEntries.ts';
@@ -38,7 +39,10 @@ export function appChrome(
   shell: ChromeShell,
 ): AppChrome {
   return {
-    header: { stats: headerStats(graph, state.hideTests) },
+    header: {
+      stats: headerStats(graph, state.hideTests),
+      figures: layerHeader(shell.layers.active),
+    },
     settings: {
       open: state.showSettings,
       hideInactive: state.hideInactive,

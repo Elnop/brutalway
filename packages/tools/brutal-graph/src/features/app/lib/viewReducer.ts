@@ -36,7 +36,7 @@ export function viewReducer(graph: Graph, state: ViewState, action: ViewAction):
   if (action.type === 'link') {
     return linkState(graph, state, action.state);
   }
-  if (action.type === 'layer') {
+  if (action.type === 'layer' || action.type === 'layerState') {
     return displayState(state, action);
   }
   return interactionState(graph, state, action);

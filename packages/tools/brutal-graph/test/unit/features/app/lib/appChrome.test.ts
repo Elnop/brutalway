@@ -30,7 +30,7 @@ function chromeOf(changes: Parameters<typeof viewStateOf>[0], scope = NO_LAYERS)
 describe('appChrome', () => {
   it('describes the header, the trail and the tree of the current folder', () => {
     const chrome = chromeOf({ cwd: 'lib', treeOpen: new Set(['lib']) });
-    assert.deepEqual(chrome.header, { stats: '2 fichiers · 1 imports' });
+    assert.deepEqual(chrome.header, { stats: '2 fichiers · 1 imports', figures: [] });
     assert.deepEqual(chrome.settings, { open: false, hideInactive: false, hideTests: true });
     assert.deepEqual(
       chrome.trail.crumbs.map((crumb) => crumb.label),
@@ -98,6 +98,20 @@ describe('appChrome', () => {
     assert.equal(lists.length, base.length + 1);
     assert.equal(lists.at(-1)?.label, 'Détail A');
     assert.deepEqual(chromeOf({ layer: 'b' }, fakeScope()).info.lists, base);
+  });
+
+  it('adds the header figures of the active layer', () => {
+    assert.deepEqual(chromeOf({ layer: 'a' }, fakeScope()).header.figures, [
+      { label: 'Repères', value: '4' },
+    ]);
+    assert.deepEqual(chromeOf({ layer: 'b' }, fakeScope()).header.figures, []);
+    assert.deepEqual(chromeOf({}, fakeScope()).header.figures, []);
+  });
+
+  it('lists the controls of the active layer in the picker', () => {
+    assert.equal(chromeOf({ layer: 'a' }, fakeScope()).layers?.controls[0]?.label, 'Seulement A');
+    assert.deepEqual(chromeOf({ layer: 'b' }, fakeScope()).layers?.controls, []);
+    assert.deepEqual(chromeOf({}, fakeScope()).layers?.controls, []);
   });
 
   it('has no layer picker when no layer supports the view', () => {
