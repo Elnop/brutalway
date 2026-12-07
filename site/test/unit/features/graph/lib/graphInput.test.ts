@@ -29,6 +29,14 @@ describe('graphInput', () => {
     });
   });
 
+  it('keeps owner and repo for other github pages', () => {
+    const expected = { kind: 'github', ref: { owner: 'o', repo: 'r', ref: null, subdir: null } };
+    expect(graphInput('https://github.com/o/r/issues/1')).toStrictEqual(expected);
+    expect(graphInput('https://github.com/o/r/commits/main')).toStrictEqual(expected);
+    expect(graphInput('https://github.com/o/r/pulls')).toStrictEqual(expected);
+    expect(graphInput('https://github.com/o/r/blame/main/x.ts')).toStrictEqual(expected);
+  });
+
   it('refuses gitlab.com/o/r with a message', () => {
     const result = graphInput('gitlab.com/o/r');
     expect(result.kind).toBe('error');

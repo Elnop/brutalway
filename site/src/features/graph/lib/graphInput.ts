@@ -9,6 +9,8 @@ const SSH_PREFIX = /^git@github\.com:/u;
 const QUERY_OR_FRAGMENT = /[?#].*$/u;
 const GIT_SUFFIX = /\.git$/u;
 const TRAILING_SLASHES = /\/+$/u;
+const OTHER_PAGE =
+  /^((?:(?:https?:\/\/)?(?:www\.)?github\.com\/)?[^/]+\/[^/]+)\/(?!tree\/|blob\/).*$/u;
 const BLOB_FORM = /^(.*?)\/blob\/([^/]+)\/(.+)$/u;
 
 function folderOf(path: string): string {
@@ -24,6 +26,10 @@ function blobToTree(text: string): string {
   return folder === '' ? `${base}/tree/${ref}` : `${base}/tree/${ref}/${folder}`;
 }
 
+function keepOwnerAndRepo(text: string): string {
+  return text.replace(OTHER_PAGE, '$1');
+}
+
 function normalize(text: string): string {
   const stripped = text
     .trim()
@@ -31,7 +37,7 @@ function normalize(text: string): string {
     .replace(GIT_SUFFIX, '')
     .replace(TRAILING_SLASHES, '')
     .replace(SSH_PREFIX, '');
-  return blobToTree(stripped);
+  return keepOwnerAndRepo(blobToTree(stripped));
 }
 
 export function graphInput(text: string): GraphInput {

@@ -26,8 +26,12 @@ export function GraphInputForm({ initialUrl, onRepository, onJsonFile }: GraphIn
     <div className="graph-input">
       <form className="graph-input-form" onSubmit={submit}>
         <label htmlFor="graph-url">GitHub repository URL</label>
-        <GraphUrlRow url={url} onUrlChange={setUrl} />
-        {message !== '' && <p role="alert">{message}</p>}
+        <GraphUrlRow url={url} hasError={message !== ''} onUrlChange={setUrl} />
+        {message !== '' && (
+          <p id="graph-url-error" role="alert">
+            {message}
+          </p>
+        )}
       </form>
       <GraphDropZone onJsonFile={onJsonFile} />
     </div>
