@@ -37,29 +37,28 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px 20px;
-  padding: 10px 16px;
+  gap: 0 12px;
+  padding: 4px 16px;
   border-bottom: 2px solid #141414;
   background: #ffffff;
 }
 
-.bg-heading {
+.bg-header-slot {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 10px;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
 }
 
-.bg-title {
-  margin: 0;
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+.bg-header-spacer {
+  flex: 1 1 0;
 }
 
 .bg-project {
+  flex: 0 0 auto;
   color: #57534a;
-  font-size: 13px;
+  font-size: 12px;
 }
 
 .bg-check {
@@ -78,13 +77,14 @@
 
 .bg-trail {
   display: flex;
-  flex-wrap: wrap;
+  flex: 0 1 auto;
   align-items: center;
   gap: 4px;
-  padding: 6px 16px;
-  border-bottom: 2px solid #141414;
-  background: #fbfaf7;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
   font-size: 13px;
+  white-space: nowrap;
 }
 
 .bg-trail-separator {

@@ -236,8 +236,6 @@ export type SourceOpener = { kind: 'call'; open: () => void } | { kind: 'link'; 
 
 export type Drag = { x: number; y: number; from: View; moved: boolean; pointer: number };
 
-export type GraphAppProps = { graph: Graph; sources?: SourceProvider; title?: string };
-
 export type EdgeTone = 'plain' | 'direct' | 'chain' | 'dim';
 
 export type SceneBox = {
@@ -366,10 +364,7 @@ export type PanelItem = { id: string; label: string; swatch: string; action: Vie
 
 export type PanelList = { label: string; empty: string; items: PanelItem[] };
 
-export type HeaderModel = {
-  title: string;
-  subtitle: string;
-};
+export type HeaderModel = { stats: string };
 
 export type SettingsModel = { open: boolean; hideInactive: boolean; hideTests: boolean };
 

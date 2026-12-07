@@ -53,7 +53,7 @@ The first view of a folder opens its sub-folders only while the whole stays read
 
 The « Éléments » control, in the settings panel, sets the budget of that opening, counted in visible elements. « Auto » (the default) is the behaviour above, and its field shows the budget computed for the current folder. − and + move the value by 10 and typing a number in the field sets it (Enter or leaving the field applies it, an invalid entry is dropped); either switches to a manual budget between 1 and 500, and the view refits. « Auto » goes back to the automatic budget. The choice is kept in the browser `localStorage` (key `brutal-graph.budget`), the same for every repository, and an unreadable stored value means « Auto ». Folders you expanded or collapsed keep winning over the budget.
 
-The « Réglages » button, at the top left of the graph, opens a settings panel over the graph (the graph keeps its size). The panel holds, in order: « Affichage » (the « Masquer les dossiers inactifs » and « Masquer les tests » checkboxes), « Éléments », « Zoom » (−, +, « Recadrer » when a file is selected, « Tout voir ») and « Profondeur » (only while a file is selected). It is closed on load, closes with Escape or with the « Réglages » button, and stays open while you use its controls. Mouse wheel zoom and drag panning still work on the graph; the legend stays at the bottom and the header keeps only the title and the counts.
+The « Réglages » button, at the top left of the graph, opens a settings panel over the graph (the graph keeps its size). The panel holds, in order: « Affichage » (the « Masquer les dossiers inactifs » and « Masquer les tests » checkboxes), « Éléments », « Zoom » (−, +, « Recadrer » when a file is selected, « Tout voir ») and « Profondeur » (only while a file is selected). It is closed on load, closes with Escape or with the « Réglages » button, and stays open while you use its controls. Mouse wheel zoom and drag panning still work on the graph; the legend stays at the bottom and the header is a single row: the breadcrumb, whose first segment is the project name, then the counts.
 
 ## The JSON format
 
@@ -156,7 +156,11 @@ export function Viewer({ graph }: { graph: Graph }) {
 |---|---|
 | `graph` | the graph to show |
 | `sources` | optional, a `SourceProvider`. Without it, the view shows only the `content` embedded in the graph (`--embed-sources`), if there is any |
-| `title` | optional title of the header |
+| `title` | optional name of the project, shown as the first segment of the breadcrumb. It defaults to the label of the repository in the graph |
+| `leading` | optional React content placed at the start of the header row, before the breadcrumb. It is provided by the host app, for a back link for instance |
+| `trailing` | optional React content placed at the end of the header row, after the counts. It is provided by the host app, for actions for instance |
+
+The header is one row: `leading`, the breadcrumb, the counts (`3 fichiers · 2 imports`), a flexible space, then `trailing`. Without the two slots it still shows the breadcrumb and the counts. On a narrow screen the row wraps, and a long breadcrumb scrolls horizontally inside its own line instead of pushing `trailing` out of view.
 
 Keep `sources` stable, declared outside the component as above or memoized: a new object on each render reloads the source shown.
 

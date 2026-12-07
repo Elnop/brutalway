@@ -75,13 +75,11 @@ describe('brutal-graph ui', () => {
     }
   });
 
-  it('names the project once in the header and heads the tree with « Arborescence »', async () => {
+  it('names the project in the header row and heads the tree with « Arborescence »', async () => {
     const page = await openApp();
-    assert.equal(await page.locator('.bg-title').textContent(), 'brutal-graph');
-    assert.match(
-      (await page.locator('.bg-project').textContent()) ?? '',
-      /^monorepo · \d+ fichiers/u,
-    );
+    assert.equal(await page.locator('.bg-title').count(), 0);
+    assert.equal(await page.locator('.bg-trail .bg-crumb').first().textContent(), 'monorepo');
+    assert.match((await page.locator('.bg-project').textContent()) ?? '', /^\d+ fichiers/u);
     assert.equal(
       (await page.locator('.bg-tree-head').textContent())?.startsWith('Arborescence'),
       true,

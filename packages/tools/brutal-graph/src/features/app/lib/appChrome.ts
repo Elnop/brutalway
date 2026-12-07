@@ -22,10 +22,6 @@ function treeModel(graph: Graph, state: ViewState): TreeModel {
   };
 }
 
-function subtitleOf(label: string, title: string, stats: string): string {
-  return label === title ? stats : `${label} · ${stats}`;
-}
-
 export function appChrome(
   graph: Graph,
   state: ViewState,
@@ -33,16 +29,13 @@ export function appChrome(
   title: string,
 ): AppChrome {
   return {
-    header: {
-      title,
-      subtitle: subtitleOf(graph.repo.label, title, headerStats(graph, state.hideTests)),
-    },
+    header: { stats: headerStats(graph, state.hideTests) },
     settings: {
       open: state.showSettings,
       hideInactive: state.hideInactive,
       hideTests: state.hideTests,
     },
-    trail: { crumbs: crumbsOf(state.cwd, graph.repo.label) },
+    trail: { crumbs: crumbsOf(state.cwd, title) },
     tree: treeModel(graph, state),
     info: infoPanel(graph, view.structure, view.focus, state),
     depth: view.focus === null ? null : depthBar(view.focus, state.depth),
