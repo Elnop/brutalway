@@ -1,9 +1,9 @@
 import type { ReactElement } from 'react';
-import type { BudgetControl, ViewAction } from '#src/features/app/AppTypes.ts';
+import type { BudgetControl } from '#src/features/app/AppTypes.ts';
 import { useBudgetDraft } from '#src/features/app/hooks/useBudgetDraft.ts';
 import { steppedBudget } from '#src/features/app/lib/budgetSetting.ts';
 
-type BudgetBarProps = { budget: BudgetControl; onAction: (action: ViewAction) => void };
+type BudgetBarProps = { budget: BudgetControl; onChange: (value: number | null) => void };
 
 type BudgetStepProps = { label: string; text: string; onClick: () => void };
 
@@ -51,9 +51,9 @@ function BudgetField({ value, onCommit }: BudgetFieldProps): ReactElement {
   );
 }
 
-export function BudgetBar({ budget, onAction }: BudgetBarProps): ReactElement {
+export function BudgetBar({ budget, onChange }: BudgetBarProps): ReactElement {
   function choose(value: number | null): void {
-    onAction({ type: 'budget', value });
+    onChange(value);
   }
   return (
     <div role="group" aria-label="Éléments affichés" className="bg-bar">

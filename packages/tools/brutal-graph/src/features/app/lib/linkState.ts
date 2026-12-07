@@ -13,7 +13,7 @@ function selectedFolder(graph: Graph, state: ViewState, key: string): ViewState 
     ...state,
     treeOpen: new Set([...state.treeOpen, ...ancestorsOf(parentOf(path))]),
   };
-  if (itemOf(stateStructure(graph, opened), key)) {
+  if (path === state.cwd || itemOf(stateStructure(graph, opened), key)) {
     return { ...opened, selected: key };
   }
   return goState(opened, parentOf(path), key);

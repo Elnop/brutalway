@@ -63,7 +63,7 @@ describe('linkState', () => {
     const state = link({ cwd: 'src', selected: 'f:4' });
     assert.equal(stateStructureOf(GRAPH, state).leafOf.has(4), true);
     assert.equal(state.selected, 'f:4');
-    assert.notEqual(state.cwd, 'src');
+    assert.equal(state.cwd, '');
   });
 
   it('opens the tree on the ancestors of cwd and of the selection', () => {
@@ -81,5 +81,12 @@ describe('linkState', () => {
     const state = link({ selected: 'd:src/deep' });
     assert.equal(state.selected, 'd:src/deep');
     assert.deepEqual(state.treeOpen, new Set(['src']));
+  });
+
+  it('keeps cwd and the overrides when the selection is the cwd folder', () => {
+    const state = link({ cwd: 'src', selected: 'd:src', expanded: new Set(['src/deep']) });
+    assert.equal(state.cwd, 'src');
+    assert.equal(state.selected, 'd:src');
+    assert.deepEqual(state.expanded, new Set(['src/deep']));
   });
 });

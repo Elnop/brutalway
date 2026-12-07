@@ -14,6 +14,7 @@ import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 type GraphViewModel = {
   state: ViewState;
   dispatch: (action: ViewAction) => void;
+  onBudgetChange: (value: number | null) => void;
   scene: SceneView;
   chrome: AppChrome;
   actions: SceneActions;
@@ -29,9 +30,15 @@ function sceneActions(dispatch: (action: ViewAction) => void): SceneActions {
 }
 
 export function useGraphView(graph: Graph, title: string): GraphViewModel {
-  const [state, dispatch] = useViewState(graph);
+  const { state, dispatch, onBudgetChange } = useViewState(graph);
   const scene = useMemo(() => sceneView(graph, state), [graph, state]);
   const chrome = useMemo(() => appChrome(graph, state, scene, title), [graph, state, scene, title]);
-  const actions = useMemo(() => sceneActions(dispatch), [dispatch]);
-  return { state, dispatch, scene, chrome, actions };
+  return {
+    state,
+    dispatch,
+    onBudgetChange,
+    scene,
+    chrome,
+    actions: useMemo(() => sceneActions(dispatch), [dispatch]),
+  };
 }

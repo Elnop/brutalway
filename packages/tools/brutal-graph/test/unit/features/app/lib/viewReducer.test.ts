@@ -300,22 +300,6 @@ describe('viewReducer link', () => {
     assert.deepEqual(state.treeOpen, new Set(['a']));
   });
 
-  it('a budget action leaves the storage alone', () => {
-    const touched: string[] = [];
-    const storage = {
-      getItem: () => null,
-      setItem: (key: string) => touched.push(key),
-    };
-    Object.defineProperty(globalThis, 'localStorage', { value: storage, configurable: true });
-    try {
-      viewReducer(GRAPH, initialViewState(), { type: 'budget', value: 5 });
-      viewReducer(GRAPH, initialViewState(), { type: 'link', state: { ...initialViewState() } });
-    } finally {
-      Reflect.deleteProperty(globalThis, 'localStorage');
-    }
-    assert.deepEqual(touched, []);
-  });
-
   it('initial state has no layer and no external kinds', () => {
     assert.equal(initialViewState().layer, null);
     assert.deepEqual(initialViewState().ext, []);

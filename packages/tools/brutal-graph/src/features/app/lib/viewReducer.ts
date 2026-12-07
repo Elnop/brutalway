@@ -1,3 +1,4 @@
+import { DEFAULT_DEPTH } from '#src/features/app/AppConfig.ts';
 import type { ViewAction, ViewState } from '#src/features/app/AppTypes.ts';
 import { budgetState } from '#src/features/app/lib/budgetState.ts';
 import { chromeState } from '#src/features/app/lib/chromeState.ts';
@@ -11,7 +12,7 @@ export function initialViewState(): ViewState {
   return {
     cwd: '',
     selected: null,
-    depth: 2,
+    depth: DEFAULT_DEPTH,
     hideTests: true,
     hideInactive: false,
     expanded: new Set(),

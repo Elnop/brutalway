@@ -23,23 +23,22 @@ function keyOf(graph: Graph): string {
 type GraphViewProps = { app: GraphAppProps };
 
 function GraphView({ app }: GraphViewProps): ReactElement {
-  const { state, dispatch, scene, chrome, actions } = useGraphView(
-    app.graph,
-    app.title ?? app.graph.repo.label,
-  );
+  const view = useGraphView(app.graph, app.title ?? app.graph.repo.label);
+  const { chrome, dispatch } = view;
   return (
     <div className="bg-app">
       <AppHeader header={chrome.header} trail={chrome.trail} slots={app} onAction={dispatch} />
       <div className="bg-body">
-        {state.showTree && <TreePanel tree={chrome.tree} onAction={dispatch} />}
+        {view.state.showTree && <TreePanel tree={chrome.tree} onAction={dispatch} />}
         <GraphStage
-          scene={scene}
+          scene={view.scene}
           chrome={chrome}
-          state={state}
-          actions={actions}
+          state={view.state}
+          actions={view.actions}
           onAction={dispatch}
+          onBudgetChange={view.onBudgetChange}
         />
-        {state.showInfo && (
+        {view.state.showInfo && (
           <InfoPanel info={chrome.info} sources={app.sources} onAction={dispatch} />
         )}
       </div>
