@@ -13,11 +13,6 @@ export function docFilePath(source: DocSource, segment: string): string {
   return segment === source.roadmap ? segment : `${segment}.md`;
 }
 
-export function sourcePath(source: DocSource, path: string): string {
-  const prefix = source.directory === '' ? '' : `${source.directory}/`;
-  return path.startsWith(prefix) ? path.slice(prefix.length) : path;
-}
-
 export function docSourceUrl(source: DocSource, path: string): string {
   return path === source.roadmap
     ? `https://github.com/${source.repo}/issues`

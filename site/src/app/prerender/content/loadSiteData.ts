@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import type { DocSource } from '@/features/docs/DocsTypes.ts';
 import { PACKAGES_INDEX } from '@/features/docs/configs/DocsConfig.ts';
 import { docMainTitle } from '@/features/docs/lib/docHeadings.ts';
-import { sourceEntries } from '@/features/docs/lib/docList.ts';
+import { sourceEntries } from '@/features/docs/lib/sourceEntries.ts';
 import { repositoryPath } from '@/features/docs/lib/githubUrls.ts';
 import { packageCategories } from '@/features/docs/lib/packageCategories.ts';
 import { roadmapMarkdown } from '@/features/docs/lib/roadmapMarkdown.ts';

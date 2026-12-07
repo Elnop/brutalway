@@ -3,7 +3,7 @@ import type { Components } from 'react-markdown';
 import rehypeSlug from 'rehype-slug';
 import remarkGfm from 'remark-gfm';
 import { DocsCodeBlock } from '@/features/docs/components/presenters/DocsCodeBlock.tsx';
-import type { DocSource, LoadState } from '@/features/docs/DocsTypes.ts';
+import type { DocSource } from '@/features/docs/DocsTypes.ts';
 import { docSourceUrl } from '@/features/docs/lib/docsUrls.ts';
 import { repositoryPath } from '@/features/docs/lib/githubUrls.ts';
 import { resolveDocUrl } from '@/features/docs/lib/resolveDocUrl.ts';
@@ -18,7 +18,7 @@ function markdownComponents(diagrams: Map<string, string>): Components {
 }
 
 type DocsArticleProps = {
-  content: LoadState<string>;
+  markdown: string;
   source: DocSource;
   path: string;
   knownPaths: string[];
@@ -81,25 +81,16 @@ function DocsArticleFooter({ source, path }: DocsArticleFooterProps) {
   );
 }
 
-export function DocsArticle({ content, source, path, knownPaths, diagrams }: DocsArticleProps) {
-  const sourceUrl = docSourceUrl(source, path);
+export function DocsArticle({ markdown, source, path, knownPaths, diagrams }: DocsArticleProps) {
   return (
     <article className="docs-article">
-      {content.status === 'loading' && <p className="docs-status">Loading {path}…</p>}
-      {content.status === 'error' && (
-        <p className="docs-status">
-          {content.message} <SiteLink href={sourceUrl}>Read it on GitHub</SiteLink>.
-        </p>
-      )}
-      {content.status === 'ready' && (
-        <DocsMarkdown
-          markdown={content.value}
-          source={source}
-          path={path}
-          knownPaths={knownPaths}
-          diagrams={diagrams}
-        />
-      )}
+      <DocsMarkdown
+        markdown={markdown}
+        source={source}
+        path={path}
+        knownPaths={knownPaths}
+        diagrams={diagrams}
+      />
       <DocsArticleFooter source={source} path={path} />
     </article>
   );

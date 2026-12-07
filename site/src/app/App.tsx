@@ -1,4 +1,5 @@
 import { lazy, Suspense } from 'react';
+import type { AppProps } from '@/app/AppTypes.ts';
 import { RouteErrorBoundary } from '@/app/RouteErrorBoundary.tsx';
 import { DocsPage } from '@/features/docs/components/DocsPage.tsx';
 import { LandingPage } from '@/features/landing/LandingPage.tsx';
@@ -37,15 +38,15 @@ function GraphRoute({ withLayout, resetKey }: GraphRouteProps) {
   );
 }
 
-export function App() {
+export function App({ docs }: AppProps) {
   const { page, resetKey } = useSitePage();
   if (page === 'graph-form' || page === 'graph-view') {
     return <GraphRoute withLayout={page === 'graph-form'} resetKey={resetKey} />;
   }
   return (
     <SiteLayout>
-      {page === 'docs' && <DocsPage />}
-      {page === 'not-found' && <NotFoundPage />}
+      {page === 'docs' && docs !== undefined && <DocsPage data={docs} />}
+      {(page === 'not-found' || (page === 'docs' && docs === undefined)) && <NotFoundPage />}
       {page === 'landing' && <LandingPage />}
     </SiteLayout>
   );

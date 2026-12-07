@@ -48,9 +48,6 @@ export type DocNavGroup = {
   nodes: DocNavNode[];
 };
 
-export type LoadState<T> =
-  { status: 'loading' } | { status: 'ready'; value: T } | { status: 'error'; message: string };
-
 export type PackageCategory = {
   title: string;
   slug: string;
@@ -74,6 +71,12 @@ export type RoadmapStatus = 'in progress' | 'todo' | 'triage' | 'done';
 export type PlacedIssue = { issue: RoadmapIssue; status: RoadmapStatus };
 
 export type IssueTree = { roots: PlacedIssue[]; childrenOf: Map<number, PlacedIssue[]> };
+
+export type DocsPageData = {
+  markdown: string;
+  entries: DocEntry[];
+  categories: PackageCategory[];
+};
 
 export type NavContext = {
   entries: DocEntry[];

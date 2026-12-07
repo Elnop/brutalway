@@ -1,9 +1,11 @@
+import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import process from 'node:process';
 import { DOC_SOURCES } from '@/features/docs/configs/DocsConfig.ts';
 import { gitLastModified } from '@/app/prerender/content/gitLastModified.ts';
 import { fetchIssues, issuesTimeout } from '@/app/prerender/content/issuesClient.ts';
 import { loadSiteData } from '@/app/prerender/content/loadSiteData.ts';
+import { writePages } from '@/app/prerender/render/writePages.ts';
 import { listRoutes } from '@/app/prerender/routes/listRoutes.ts';
 
 const rootDir = resolve(process.cwd(), '..');
@@ -17,4 +19,10 @@ const content = await loadSiteData({
   lastModifiedOf: (repositoryFile) => gitLastModified(rootDir, repositoryFile),
 });
 
-process.stdout.write(`Prerender: ${String(listRoutes(content).length)} pages\n`);
+const distDirectory = resolve(process.cwd(), 'dist');
+const template = await readFile(resolve(distDirectory, 'index.html'), 'utf8');
+const routes = listRoutes(content);
+
+await writePages(distDirectory, routes, content, template);
+
+process.stdout.write(`Prerender: ${String(routes.length)} pages\n`);
