@@ -1,6 +1,8 @@
 import type { ViewAction, ViewState } from '#src/features/app/AppTypes.ts';
 import { budgetState } from '#src/features/app/lib/budgetState.ts';
 import { chromeState } from '#src/features/app/lib/chromeState.ts';
+import { linkState } from '#src/features/app/lib/linkState.ts';
+import { displayState } from '#src/features/app/lib/displayState.ts';
 import { keepVisibleSelection } from '#src/features/app/lib/keepVisibleSelection.ts';
 import { movedState } from '#src/features/app/lib/movedState.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
@@ -22,13 +24,17 @@ export function initialViewState(): ViewState {
     showSettings: false,
     frame: null,
     budget: null,
+    layer: null,
+    ext: [],
   };
 }
 
 export function viewReducer(graph: Graph, state: ViewState, action: ViewAction): ViewState {
   switch (action.type) {
     case 'select':
-      return action.key === state.selected ? state : { ...state, selected: action.key };
+    case 'depth':
+    case 'toggleInactive':
+      return displayState(state, action);
     case 'query':
     case 'toggleTreeDir':
     case 'panel':
@@ -37,10 +43,8 @@ export function viewReducer(graph: Graph, state: ViewState, action: ViewAction):
       return chromeState(state, action);
     case 'budget':
       return budgetState(graph, state, action.value);
-    case 'depth':
-      return { ...state, depth: action.depth };
-    case 'toggleInactive':
-      return { ...state, hideInactive: !state.hideInactive };
+    case 'link':
+      return linkState(graph, state, action.state);
     case 'go':
     case 'enter':
     case 'expand':

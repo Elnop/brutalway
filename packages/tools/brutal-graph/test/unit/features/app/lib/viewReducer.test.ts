@@ -278,6 +278,50 @@ describe('viewReducer', () => {
   });
 });
 
+describe('viewReducer link', () => {
+  it('applies a link as a whole', () => {
+    const url = {
+      cwd: 'a',
+      selected: 'f:2',
+      depth: 3 as const,
+      hideTests: true,
+      hideInactive: false,
+      expanded: new Set<string>(),
+      collapsed: new Set<string>(),
+      budget: 30,
+      layer: null,
+      ext: [],
+    };
+    const state = viewReducer(GRAPH, initialViewState(), { type: 'link', state: url });
+    assert.equal(state.cwd, 'a');
+    assert.equal(state.selected, 'f:2');
+    assert.equal(state.depth, 3);
+    assert.equal(state.budget, 30);
+    assert.deepEqual(state.treeOpen, new Set(['a']));
+  });
+
+  it('a budget action leaves the storage alone', () => {
+    const touched: string[] = [];
+    const storage = {
+      getItem: () => null,
+      setItem: (key: string) => touched.push(key),
+    };
+    Object.defineProperty(globalThis, 'localStorage', { value: storage, configurable: true });
+    try {
+      viewReducer(GRAPH, initialViewState(), { type: 'budget', value: 5 });
+      viewReducer(GRAPH, initialViewState(), { type: 'link', state: { ...initialViewState() } });
+    } finally {
+      Reflect.deleteProperty(globalThis, 'localStorage');
+    }
+    assert.deepEqual(touched, []);
+  });
+
+  it('initial state has no layer and no external kinds', () => {
+    assert.equal(initialViewState().layer, null);
+    assert.deepEqual(initialViewState().ext, []);
+  });
+});
+
 describe('viewReducer settings panel', () => {
   it('is closed at first, opens and closes without touching the rest', () => {
     const open = run(GRAPH, [{ type: 'settings', open: true }]);

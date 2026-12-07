@@ -1,3 +1,4 @@
+import type { FragmentRecord } from '#src/shared/fragment-format/FragmentTypes.ts';
 import type { Graph, Role } from '#src/shared/graph-format/GraphTypes.ts';
 
 export type FolderEntry = {
@@ -165,7 +166,30 @@ export type ViewState = {
   showSettings: boolean;
   frame: FitFrame | null;
   budget: number | null;
+  layer: string | null;
+  ext: string[];
 };
+
+export type ViewCodec<S> = {
+  parse: (record: FragmentRecord, graph: Graph) => { state: S; ignored: string[] };
+  serialize: (state: S, graph: Graph) => FragmentRecord;
+};
+
+export type Parsed<T> = { patch: T; ignored: string[] };
+
+export type UrlViewState = Pick<
+  ViewState,
+  | 'cwd'
+  | 'selected'
+  | 'depth'
+  | 'hideTests'
+  | 'hideInactive'
+  | 'expanded'
+  | 'collapsed'
+  | 'budget'
+  | 'layer'
+  | 'ext'
+>;
 
 export type ViewAction =
   | { type: 'go'; cwd: string; select?: ItemKey }
@@ -182,7 +206,8 @@ export type ViewAction =
   | { type: 'panel'; side: 'tree' | 'info'; open: boolean }
   | { type: 'settings'; open: boolean }
   | { type: 'stage'; frame: FitFrame }
-  | { type: 'budget'; value: number | null };
+  | { type: 'budget'; value: number | null }
+  | { type: 'link'; state: UrlViewState };
 
 export type TreeRow = {
   kind: 'dir' | 'file';
