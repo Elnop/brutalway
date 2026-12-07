@@ -72,5 +72,5 @@ export function infoActions(graph: Graph, structure: Structure, state: ViewState
   if (item.kind === 'file') {
     return fileActions(graph, state);
   }
-  return item.key === structure.root.key ? [UNFOCUS] : itemActions(item);
+  return item.kind === 'dep' || item.key === structure.root.key ? [UNFOCUS] : itemActions(item);
 }

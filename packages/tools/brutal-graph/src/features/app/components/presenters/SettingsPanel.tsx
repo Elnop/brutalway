@@ -3,6 +3,7 @@ import type { ReactElement, RefObject } from 'react';
 import type { AppChrome, ViewAction, ZoomState } from '#src/features/app/AppTypes.ts';
 import { BudgetBar } from '#src/features/app/components/presenters/BudgetBar.tsx';
 import { DepthPicker } from '#src/features/app/components/presenters/DepthPicker.tsx';
+import { ExternalsPicker } from '#src/features/app/components/presenters/ExternalsPicker.tsx';
 import { LayerPicker } from '#src/features/app/components/presenters/LayerPicker.tsx';
 import { FloatRow } from '#src/features/app/components/presenters/FloatRow.tsx';
 import { useEscapeKey } from '#src/features/app/hooks/useEscapeKey.ts';
@@ -27,6 +28,8 @@ type SettingsOptionProps = {
 type DisplaySectionProps = Pick<SettingsPanelProps, 'onAction'> & {
   settings: AppChrome['settings'];
 };
+
+type OptionPickersProps = Pick<SettingsPanelProps, 'chrome' | 'onAction'>;
 
 type SettingsBodyProps = Pick<
   SettingsPanelProps,
@@ -65,6 +68,15 @@ function DisplaySection({ settings, onAction }: DisplaySectionProps): ReactEleme
   );
 }
 
+function OptionPickers({ chrome, onAction }: OptionPickersProps): ReactElement {
+  return (
+    <>
+      <ExternalsPicker control={chrome.settings.externals} onAction={onAction} />
+      {chrome.layers !== null && <LayerPicker picker={chrome.layers} onAction={onAction} />}
+    </>
+  );
+}
+
 function SettingsBody({
   panelRef,
   id,
@@ -83,7 +95,7 @@ function SettingsBody({
       className="bg-settings"
     >
       <DisplaySection settings={chrome.settings} onAction={onAction} />
-      {chrome.layers !== null && <LayerPicker picker={chrome.layers} onAction={onAction} />}
+      <OptionPickers chrome={chrome} onAction={onAction} />
       <BudgetBar budget={chrome.budget} onChange={onBudgetChange} />
       <ZoomBar zoom={zoom} />
       {chrome.depth !== null && <DepthPicker bar={chrome.depth} onAction={onAction} />}

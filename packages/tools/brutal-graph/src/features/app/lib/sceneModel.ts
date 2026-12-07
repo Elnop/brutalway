@@ -2,6 +2,7 @@ import type { SceneContext, SceneInput, SceneModel } from '#src/features/app/App
 import { edgeLines } from '#src/features/app/lib/edgeLines.ts';
 import { fileDegrees } from '#src/features/app/lib/fileDegrees.ts';
 import { heldKeys } from '#src/features/app/lib/heldKeys.ts';
+import { unknownCallers } from '#src/features/app/lib/unknownCallers.ts';
 import { searchMatches } from '#src/features/app/lib/searchMatches.ts';
 import { sceneBox } from '#src/features/app/lib/sceneBox.ts';
 import { sceneCarets } from '#src/features/app/lib/sceneCarets.ts';
@@ -13,6 +14,7 @@ export function sceneModel(input: SceneInput): SceneModel {
     held: heldKeys(input.scene, input.focus),
     matched: searchMatches(input.graph, input.structure, input.query),
     degrees: fileDegrees(input.graph),
+    unknownCallers: unknownCallers(input.structure),
   };
   const { items, width, height } = input.scene;
   return {

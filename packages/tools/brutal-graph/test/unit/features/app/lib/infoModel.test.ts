@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { infoModel } from '#src/features/app/lib/infoModel.ts';
+import { sampleExternalGraph } from '#test/support/lib/externalGraph.ts';
 import { syntheticGraph } from '#test/support/lib/syntheticGraph.ts';
 import { viewOf } from '#test/support/lib/viewOf.ts';
 import { viewStateOf } from '#test/support/lib/viewStateOf.ts';
@@ -168,5 +169,64 @@ describe('infoModel', () => {
       ],
       file: null,
     });
+  });
+});
+
+describe('infoModel on an external dependency', () => {
+  const graph = sampleExternalGraph();
+  const ext = ['package', 'builtin', 'http'];
+
+  function externalInfo(key: string) {
+    const view = viewOf(graph, { deps: ext, selected: key });
+    return infoModel(graph, view.structure, view.focus, viewStateOf({ selected: key, ext }));
+  }
+
+  it('lists the files that use it, each one revealable', () => {
+    const info = externalInfo('x:package:react');
+    assert.equal(info.title, 'react');
+    assert.equal(info.subtitle, 'Paquet');
+    assert.deepEqual(info.facts.slice(0, 2), [
+      ['fichiers', '3'],
+      ['utilisations', '3'],
+    ]);
+    assert.deepEqual(info.lists.at(-1), {
+      label: 'Fichiers qui l’utilisent',
+      items: [
+        { label: 'lib/a.ts', key: null, file: 1 },
+        { label: 'lib/b.ts', key: null, file: 2 },
+        { label: 'main.ts', key: null, file: 0 },
+      ],
+    });
+    assert.equal(info.file, null);
+  });
+
+  it('says plainly that a target is unknown', () => {
+    const info = externalInfo('x:http:?');
+    assert.equal(info.title, 'cible inconnue');
+    assert.equal(info.subtitle, 'Appel réseau sans cible');
+  });
+
+  it('names the origin kind of an HTTP node', () => {
+    assert.equal(externalInfo('x:http:api.github.com').subtitle, 'Origine HTTP');
+    assert.equal(externalInfo('x:http:/api').subtitle, 'Même origine');
+    assert.equal(externalInfo('x:builtin:node:fs').subtitle, 'Module Node');
+  });
+
+  it('lists the externals a collapsed folder uses among what it uses', () => {
+    const view = viewOf(graph, {
+      deps: ext,
+      selected: 'd:lib',
+      overrides: { expanded: new Set(), collapsed: new Set(['lib']) },
+    });
+    const info = infoModel(
+      graph,
+      view.structure,
+      view.focus,
+      viewStateOf({ selected: 'd:lib', ext, collapsed: new Set(['lib']) }),
+    );
+    assert.deepEqual(
+      info.lists[0]?.items.map((item) => item.label),
+      ['react', 'node:fs', 'cible inconnue', 'api.github.com'],
+    );
   });
 });

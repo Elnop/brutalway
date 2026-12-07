@@ -2,6 +2,7 @@ import { EXTERNAL_KINDS } from '#src/features/app/AppConfig.ts';
 import type { LayerScope, Parsed, UrlViewState } from '#src/features/app/AppTypes.ts';
 import type { FragmentRecord } from '#src/shared/fragment-format/FragmentTypes.ts';
 import { activeLayer } from '#src/features/app/lib/activeLayer.ts';
+import { canonicalKinds } from '#src/features/app/lib/canonicalKinds.ts';
 import { entry, firstOf, ignoredWhen } from '#src/features/app/lib/fragmentValue.ts';
 
 type Decor = Pick<UrlViewState, 'layer' | 'ext'>;
@@ -23,7 +24,7 @@ function parseExternals(record: FragmentRecord): Parsed<string[]> {
   const kinds = (record['ext'] ?? []).flatMap((value) => value.split(','));
   const named = kinds.flatMap((kind) => (kind === 'all' ? EXTERNAL_KINDS : [kind]));
   return {
-    patch: [...new Set(named.filter(isKnownKind))],
+    patch: canonicalKinds(named.filter(isKnownKind)),
     ignored: kinds
       .filter((kind) => kind !== 'all' && !isKnownKind(kind))
       .map((kind) => entry('ext', kind)),

@@ -5,6 +5,7 @@ import { sceneView } from '#src/features/app/lib/sceneView.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 import { layerHostOf } from '#test/support/lib/layerHostOf.ts';
 import { fakeScope } from '#test/support/lib/fakeLayers.ts';
+import { sampleExternalGraph } from '#test/support/lib/externalGraph.ts';
 import { fitZoomOf } from '#test/support/lib/fitZoomOf.ts';
 import { fixtureGraph } from '#test/support/lib/fixtureGraph.ts';
 import { largeTree } from '#test/support/lib/largeTree.ts';
@@ -258,5 +259,60 @@ describe('sceneView', () => {
     const off = sceneView(GRAPH, offState, layerHostOf(GRAPH, offState, fakeScope()).active);
     assert.deepEqual(off, plain);
     assert.ok(plain.model.nodes.every((node) => node.decoration === null && node.badge === null));
+  });
+});
+
+describe('sceneView with external dependencies', () => {
+  const graph = sampleExternalGraph();
+  const ALL = ['package', 'builtin', 'http'];
+
+  it('is identical to the plain view while the externals are off', () => {
+    const plain = viewOf({}, graph);
+    const off = viewOf({ ext: [] }, graph);
+    assert.deepEqual(off.model, plain.model);
+    assert.equal(
+      plain.model.nodes.some((node) => node.kind === 'dep'),
+      false,
+    );
+  });
+
+  it('draws one node per external with a shape per kind and a French label', () => {
+    const nodes = viewOf({ ext: ALL }, graph).model.nodes.filter((node) => node.kind === 'dep');
+    assert.deepEqual(
+      nodes.map((node) => [node.key, node.label, node.variant, node.sub]),
+      [
+        ['x:package:react', 'react', 'dep-package', 'paquet · 3 fichiers'],
+        ['x:builtin:node:fs', 'node:fs', 'dep-builtin', 'module Node · 1 fichier'],
+        ['x:http:api.github.com', 'api.github.com', 'dep-http', 'origine HTTP · 1 fichier'],
+        ['x:http:/api', '/api', 'dep-http', 'même origine · 1 fichier'],
+        ['x:http:?', 'cible inconnue', 'dep-unknown', 'appel réseau sans cible · 1 fichier'],
+      ],
+    );
+  });
+
+  it('draws an edge from a collapsed folder to the external its files use', () => {
+    const view = viewOf({ ext: ALL, collapsed: new Set(['lib']) }, graph);
+    assert.ok(view.model.edges.some((edge) => edge.edge === 'd:lib|x:package:react'));
+  });
+
+  it('marks the files that call an unknown target', () => {
+    const view = viewOf({ ext: ALL }, graph);
+    assert.equal(found(view.model.nodes, 'f:2').badge?.text, '?');
+    assert.equal(found(view.model.nodes, 'f:1').badge, null);
+    assert.match(found(view.model.nodes, 'f:2').title, /cible réseau inconnue/u);
+    assert.equal(found(viewOf({ ext: ['package'] }, graph).model.nodes, 'f:2').badge, null);
+  });
+
+  it('lights the external and its files when one is selected', () => {
+    const view = viewOf({ ext: ALL, selected: 'x:package:react' }, graph);
+    assert.equal(found(view.model.nodes, 'x:package:react').selected, true);
+    assert.equal(found(view.model.nodes, 'f:0').dim, false);
+    assert.equal(found(view.model.nodes, 'x:builtin:node:fs').dim, true);
+  });
+
+  it('keeps the budget of Éléments to the files and folders', () => {
+    const plain = viewOf({}, graph);
+    const shown = viewOf({ ext: ALL }, graph);
+    assert.equal(shown.structure.leaves, plain.structure.leaves);
   });
 });

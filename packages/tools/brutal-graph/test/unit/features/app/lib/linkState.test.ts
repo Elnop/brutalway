@@ -5,6 +5,7 @@ import { linkState } from '#src/features/app/lib/linkState.ts';
 import { stateStructureOf } from '#test/support/lib/stateStructureOf.ts';
 import { syntheticGraph } from '#test/support/lib/syntheticGraph.ts';
 import { viewStateOf } from '#test/support/lib/viewStateOf.ts';
+import { sampleExternalGraph } from '#test/support/lib/externalGraph.ts';
 
 const GRAPH = syntheticGraph(
   ['main.ts', 'src/a.ts', 'src/deep/b.ts', 'src/deep/b.test.ts', 'lib/c.ts'],
@@ -110,5 +111,17 @@ describe('linkState', () => {
     assert.equal(state.cwd, 'src');
     assert.equal(state.selected, 'd:src');
     assert.deepEqual(state.expanded, new Set(['src/deep']));
+  });
+
+  it('drops a selected external that the structure does not draw', () => {
+    const graph = sampleExternalGraph();
+    const url = { ...viewStateOf(), selected: 'x:http:api.github.com', ext: ['package'] };
+    assert.equal(linkState(graph, viewStateOf(), url).selected, null);
+    const drawn = { ...url, ext: ['http'] };
+    assert.equal(linkState(graph, viewStateOf(), drawn).selected, 'x:http:api.github.com');
+    const outside = { ...drawn, selected: 'x:package:react', ext: ['package'], cwd: 'lib' };
+    assert.equal(linkState(graph, viewStateOf(), outside).selected, 'x:package:react');
+    const unused = { ...outside, selected: 'x:http:/api', ext: ['http'] };
+    assert.equal(linkState(graph, viewStateOf(), unused).selected, null);
   });
 });

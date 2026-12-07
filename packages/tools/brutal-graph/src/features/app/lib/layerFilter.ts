@@ -18,6 +18,6 @@ export function layerFilter(
     (node) =>
       keptKeys.has(node.key) ||
       pathKeys.has(node.key) ||
-      (node.kind === 'ext' && node.files.some(keeps)),
+      ((node.kind === 'ext' || node.kind === 'dep') && node.files.some(keeps)),
   );
 }

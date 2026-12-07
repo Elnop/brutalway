@@ -3,12 +3,14 @@ import type {
   AppChrome,
   ChromeShell,
   SceneView,
+  SettingsModel,
   TreeModel,
   ViewState,
 } from '#src/features/app/AppTypes.ts';
 import { budgetControl } from '#src/features/app/lib/budgetControl.ts';
 import { crumbsOf } from '#src/features/app/lib/crumbsOf.ts';
 import { depthBar } from '#src/features/app/lib/depthBar.ts';
+import { externalsControl } from '#src/features/app/lib/externalsControl.ts';
 import { folderIndex } from '#src/features/app/lib/folderIndex.ts';
 import { headerStats } from '#src/features/app/lib/headerStats.ts';
 import { infoPanel } from '#src/features/app/lib/infoPanel.ts';
@@ -32,6 +34,15 @@ function treeModel(graph: Graph, state: ViewState): TreeModel {
   };
 }
 
+function settingsModel(state: ViewState): SettingsModel {
+  return {
+    open: state.showSettings,
+    hideInactive: state.hideInactive,
+    hideTests: state.hideTests,
+    externals: externalsControl(state.ext),
+  };
+}
+
 export function appChrome(
   graph: Graph,
   state: ViewState,
@@ -43,11 +54,7 @@ export function appChrome(
       stats: headerStats(graph, state.hideTests),
       figures: layerHeader(shell.layers.active),
     },
-    settings: {
-      open: state.showSettings,
-      hideInactive: state.hideInactive,
-      hideTests: state.hideTests,
-    },
+    settings: settingsModel(state),
     trail: { crumbs: crumbsOf(state.cwd, shell.title) },
     tree: treeModel(graph, state),
     info: infoPanel(graph, view, state, layerDetails(shell.layers.active)),

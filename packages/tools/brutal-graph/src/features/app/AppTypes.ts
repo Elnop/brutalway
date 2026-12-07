@@ -1,5 +1,5 @@
 import type { FragmentRecord, LinkBinding } from '#src/shared/fragment-format/FragmentTypes.ts';
-import type { Graph, Role } from '#src/shared/graph-format/GraphTypes.ts';
+import type { Graph, GraphExternal, Role } from '#src/shared/graph-format/GraphTypes.ts';
 
 export type FolderEntry = {
   files: number[];
@@ -30,11 +30,20 @@ export type ExtGroup = {
 
 export type ExtNode = ExtGroup & { files: number[] };
 
+export type DepNode = {
+  kind: 'dep';
+  key: ItemKey;
+  index: number;
+  external: GraphExternal;
+  files: number[];
+};
+
 export type StructNode =
   | { kind: 'file'; key: ItemKey; file: number }
   | OpenDir
   | { kind: 'dir'; key: ItemKey; path: string; open: false; files: number; dirs: number }
-  | ExtNode;
+  | ExtNode
+  | DepNode;
 
 export type Overrides = { expanded: ReadonlySet<string>; collapsed: ReadonlySet<string> };
 
@@ -42,11 +51,18 @@ export type Structure = {
   cwd: string;
   root: OpenDir;
   ext: ExtNode[];
+  deps: DepNode[];
+  depByKey: ReadonlyMap<ItemKey, DepNode>;
   leafOf: Map<number, ItemKey>;
   leaves: number;
 };
 
-export type StructureScope = { cwd: string; overrides: Overrides; budget?: number };
+export type StructureScope = {
+  cwd: string;
+  overrides: Overrides;
+  budget?: number;
+  deps?: readonly string[];
+};
 
 export type BudgetWalk = {
   index: FolderIndex;
@@ -143,6 +159,14 @@ export type BoxSlot = { node: StructNode; x: number; y: number; size: Size; box:
 export type Column<T> = { items: T[]; h: number };
 
 export type Arrangement = { slots: BoxSlot[]; width: number; height: number; miss: number };
+
+export type Zones = {
+  left: Array<Column<ExtNode>>;
+  right: Array<Column<ExtNode>>;
+  deps: Array<Column<DepNode>>;
+  height: number;
+  tallest: number;
+};
 
 export type BoxContent = {
   ranked: StructNode[][];
@@ -244,6 +268,7 @@ export type ViewAction =
   | { type: 'budget'; value: number | null }
   | { type: 'layer'; id: string | null }
   | { type: 'layerState'; key: string; values: string[]; clearSelection?: boolean }
+  | { type: 'externals'; kinds: string[] }
   | { type: 'link'; state: UrlViewState }
   | { type: 'pick'; open: boolean }
   | { type: 'target'; file: number | null }
@@ -254,7 +279,7 @@ export type ViewAction =
 
 export type InteractionAction = Exclude<
   ViewAction,
-  { type: 'budget' | 'link' | 'layer' | 'layerState' | PathAction['type'] }
+  { type: 'budget' | 'link' | 'layer' | 'layerState' | 'externals' | PathAction['type'] }
 >;
 
 export type PathAction = Extract<
@@ -380,10 +405,16 @@ export type SceneBox = {
   match: boolean;
 };
 
+export type NodeDetails = Pick<
+  SceneNode,
+  'kind' | 'variant' | 'folder' | 'role' | 'title' | 'meta' | 'sub'
+>;
+
 export type SceneNode = {
   key: ItemKey;
   rect: Rect;
-  kind: 'file' | 'dir' | 'ext';
+  kind: 'file' | 'dir' | 'ext' | 'dep';
+  variant: string | null;
   folder: boolean;
   role: Role | null;
   label: string;
@@ -442,6 +473,7 @@ export type SceneContext = SceneInput & {
   held: ReadonlySet<ItemKey> | null;
   matched: ReadonlySet<ItemKey>;
   degrees: { out: number[]; in: number[] };
+  unknownCallers: ReadonlySet<number>;
 };
 
 export type SceneView = {
@@ -533,7 +565,28 @@ export type AppInput = {
 
 export type HeaderModel = { stats: string; figures: HeaderFigure[] };
 
-export type SettingsModel = { open: boolean; hideInactive: boolean; hideTests: boolean };
+export type ExternalFilter = {
+  kind: string;
+  label: string;
+  hint: string;
+  checked: boolean;
+  action: ViewAction;
+};
+
+export type ExternalsControl = {
+  label: string;
+  hint: string;
+  checked: boolean;
+  action: ViewAction;
+  filters: ExternalFilter[];
+};
+
+export type SettingsModel = {
+  open: boolean;
+  hideInactive: boolean;
+  hideTests: boolean;
+  externals: ExternalsControl;
+};
 
 export type TrailModel = { crumbs: Crumb[] };
 
@@ -546,6 +599,12 @@ export type TreeModel = {
 
 export type SourceFile = { path: string; content: string | null };
 
+export type UseLocation = { text: string };
+
+export type ExternalUse = { key: ItemKey; label: string; kind: string; locations: UseLocation[] };
+
+export type UseSection = { label: string; empty: string; uses: ExternalUse[] };
+
 export type InfoPanelModel = {
   kind: string;
   title: string;
@@ -553,6 +612,7 @@ export type InfoPanelModel = {
   actions: InfoAction[];
   path: PathPanel | null;
   lists: PanelList[];
+  uses: UseSection[];
   source: SourceFile | null;
 };
 

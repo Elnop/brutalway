@@ -31,7 +31,12 @@ describe('appChrome', () => {
   it('describes the header, the trail and the tree of the current folder', () => {
     const chrome = chromeOf({ cwd: 'lib', treeOpen: new Set(['lib']) });
     assert.deepEqual(chrome.header, { stats: '2 fichiers · 1 imports', figures: [] });
-    assert.deepEqual(chrome.settings, { open: false, hideInactive: false, hideTests: true });
+    assert.deepEqual(chrome.settings, {
+      open: false,
+      hideInactive: false,
+      hideTests: true,
+      externals: chrome.settings.externals,
+    });
     assert.deepEqual(
       chrome.trail.crumbs.map((crumb) => crumb.label),
       ['brutal-graph', 'lib'],
@@ -45,7 +50,12 @@ describe('appChrome', () => {
 
   it('reports the settings panel state and the display options', () => {
     const chrome = chromeOf({ showSettings: true, hideTests: false, hideInactive: true });
-    assert.deepEqual(chrome.settings, { open: true, hideInactive: true, hideTests: false });
+    assert.deepEqual(chrome.settings, {
+      open: true,
+      hideInactive: true,
+      hideTests: false,
+      externals: chrome.settings.externals,
+    });
   });
 
   it('names the root crumb after the given title', () => {
@@ -131,5 +141,24 @@ describe('appChrome', () => {
       ],
     );
     assert.equal(chromeOf({}, fakeScope()).layers?.choices[0]?.checked, true);
+  });
+
+  it('reports the shown external kinds in the settings', () => {
+    const off = chromeOf({}).settings.externals;
+    assert.equal(off.checked, false);
+    assert.deepEqual(
+      off.filters.map((filter) => filter.checked),
+      [false, false, false],
+    );
+    const on = chromeOf({ ext: ['package'] }).settings.externals;
+    assert.equal(on.checked, true);
+    assert.deepEqual(
+      on.filters.map((filter) => [filter.kind, filter.checked]),
+      [
+        ['package', true],
+        ['builtin', false],
+        ['http', false],
+      ],
+    );
   });
 });
