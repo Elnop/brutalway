@@ -19,6 +19,14 @@ export const DEFAULT_ENTRY_POINTS: EntryPoint[] = [
     view: SIMPLE_VIEW_ID,
     state: { layer: 'cycles' },
   },
+  {
+    id: 'hotspots',
+    name: 'Points chauds',
+    description:
+      'Repérer les fichiers les plus importés ou qui importent le plus, et les dossiers couplés.',
+    view: SIMPLE_VIEW_ID,
+    state: { layer: 'hot' },
+  },
 ];
 export const COPY_LABELS = {
   idle: 'Copier le lien',

@@ -19,9 +19,23 @@ export function structureAt(
   });
 }
 
-export function stateStructure(graph: Graph, state: ViewState): Structure {
+const known = new WeakMap<Graph, WeakMap<ViewState, Structure>>();
+
+function structureOfState(graph: Graph, state: ViewState): Structure {
   return structureAt(graph, state, state.cwd, {
     expanded: state.expanded,
     collapsed: state.collapsed,
   });
+}
+
+export function stateStructure(graph: Graph, state: ViewState): Structure {
+  const perState = known.get(graph) ?? new WeakMap<ViewState, Structure>();
+  known.set(graph, perState);
+  const cached = perState.get(state);
+  if (cached !== undefined) {
+    return cached;
+  }
+  const computed = structureOfState(graph, state);
+  perState.set(state, computed);
+  return computed;
 }

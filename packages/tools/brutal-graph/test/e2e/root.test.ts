@@ -75,6 +75,7 @@ describe('brutal-graph root', () => {
     assert.deepEqual(await page.locator('.bg-card-name').allTextContents(), [
       'Vue simple',
       'Santé',
+      'Points chauds',
     ]);
     await simpleCard(page).click();
     await page.locator('.bg-box').first().waitFor();

@@ -165,6 +165,30 @@ describe('simpleCodec', () => {
     assert.deepEqual(cycles.parse({ layer: ['cycles'] }, GRAPH).state.layerState, {});
   });
 
+  it('round-trips the hotspots layer and its measure', () => {
+    const hot = simpleCodec(cyclesScope());
+    const state = urlPart({ layer: 'hot', layerState: { 'hot.measure': ['out'] } });
+    const record = hot.serialize(state, GRAPH);
+    assert.deepEqual(record['layer'], ['hot']);
+    assert.deepEqual(record['hot.measure'], ['out']);
+    assert.deepEqual(hot.parse(record, GRAPH), { state, ignored: [] });
+  });
+
+  it('writes no measure for the default and lists an unknown one as ignored', () => {
+    const hot = simpleCodec(cyclesScope());
+    const written = hot.serialize(urlPart({ layer: 'hot' }), GRAPH);
+    assert.equal('hot.measure' in written, false);
+    const parsed = hot.parse({ layer: ['hot'], 'hot.measure': ['most'] }, GRAPH);
+    assert.deepEqual(parsed.state.layerState, {});
+    assert.deepEqual(parsed.ignored, ['hot.measure=most']);
+  });
+
+  it('drops the measure when the layer is off', () => {
+    const hot = simpleCodec(cyclesScope());
+    const off = urlPart({ layerState: { 'hot.measure': ['out'] } });
+    assert.equal('hot.measure' in hot.serialize(off, GRAPH), false);
+  });
+
   it('ignores the options of a layer that is not the active one', () => {
     const parsed = layered.parse({ layer: ['a'], 'b.only': ['1'] }, GRAPH);
     assert.deepEqual(parsed.state.layerState, {});

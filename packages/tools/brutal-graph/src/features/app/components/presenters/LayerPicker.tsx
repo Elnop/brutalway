@@ -6,13 +6,19 @@ type LayerPickerProps = { picker: LayerPickerModel; onAction: (action: ViewActio
 
 type LayerControlsProps = {
   controls: LayerControl[];
+  group: string;
   onAction: (action: ViewAction) => void;
 };
 
-function LayerControls({ controls, onAction }: LayerControlsProps): ReactElement[] {
+function LayerControls({ controls, group, onAction }: LayerControlsProps): ReactElement[] {
   return controls.map((control) => (
     <label key={control.id} title={control.hint} className="bg-check">
-      <input type="checkbox" checked={control.checked} onChange={() => onAction(control.action)} />
+      <input
+        type={control.type ?? 'checkbox'}
+        {...(control.type === 'radio' ? { name: group } : {})}
+        checked={control.checked}
+        onChange={() => onAction(control.action)}
+      />
       {control.label}
     </label>
   ));
@@ -34,7 +40,7 @@ export function LayerPicker({ picker, onAction }: LayerPickerProps): ReactElemen
           {choice.label}
         </label>
       ))}
-      <LayerControls controls={picker.controls} onAction={onAction} />
+      <LayerControls controls={picker.controls} group={`${group}-controls`} onAction={onAction} />
     </div>
   );
 }
