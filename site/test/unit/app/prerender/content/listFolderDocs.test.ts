@@ -22,7 +22,7 @@ function fixture(): string {
 
 describe('listFolderDocs', () => {
   it('lists the markdown files recursively, sorted, relative to the source', () => {
-    expect(listFolderDocs(fixture(), source('pkg', 'docs'))).toStrictEqual([
+    expect(listFolderDocs(fixture(), source('pkg', 'docs'), () => true)).toStrictEqual([
       'docs/a.md',
       'docs/b.md',
       'docs/guides/start.md',
@@ -30,11 +30,19 @@ describe('listFolderDocs', () => {
   });
 
   it('ignores files that are not markdown', () => {
-    expect(listFolderDocs(fixture(), source('pkg', 'docs'))).not.toContain('docs/image.png');
+    expect(listFolderDocs(fixture(), source('pkg', 'docs'), () => true)).not.toContain(
+      'docs/image.png',
+    );
   });
 
   it('returns nothing when the source has no folder or the folder is absent', () => {
-    expect(listFolderDocs(fixture(), source('pkg', undefined))).toStrictEqual([]);
-    expect(listFolderDocs(fixture(), source('pkg', 'missing'))).toStrictEqual([]);
+    expect(listFolderDocs(fixture(), source('pkg', undefined), () => true)).toStrictEqual([]);
+    expect(listFolderDocs(fixture(), source('pkg', 'missing'), () => true)).toStrictEqual([]);
+  });
+
+  it('leaves out files that git does not track, by repository path', () => {
+    expect(
+      listFolderDocs(fixture(), source('pkg', 'docs'), (file) => file !== 'pkg/docs/b.md'),
+    ).toStrictEqual(['docs/a.md', 'docs/guides/start.md']);
   });
 });

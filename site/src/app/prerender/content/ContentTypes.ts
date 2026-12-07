@@ -24,5 +24,6 @@ export type LoadOptions = {
   rootDir: string;
   sources: DocSource[];
   issuesOf: (repo: string) => Promise<RoadmapIssue[]>;
+  isTracked: (repositoryFile: string) => boolean;
   lastModifiedOf: (repositoryFile: string) => string | undefined;
 };

@@ -1,4 +1,5 @@
 import { docHref } from '@/features/docs/lib/docsUrls.ts';
+import { withCanonicalPaths } from '@/app/prerender/routes/withCanonicalPaths.ts';
 import type { SiteContent } from '@/app/prerender/content/ContentTypes.ts';
 import type { SiteRoute } from '@/app/prerender/routes/SiteRouteTypes.ts';
 
@@ -32,5 +33,5 @@ export function listRoutes(content: SiteContent): SiteRoute[] {
     ...docRoutes(content),
   ];
   assertUnique(routes);
-  return routes;
+  return withCanonicalPaths(content, routes);
 }

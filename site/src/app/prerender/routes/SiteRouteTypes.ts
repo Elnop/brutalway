@@ -3,4 +3,5 @@ export type SiteRoute = {
   kind: 'landing' | 'graph' | 'docs';
   sourceKey?: string;
   docPath?: string;
+  canonicalPath?: string;
 };

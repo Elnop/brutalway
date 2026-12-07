@@ -41,8 +41,25 @@ describe('pageMeta', () => {
 
   it('does not repeat a title segment', () => {
     const route = { kind: 'docs' as const, urlPath: '/docs/a/b/' };
+    const meta = pageMeta(route, { ...PAGE, title: 'Guide' }, 'Guide');
+    expect(meta.title).toBe('Guide · brutalway');
+  });
+
+  it('names the file when the doc title collapses to the site name', () => {
+    const route = { kind: 'docs' as const, urlPath: '/docs/brutalway/README/' };
     const meta = pageMeta(route, { ...PAGE, title: 'brutalway' }, 'brutalway');
-    expect(meta.title).toBe('brutalway');
+    expect(meta.title).toBe('README · brutalway');
+  });
+
+  it('uses the canonical path of the route when it has one', () => {
+    const route = {
+      kind: 'docs' as const,
+      urlPath: '/docs/a/b/',
+      canonicalPath: '/packages/p/b/',
+    };
+    expect(pageMeta(route, PAGE, 'A').canonicalUrl).toBe(
+      'https://brutalway.elnop.dev/packages/p/b/',
+    );
   });
 
   it('keeps an encoded url path as is', () => {

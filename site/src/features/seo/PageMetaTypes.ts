@@ -11,6 +11,7 @@ export type PageMeta = {
 export type MetaRoute = {
   kind: 'landing' | 'graph' | 'docs';
   urlPath: string;
+  canonicalPath?: string;
 };
 
 export type MetaPage = {

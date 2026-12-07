@@ -54,6 +54,7 @@ function options(rootDir: string, sources: DocSource[]): LoadOptions {
     sources,
     issuesOf: async () => [ISSUE],
     lastModifiedOf: (file) => `date:${file}`,
+    isTracked: () => true,
   };
 }
 

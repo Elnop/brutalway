@@ -49,7 +49,7 @@ function assertFolderExists(options: LoadOptions, source: DocSource): void {
 
 function sourcePages(options: LoadOptions, source: DocSource): Promise<ContentPage[]> {
   assertFolderExists(options, source);
-  const entries = sourceEntries(source, listFolderDocs(options.rootDir, source));
+  const entries = sourceEntries(source, listFolderDocs(options.rootDir, source, options.isTracked));
   return Promise.all(entries.map((entry) => pageOf(options, source, entry.path, entry.title)));
 }
 

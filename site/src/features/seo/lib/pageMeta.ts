@@ -11,11 +11,18 @@ import { GRAPH_ROUTE, SITE_URL } from '@/shared/links/LinksConfig.ts';
 
 const NO_DATES = { modifiedAt: undefined, robots: undefined };
 
+function docsTitle(route: MetaRoute, page: MetaPage, sourceLabel: string): string {
+  const segments = [...new Set([page.title, sourceLabel, SITE_NAME])];
+  if (segments.length > 1) return segments.join(' · ');
+  const fileName = decodeURIComponent(route.urlPath.split('/').filter(Boolean).at(-1) ?? '');
+  return `${fileName} · ${SITE_NAME}`;
+}
+
 function docsMeta(route: MetaRoute, page: MetaPage, sourceLabel: string): PageMeta {
   const base = {
-    title: [...new Set([page.title, sourceLabel, SITE_NAME])].join(' · '),
+    title: docsTitle(route, page, sourceLabel),
     description: firstParagraph(page.markdown, LANDING_DESCRIPTION),
-    canonicalUrl: `${SITE_URL}${route.urlPath}`,
+    canonicalUrl: `${SITE_URL}${route.canonicalPath ?? route.urlPath}`,
     modifiedAt: page.lastModified,
   };
   return {

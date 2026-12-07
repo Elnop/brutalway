@@ -1,6 +1,7 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import type { DocSource } from '@/features/docs/DocsTypes.ts';
+import { repositoryPath } from '@/features/docs/lib/githubUrls.ts';
 
 function markdownFilesBelow(directory: string, prefix: string): string[] {
   return readdirSync(directory, { withFileTypes: true }).flatMap((item) => {
@@ -10,9 +11,15 @@ function markdownFilesBelow(directory: string, prefix: string): string[] {
   });
 }
 
-export function listFolderDocs(rootDir: string, source: DocSource): string[] {
+export function listFolderDocs(
+  rootDir: string,
+  source: DocSource,
+  isTracked: (repositoryFile: string) => boolean,
+): string[] {
   if (source.folder === undefined) return [];
   const folder = join(rootDir, source.directory, source.folder);
   if (!existsSync(folder)) return [];
-  return markdownFilesBelow(folder, `${source.folder}/`).toSorted();
+  return markdownFilesBelow(folder, `${source.folder}/`)
+    .filter((path) => isTracked(repositoryPath(source, path)))
+    .toSorted();
 }

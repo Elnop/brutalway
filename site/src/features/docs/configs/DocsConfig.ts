@@ -3,6 +3,8 @@ import { DOCS_ROUTE, PACKAGES_ROUTE, TEMPLATES_ROUTE } from '@/shared/links/Link
 
 export const DOCS_BRANCH = 'main';
 
+export const LEAST_PREFERRED_ROUTE = DOCS_ROUTE;
+
 export const README_FILE = 'README.md';
 
 const TEMPLATE_DOC_ORDER = [
