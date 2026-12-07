@@ -1,7 +1,8 @@
 import type { ReactElement, ReactNode } from 'react';
-import type { HeaderSlots } from '#src/features/app/components/ComponentTypes.ts';
+import type { ExportBinding, HeaderSlots } from '#src/features/app/components/ComponentTypes.ts';
+import { TrailNav } from '#src/features/app/components/presenters/TrailNav.tsx';
+import { ExportMenu } from '#src/features/app/components/presenters/ExportMenu.tsx';
 import type {
-  Crumb,
   HeaderFigure,
   HeaderModel,
   TrailModel,
@@ -12,30 +13,9 @@ type AppHeaderProps = {
   header: HeaderModel;
   trail: TrailModel;
   slots: HeaderSlots;
+  exporter: ExportBinding;
   onAction: (action: ViewAction) => void;
 };
-
-type CrumbLinkProps = { crumb: Crumb; first: boolean; onAction: (action: ViewAction) => void };
-
-function CrumbLink({ crumb, first, onAction }: CrumbLinkProps): ReactElement {
-  return (
-    <>
-      {!first && (
-        <span aria-hidden="true" className="bg-trail-separator">
-          /
-        </span>
-      )}
-      <button
-        type="button"
-        aria-current={crumb.current ? 'location' : undefined}
-        className={`bg-crumb bg-mono${crumb.current ? ' bg-crumb-current' : ''}`}
-        onClick={() => onAction({ type: 'go', cwd: crumb.path })}
-      >
-        {crumb.label}
-      </button>
-    </>
-  );
-}
 
 function hasContent(slot: ReactNode): boolean {
   return slot !== undefined && slot !== null && slot !== false;
@@ -75,21 +55,24 @@ function FigureView({ figure, onAction }: FigureViewProps): ReactElement {
   );
 }
 
-export function AppHeader({ header, trail, slots, onAction }: AppHeaderProps): ReactElement {
+export function AppHeader({
+  header,
+  trail,
+  slots,
+  exporter,
+  onAction,
+}: AppHeaderProps): ReactElement {
   return (
     <header className="bg-header">
       {slots.onHome !== undefined && <HomeButton onHome={slots.onHome} />}
       {hasContent(slots.leading) && <div className="bg-header-slot">{slots.leading}</div>}
-      <nav aria-label="Dossier courant" className="bg-trail">
-        {trail.crumbs.map((crumb) => (
-          <CrumbLink key={crumb.path} crumb={crumb} first={crumb.path === ''} onAction={onAction} />
-        ))}
-      </nav>
+      <TrailNav trail={trail} onAction={onAction} />
       <span className="bg-mono bg-project">{header.stats}</span>
       {header.figures.map((figure) => (
         <FigureView key={figure.label} figure={figure} onAction={onAction} />
       ))}
       <div className="bg-header-spacer" />
+      <ExportMenu rootRef={exporter.root} menu={exporter.menu} />
       {hasContent(slots.trailing) && <div className="bg-header-slot">{slots.trailing}</div>}
     </header>
   );

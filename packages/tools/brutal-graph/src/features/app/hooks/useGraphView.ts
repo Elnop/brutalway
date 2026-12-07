@@ -1,24 +1,9 @@
 import { useMemo } from 'react';
-import type {
-  AppChrome,
-  AppInput,
-  SceneActions,
-  SceneView,
-  ViewAction,
-  ViewState,
-} from '#src/features/app/AppTypes.ts';
+import type { AppInput, SceneActions, ViewAction } from '#src/features/app/AppTypes.ts';
+import type { GraphViewModel } from '#src/features/app/components/ComponentTypes.ts';
 import { useLinkSync } from '#src/features/app/hooks/useLinkSync.ts';
 import { useSceneChrome } from '#src/features/app/hooks/useSceneChrome.ts';
 import { useViewState } from '#src/features/app/hooks/useViewState.ts';
-
-type GraphViewModel = {
-  state: ViewState;
-  dispatch: (action: ViewAction) => void;
-  onBudgetChange: (value: number | null) => void;
-  scene: SceneView;
-  chrome: AppChrome;
-  actions: SceneActions;
-};
 
 function sceneActions(dispatch: (action: ViewAction) => void): SceneActions {
   return {
