@@ -1,5 +1,16 @@
-import type { ReactNode } from 'react';
-import type { ComparisonCapabilities, LayerScope } from '#src/features/app/AppTypes.ts';
+import type { ReactNode, RefObject } from 'react';
+import type {
+  AppChrome,
+  ComparisonCapabilities,
+  ExportAction,
+  ExportEvent,
+  ExportState,
+  LayerScope,
+  SceneActions,
+  SceneView,
+  ViewAction,
+  ViewState,
+} from '#src/features/app/AppTypes.ts';
 import type { LinkBinding } from '#src/shared/fragment-format/FragmentTypes.ts';
 import type { CommitInfo, Graph } from '#src/shared/graph-format/GraphTypes.ts';
 import type { SourceProvider } from '#src/shared/source-provider/SourceProviderTypes.ts';
@@ -13,6 +24,7 @@ export type GraphAppProps = {
 };
 
 export type AppContainerProps = GraphAppProps & {
+  exportContext?: string;
   layers?: LayerScope;
   link?: LinkBinding;
   onHome?: () => void;
@@ -20,6 +32,23 @@ export type AppContainerProps = GraphAppProps & {
 };
 
 export type HeaderSlots = Pick<AppContainerProps, 'leading' | 'trailing' | 'onHome'>;
+
+export type ExportMenuModel = ExportState & {
+  canCopy: boolean;
+  dispatch: (event: ExportEvent) => void;
+  onRun: (action: ExportAction) => void;
+};
+
+export type GraphViewModel = {
+  state: ViewState;
+  dispatch: (action: ViewAction) => void;
+  onBudgetChange: (value: number | null) => void;
+  scene: SceneView;
+  chrome: AppChrome;
+  actions: SceneActions;
+};
+
+export type ExportBinding = { menu: ExportMenuModel; root: RefObject<HTMLDivElement | null> };
 
 export type ChangesContainerProps = Omit<GraphAppProps, 'graph'> & {
   graph: Graph;

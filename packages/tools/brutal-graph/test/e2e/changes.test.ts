@@ -6,6 +6,7 @@ import { after, afterEach, before, describe, it } from 'node:test';
 import { chromium } from 'playwright';
 import type { Browser, BrowserContext, Page } from 'playwright';
 import { firstState, secondStateChanges } from '#test/support/lib/historyFiles.ts';
+import { downloadExport } from '#test/support/lib/exportOnPage.ts';
 import { historyRepo } from '#test/support/lib/historyRepo.ts';
 import { pageHash } from '#test/support/lib/pageHash.ts';
 import { startCli } from '#test/support/lib/startCli.ts';
@@ -189,6 +190,23 @@ describe('brutal-graph changes view', () => {
     ]) {
       assert.equal((await source(bad)).status, 404, bad);
     }
+  });
+
+  it('exports the changes with the comparison in the title and the ghosts styled', async () => {
+    const page = await newPage();
+    await openChanges(page, `?commit=${shaOf('second')}`);
+    await page.locator('.bg-node.bg-change-removed').first().waitFor();
+    const { name, bytes } = await downloadExport(page, {
+      format: 'SVG',
+      framing: 'Ce que je vois',
+    });
+    const range = `${shaOf('first').slice(0, 7)}..${shaOf('second').slice(0, 7)}`;
+    assert.ok(name.includes(range), name);
+    const svg = bytes.toString('utf8');
+    assert.match(svg, new RegExp(`<title>[^<]*${range}</title>`, 'u'));
+    assert.match(svg, /#7c3aed|rgb\(124, ?58, ?237\)/iu);
+    assert.match(svg, /stroke-dasharray/u);
+    assert.doesNotMatch(svg, /<style|class=|::/u);
   });
 
   it('says nothing changed when only the code of a file changed', async () => {

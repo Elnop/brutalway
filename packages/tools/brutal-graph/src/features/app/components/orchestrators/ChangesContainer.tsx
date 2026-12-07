@@ -14,6 +14,7 @@ import { useChangesScope } from '#src/features/app/hooks/useChangesScope.ts';
 import { useChangesSource } from '#src/features/app/hooks/useChangesSource.ts';
 import { useComparison } from '#src/features/app/hooks/useComparison.ts';
 import { useIgnoredNotice } from '#src/features/app/hooks/useIgnoredNotice.ts';
+import { changesContext } from '#src/features/app/lib/changesContext.ts';
 import { emptyMessage } from '#src/features/app/lib/comparisonTitle.ts';
 import { hasDependencyChanges } from '#src/features/app/lib/hasDependencyChanges.ts';
 import type { ParsedSource } from '#src/shared/graph-format/GraphTypes.ts';
@@ -54,6 +55,7 @@ function ChangesReady({ app, model, parsed, bar }: ReadyProps): ReactElement {
       link={link}
       onHome={app.onHome}
       banner={<ChangesBar bar={bar} />}
+      exportContext={changesContext(parsed.source, model.comparison)}
       {...slotsOf(app)}
       {...(sources === undefined ? {} : { sources })}
     />

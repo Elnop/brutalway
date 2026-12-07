@@ -1,13 +1,14 @@
+import { useRef } from 'react';
 import type { ReactElement } from 'react';
 import { NO_LAYERS } from '#src/features/app/AppConfig.ts';
 import type { AppInput } from '#src/features/app/AppTypes.ts';
 import type { AppContainerProps } from '#src/features/app/components/ComponentTypes.ts';
 import { AppHeader } from '#src/features/app/components/presenters/AppHeader.tsx';
-import { GraphStage } from '#src/features/app/components/presenters/GraphStage.tsx';
-import { InfoPanel } from '#src/features/app/components/presenters/InfoPanel.tsx';
-import { TreePanel } from '#src/features/app/components/presenters/TreePanel.tsx';
+import { GraphBody } from '#src/features/app/components/presenters/GraphBody.tsx';
 import { useTargetEscape } from '#src/features/app/hooks/useTargetEscape.ts';
+import { useExportMenu } from '#src/features/app/hooks/useExportMenu.ts';
 import { useGraphView } from '#src/features/app/hooks/useGraphView.ts';
+import { viewExport } from '#src/features/app/lib/viewExport.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 
 const graphKeys = new WeakMap<Graph, number>();
@@ -30,32 +31,28 @@ function appInput(app: AppContainerProps): AppInput {
     graph: app.graph,
     title: app.title ?? app.graph.repo.label,
     scope: app.layers ?? NO_LAYERS,
+    ...(app.exportContext === undefined ? {} : { exportContext: app.exportContext }),
     ...(app.link === undefined ? {} : { link: app.link }),
   };
 }
 
 function GraphView({ app }: GraphViewProps): ReactElement {
-  const view = useGraphView(appInput(app));
-  const { chrome, dispatch } = view;
-  useTargetEscape(view.state, dispatch);
+  const input = appInput(app);
+  const view = useGraphView(input);
+  const exportRoot = useRef<HTMLDivElement>(null);
+  const exporter = useExportMenu({ root: exportRoot, content: viewExport(input, view) });
+  useTargetEscape(view.state, view.dispatch);
   return (
     <div className="bg-app">
-      <AppHeader header={chrome.header} trail={chrome.trail} slots={app} onAction={dispatch} />
+      <AppHeader
+        header={view.chrome.header}
+        trail={view.chrome.trail}
+        slots={app}
+        exporter={{ menu: exporter, root: exportRoot }}
+        onAction={view.dispatch}
+      />
       {app.banner}
-      <div className="bg-body">
-        {view.state.showTree && <TreePanel tree={chrome.tree} onAction={dispatch} />}
-        <GraphStage
-          scene={view.scene}
-          chrome={chrome}
-          state={view.state}
-          actions={view.actions}
-          onAction={dispatch}
-          onBudgetChange={view.onBudgetChange}
-        />
-        {view.state.showInfo && (
-          <InfoPanel info={chrome.info} sources={app.sources} onAction={dispatch} />
-        )}
-      </div>
+      <GraphBody view={view} sources={app.sources} />
     </div>
   );
 }

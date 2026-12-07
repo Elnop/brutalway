@@ -1,8 +1,13 @@
 import type {
   Depth,
+  ExportFormat,
+  ExportFraming,
+  ExportState,
+  ExportStatus,
   LayerDeclaration,
   LayerScope,
   RoleLabels,
+  View,
 } from '#src/features/app/AppTypes.ts';
 import { cyclesLayer } from '#src/features/app/lib/cyclesLayer.ts';
 import { hotLayer } from '#src/features/app/lib/hotLayer.ts';
@@ -115,3 +120,44 @@ export const CHANGES_TEXTS = {
 export const UNREACHABLE =
   'Serveur brutal-graph injoignable : relancez brutal-graph, puis rechargez la page.';
 export const COMMIT_PAGES = 25;
+export const EXPORT_MARGIN = 24;
+export const EXPORT_TITLE_HEIGHT = 44;
+export const EXPORT_MIN_WIDTH = 360;
+export const EXPORT_LEGEND_PAD = 10;
+export const EXPORT_LEGEND_ROW = 24;
+export const EXPORT_LEGEND_GAP = 14;
+export const EXPORT_LEGEND_CHAR = 7;
+export const EXPORT_LEGEND_SWATCH_GAP = 5;
+export const EXPORT_TITLE_SIZE = 16;
+export const PNG_SCALE = 2;
+export const PNG_MAX_PIXELS = 16_000_000;
+export const PNG_MAX_SIDE = 16_384;
+export const PNG_TOO_LARGE = 'Trop grand pour un PNG, utilisez SVG';
+export const EXPORT_DEFAULT_FILE = 'graph';
+export const EXPORT_MIME = { svg: 'image/svg+xml', png: 'image/png' };
+export const EXPORT_LABELS = {
+  button: 'Exporter',
+  formats: [
+    { id: 'svg', label: 'SVG' },
+    { id: 'png', label: 'PNG' },
+  ] satisfies Array<{ id: ExportFormat; label: string }>,
+  framings: [
+    { id: 'view', label: 'Ce que je vois' },
+    { id: 'all', label: 'Tout' },
+  ] satisfies Array<{ id: ExportFraming; label: string }>,
+  download: 'Télécharger',
+  copy: 'Copier',
+  format: 'Format',
+  framing: 'Cadrage',
+  copied: 'PNG copié dans le presse-papiers',
+  downloaded: 'Fichier téléchargé',
+  failed: 'Échec de l’export',
+};
+export const IDLE_STATUS: ExportStatus = { kind: 'idle', message: '' };
+export const INITIAL_EXPORT_STATE: ExportState = {
+  open: false,
+  format: 'svg',
+  framing: 'view',
+  status: IDLE_STATUS,
+};
+export const START_VIEW: View = { zoom: 1, panX: 0, panY: 0 };
