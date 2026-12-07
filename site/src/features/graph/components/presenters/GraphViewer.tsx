@@ -2,7 +2,6 @@ import { GraphApp } from 'brutal-graph/app';
 import type { Graph } from 'brutal-graph/analyze';
 import type { SourceProvider } from 'brutal-graph/app';
 import { GraphCopyLink } from '@/features/graph/components/presenters/GraphCopyLink.tsx';
-import { GraphBackLink } from '@/features/graph/components/presenters/GraphBackLink.tsx';
 
 type GraphViewerProps = {
   graph: Graph;
@@ -28,7 +27,7 @@ export function GraphViewer({
         graph={graph}
         sources={sources}
         title={title}
-        leading={<GraphBackLink label={label} />}
+        leading={label === '' ? undefined : <span className="graph-source">{label}</span>}
         trailing={showCopyLink ? <GraphCopyLink /> : undefined}
       />
     </div>
