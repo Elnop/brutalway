@@ -39,3 +39,7 @@ flowchart TB
 ```
 
 Enforced by `@brutalway/dependency-cruiser-config`.
+
+## Prerendered pages
+
+The site has no server: each route is rendered once at build time, by the same React components the browser hydrates. The build code lives in `src/app/prerender/`, the one place that reads the file system and the GitHub API. Pure string generators (head tags, JSON-LD, sitemap, robots, llms files, redirect pages) live in the `seo` feature and take data in, so they are tested without a build. Page identity comes from the router (`pageOfPath`) and content comes from data, so the prerendered `404.html` and a client on any missing URL render the same page. The `site/README.md` describes the pipeline and its outputs.

@@ -67,7 +67,7 @@ The site shows each template changelog on the template's page.
 
 ## The roadmap
 
-The [roadmap](https://brutalway.elnop.dev/#/docs/brutalway/roadmap) is read from the issues each time the page opens, so the issues are the only thing to keep up to date. An open issue shows up once it carries one of these labels:
+The [roadmap](https://brutalway.elnop.dev/docs/brutalway/roadmap/) is rebuilt from the issues on every deploy and daily, so the issues are the only thing to keep up to date. An open issue shows up once it carries one of these labels:
 
 - `triage`: opened by someone outside the project and not read yet, listed apart from the rest
 - `todo`: accepted, not started

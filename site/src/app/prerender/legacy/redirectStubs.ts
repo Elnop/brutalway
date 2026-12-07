@@ -16,13 +16,17 @@ export function redirectStubs(content: SiteContent, routes: SiteRoute[]): Redire
     urlPath: `${route}/`,
     target: table[`#${route}`],
   }));
+  const sourceRoots = content.sources.map((source) => ({
+    urlPath: `${source.route}/${source.key}/`,
+    target: table[`#${source.route}/${source.key}`],
+  }));
   const movedPaths = content.sources.flatMap((source) =>
     Object.keys(source.moved ?? {}).map((from) => ({
       urlPath: docHref(source, from),
       target: table[`#${source.route}/${source.key}/${from}`],
     })),
   );
-  return [...sectionRoots, ...movedPaths].flatMap(({ urlPath, target }) =>
+  return [...sectionRoots, ...sourceRoots, ...movedPaths].flatMap(({ urlPath, target }) =>
     target === undefined || pageUrls.has(urlPath) ? [] : [{ urlPath, html: redirectPage(target) }],
   );
 }

@@ -109,6 +109,13 @@ describe('redirectStubs', () => {
     expect(stubAt('/packages/')).toContain('url=/packages/create-brutal/README/');
   });
 
+  it('redirects a source root to the first page of that source', () => {
+    expect(stubAt('/docs/brutalway/')).toContain('url=/docs/brutalway/README/');
+    expect(stubAt('/templates/vite/')).toContain('url=/templates/vite/README/');
+    expect(stubAt('/packages/create-brutal/')).toContain('url=/packages/create-brutal/README/');
+    expect(stubAt('/docs/brutalway/')).toContain('noindex');
+  });
+
   it('redirects a moved path to the page it moved to', () => {
     expect(stubAt('/docs/brutalway/docs/intent/')).toContain(
       'url=/docs/brutalway/docs/concepts/intent/',
