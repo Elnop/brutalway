@@ -24,6 +24,13 @@ describe('cycleFilter', () => {
     assert.equal(cycleFilter(layerContextOf(calm, { layerState: { 'cycles.only': ['1'] } })), null);
   });
 
+  it('filters nothing when the only cycles are in hidden tests', () => {
+    const hidden = cyclicGraph(['a.ts', 'b.test.ts'], [['b.test.ts', 'b.test.ts']]);
+    const layerState = { 'cycles.only': ['1'] };
+    assert.equal(cycleFilter(layerContextOf(hidden, { layerState, hideTests: true })), null);
+    assert.ok(cycleFilter(layerContextOf(hidden, { layerState, hideTests: false })));
+  });
+
   it('keeps only the files in a cycle when the option is on', () => {
     const keep = cycleFilter(layerContextOf(GRAPH, { layerState: { 'cycles.only': ['1'] } }));
     assert.ok(keep);

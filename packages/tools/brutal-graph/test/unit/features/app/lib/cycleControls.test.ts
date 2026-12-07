@@ -44,6 +44,23 @@ describe('cycleControls', () => {
     assert.equal(inside?.action.type === 'layerState' && inside.action.clearSelection, false);
   });
 
+  it('offers nothing when the only cycles are in hidden tests', () => {
+    const hidden = cyclicGraph(['a.ts', 'b.test.ts'], [['b.test.ts', 'b.test.ts']]);
+    assert.deepEqual(cycleControls(layerContextOf(hidden, { hideTests: true })), []);
+    assert.equal(cycleControls(layerContextOf(hidden, { hideTests: false })).length, 1);
+  });
+
+  it('keeps a selected folder that holds a visible cycle file and clears the others', () => {
+    const graph = cyclicGraph(['a/x.ts', 'b/y.ts'], [['a/x.ts', 'a/x.ts']]);
+    function clears(selected: string): boolean | undefined {
+      const action = cycleControls(layerContextOf(graph, { selected }))[0]?.action;
+      return action?.type === 'layerState' ? action.clearSelection : undefined;
+    }
+    assert.equal(clears('d:a'), false);
+    assert.equal(clears('d:'), false);
+    assert.equal(clears('d:b'), true);
+  });
+
   it('offers nothing for a graph without cycle', () => {
     const plain = cyclicGraph(['a.ts', 'b.ts'], [['a.ts', 'b.ts']]);
     assert.deepEqual(cycleControls(layerContextOf(plain)), []);
