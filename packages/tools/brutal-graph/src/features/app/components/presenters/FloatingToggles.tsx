@@ -9,7 +9,7 @@ type FloatingTogglesProps = {
 type FloatingToggleProps = { side: 'tree' | 'info'; onAction: (action: ViewAction) => void };
 
 const TOGGLES = {
-  tree: { label: 'Afficher l’arborescence', text: '» Arborescence', place: '' },
+  tree: { label: 'Afficher l’arborescence', text: '» Arborescence', place: 'bg-float-inline' },
   info: { label: 'Afficher les détails', text: 'Détails «', place: 'bg-float-right' },
 };
 
@@ -19,7 +19,7 @@ export function FloatingToggle({ side, onAction }: FloatingToggleProps): ReactEl
     <button
       type="button"
       aria-label={toggle.label}
-      className={`bg-float ${toggle.place}`.trim()}
+      className={`bg-float ${toggle.place}`}
       onClick={() => onAction({ type: 'panel', side, open: true })}
     >
       {toggle.text}

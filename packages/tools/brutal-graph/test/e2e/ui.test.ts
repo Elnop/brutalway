@@ -107,7 +107,7 @@ describe('brutal-graph ui', () => {
     assert.equal(await lastCrumb(page), 'libs');
     assert.equal(await page.locator('.bg-trail-up').count(), 0);
     await page.locator('.bg-crumb').first().click();
-    await page.locator('.bg-crumb', { hasText: 'libs' }).waitFor({ state: 'detached' });
+    await page.locator('.bg-crumb', { hasText: 'libs' }).waitFor({ state: 'hidden' });
     assert.notEqual(await lastCrumb(page), 'libs');
     assert.ok(await boxName(page, 'apps').isVisible());
   });
@@ -132,7 +132,7 @@ describe('brutal-graph ui', () => {
     assert.equal(await button.getAttribute('aria-expanded'), 'true');
     assert.equal(await page.locator('.bg-header').getByText('Masquer les tests').count(), 0);
     await button.click();
-    await page.getByRole('group', { name: 'Réglages' }).waitFor({ state: 'detached' });
+    await page.getByRole('group', { name: 'Réglages' }).waitFor({ state: 'hidden' });
   });
 
   it('the « Masquer les tests » checkbox of the panel toggles and keeps it open', async () => {
@@ -165,13 +165,25 @@ describe('brutal-graph ui', () => {
     const page = await openApp();
     await openSettings(page);
     await page.keyboard.press('Escape');
-    await page.getByRole('group', { name: 'Réglages' }).waitFor({ state: 'detached' });
+    await page.getByRole('group', { name: 'Réglages' }).waitFor({ state: 'hidden' });
     assert.equal(
       await page
         .getByRole('button', { name: 'Réglages', exact: true })
         .getAttribute('aria-expanded'),
       'false',
     );
+  });
+
+  it('moves focus into the panel on open and back to « Réglages » on Escape', async () => {
+    const page = await openApp();
+    const button = page.getByRole('button', { name: 'Réglages', exact: true });
+    await button.click();
+    const first = page.getByRole('checkbox', { name: 'Masquer les dossiers inactifs' });
+    await first.waitFor();
+    assert.equal(await first.evaluate((node) => node === node.ownerDocument.activeElement), true);
+    await page.keyboard.press('Escape');
+    await page.getByRole('group', { name: 'Réglages' }).waitFor({ state: 'hidden' });
+    assert.equal(await button.evaluate((node) => node === node.ownerDocument.activeElement), true);
   });
 
   it('shows the depth section only while a file is selected', async () => {
@@ -202,7 +214,7 @@ describe('brutal-graph ui', () => {
     await page.getByText('Aucun résultat', { exact: true }).waitFor({ timeout: 5000 });
     assert.equal(await page.locator('.bg-tree-row').count(), 0);
     await page.locator('.bg-search').fill('main');
-    await page.getByText('Aucun résultat', { exact: true }).waitFor({ state: 'detached' });
+    await page.getByText('Aucun résultat', { exact: true }).waitFor({ state: 'hidden' });
   });
 
   it('the element budget input changes the opened folders and survives a reload', async () => {

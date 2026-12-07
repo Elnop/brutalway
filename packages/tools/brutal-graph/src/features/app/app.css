@@ -62,10 +62,6 @@
   font-size: 13px;
 }
 
-.bg-spacer {
-  flex: 1;
-}
-
 .bg-check {
   display: flex;
   align-items: center;
@@ -289,7 +285,7 @@
   box-shadow: 3px 3px 0 #141414;
 }
 
-.bg-float-row .bg-float {
+.bg-float-inline {
   padding: 0 14px 0 10px;
 }
 
@@ -312,14 +308,6 @@
   width: max-content;
   max-width: calc(100% - 32px);
   transform: translateX(-50%);
-}
-
-.bg-overlay-bars {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: stretch;
-  justify-content: center;
-  gap: 12px;
 }
 
 .bg-bar {
@@ -896,8 +884,19 @@
   box-shadow: 3px 3px 0 #141414;
 }
 
+.bg-settings[hidden] {
+  display: none;
+}
+
 .bg-settings .bg-bar {
   padding: 0;
   border: 0;
   box-shadow: none;
+}
+
+@media (max-width: 900px) {
+  .bg-float-row,
+  .bg-settings {
+    z-index: 6;
+  }
 }

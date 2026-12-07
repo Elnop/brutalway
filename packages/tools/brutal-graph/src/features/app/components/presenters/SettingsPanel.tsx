@@ -1,9 +1,11 @@
-import type { ReactElement } from 'react';
+import { useId, useRef } from 'react';
+import type { ReactElement, RefObject } from 'react';
 import type { AppChrome, ViewAction, ZoomState } from '#src/features/app/AppTypes.ts';
 import { BudgetBar } from '#src/features/app/components/presenters/BudgetBar.tsx';
 import { DepthPicker } from '#src/features/app/components/presenters/DepthPicker.tsx';
 import { FloatingToggle } from '#src/features/app/components/presenters/FloatingToggles.tsx';
 import { useEscapeKey } from '#src/features/app/hooks/useEscapeKey.ts';
+import { useFocusOnOpen } from '#src/features/app/hooks/useFocusOnOpen.ts';
 import { ZoomBar } from '#src/features/app/components/presenters/ZoomBar.tsx';
 
 type SettingsPanelProps = {
@@ -24,9 +26,16 @@ type DisplaySectionProps = Pick<SettingsPanelProps, 'onAction'> & {
   settings: AppChrome['settings'];
 };
 
-type SettingsButtonProps = Pick<SettingsPanelProps, 'onAction'> & { open: boolean };
+type SettingsBodyProps = Pick<SettingsPanelProps, 'chrome' | 'zoom' | 'onAction'> & {
+  panelRef: RefObject<HTMLDivElement | null>;
+  id: string;
+};
 
-const PANEL_ID = 'bg-settings-panel';
+type SettingsButtonProps = Pick<SettingsPanelProps, 'onAction'> & {
+  open: boolean;
+  panelId: string;
+  buttonRef: RefObject<HTMLButtonElement | null>;
+};
 
 function SettingsOption({ label, hint, checked, onToggle }: SettingsOptionProps): ReactElement {
   return (
@@ -57,17 +66,36 @@ function DisplaySection({ settings, onAction }: DisplaySectionProps): ReactEleme
   );
 }
 
-function SettingsButton({ open, onAction }: SettingsButtonProps): ReactElement {
+function SettingsButton({ open, panelId, buttonRef, onAction }: SettingsButtonProps): ReactElement {
   return (
     <button
+      ref={buttonRef}
       type="button"
       aria-expanded={open}
-      aria-controls={PANEL_ID}
-      className="bg-float"
+      aria-controls={panelId}
+      className="bg-float bg-float-inline"
       onClick={() => onAction({ type: 'settings', open: !open })}
     >
       Réglages
     </button>
+  );
+}
+
+function SettingsBody({ panelRef, id, chrome, zoom, onAction }: SettingsBodyProps): ReactElement {
+  return (
+    <div
+      ref={panelRef}
+      id={id}
+      hidden={!chrome.settings.open}
+      role="group"
+      aria-label="Réglages"
+      className="bg-settings"
+    >
+      <DisplaySection settings={chrome.settings} onAction={onAction} />
+      <BudgetBar budget={chrome.budget} onAction={onAction} />
+      <ZoomBar zoom={zoom} />
+      {chrome.depth !== null && <DepthPicker bar={chrome.depth} onAction={onAction} />}
+    </div>
   );
 }
 
@@ -78,21 +106,18 @@ export function SettingsPanel({
   onAction,
 }: SettingsPanelProps): ReactElement {
   const { open } = chrome.settings;
-  useEscapeKey(open, onAction);
+  const panelId = useId();
+  const button = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  useEscapeKey({ active: open, anchor: button, onAction });
+  useFocusOnOpen(open, panel);
   return (
     <>
       <div className="bg-float-row">
         {!treeShown && <FloatingToggle side="tree" onAction={onAction} />}
-        <SettingsButton open={open} onAction={onAction} />
+        <SettingsButton open={open} panelId={panelId} buttonRef={button} onAction={onAction} />
       </div>
-      {open && (
-        <div id={PANEL_ID} role="group" aria-label="Réglages" className="bg-settings">
-          <DisplaySection settings={chrome.settings} onAction={onAction} />
-          <BudgetBar budget={chrome.budget} onAction={onAction} />
-          <ZoomBar zoom={zoom} />
-          {chrome.depth !== null && <DepthPicker bar={chrome.depth} onAction={onAction} />}
-        </div>
-      )}
+      <SettingsBody panelRef={panel} id={panelId} chrome={chrome} zoom={zoom} onAction={onAction} />
     </>
   );
 }
