@@ -1,5 +1,12 @@
 # template-react-native
 
+## 0.12.5
+
+### Patch Changes
+
+- 02ec1d5: @react-native-async-storage/async-storage 3: the jest mock is `@react-native-async-storage/async-storage/jest`. Version 3.1 ships its Android artifact on Maven Central, so there is no extra Android step.
+- de3dd3b: Dependency updates: next 16.5, expo 58.1, react 19.3.1, i18next 27.2 and react-i18next 18.0.3, @fastify/swagger 9.9.5 and @fastify/swagger-ui 6.1.5, plus knip 6.51 and the other tooling bumps.
+
 ## 0.12.4
 
 ### Patch Changes

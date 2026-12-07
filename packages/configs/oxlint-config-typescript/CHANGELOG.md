@@ -1,5 +1,11 @@
 # @brutalkit/oxlint-config-typescript
 
+## 0.12.4
+
+### Patch Changes
+
+- de3dd3b: create-brutal: posthog-react-native 5 for the `--analytics posthog` option of react-native projects, @clack/prompts 1.9.0, and refreshed pins for react-hook-form, @tanstack/react-query, posthog-js, lucide-react, expo-file-system and the vite babel plugins. oxlint-config-typescript: eslint-plugin-sonarjs 4.2.3.
+
 ## 0.12.3
 
 ### Patch Changes

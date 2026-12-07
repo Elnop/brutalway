@@ -1,5 +1,12 @@
 # create-brutal
 
+## 0.23.5
+
+### Patch Changes
+
+- 02ec1d5: The jest setup of a react-native project mocks async-storage 3 through `@react-native-async-storage/async-storage/jest`.
+- de3dd3b: create-brutal: posthog-react-native 5 for the `--analytics posthog` option of react-native projects, @clack/prompts 1.9.0, and refreshed pins for react-hook-form, @tanstack/react-query, posthog-js, lucide-react, expo-file-system and the vite babel plugins. oxlint-config-typescript: eslint-plugin-sonarjs 4.2.3.
+
 ## 0.23.4
 
 ### Patch Changes
