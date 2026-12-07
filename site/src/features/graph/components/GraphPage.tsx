@@ -30,7 +30,7 @@ export function GraphPage({ layout: Layout }: GraphPageProps) {
       fileName={page.fileName}
       analysis={page.analysis}
       viewKey={page.viewKey}
-      onRetry={page.retry}
+      onRetry={page.retryable ? page.retry : null}
     />
   );
 }

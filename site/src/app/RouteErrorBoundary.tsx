@@ -1,11 +1,12 @@
 import { Component } from 'react';
-import type { ReactNode } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 import { boundaryStateFor } from '@/app/boundaryStateFor.ts';
 import { RouteError } from '@/app/RouteError.tsx';
 
 type RouteErrorBoundaryProps = {
   children: ReactNode;
   resetKey: string;
+  frame: ComponentType<{ children: ReactNode }>;
 };
 
 type RouteErrorBoundaryState = {
@@ -31,6 +32,13 @@ export class RouteErrorBoundary extends Component<
   }
 
   override render(): ReactNode {
-    return this.state.failed ? <RouteError /> : this.props.children;
+    const Frame = this.props.frame;
+    return this.state.failed ? (
+      <Frame>
+        <RouteError />
+      </Frame>
+    ) : (
+      this.props.children
+    );
   }
 }
