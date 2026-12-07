@@ -1,4 +1,9 @@
-import type { LinkWrite, UrlViewState, WrittenLink } from '#src/features/app/AppTypes.ts';
+import type {
+  LinkTarget,
+  LinkWrite,
+  UrlViewState,
+  WrittenLink,
+} from '#src/features/app/AppTypes.ts';
 import { historyMode } from '#src/features/app/lib/historyMode.ts';
 import { simpleCodec } from '#src/features/app/lib/simpleCodec.ts';
 import { formatFragment } from '#src/features/app/lib/formatFragment.ts';
@@ -13,11 +18,13 @@ export function writtenLink(view: string, state: UrlViewState, graph: Graph): Wr
 
 export function linkWrite(
   last: WrittenLink,
-  view: string,
-  state: UrlViewState,
-  graph: Graph,
+  target: LinkTarget,
+  appliedOver: UrlViewState | null,
 ): LinkWrite {
-  const written = writtenLink(view, state, graph);
+  if (target.state === appliedOver) {
+    return { write: null, written: last };
+  }
+  const written = writtenLink(target.view, target.state, target.graph);
   if (written.fragment === last.fragment) {
     return { write: null, written: last };
   }

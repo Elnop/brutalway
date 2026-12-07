@@ -182,6 +182,29 @@ export type RoutedState = { view: string } & UrlViewState;
 
 export type WrittenLink = { routed: RoutedState; fragment: string };
 
+export type LinkBinding = {
+  view: string;
+  fragment: string;
+  revision: number;
+  onWrite: (mode: 'push' | 'replace', fragment: string) => void;
+  onIgnored: (items: string[]) => void;
+};
+
+export type LinkSync = {
+  link: LinkBinding | undefined;
+  graph: Graph;
+  state: ViewState;
+  dispatch: (action: ViewAction) => void;
+};
+
+export type SyncMemory = {
+  revision: number | null;
+  last: WrittenLink | null;
+  appliedOver: ViewState | null;
+};
+
+export type LinkTarget = { view: string; state: UrlViewState; graph: Graph };
+
 export type LinkWrite = { write: 'push' | 'replace' | null; written: WrittenLink };
 
 export type Parsed<T> = { patch: T; ignored: string[] };

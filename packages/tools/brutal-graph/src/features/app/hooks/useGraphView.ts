@@ -1,12 +1,12 @@
 import { useMemo } from 'react';
 import type {
   AppChrome,
+  LinkBinding,
   SceneActions,
   SceneView,
   ViewAction,
   ViewState,
 } from '#src/features/app/AppTypes.ts';
-import type { LinkBinding } from '#src/features/app/components/ComponentTypes.ts';
 import { useLinkSync } from '#src/features/app/hooks/useLinkSync.ts';
 import { useViewState } from '#src/features/app/hooks/useViewState.ts';
 import { appChrome } from '#src/features/app/lib/appChrome.ts';
@@ -32,7 +32,7 @@ function sceneActions(dispatch: (action: ViewAction) => void): SceneActions {
 }
 
 export function useGraphView(graph: Graph, title: string, link?: LinkBinding): GraphViewModel {
-  const { state, dispatch, onBudgetChange } = useViewState(graph);
+  const { state, dispatch, onBudgetChange } = useViewState(graph, link?.fragment);
   useLinkSync({ link, graph, state, dispatch });
   const scene = useMemo(() => sceneView(graph, state), [graph, state]);
   const chrome = useMemo(() => appChrome(graph, state, scene, title), [graph, state, scene, title]);
