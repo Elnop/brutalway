@@ -1,5 +1,6 @@
 import type { ViewState } from '#src/features/app/AppTypes.ts';
 import { fileOfKey } from '#src/features/app/lib/fileOfKey.ts';
+import { closedWithTests } from '#src/features/app/lib/closedWithTests.ts';
 import { pathRevealed } from '#src/features/app/lib/pathRevealed.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 
@@ -32,9 +33,10 @@ function queryChanged(previous: ViewState, next: ViewState): boolean {
 }
 
 export function settledPath(graph: Graph, previous: ViewState, next: ViewState): ViewState {
-  const kept = consistent(graph, rememberedFile(previous, next));
+  const kept = consistent(graph, rememberedFile(previous, closedWithTests(graph, previous, next)));
+  const fresh = kept.pathIndex === 0 && kept.stepFocus === null;
   const restarted =
-    queryChanged(previous, kept) && kept.pathIndex !== 0 ? { ...kept, pathIndex: 0 } : kept;
+    queryChanged(previous, kept) && !fresh ? { ...kept, pathIndex: 0, stepFocus: null } : kept;
   return queryChanged(previous, restarted) || restarted.pathIndex !== previous.pathIndex
     ? pathRevealed(graph, restarted)
     : restarted;

@@ -652,6 +652,44 @@ describe('viewReducer paths', () => {
     assert.equal(stateStructureOf(graph, state).leafOf.get(1), 'f:1');
   });
 
+  it('closes a path through a test file when the tests are hidden again', () => {
+    const graph = syntheticGraph(
+      ['a.ts', 'a.test.ts', 'b.ts'],
+      [
+        ['a.ts', 'a.test.ts'],
+        ['a.test.ts', 'b.ts'],
+      ],
+    );
+    const shown = run(graph, [
+      { type: 'revealFile', file: 0 },
+      { type: 'target', file: 2 },
+    ]);
+    const hidden = run(graph, [{ type: 'toggleTests' }], shown);
+    assert.equal(hidden.hideTests, true);
+    assert.equal(hidden.target, null);
+    assert.equal(run(PATH_GRAPH, [{ type: 'toggleTests' }], toThree()).target, 'f:3');
+  });
+
+  it('forgets the focused step when the selection or the link changes', () => {
+    const focused = run(PATH_GRAPH, [{ type: 'focusStep', file: 1 }], toThree());
+    assert.equal(run(PATH_GRAPH, [{ type: 'select', key: 'f:1' }], focused).stepFocus, null);
+    const url = {
+      cwd: '',
+      selected: 'f:0',
+      depth: 2 as const,
+      hideTests: true,
+      hideInactive: false,
+      expanded: new Set<string>(),
+      collapsed: new Set<string>(),
+      budget: 24,
+      layer: null,
+      layerState: {},
+      ext: [],
+      target: 'f:3',
+    };
+    assert.equal(run(PATH_GRAPH, [{ type: 'link', state: url }], focused).stepFocus, null);
+  });
+
   it('keeps the tests hidden when the path does not need them', () => {
     assert.equal(toThree().hideTests, true);
   });

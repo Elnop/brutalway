@@ -44,6 +44,7 @@ function urlSettings(graph: Graph, current: ViewState, url: UrlViewState): ViewS
     picking: false,
     showInfo: current.showInfo || url.target !== null,
     pathIndex: 0,
+    stepFocus: null,
     previousFile: null,
     hideInactive: url.hideInactive,
     budget: url.budget,
