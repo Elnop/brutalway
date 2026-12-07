@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 import { DEFAULT_BUDGET, NO_LAYERS } from '#src/features/app/AppConfig.ts';
 import type { UrlViewState } from '#src/features/app/AppTypes.ts';
 import { simpleCodec } from '#src/features/app/lib/simpleCodec.ts';
+import { cyclesScope } from '#test/support/lib/cyclesScope.ts';
 import { fakeScope } from '#test/support/lib/fakeLayers.ts';
 import { syntheticGraph } from '#test/support/lib/syntheticGraph.ts';
 import { viewStateOf } from '#test/support/lib/viewStateOf.ts';
@@ -120,6 +121,15 @@ describe('simpleCodec', () => {
     const inactive = urlPart({ layer: 'b', layerState: { 'a.only': ['1'] } });
     assert.deepEqual(layered.serialize(inactive, GRAPH), { layer: ['b'] });
     assert.deepEqual(layered.serialize(urlPart({ layerState: { 'a.only': ['1'] } }), GRAPH), {});
+  });
+
+  it('round-trips the cycles layer and its only-in-cycle option', () => {
+    const cycles = simpleCodec(cyclesScope());
+    const state = urlPart({ layer: 'cycles', layerState: { 'cycles.only': ['1'] } });
+    const record = cycles.serialize(state, GRAPH);
+    assert.deepEqual(record, { layer: ['cycles'], 'cycles.only': ['1'] });
+    assert.deepEqual(cycles.parse(record, GRAPH), { state, ignored: [] });
+    assert.deepEqual(cycles.parse({ layer: ['cycles'] }, GRAPH).state.layerState, {});
   });
 
   it('ignores the options of a layer that is not the active one', () => {

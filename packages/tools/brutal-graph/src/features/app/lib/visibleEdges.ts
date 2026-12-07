@@ -22,19 +22,24 @@ function endsOf(ends: GraphEnds, edge: GraphEdge): [ItemKey, ItemKey] | null {
   return a === undefined || b === undefined || a === b ? null : [a, b];
 }
 
-function addEdge(aggregated: Map<string, VisibleEdge>, [a, b]: [ItemKey, ItemKey]): void {
-  const visible = aggregated.get(`${a}|${b}`) ?? { a, b, n: 0 };
+function addEdge(
+  aggregated: Map<string, VisibleEdge>,
+  [a, b]: [ItemKey, ItemKey],
+  graphEdge: number,
+): void {
+  const visible = aggregated.get(`${a}|${b}`) ?? { a, b, n: 0, graphEdges: [] };
   visible.n += 1;
+  visible.graphEdges.push(graphEdge);
   aggregated.set(`${a}|${b}`, visible);
 }
 
 export function visibleEdges(graph: Graph, structure: Structure): VisibleEdge[] {
   const extFiles = new Map(structure.ext.map((item) => [item.key, new Set(item.files)]));
   const aggregated = new Map<string, VisibleEdge>();
-  for (const edge of graph.edges) {
+  for (const [position, edge] of graph.edges.entries()) {
     const ends = endsOf({ graph, structure, extFiles }, edge);
     if (ends !== null) {
-      addEdge(aggregated, ends);
+      addEdge(aggregated, ends, position);
     }
   }
   return [...aggregated.values()];

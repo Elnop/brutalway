@@ -65,7 +65,7 @@ export type StructureDraft = {
   leafOf: Map<number, ItemKey>;
 };
 
-export type VisibleEdge = { a: ItemKey; b: ItemKey; n: number };
+export type VisibleEdge = { a: ItemKey; b: ItemKey; n: number; graphEdges: number[] };
 
 export type Depth = 1 | 2 | 3 | 'all';
 
@@ -237,6 +237,7 @@ export type ViewAction =
   | { type: 'stage'; frame: FitFrame }
   | { type: 'budget'; value: number | null }
   | { type: 'layer'; id: string | null }
+  | { type: 'layerState'; key: string; values: string[] }
   | { type: 'link'; state: UrlViewState };
 
 export type TreeRow = {
@@ -456,7 +457,19 @@ export type LayerHost = { scope: LayerScope; active: ActiveLayer | null };
 
 export type LayerChoice = { id: string | null; label: string; hint: string; checked: boolean };
 
-export type LayerPickerModel = { label: string; choices: LayerChoice[] };
+export type LayerControl = {
+  id: string;
+  label: string;
+  hint: string;
+  checked: boolean;
+  action: ViewAction;
+};
+
+export type LayerPickerModel = {
+  label: string;
+  choices: LayerChoice[];
+  controls: LayerControl[];
+};
 
 export type ChromeShell = { title: string; layers: LayerHost };
 
@@ -467,7 +480,7 @@ export type AppInput = {
   link?: LinkBinding;
 };
 
-export type HeaderModel = { stats: string };
+export type HeaderModel = { stats: string; figures: HeaderFigure[] };
 
 export type SettingsModel = { open: boolean; hideInactive: boolean; hideTests: boolean };
 
@@ -524,7 +537,14 @@ export type EdgeDecoration = Decoration;
 
 export type FolderBadge = Decoration & { text?: string };
 
-export type HeaderFigure = { label: string; value: string };
+export type HeaderFigure = {
+  label: string;
+  value: string;
+  hint?: string;
+  action?: ViewAction;
+};
+
+export type CycleIndex = { groups: number[][]; groupOf: ReadonlyMap<number, number> };
 
 export type DetailsSection = { label: string; items: InfoItem[] };
 
@@ -553,5 +573,6 @@ export type LayerDeclaration = {
   details?: (context: LayerContext) => DetailsSection[];
   header?: (context: LayerContext) => HeaderFigure[];
   filter?: (context: LayerContext) => ((file: number) => boolean) | null;
+  controls?: (context: LayerContext) => LayerControl[];
   options?: LayerOptions;
 };

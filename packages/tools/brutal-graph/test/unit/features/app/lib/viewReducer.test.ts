@@ -32,6 +32,18 @@ function structureOf(graph: Graph, state: ViewState): ReturnType<typeof viewOf>[
 }
 
 describe('viewReducer', () => {
+  it('sets, replaces and clears a layer option without touching the layer', () => {
+    const on = run(GRAPH, [
+      { type: 'layer', id: 'a' },
+      { type: 'layerState', key: 'a.only', values: ['1'] },
+    ]);
+    assert.deepEqual(on.layerState, { 'a.only': ['1'] });
+    assert.equal(on.layer, 'a');
+    const off = run(GRAPH, [{ type: 'layerState', key: 'a.only', values: [] }], on);
+    assert.deepEqual(off.layerState, {});
+    assert.equal(off.layer, 'a');
+  });
+
   it('initial state hides tests and shows inactive items', () => {
     const state = initialViewState();
     assert.equal(state.cwd, '');
