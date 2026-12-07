@@ -1,5 +1,5 @@
 import type { CycleIndex } from '#src/features/app/AppTypes.ts';
-import { cycleComponents } from '#src/features/app/lib/cycleComponents.ts';
+import { cycleComponents } from '#src/shared/graph-format/lib/cycleComponents.ts';
 import { pathComparator } from '#src/features/app/lib/pathComparator.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 
