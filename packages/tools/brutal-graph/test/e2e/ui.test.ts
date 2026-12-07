@@ -220,6 +220,9 @@ describe('brutal-graph ui', () => {
     await openSettings(page);
     const input = page.getByRole('textbox', { name: 'Nombre d’éléments affichés' });
     const auto = page.getByRole('button', { name: 'Auto', exact: true });
+    assert.equal(await auto.getAttribute('aria-pressed'), 'false');
+    assert.equal(await input.inputValue(), '24');
+    await auto.click();
     assert.equal(await auto.getAttribute('aria-pressed'), 'true');
     const automatic = await page.locator('.bg-box').count();
     const shown = Number(await input.inputValue());

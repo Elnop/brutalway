@@ -1,4 +1,4 @@
-import { BUDGET_STORAGE_KEY } from '#src/features/app/AppConfig.ts';
+import { BUDGET_STORAGE_KEY, DEFAULT_BUDGET } from '#src/features/app/AppConfig.ts';
 import type { BudgetStorage } from '#src/features/app/AppTypes.ts';
 import { parseStoredBudget, serializeBudget } from '#src/features/app/lib/budgetSetting.ts';
 
@@ -14,7 +14,7 @@ export function readStoredBudget(storage: BudgetStorage | null = browserStorage(
   try {
     return parseStoredBudget(storage?.getItem(BUDGET_STORAGE_KEY) ?? null);
   } catch {
-    return null;
+    return DEFAULT_BUDGET;
   }
 }
 
