@@ -1,4 +1,5 @@
 import type { LayerHost, LayerPickerModel } from '#src/features/app/AppTypes.ts';
+import { layerControls } from '#src/features/app/lib/layerControls.ts';
 
 const PICKER_LABEL = 'Calque';
 const NO_LAYER_LABEL = 'Aucun';
@@ -20,5 +21,6 @@ export function layerChoices({ scope, active }: LayerHost): LayerPickerModel | n
         checked: active?.layer.id === layer.id,
       })),
     ],
+    controls: layerControls(active),
   };
 }

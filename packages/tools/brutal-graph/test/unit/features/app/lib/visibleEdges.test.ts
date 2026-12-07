@@ -16,7 +16,9 @@ describe('visibleEdges', () => {
       ],
     );
     const { structure } = viewOf(graph, { overrides: COLLAPSED_LIB });
-    assert.deepEqual(visibleEdges(graph, structure), [{ a: 'f:0', b: 'd:lib', n: 2 }]);
+    assert.deepEqual(visibleEdges(graph, structure), [
+      { a: 'f:0', b: 'd:lib', n: 2, graphEdges: [0, 1] },
+    ]);
   });
 
   it('drops edges whose two ends collapse onto the same item', () => {
@@ -40,7 +42,9 @@ describe('visibleEdges', () => {
       ],
     );
     const { structure } = viewOf(graph, { cwd: 'app' });
-    assert.deepEqual(visibleEdges(graph, structure), [{ a: 'f:0', b: 'o:libs', n: 1 }]);
+    assert.deepEqual(visibleEdges(graph, structure), [
+      { a: 'f:0', b: 'o:libs', n: 1, graphEdges: [0] },
+    ]);
   });
 
   it('drops edges between two outside items', () => {
@@ -52,7 +56,9 @@ describe('visibleEdges', () => {
       ],
     );
     const { structure } = viewOf(graph, { cwd: 'app' });
-    assert.deepEqual(visibleEdges(graph, structure), [{ a: 'f:0', b: 'o:libs', n: 1 }]);
+    assert.deepEqual(visibleEdges(graph, structure), [
+      { a: 'f:0', b: 'o:libs', n: 1, graphEdges: [0] },
+    ]);
   });
 
   it('links a file both imported and importing on each side', () => {
@@ -65,8 +71,8 @@ describe('visibleEdges', () => {
     );
     const { structure } = viewOf(graph, { cwd: 'app' });
     assert.deepEqual(visibleEdges(graph, structure), [
-      { a: 'f:0', b: 'o:libs', n: 1 },
-      { a: 'i:libs', b: 'f:0', n: 1 },
+      { a: 'f:0', b: 'o:libs', n: 1, graphEdges: [0] },
+      { a: 'i:libs', b: 'f:0', n: 1, graphEdges: [1] },
     ]);
   });
 });

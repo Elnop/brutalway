@@ -1,6 +1,12 @@
 import type { ReactElement, ReactNode } from 'react';
 import type { HeaderSlots } from '#src/features/app/components/ComponentTypes.ts';
-import type { Crumb, HeaderModel, TrailModel, ViewAction } from '#src/features/app/AppTypes.ts';
+import type {
+  Crumb,
+  HeaderFigure,
+  HeaderModel,
+  TrailModel,
+  ViewAction,
+} from '#src/features/app/AppTypes.ts';
 
 type AppHeaderProps = {
   header: HeaderModel;
@@ -45,6 +51,30 @@ function HomeButton({ onHome }: HomeButtonProps): ReactElement {
   );
 }
 
+type FigureViewProps = { figure: HeaderFigure; onAction: (action: ViewAction) => void };
+
+function FigureView({ figure, onAction }: FigureViewProps): ReactElement {
+  const { action } = figure;
+  const text = `${figure.label} ${figure.value}`;
+  if (action === undefined) {
+    return (
+      <span className="bg-mono bg-figure" title={figure.hint}>
+        {text}
+      </span>
+    );
+  }
+  return (
+    <button
+      type="button"
+      className="bg-mono bg-figure bg-figure-action"
+      title={figure.hint}
+      onClick={() => onAction(action)}
+    >
+      {text}
+    </button>
+  );
+}
+
 export function AppHeader({ header, trail, slots, onAction }: AppHeaderProps): ReactElement {
   return (
     <header className="bg-header">
@@ -56,6 +86,9 @@ export function AppHeader({ header, trail, slots, onAction }: AppHeaderProps): R
         ))}
       </nav>
       <span className="bg-mono bg-project">{header.stats}</span>
+      {header.figures.map((figure) => (
+        <FigureView key={figure.label} figure={figure} onAction={onAction} />
+      ))}
       <div className="bg-header-spacer" />
       {hasContent(slots.trailing) && <div className="bg-header-slot">{slots.trailing}</div>}
     </header>

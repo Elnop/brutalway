@@ -4,8 +4,12 @@ import { DEFAULT_ENTRY_POINTS } from '#src/features/root/RootConfig.ts';
 import type { EntryPoint, ViewRef } from '#src/features/root/RootTypes.ts';
 import { resolveEntryPoints } from '#src/features/root/lib/resolveEntryPoints.ts';
 
-function view(id: string, requires?: string[]): ViewRef {
-  return { id, ...(requires === undefined ? {} : { requires }) };
+function view(id: string, requires?: string[], layers?: string[]): ViewRef {
+  return {
+    id,
+    ...(requires === undefined ? {} : { requires }),
+    ...(layers === undefined ? {} : { layers }),
+  };
 }
 
 function entry(id: string, viewId: string, requires?: string[]): EntryPoint {
@@ -57,11 +61,35 @@ describe('resolveEntryPoints', () => {
     assert.deepEqual(resolved, []);
   });
 
+  it('hides an entry whose layer its view does not offer', () => {
+    const layered: EntryPoint = { ...entry('a', 'simple'), state: { layer: 'cycles' } };
+    assert.deepEqual(resolveEntryPoints([layered], [view('simple')], {}), []);
+    assert.deepEqual(resolveEntryPoints([layered], [view('simple', undefined, ['x'])], {}), []);
+    assert.equal(
+      resolveEntryPoints([layered], [view('simple', undefined, ['cycles'])], {}).length,
+      1,
+    );
+  });
+
   it('resolves the default entry points to the simple view alone', () => {
     const resolved = resolveEntryPoints(DEFAULT_ENTRY_POINTS, [view('simple')], {});
     assert.deepEqual(
       resolved.map((item) => item.name),
       ['Vue simple'],
     );
+  });
+
+  it('adds Santé to the default entry points when the view offers the cycles layer', () => {
+    const resolved = resolveEntryPoints(
+      DEFAULT_ENTRY_POINTS,
+      [view('simple', undefined, ['cycles'])],
+      {},
+    );
+    assert.deepEqual(
+      resolved.map((item) => item.name),
+      ['Vue simple', 'Santé'],
+    );
+    assert.deepEqual(resolved[1]?.state, { layer: 'cycles' });
+    assert.equal(resolved[1]?.view, 'simple');
   });
 });

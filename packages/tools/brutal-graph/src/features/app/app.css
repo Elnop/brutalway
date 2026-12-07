@@ -61,6 +61,24 @@
   font-size: 12px;
 }
 
+.bg-figure {
+  flex: 0 0 auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #be123c;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.bg-figure-action {
+  min-height: 32px;
+  padding: 0 8px;
+  border: 2px solid #be123c;
+  background: #ffffff;
+  cursor: pointer;
+}
+
 .bg-check {
   display: flex;
   align-items: center;
@@ -252,6 +270,11 @@
 .bg-swatch-ext {
   border-style: dashed;
   background: #efece4;
+}
+
+.bg-swatch.bg-swatch-cycle {
+  border: 2px dashed #be123c;
+  background: #ffffff;
 }
 
 .bg-graph {
@@ -723,6 +746,11 @@
   font-weight: 700;
 }
 
+.bg-node-badge.bg-badge-cycle {
+  border-color: #be123c;
+  color: #be123c;
+}
+
 .bg-node-sub {
   width: 100%;
   overflow: hidden;
@@ -878,6 +906,16 @@
 
 .bg-edge-dim {
   opacity: 0.07;
+}
+
+.bg-edge.bg-edge-cycle {
+  stroke: #be123c;
+  stroke-dasharray: 7 4;
+  opacity: 1;
+}
+
+.bg-edge.bg-edge-cycle.bg-edge-dim {
+  opacity: 0.2;
 }
 
 .bg-arrow {

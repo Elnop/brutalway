@@ -13,6 +13,16 @@ const LAYER_A: LayerDeclaration = {
   folderBadge: (_context, key) =>
     key.startsWith('d:') ? { className: 'bg-badge-a', text: '2' } : null,
   legend: () => [{ label: 'marqué par A', swatch: 'bg-swatch-a' }],
+  header: () => [{ label: 'Repères', value: '4' }],
+  controls: (context) => [
+    {
+      id: 'a.only',
+      label: 'Seulement A',
+      hint: 'Option de test',
+      checked: (context.layerState[ONLY_KEY] ?? []).includes('1'),
+      action: { type: 'layerState', key: ONLY_KEY, values: ['1'] },
+    },
+  ],
   details: () => [{ label: 'Détail A', items: [{ label: 'main.ts', key: null, file: 0 }] }],
   options: {
     parse: (record) => ({
