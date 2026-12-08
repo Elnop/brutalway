@@ -119,7 +119,7 @@ export const INACTIVE_TEXTS = {
   },
   changes: {
     label: 'Masquer les fichiers inchangés',
-    hint: 'N’affiche que les fichiers ajoutés, modifiés, renommés ou supprimés, et leurs dossiers',
+    hint: 'Garde les fichiers modifiés et ceux au bout d’un import changé, avec leurs dossiers',
   },
 };
 export const CHANGES_TEXTS = {
@@ -133,6 +133,8 @@ export const CHANGES_TEXTS = {
     'Liste des fichiers tronquée par GitHub (300 fichiers) : des changements manquent peut-être.',
   home: 'Accueil',
   homeHint: 'Retour à l’accueil',
+  onlyTests: 'Seuls des tests ont changé',
+  showTests: 'Afficher les tests',
 };
 export const UNREACHABLE =
   'Serveur brutal-graph injoignable : relancez brutal-graph, puis rechargez la page.';

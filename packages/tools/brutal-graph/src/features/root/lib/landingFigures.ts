@@ -16,7 +16,9 @@ function countOf(graph: Graph, matches: (external: GraphExternal) => boolean): n
 
 function filesFigure(files: number, hiddenTests: number): Figure {
   const figure = { label: 'fichiers', value: String(files) };
-  return hiddenTests === 0 ? figure : { ...figure, note: `+ ${hiddenTests} tests` };
+  return hiddenTests === 0
+    ? figure
+    : { ...figure, note: `+ ${hiddenTests} ${hiddenTests === 1 ? 'test' : 'tests'}` };
 }
 
 export function landingFigures(graph: Graph): Figure[] {

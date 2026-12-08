@@ -6,7 +6,7 @@ const NO_KEYS: ReadonlySet<string> = new Set();
 
 export function shownStructure(structure: Structure, scope: ShownScope): Structure {
   const active = scope.hideInactive
-    ? withoutInactive(structure, scope.focus, scope.touchedKeys)
+    ? withoutInactive(structure, scope.focus, scope.touchedKeys, scope.selected)
     : structure;
   return layerFilter(active, scope.layer, scope.path?.nodes ?? NO_KEYS);
 }

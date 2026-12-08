@@ -17,6 +17,7 @@ export function shownScopeOf(
     focus: focused.focus,
     hideInactive: state.hideInactive,
     touchedKeys: overlay?.touchedKeys ?? null,
+    selected: state.selected,
     layer,
     path: focused.path,
   };

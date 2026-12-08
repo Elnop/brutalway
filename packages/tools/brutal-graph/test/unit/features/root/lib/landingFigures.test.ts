@@ -32,7 +32,7 @@ const GRAPH: Graph = {
 describe('landingFigures', () => {
   it('counts files and imports with the tests hidden, as the views do, and says how many', () => {
     assert.deepEqual(landingFigures(GRAPH), [
-      { label: 'fichiers', value: '2', note: '+ 1 tests' },
+      { label: 'fichiers', value: '2', note: '+ 1 test' },
       { label: 'imports', value: '1' },
       { label: 'paquets externes', value: '2' },
       { label: 'origines HTTP', value: '1' },

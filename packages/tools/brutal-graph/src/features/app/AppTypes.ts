@@ -326,6 +326,7 @@ export type ShownScope = {
   focus: Focus | null;
   hideInactive: boolean;
   touchedKeys: ReadonlySet<ItemKey> | null;
+  selected: ItemKey | null;
   layer: ActiveLayer | null;
   path: PathHighlight | null;
 };

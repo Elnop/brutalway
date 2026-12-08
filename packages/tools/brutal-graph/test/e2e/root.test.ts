@@ -89,7 +89,7 @@ describe('brutal-graph root', () => {
     const page = await newPage();
     await openLanding(page);
     const figures = await page.locator('.bg-figures .bg-figure').allTextContents();
-    const files = /^fichiers(\d+)\+ (\d+) tests$/u.exec(figures[0] ?? '');
+    const files = /^fichiers(\d+)\+ (\d+) tests?$/u.exec(figures[0] ?? '');
     const imports = /^imports(\d+)$/u.exec(figures[1] ?? '');
     assert.ok(files !== null && imports !== null, figures.join(' | '));
     await simpleCard(page).click();

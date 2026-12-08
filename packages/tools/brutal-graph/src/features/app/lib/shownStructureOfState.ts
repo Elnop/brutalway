@@ -14,7 +14,7 @@ function computeShown(graph: Graph, state: ViewState, touchedKeys: ChangedKeys):
     return structure;
   }
   const { focus } = sceneFocus(graph, state, structure, visibleEdges(graph, structure));
-  return withoutInactive(structure, focus, touchedKeys);
+  return withoutInactive(structure, focus, touchedKeys, state.selected);
 }
 
 const memoized = perStateMemo<ChangedKeys>(computeShown);

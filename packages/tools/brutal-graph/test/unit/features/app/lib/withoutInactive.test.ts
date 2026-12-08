@@ -24,7 +24,7 @@ describe('withoutInactive', () => {
 
   it('keeps only the changed files and their folders when it is given the changed keys', () => {
     const changed = new Set(['f:1', 'd:ui', 'd:far']);
-    const shown = withoutInactive(structure, focus, changed);
+    const shown = withoutInactive(structure, focus, changed, null);
     assert.deepEqual(keysOf(shown.root), ['d:', 'd:far', 'd:ui', 'f:1']);
     assert.deepEqual(
       [...shown.leafOf.keys()].toSorted((left, right) => left - right),
@@ -33,13 +33,18 @@ describe('withoutInactive', () => {
   });
 
   it('empties the structure when nothing changed', () => {
-    const shown = withoutInactive(structure, focus, new Set());
+    const shown = withoutInactive(structure, focus, new Set(), null);
     assert.deepEqual(keysOf(shown.root), ['d:']);
     assert.equal(shown.leaves, 0);
   });
 
   it('follows the focus when there are no changed keys', () => {
-    const shown = withoutInactive(structure, focus, null);
+    const shown = withoutInactive(structure, focus, null, null);
     assert.deepEqual(keysOf(shown.root), ['d:', 'd:ui', 'f:1', 'f:0']);
+  });
+
+  it('keeps the selected file and the folder above it even when nothing changed', () => {
+    const shown = withoutInactive(structure, focus, new Set(), 'f:3');
+    assert.deepEqual(keysOf(shown.root), ['d:', 'd:lib', 'f:3']);
   });
 });

@@ -25,12 +25,11 @@ async function newPage(): Promise<Page> {
   return context.newPage();
 }
 
-async function openChanges(page: Page, fragment = ''): Promise<void> {
+async function openChanges(page: Page, fragment = '', revision = 'HEAD~1'): Promise<void> {
   assert.ok(repo !== null && cli !== null);
   const url = cli.url.split('#')[0] ?? cli.url;
-  await page.goto(`${url}#changes?commit=${repo.git('rev-parse', 'HEAD')}${fragment}`);
+  await page.goto(`${url}#changes?commit=${repo.git('rev-parse', revision)}${fragment}`);
   await page.getByRole('region', { name: 'Changements' }).waitFor();
-  await page.locator('.bg-graph .bg-node').first().waitFor();
 }
 
 async function drawn(page: Page): Promise<string> {
@@ -56,6 +55,12 @@ before(async () => {
   await repo.write({ 'fresh.ts': "import { a } from './a.ts';\nexport const fresh = a;\n" });
   repo.git('add', '-A');
   repo.git('commit', '--quiet', '-m', 'second');
+  await repo.write({
+    'x.test.ts': "import { y } from './y.test.ts';\nexport const x = y;\n",
+    'y.test.ts': 'export const y = 1;\n',
+  });
+  repo.git('add', '-A');
+  repo.git('commit', '--quiet', '-m', 'third');
   cli = await startCli([repo.root, '--no-open', '--port', '0']);
   browser = await chromium.launch();
 });
@@ -71,10 +76,15 @@ after(async () => {
   await repo?.remove();
 });
 
+async function openDrawn(page: Page, fragment = ''): Promise<void> {
+  await openChanges(page, fragment);
+  await page.locator('.bg-graph .bg-node').first().waitFor();
+}
+
 describe('brutal-graph changes view, unchanged files', () => {
   it('hides the unchanged files and their folders by default, with a plain link', async () => {
     const page = await newPage();
-    await openChanges(page);
+    await openDrawn(page);
     const text = await drawn(page);
     assert.ok(text.includes('fresh.ts') && text.includes('a.ts'));
     assert.ok(!text.includes('solo.ts') && !text.includes('b.ts') && !text.includes('quiet'));
@@ -83,7 +93,7 @@ describe('brutal-graph changes view, unchanged files', () => {
 
   it('words the setting for the unchanged files and shows them again once it is off', async () => {
     const page = await newPage();
-    await openChanges(page);
+    await openDrawn(page);
     await openSettings(page);
     assert.equal(await page.getByRole('checkbox', { name: LABEL }).isChecked(), true);
     await toggleInactive(page);
@@ -94,7 +104,7 @@ describe('brutal-graph changes view, unchanged files', () => {
 
   it('keeps the choice after a reload and drops it from the link when it is back on', async () => {
     const page = await newPage();
-    await openChanges(page);
+    await openDrawn(page);
     await toggleInactive(page);
     await waitForHash(page, (hash) => hash.includes('inactive=0'));
     await page.reload();
@@ -107,7 +117,27 @@ describe('brutal-graph changes view, unchanged files', () => {
 
   it('opens with the unchanged files shown from a link that says inactive=0', async () => {
     const page = await newPage();
-    await openChanges(page, '&inactive=0');
+    await openDrawn(page, '&inactive=0');
     assert.ok((await drawn(page)).includes('solo.ts'));
+  });
+
+  it('keeps an unchanged file drawn once it is picked in the tree', async () => {
+    const page = await newPage();
+    await openDrawn(page);
+    assert.ok(!(await drawn(page)).includes('solo.ts'));
+    await page.locator('.bg-tree-row', { hasText: 'solo.ts' }).click();
+    await waitForHash(page, (hash) => hash.includes('sel=solo.ts'));
+    assert.ok((await drawn(page)).includes('solo.ts'));
+  });
+
+  it('says only tests changed instead of an empty canvas, and shows them on request', async () => {
+    const page = await newPage();
+    await openChanges(page, '', 'HEAD');
+    await page.getByText('Seuls des tests ont changé').waitFor();
+    assert.equal(await page.locator('.bg-graph').count(), 0);
+    await page.getByRole('button', { name: 'Afficher les tests' }).click();
+    await waitForHash(page, (hash) => hash.includes('tests=1'));
+    await page.locator('.bg-graph .bg-node').first().waitFor();
+    assert.ok((await drawn(page)).includes('x.test.ts'));
   });
 });
