@@ -1009,3 +1009,67 @@ export type RingLine = Omit<RingEdge, 'label'> & {
 };
 
 export type RingDrawing = { nodes: RingNode[]; lines: RingLine[]; width: number; height: number };
+
+export type CyclesState = { anchor: number | null; selected: number | null; showTests: boolean };
+
+export type CyclesRow = { label: string; size: number; first: number };
+
+export type CyclesModel = {
+  cycles: number[][];
+  index: number;
+  position: string;
+  rows: CyclesRow[];
+  hiddenWithTests: number;
+  drawing: RingDrawing | null;
+};
+
+export type CyclesEvent =
+  | { type: 'pick'; cycle: number }
+  | { type: 'step'; by: 1 | -1 }
+  | { type: 'select'; file: number | null }
+  | { type: 'tests'; show: boolean };
+
+export type CodecMemory = { revision: number | null; fragment: string | null };
+
+export type CodecInput<S> = {
+  codec: ViewCodec<S>;
+  graph: Graph;
+  link: LinkBinding;
+  state: S;
+};
+
+export type CodecStep<S> = {
+  memory: CodecMemory;
+  apply: S | null;
+  write: { mode: 'push' | 'replace'; fragment: string } | null;
+  ignored: { items: string[]; cleaned: string } | null;
+};
+
+export type FindingKey = 'previous' | 'next' | 'clear';
+
+export type FindingKeyHandlers = Record<FindingKey, () => void>;
+
+export type FindingRow = { position: string; label: string; value: string };
+
+export type RingText = {
+  anchor: 'start' | 'middle' | 'end';
+  x: number;
+  nameY: number;
+  folderY: number;
+};
+
+export type RingLabel = { name: string; folder: string | null };
+
+export type CyclesOutcome = { event: CyclesEvent } | { jump: string } | null;
+
+export type CyclesBinding = {
+  state: CyclesState;
+  model: CyclesModel;
+  dispatch: (event: CyclesEvent) => void;
+};
+
+export type CyclesActions = {
+  onInfo: (action: ViewAction) => void;
+  onHeader: (action: ViewAction) => void;
+  onJump: (() => void) | null;
+};

@@ -69,3 +69,5 @@ export type ChangesBarModel = {
   truncated: boolean;
   onGo: (sha: string | null) => void;
 };
+
+export type CyclesContainerProps = GraphAppProps & { link: LinkBinding; onHome: () => void };

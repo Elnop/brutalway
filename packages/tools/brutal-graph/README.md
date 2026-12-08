@@ -102,6 +102,9 @@ The part before `?` is the view id. The part after is a list of `key=value` pair
 | `selx` | selected external dependency, by its `id` in the graph (`package:react`, `http:api.github.com`, `http:?`). It replaces `sel`: a link that holds both keeps `sel` and lists `selx` in the notice |
 | `ext` | kinds of external dependencies shown, comma separated (`package`, `builtin`, `http`), or `all`. Missing or empty means none are shown |
 | `<layerId>.<key>` | an option of a layer, written only while that layer is active |
+| `c` | `cycles` view only: a file of the chosen cycle, a relative path, written as the first file of that cycle by path. Left out for the first cycle (the largest). A path that is in no cycle of what is shown, tests hidden or not, is ignored with the usual notice |
+
+In the `cycles` view only `c`, `sel` and `tests` are read, and every other key (`layer` included) is ignored with the notice: `sel` is the selected file and must be a file of the chosen cycle, and `tests=1` takes the cycles of the graph with its tests instead of without them. `#cycles` alone is the largest cycle with nothing selected.
 
 `selx` applies only when the external exists in the graph, its kind is in `ext` and a file of the current folder uses it: otherwise it is ignored and listed in the notice. `to` is the target of an import path.
 
@@ -159,6 +162,20 @@ The « Cycles » layer is the first one in the registry, for the simple view. A 
 - « Seulement les fichiers en cycle » (`cycles.only=1` in the link) keeps only the files in a cycle in the layout, and the folders that hold them. Folder counts keep counting the whole folder. Turning the layer off gives back the plain display, whatever the option.
 
 « Santé » on the landing is the shortcut: the simple view with this layer on.
+
+### Cycles view
+
+`#cycles` is a view of its own for the cycles, reached by that address (the landing cards follow). It starts from the cycles, not from the folder tree: a ranked list on the left, the chosen cycle drawn large in the centre, and the details of a selected file on the right. It needs no capability from the host.
+
+- The cycles are the strongly connected components of the graph as shown: with the tests hidden, the default, they are computed without the test files, so a cycle that only closes through a test disappears and a larger one may shrink. The list holds one row per cycle, largest first and then by path, with its position, a short label (the folder the files share, or `a.ts ↔ b.ts` for two files) and its file count. The header says « N cycles ». When the tests hide some cycles it also offers « +N avec les tests », which sets `tests=1`; once the tests are shown, « Tests inclus » takes them away again.
+- The cycle is drawn as a ring: the files sit on a circle in an order that follows the imports, so that most imports join two neighbours, and the remaining imports between the files of the cycle are chords across the ring. Each file is a dot filled with the colour of its kind (the same as in the folder view), with its name and its folder next to it; above 16 files only the names are written. Every import is an arrow. A type-only import is dashed and labelled `type`, usually the cheapest one to break, a dynamic import is dotted, and the legend says so. A file that imports itself is drawn as a small loop. The ring never shrinks the text below its minimal size: a large cycle makes the drawing area scroll.
+- « ◀ 1/3 ▶ » moves to the previous or the next cycle, wrapping around, and so do `←` and `→` (or `j` and `k`). `Escape` clears the file selection. The keys are ignored while an input or a select has the focus. Choosing another cycle clears the selection.
+- Clicking a file, or choosing it with the keyboard, selects it (`sel` in the link) and opens the details panel: facts, the files it imports, the files that import it, and its source. A file of its lists that is in the drawn cycle is selected in the view; any other one opens in the folder view. The `»` button of the panel, like `Escape`, closes it.
+- « Voir dans l'arborescence » opens the folder view on the selected file, or on the first file of the cycle when none is selected: `#simple?sel=<file>&layer=cycles` (with `tests=1` when the tests are shown).
+- The history gets a new entry when the cycle changes (`c`); selecting a file and showing the tests replace the current entry. Back and forward read the link again without writing to it. A `c`, a `sel` or any other key that does not apply is ignored with the notice, and the cleaned link replaces the address.
+- « Exporter » saves the ring as an SVG or a PNG, with the title `<project> › Cycles 1/3`, the legend and a frame, in a file named `<project>-cycles-1`. There is no framing choice here: the whole drawing is always exported.
+- A repository with no cycle shows « Aucun cycle » and a link back to the landing (and « +N avec les tests » when only a test closes a cycle).
+- Under 900 px the list becomes a select above the drawing, and the details panel opens over it, as in the simple view.
 
 ### Hotspots layer
 

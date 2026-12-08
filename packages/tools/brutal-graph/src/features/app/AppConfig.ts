@@ -171,3 +171,29 @@ export const RING_LINE_OFFSET = 6;
 export const RING_ARROW_LENGTH = 10;
 export const RING_ARROW_HALF_WIDTH = 4;
 export const RING_LOOP_RADIUS = 14;
+export const CYCLES_VIEW_ID = 'cycles';
+export const CYCLES_TEXTS = {
+  title: 'Cycles',
+  list: 'Cycles',
+  choose: 'Choisir un cycle',
+  previous: 'Cycle précédent',
+  next: 'Cycle suivant',
+  jump: "Voir dans l'arborescence",
+  empty: 'Aucun cycle',
+  emptyHint: 'Aucun groupe de fichiers ne s’importe en boucle.',
+  home: 'Accueil',
+  homeHint: 'Retour à l’accueil',
+  withTests: 'avec les tests',
+  withTestsHint: 'Afficher les cycles qui ne se ferment que par un fichier de test',
+  testsShown: 'inclus',
+  testsShownHint: 'Masquer les fichiers de test',
+  testsLabel: 'Tests',
+};
+export const RING_EDGE_ENTRIES = [
+  { label: 'import de type', swatch: 'bg-swatch-ring-dashed' },
+  { label: 'import dynamique', swatch: 'bg-swatch-ring-dotted' },
+];
+export const RING_TEXT_GAP = 14;
+export const RING_FOLDER_GAP = 14;
+export const RING_VERTICAL_GAP = 16;
+export const RING_TYPE_LABEL = 'type';
