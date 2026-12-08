@@ -22,6 +22,7 @@ describe('hotBoxes', () => {
       typeOnly: 1,
       openable: true,
       members: [0, 1, 2, 3],
+      excludes: [],
     });
   });
 
@@ -48,6 +49,7 @@ describe('hotBoxes', () => {
       typeOnly: 2,
       openable: false,
       members: [7, 8, 9],
+      excludes: [],
     });
     assert.deepEqual(filesWithRest(files, '')[7], { ...boxes[7], key: '+' });
   });

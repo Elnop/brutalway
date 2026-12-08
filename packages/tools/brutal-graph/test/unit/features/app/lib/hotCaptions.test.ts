@@ -19,7 +19,7 @@ describe('hotCaptions', () => {
     const [imports, importers] = hotCaptions(drawingOf(model), model.left, model.right);
     assert.deepEqual(imports, { text: 'Importe · 0', x: 24 });
     assert.equal(importers?.text, 'Importé par · 5');
-    assert.equal(importers?.x, (model.drawing?.width ?? 0) - 24 - 220);
+    assert.equal(importers?.x, (model.drawing?.width ?? 0) - 24 - 180);
   });
 
   it('counts both sides of a file in the middle', () => {

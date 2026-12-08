@@ -21,7 +21,10 @@ function stepped(graph: Graph, state: HotState, by: 1 | -1): HotState {
 export function hotState(graph: Graph, state: HotState, event: HotEvent): HotState {
   switch (event.type) {
     case 'pick':
-      return landed(state, event.file);
+      return landed(
+        state,
+        hotRows(graph, !state.showTests, state.measure)[0]?.file === event.file ? null : event.file,
+      );
     case 'step':
       return stepped(graph, state, event.by);
     case 'measure':

@@ -7,7 +7,7 @@ export function hotChildren(parent: HotBox): HotBox[] {
   if (box.kind !== 'open') {
     return [];
   }
-  let y = parent.y + HOT_FRAME_HEADER;
+  let y = parent.y + HOT_FRAME_HEADER + HOT_ROW_GAP;
   return box.children.map((child) => {
     const h = boxHeight(child);
     const x = parent.x + HOT_FRAME_PAD;

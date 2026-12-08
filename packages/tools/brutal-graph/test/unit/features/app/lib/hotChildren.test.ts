@@ -30,12 +30,12 @@ describe('hotChildren', () => {
       { x: first?.x, y: first?.y, w: first?.w, h: first?.h },
       {
         x: 100 + HOT_FRAME_PAD,
-        y: 50 + HOT_FRAME_HEADER,
+        y: 50 + HOT_FRAME_HEADER + HOT_ROW_GAP,
         w: 220 - 2 * HOT_FRAME_PAD,
         h: HOT_BOX_HEIGHT,
       },
     );
-    assert.equal(second?.y, 50 + HOT_FRAME_HEADER + HOT_BOX_HEIGHT + HOT_ROW_GAP);
+    assert.equal(second?.y, 50 + HOT_FRAME_HEADER + 2 * HOT_ROW_GAP + HOT_BOX_HEIGHT);
     assert.equal(second?.side, 'in');
   });
 });

@@ -4,6 +4,7 @@ import { fileBox, filesWithRest, groupBox } from '#src/features/app/lib/hotBoxes
 import { capGroups } from '#src/features/app/lib/hotCap.ts';
 import { groupByFolder } from '#src/features/app/lib/hotFolderGroups.ts';
 import { groupsInside, sortedFiles } from '#src/features/app/lib/hotInside.ts';
+import { withExclusions } from '#src/features/app/lib/withExclusions.ts';
 import { mergeDeepest } from '#src/features/app/lib/mergeDeepest.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 
@@ -38,7 +39,7 @@ function boxOf(graph: Graph, group: HotGroup, opened: ReadonlySet<string>): Side
 }
 
 function boxesOf(graph: Graph, groups: HotGroup[], opened: ReadonlySet<string>): SideBox[] {
-  return groups.map((group) => boxOf(graph, group, opened));
+  return withExclusions(groups.map((group) => boxOf(graph, group, opened)));
 }
 
 export function arrangeSide(

@@ -206,11 +206,11 @@ export const HOT_MAX_BOXES = 8;
 export const HOT_PAGE = 20;
 export const HOT_OTHERS_KEY = '…';
 export const HOT_ROOT_LABEL = 'racine';
-export const HOT_BOX_WIDTH = 220;
+export const HOT_BOX_WIDTH = 180;
 export const HOT_BOX_HEIGHT = 44;
-export const HOT_CENTRE_WIDTH = 240;
+export const HOT_CENTRE_WIDTH = 160;
 export const HOT_CENTRE_HEIGHT = 60;
-export const HOT_COLUMN_GAP = 160;
+export const HOT_COLUMN_GAP = 60;
 export const HOT_ROW_GAP = 14;
 export const HOT_FRAME_HEADER = 28;
 export const HOT_FRAME_PAD = 10;
@@ -236,6 +236,10 @@ export const HOT_TEXTS = {
   open: 'Ouvrir',
   close: 'Fermer',
   edgeWidth: 'nombre de fichiers (épaisseur)',
+  typeBorder: 'imports de type seulement (bordure)',
+  ranked: 'fichiers classés',
+  rankedOne: 'fichier classé',
+  excluding: 'hors',
   testsLabel: 'Tests',
   testsShown: 'inclus',
   testsShownHint: 'Masquer les fichiers de test',
@@ -254,7 +258,8 @@ export const HOT_EXPORT_SIDES = {
 };
 export const HOT_CHAR_WIDTH = 8;
 export const HOT_TEXT_PAD = 10;
-export const HOT_MIN_SCALE = 0.6;
+export const HOT_LINE_EXTRA = 14;
+export const HOT_EXCLUDED_NAMES = 3;
 export const HOT_MAX_SCALE = 1.6;
 export const HOT_CAPTION_Y = 12;
 export const HOT_NAME_LINE = 0.36;

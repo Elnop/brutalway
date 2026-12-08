@@ -10,7 +10,16 @@ import {
 } from '#src/features/app/lib/hotText.ts';
 
 function groupOf(key: string, label: string, count: number): GroupSideBox {
-  return { kind: 'group', key, label, count, typeOnly: 0, openable: true, members: [] };
+  return {
+    kind: 'group',
+    key,
+    label,
+    count,
+    typeOnly: 0,
+    openable: true,
+    members: [],
+    excludes: [],
+  };
 }
 
 describe('charsFor', () => {

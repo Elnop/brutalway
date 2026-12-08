@@ -67,7 +67,7 @@ function HotScreen(screen: HotScreenProps): ReactElement {
     <FocusFrame
       header={<HotHeader {...screen} />}
       list={<HotList app={app} binding={binding} paging={paging} />}
-      select={<HotSelect app={app} binding={binding} paging={paging} />}
+      select={<HotSelect app={app} binding={binding} />}
       drawing={<HotColumns view={view} model={binding.model} />}
       foot={{
         legend: <LegendBar legend={hotDrawingLegend(app.graph, binding.model)} />,

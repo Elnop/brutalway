@@ -14,6 +14,8 @@ import { hotSelectRows } from '#src/features/app/lib/hotSelectRows.ts';
 
 type HotPanelProps = { app: HotContainerProps; binding: HotBinding; paging: HotPaging };
 
+type HotSelectProps = { app: HotContainerProps; binding: HotBinding };
+
 type HotDetailsProps = { app: HotContainerProps; binding: HotBinding; actions: HotActions };
 
 type HotFootProps = { binding: HotBinding; actions: HotActions };
@@ -45,11 +47,11 @@ export function HotList({ app, binding, paging }: HotPanelProps): ReactElement {
   );
 }
 
-export function HotSelect({ app, binding, paging }: HotPanelProps): ReactElement {
+export function HotSelect({ app, binding }: HotSelectProps): ReactElement {
   return (
     <FindingSelect
       label={HOT_TEXTS.choose}
-      rows={hotSelectRows(hotListRows(app.graph, binding.model, paging.visible))}
+      rows={hotSelectRows(hotListRows(app.graph, binding.model, binding.model.rows.length))}
       current={binding.model.index}
       onPick={(index) => pick(binding, index)}
     />

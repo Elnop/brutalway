@@ -36,9 +36,10 @@ type FigureViewProps = { figure: HeaderFigure; onAction: (action: ViewAction) =>
 function FigureView({ figure, onAction }: FigureViewProps): ReactElement {
   const { action } = figure;
   const text = `${figure.label} ${figure.value}`;
+  const tone = figure.neutral === true ? ' bg-figure-neutral' : '';
   if (action === undefined) {
     return (
-      <span className="bg-mono bg-figure" title={figure.hint}>
+      <span className={`bg-mono bg-figure${tone}`} title={figure.hint}>
         {text}
       </span>
     );
@@ -46,7 +47,7 @@ function FigureView({ figure, onAction }: FigureViewProps): ReactElement {
   return (
     <button
       type="button"
-      className="bg-mono bg-figure bg-figure-action"
+      className={`bg-mono bg-figure bg-figure-action${tone}`}
       title={figure.hint}
       onClick={() => onAction(action)}
     >

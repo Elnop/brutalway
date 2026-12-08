@@ -14,7 +14,16 @@ function membersOf(group: HotGroup): number[] {
 
 export function groupBox(group: HotGroup): SideBox {
   const { key, label, count, typeOnly, openable } = group;
-  return { kind: 'group', key, label, count, typeOnly, openable, members: membersOf(group) };
+  return {
+    kind: 'group',
+    key,
+    label,
+    count,
+    typeOnly,
+    openable,
+    members: membersOf(group),
+    excludes: [],
+  };
 }
 
 export function filesWithRest(files: Neighbour[], key: string): SideBox[] {
@@ -27,6 +36,7 @@ export function filesWithRest(files: Neighbour[], key: string): SideBox[] {
     typeOnly: rest.filter((neighbour) => neighbour.typeOnly).length,
     openable: false,
     members: rest.map((neighbour) => neighbour.file),
+    excludes: [],
   };
   return [...files.slice(0, HOT_MAX_BOXES - 1).map(fileBox), restGroup];
 }

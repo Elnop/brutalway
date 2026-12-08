@@ -4,7 +4,16 @@ import type { SideBox } from '#src/features/app/AppTypes.ts';
 import { hotLayout } from '#src/features/app/lib/hotLayout.ts';
 
 function groupOf(key: string, count: number): SideBox {
-  return { kind: 'group', key, label: key, count, typeOnly: 0, openable: true, members: [] };
+  return {
+    kind: 'group',
+    key,
+    label: key,
+    count,
+    typeOnly: 0,
+    openable: true,
+    members: [],
+    excludes: [],
+  };
 }
 
 describe('hotLayout', () => {

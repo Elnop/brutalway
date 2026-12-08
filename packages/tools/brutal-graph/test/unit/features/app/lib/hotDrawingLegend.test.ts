@@ -17,7 +17,7 @@ describe('hotDrawingLegend', () => {
     assert.equal(legend[1]?.label, 'nombre de fichiers (épaisseur)');
   });
 
-  it('adds the dashed type import only when a link is made of type imports', () => {
+  it('adds the dashed border entry only when a box is made of type imports', () => {
     const graph = hubGraph([2]);
     const plain = hotDrawingLegend(graph, hotModelOf(graph, hotStart()));
     assert.equal(

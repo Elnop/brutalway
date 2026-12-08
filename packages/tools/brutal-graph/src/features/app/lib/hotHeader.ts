@@ -10,6 +10,7 @@ function testsFigures(graph: Graph, state: HotState): HeaderFigure[] {
   return [
     {
       label: HOT_TEXTS.testsLabel,
+      neutral: true,
       value: state.showTests ? HOT_TEXTS.testsShown : HOT_TEXTS.testsHidden,
       hint: state.showTests ? HOT_TEXTS.testsShownHint : HOT_TEXTS.testsHiddenHint,
       action: { type: 'toggleTests' },
@@ -22,7 +23,11 @@ export function hotHeader(graph: Graph, state: HotState, model: HotModel): Heade
   return {
     stats: headerStats(graph, !state.showTests),
     figures: [
-      { label: String(count), value: count > 1 ? 'fichiers' : 'fichier' },
+      {
+        label: String(count),
+        value: count > 1 ? HOT_TEXTS.ranked : HOT_TEXTS.rankedOne,
+        neutral: true,
+      },
       ...testsFigures(graph, state),
     ],
   };

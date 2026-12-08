@@ -26,6 +26,19 @@ function pathsOf(graph: Graph, boxes: SideBox[]): string[] {
 }
 
 describe('arrangeSide', () => {
+  it('tells a parent folder which child folders sit next to it', () => {
+    const paths = [
+      ...filesIn('src/lib', 3),
+      ...filesIn('src/lib/card', 2),
+      ...filesIn('src/ui', 2),
+    ];
+    const { boxes } = arrange(paths);
+    const byKey = new Map(groupsOf(boxes).map((group) => [group.key, group.excludes]));
+    assert.deepEqual(byKey.get('src/lib'), ['card']);
+    assert.deepEqual(byKey.get('src/lib/card'), []);
+    assert.deepEqual(byKey.get('src/ui'), []);
+  });
+
   it('groups neighbours by their folder with distinct counts', () => {
     const { boxes } = arrange(['a', 'b', 'c'].flatMap((folder) => filesIn(`lib/${folder}`, 2)));
     assert.deepEqual(

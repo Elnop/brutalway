@@ -1860,6 +1860,21 @@
   outline-offset: -3px;
 }
 
+.bg-figure.bg-figure-neutral {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #141414;
+}
+
+.bg-figure.bg-figure-neutral.bg-figure-action {
+  min-height: 32px;
+  padding: 0 8px;
+  border: 2px solid #141414;
+  background: #ffffff;
+}
+
 .bg-hot-more {
   margin: 8px 12px;
 }

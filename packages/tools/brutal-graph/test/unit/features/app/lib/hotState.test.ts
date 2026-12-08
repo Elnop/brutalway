@@ -32,6 +32,11 @@ describe('hotState', () => {
     assert.deepEqual(next, { ...START, file: 2 });
   });
 
+  it('stores the top row as no file, like stepping does', () => {
+    const graph = hotGraph();
+    assert.deepEqual(hotState(graph, { ...START, file: 2 }, { type: 'pick', file: 1 }), START);
+  });
+
   it('opens then closes a group on one side and restores the state', () => {
     const graph = hubGraph([3, 2]);
     const opened = hotState(graph, START, { type: 'open', side: 'in', key: 'app/f0' });

@@ -5,7 +5,8 @@ import { after, afterEach, before, describe, it } from 'node:test';
 import { chromium } from 'playwright';
 import type { Browser, BrowserContext, Page } from 'playwright';
 import { writeBareRepo } from '#test/support/lib/cycleRepos.ts';
-import { downloadDrawingExport } from '#test/support/lib/exportOnPage.ts';
+import { downloadDrawingExport, openExportMenu } from '#test/support/lib/exportOnPage.ts';
+import { historyLength } from '#test/support/lib/historyLength.ts';
 import { openFocusView } from '#test/support/lib/openFocusView.ts';
 import { outsideDrawing } from '#test/support/lib/outsideDrawing.ts';
 import { pageHash } from '#test/support/lib/pageHash.ts';
@@ -136,6 +137,44 @@ describe('brutal-graph hot view', () => {
     assert.equal(await centreName(page), 'hub.ts');
   });
 
+  it('goes back to the previous file and adds no entry for measure or groups', async () => {
+    const page = await newPage();
+    await openFocusView(page, urlOf(focus), '#hot');
+    const initial = await historyLength(page);
+    await page.getByRole('button', { name: 'Ouvrir lib' }).click();
+    await waitForHash(page, (hash) => hash.includes('by=lib'));
+    await page.getByRole('radio', { name: 'Importe', exact: true }).check();
+    await waitForHash(page, (hash) => hash.includes('measure=out'));
+    assert.equal(await historyLength(page), initial);
+    await page.getByRole('radio', { name: 'Importé par', exact: true }).check();
+    await waitForHash(page, (hash) => !hash.includes('measure='));
+    await page.locator('.bg-find-nav-position').click();
+    await page.keyboard.press('ArrowRight');
+    await waitForHash(page, (hash) => hash.includes('f='));
+    const stepped = await historyLength(page);
+    assert.equal(stepped, initial + 1);
+    await page.goBack();
+    await waitForHash(page, (hash) => !hash.includes('f='));
+    assert.equal(await centreName(page), 'hub.ts');
+    assert.equal(await historyLength(page), stepped);
+  });
+
+  it('keeps the selection when Escape closes the export menu', async () => {
+    const page = await newPage();
+    await openFocusView(page, urlOf(focus), '#hot?sel=main.ts');
+    await openExportMenu(page);
+    await page.keyboard.press('Escape');
+    await page.getByRole('group', { name: 'Exporter' }).waitFor({ state: 'detached' });
+    assert.ok(pageHash(page).includes('sel=main.ts'));
+  });
+
+  it('draws a link of type imports with a solid edge and a dashed box', async () => {
+    const page = await newPage();
+    await openFocusView(page, urlOf(focus), '#hot?f=core/a.ts');
+    assert.equal(await page.locator('.bg-hot-file .bg-hot-type').count(), 1);
+    assert.equal(await page.locator('.bg-hot-edge.bg-hot-type').count(), 0);
+  });
+
   it('selects a file box and shows its details', async () => {
     const page = await newPage();
     await openFocusView(page, urlOf(focus), '#hot');
@@ -206,6 +245,27 @@ describe('brutal-graph hot view', () => {
     await select.selectOption({ index: 1 });
     await waitForHash(page, (hash) => hash.includes('f='));
     assert.equal(await page.getByRole('radiogroup', { name: 'Mesure' }).isVisible(), true);
+  });
+
+  it('reaches every row from the select under 900 px', async () => {
+    const page = await newPage(800, 900);
+    await openFocusView(page, urlOf(focus), '#hot?measure=out');
+    const select = page.getByRole('combobox', { name: 'Choisir un fichier' });
+    assert.ok((await select.locator('option').count()) > 21);
+    await select.selectOption({ index: 25 });
+    await waitForHash(page, (hash) => hash.includes('f='));
+  });
+
+  it('keeps the drawing at its natural size and scrolls on a small screen', async () => {
+    const page = await newPage(500, 900);
+    await openFocusView(page, urlOf(focus), '#hot');
+    const viewBox = (await page.locator('.bg-drawing svg').getAttribute('viewBox')) ?? '';
+    const natural = Number(viewBox.split(' ')[2]);
+    const width = (await page.locator('.bg-drawing svg').boundingBox())?.width ?? 0;
+    assert.ok(width >= natural - 1);
+    assert.ok(
+      await page.locator('.bg-drawing').evaluate((area) => area.scrollWidth > area.clientWidth),
+    );
   });
 
   it('says there is no import in a repo without one', async () => {

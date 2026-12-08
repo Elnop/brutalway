@@ -695,6 +695,7 @@ export type FolderBadge = Decoration & { text?: string };
 export type HeaderFigure = {
   label: string;
   value: string;
+  neutral?: boolean;
   hint?: string;
   action?: ViewAction;
 };
@@ -1100,6 +1101,7 @@ export type SideBox =
       typeOnly: number;
       openable: boolean;
       members: number[];
+      excludes: string[];
     }
   | { kind: 'open'; key: string; label: string; children: SideBox[] };
 

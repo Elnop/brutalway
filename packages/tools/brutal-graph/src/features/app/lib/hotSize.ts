@@ -2,6 +2,7 @@ import {
   HOT_BOX_HEIGHT,
   HOT_FRAME_HEADER,
   HOT_FRAME_PAD,
+  HOT_LINE_EXTRA,
   HOT_ROW_GAP,
 } from '#src/features/app/AppConfig.ts';
 import type { SideBox } from '#src/features/app/AppTypes.ts';
@@ -17,7 +18,12 @@ export function boxCount(box: SideBox): number {
 }
 
 export function boxHeight(box: SideBox): number {
-  if (box.kind !== 'open') {
+  if (box.kind === 'group') {
+    return box.excludes.length > 0 && box.typeOnly > 0
+      ? HOT_BOX_HEIGHT + HOT_LINE_EXTRA
+      : HOT_BOX_HEIGHT;
+  }
+  if (box.kind === 'file') {
     return HOT_BOX_HEIGHT;
   }
   const rows = box.children.reduce((total, child) => total + boxHeight(child) + HOT_ROW_GAP, 0);
