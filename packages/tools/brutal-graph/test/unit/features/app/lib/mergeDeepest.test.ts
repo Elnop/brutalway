@@ -1,14 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { mergeDeepest, parentOf } from '#src/features/app/lib/hotMerge.ts';
+import { mergeDeepest } from '#src/features/app/lib/mergeDeepest.ts';
 import { hotGroupOf as groupOf } from '#test/support/lib/hotGroupOf.ts';
-
-describe('parentOf', () => {
-  it('drops the last segment', () => {
-    assert.equal(parentOf('a/b/c'), 'a/b');
-    assert.equal(parentOf('a'), '');
-  });
-});
 
 describe('mergeDeepest', () => {
   it('leaves a side within the cap untouched', () => {

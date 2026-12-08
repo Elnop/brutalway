@@ -1,7 +1,8 @@
+import { comparePaths } from '#src/features/app/lib/comparePaths.ts';
 import type { HotGroup, Neighbour } from '#src/features/app/AppTypes.ts';
 import { capGroups } from '#src/features/app/lib/hotCap.ts';
 import { depthOf, groupByFolder } from '#src/features/app/lib/hotFolderGroups.ts';
-import { mergeDeepest } from '#src/features/app/lib/hotMerge.ts';
+import { mergeDeepest } from '#src/features/app/lib/mergeDeepest.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 
 function pathOf(graph: Graph, neighbour: Neighbour): string {
@@ -9,7 +10,7 @@ function pathOf(graph: Graph, neighbour: Neighbour): string {
 }
 
 export function sortedFiles(graph: Graph, files: Neighbour[]): Neighbour[] {
-  return files.toSorted((left, right) => (pathOf(graph, left) < pathOf(graph, right) ? -1 : 1));
+  return files.toSorted((left, right) => comparePaths(pathOf(graph, left), pathOf(graph, right)));
 }
 
 export function groupsInside(graph: Graph, key: string, files: Neighbour[]): HotGroup[] | null {

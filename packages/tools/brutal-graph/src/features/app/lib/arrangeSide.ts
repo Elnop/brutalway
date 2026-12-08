@@ -4,7 +4,7 @@ import { fileBox, filesWithRest, groupBox } from '#src/features/app/lib/hotBoxes
 import { capGroups } from '#src/features/app/lib/hotCap.ts';
 import { groupByFolder } from '#src/features/app/lib/hotFolderGroups.ts';
 import { groupsInside, sortedFiles } from '#src/features/app/lib/hotInside.ts';
-import { mergeDeepest } from '#src/features/app/lib/hotMerge.ts';
+import { mergeDeepest } from '#src/features/app/lib/mergeDeepest.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 
 function contentOf(graph: Graph, group: HotGroup, opened: ReadonlySet<string>): SideBox[] {
@@ -16,7 +16,13 @@ function contentOf(graph: Graph, group: HotGroup, opened: ReadonlySet<string>): 
     return files.map(fileBox);
   }
   const inside = groupsInside(graph, group.key, files);
-  return inside === null ? filesWithRest(files, group.key) : boxesOf(graph, inside, opened);
+  if (inside === null) {
+    return filesWithRest(files, group.key);
+  }
+  const [only] = inside;
+  return inside.length === 1 && only !== undefined
+    ? contentOf(graph, only, opened)
+    : boxesOf(graph, inside, opened);
 }
 
 function boxOf(graph: Graph, group: HotGroup, opened: ReadonlySet<string>): SideBox {

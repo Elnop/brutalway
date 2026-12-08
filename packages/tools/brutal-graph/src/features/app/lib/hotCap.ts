@@ -1,5 +1,6 @@
 import { HOT_MAX_BOXES, HOT_OTHERS_KEY } from '#src/features/app/AppConfig.ts';
 import type { HotGroup } from '#src/features/app/AppTypes.ts';
+import { comparePaths } from '#src/features/app/lib/comparePaths.ts';
 
 export function othersKey(prefix: string): string {
   return prefix === '' ? HOT_OTHERS_KEY : `${prefix}/${HOT_OTHERS_KEY}`;
@@ -9,7 +10,7 @@ function compareGroups(left: HotGroup, right: HotGroup): number {
   if (left.count !== right.count) {
     return right.count - left.count;
   }
-  return left.key < right.key ? -1 : 1;
+  return comparePaths(left.key, right.key);
 }
 
 function mergedOthers(parts: HotGroup[], prefix: string): HotGroup {

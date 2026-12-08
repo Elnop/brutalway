@@ -2,7 +2,7 @@ import { HOT_ROOT_LABEL } from '#src/features/app/AppConfig.ts';
 import type { HotGroup, Neighbour } from '#src/features/app/AppTypes.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 
-function folderOf(path: string): string {
+export function parentOf(path: string): string {
   const slash = path.lastIndexOf('/');
   return slash < 0 ? '' : path.slice(0, slash);
 }
@@ -19,7 +19,7 @@ export function newGroup(key: string): HotGroup {
 export function groupByFolder(graph: Graph, neighbours: Neighbour[]): HotGroup[] {
   const groups = new Map<string, HotGroup>();
   for (const neighbour of neighbours) {
-    const key = folderOf(graph.files[neighbour.file]?.path ?? '');
+    const key = parentOf(graph.files[neighbour.file]?.path ?? '');
     const group = groups.get(key) ?? newGroup(key);
     group.files.push(neighbour);
     group.count += 1;

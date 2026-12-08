@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { depthOf, groupByFolder, newGroup } from '#src/features/app/lib/hotFolderGroups.ts';
+import {
+  depthOf,
+  groupByFolder,
+  newGroup,
+  parentOf,
+} from '#src/features/app/lib/hotFolderGroups.ts';
 import { hubGraphOf } from '#test/support/lib/hubGraph.ts';
 
 describe('depthOf', () => {
@@ -8,6 +13,13 @@ describe('depthOf', () => {
     assert.equal(depthOf(''), 0);
     assert.equal(depthOf('lib'), 1);
     assert.equal(depthOf('lib/a/b'), 3);
+  });
+});
+
+describe('parentOf', () => {
+  it('drops the last segment', () => {
+    assert.equal(parentOf('a/b/c'), 'a/b');
+    assert.equal(parentOf('a'), '');
   });
 });
 

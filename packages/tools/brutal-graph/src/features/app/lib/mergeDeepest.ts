@@ -1,27 +1,36 @@
 import { HOT_MAX_BOXES } from '#src/features/app/AppConfig.ts';
 import type { HotGroup } from '#src/features/app/AppTypes.ts';
-import { depthOf, newGroup } from '#src/features/app/lib/hotFolderGroups.ts';
+import { comparePaths } from '#src/features/app/lib/comparePaths.ts';
+import { depthOf, newGroup, parentOf } from '#src/features/app/lib/hotFolderGroups.ts';
 
-export function parentOf(key: string): string {
-  const slash = key.lastIndexOf('/');
-  return slash < 0 ? '' : key.slice(0, slash);
+type Depths = Map<string, number>;
+
+function depthIn(depths: Depths, key: string): number {
+  const known = depths.get(key);
+  if (known !== undefined) {
+    return known;
+  }
+  const depth = depthOf(key);
+  depths.set(key, depth);
+  return depth;
 }
 
-function isSmallerDeepest(candidate: HotGroup, best: HotGroup): boolean {
-  const gap = depthOf(candidate.key) - depthOf(best.key);
+function isSmallerDeepest(candidate: HotGroup, best: HotGroup, depths: Depths): boolean {
+  const gap = depthIn(depths, candidate.key) - depthIn(depths, best.key);
   if (gap !== 0) {
     return gap > 0;
   }
   if (candidate.count !== best.count) {
     return candidate.count < best.count;
   }
-  return candidate.key < best.key;
+  return comparePaths(candidate.key, best.key) < 0;
 }
 
-function nextToMerge(groups: Iterable<HotGroup>, floor: number): HotGroup | null {
+function nextToMerge(groups: Iterable<HotGroup>, floor: number, depths: Depths): HotGroup | null {
   let best: HotGroup | null = null;
   for (const group of groups) {
-    if (depthOf(group.key) > floor && (best === null || isSmallerDeepest(group, best))) {
+    const merges = depthIn(depths, group.key) > floor;
+    if (merges && (best === null || isSmallerDeepest(group, best, depths))) {
       best = group;
     }
   }
@@ -38,14 +47,15 @@ function absorb(parent: HotGroup, child: HotGroup): void {
 
 export function mergeDeepest(groups: HotGroup[], floor: number): HotGroup[] {
   const byKey = new Map(groups.map((group) => [group.key, group] as const));
-  let child = nextToMerge(byKey.values(), floor);
+  const depths: Depths = new Map();
+  let child = nextToMerge(byKey.values(), floor, depths);
   while (byKey.size > HOT_MAX_BOXES && child !== null) {
     const parentKey = parentOf(child.key);
     const parent = byKey.get(parentKey) ?? newGroup(parentKey);
     absorb(parent, child);
     byKey.delete(child.key);
     byKey.set(parentKey, parent);
-    child = nextToMerge(byKey.values(), floor);
+    child = nextToMerge(byKey.values(), floor, depths);
   }
   return [...byKey.values()];
 }

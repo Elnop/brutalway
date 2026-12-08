@@ -54,4 +54,29 @@ describe('hotNeighbours', () => {
     assert.deepEqual(pathsOf(graph, imports), ['lib/a.ts', 'lib/b.ts']);
     assert.equal(imports[0]?.typeOnly, false);
   });
+
+  it('lists a self importing file on neither side', () => {
+    const graph = syntheticGraph(
+      ['x/a.ts', 'x/b.ts'],
+      [
+        ['x/a.ts', 'x/a.ts'],
+        ['x/b.ts', 'x/a.ts'],
+      ],
+    );
+    const { importers, imports } = hotNeighbours(graph, 0, false);
+    assert.deepEqual(importers, [{ file: 1, typeOnly: false }]);
+    assert.deepEqual(imports, []);
+  });
+
+  it('lists nothing for a centre that is a hidden test', () => {
+    const graph = syntheticGraph(
+      ['x/a.test.ts', 'x/b.ts'],
+      [
+        ['x/b.ts', 'x/a.test.ts'],
+        ['x/a.test.ts', 'x/b.ts'],
+      ],
+    );
+    assert.deepEqual(hotNeighbours(graph, 0, true), { importers: [], imports: [] });
+    assert.equal(hotNeighbours(graph, 0, false).importers.length, 1);
+  });
 });

@@ -137,6 +137,37 @@ describe('arrangeSide', () => {
     assert.equal(group?.typeOnly, 2);
   });
 
+  it('collapses a chain of single sub-groups when opening', () => {
+    const paths = [
+      ...Array.from({ length: 8 }, (_, index) => filesIn(`t${index}`, 3)).flat(),
+      ...filesIn('lib/a', 12),
+    ];
+    const open = arrange(paths, ['lib']).boxes.find((box) => box.kind === 'open');
+    const children = open?.kind === 'open' ? open.children : [];
+    assert.equal(children.filter((box) => box.kind === 'file').length, 7);
+    assert.equal(groupsOf(children)[0]?.label, '+ 5 fichiers');
+  });
+
+  it('opens the top-level autres box over more than 8 merged groups', () => {
+    const paths = Array.from({ length: 30 }, (_, index) => filesIn(`top${index}`, 2)).flat();
+    const open = arrange(paths, ['…']).boxes.find((box) => box.kind === 'open');
+    const children = open?.kind === 'open' ? open.children : [];
+    assert.equal(children.length, 8);
+    assert.equal(groupsOf(children).at(-1)?.key, '…/…');
+  });
+
+  it('opens an autres box nested in an opened folder', () => {
+    const paths = Array.from({ length: 30 }, (_, index) => `lib/s${index + 1}/m.ts`);
+    const { boxes } = arrange(paths, ['lib', 'lib/…']);
+    const outer = boxes.find((box) => box.kind === 'open');
+    const inner = outer?.kind === 'open' ? outer.children.find((box) => box.kind === 'open') : null;
+    const children = inner?.kind === 'open' ? inner.children : [];
+    assert.equal(inner?.kind === 'open' ? inner.key : '', 'lib/…');
+    assert.equal(children.length, 8);
+    assert.equal(groupsOf(children)[0]?.key, 'lib/…/…');
+    assert.equal(groupsOf(children)[0]?.label, 'autres (9 dossiers)');
+  });
+
   it('never shows more boxes than the cap whatever the shape', () => {
     const shapes = [
       Array.from({ length: 40 }, (_, index) => `a/b/c${index % 17}/d${index}/m.ts`),
