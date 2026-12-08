@@ -47,4 +47,17 @@ describe('sideWidth', () => {
     const open: SideBox = { kind: 'open', key: 'a', label: 'a', children: [file] };
     assert.equal(sideWidth(GRAPH, [open]), 8 * ('src/very/long/folder/name'.length + 3) + 20);
   });
+
+  it('counts the files of a frame, not its children, in the caption', () => {
+    const file: SideBox = { kind: 'file', file: 1, typeOnly: false };
+    const children = [file, groupOf('b', 100)];
+    const open: SideBox = {
+      kind: 'open',
+      key: 'abcdefghijklmnopqrst',
+      label: 'abcdefghijklmnopqrst',
+      children,
+    };
+    const caption = 'abcdefghijklmnopqrst · 101'.length + 3;
+    assert.equal(sideWidth(GRAPH, [open]), Math.max(8 * caption + 20, 8 * 28 + 20));
+  });
 });

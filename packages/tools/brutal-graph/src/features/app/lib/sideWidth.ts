@@ -7,6 +7,7 @@ import {
   HOT_TEXT_PAD,
 } from '#src/features/app/AppConfig.ts';
 import type { SideBox } from '#src/features/app/AppTypes.ts';
+import { boxCount } from '#src/features/app/lib/hotSize.ts';
 import { ringLabel } from '#src/features/app/lib/ringLabel.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 
@@ -18,7 +19,7 @@ function charsOf(graph: Graph, box: SideBox): number {
     const label = ringLabel(graph.files[box.file]?.path ?? '');
     return Math.max(label.name.length, label.folder?.length ?? 0);
   }
-  const caption = `${box.label} · ${box.kind === 'group' ? box.count : box.children.length}`.length;
+  const caption = `${box.label} · ${boxCount(box)}`.length;
   if (box.kind === 'group') {
     return caption;
   }

@@ -165,6 +165,9 @@ describe('brutal-graph hot view', () => {
     await openExportMenu(page);
     await page.keyboard.press('Escape');
     await page.getByRole('group', { name: 'Exporter' }).waitFor({ state: 'detached' });
+    await assert.rejects(
+      page.waitForURL((url) => !url.hash.includes('sel=main.ts'), { timeout: 500 }),
+    );
     assert.ok(pageHash(page).includes('sel=main.ts'));
   });
 

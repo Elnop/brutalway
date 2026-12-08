@@ -30,7 +30,7 @@ function HotGroupTexts({ item, box }: HotGroupTextsProps): ReactElement {
 }
 
 export function HotGroupBox({ item, box, held, onOpen }: HotGroupBoxProps): ReactElement {
-  const dashed = isTypeBox(box) ? 'bg-hot-type' : '';
+  const dashed = isTypeBox(box) ? ['bg-hot-type'] : [];
   return (
     <g
       className={`bg-hot-box bg-hot-group${box.openable ? ' bg-hot-press' : ''}`}
@@ -41,7 +41,7 @@ export function HotGroupBox({ item, box, held, onOpen }: HotGroupBoxProps): Reac
       onKeyDown={(event) => box.openable && isActivationKey(event.key) && onOpen()}
     >
       <rect
-        className={`bg-hot-rect ${dashed} ${held ? 'bg-hot-held' : ''}`}
+        className={['bg-hot-rect', ...dashed, ...(held ? ['bg-hot-held'] : [])].join(' ')}
         x={item.x}
         y={item.y}
         width={item.w}
