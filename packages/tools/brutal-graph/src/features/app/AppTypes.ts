@@ -991,3 +991,21 @@ export type ExportJob<E> = {
   content: ExportContent | DrawingContent;
   dispatch: (event: ExportEvent) => void;
 };
+
+export type RingEdge = {
+  from: number;
+  to: number;
+  style: 'solid' | 'dashed' | 'dotted';
+  label: 'type' | null;
+};
+
+export type RingNode = { file: number; x: number; y: number; named: boolean };
+
+export type RingLine = Omit<RingEdge, 'label'> & {
+  points: [number, number][];
+  arrow: [number, number][];
+  chord: boolean;
+  label: { x: number; y: number } | null;
+};
+
+export type RingDrawing = { nodes: RingNode[]; lines: RingLine[]; width: number; height: number };

@@ -1,4 +1,4 @@
-import type { Walk } from '#src/features/analysis/types/CyclesTypes.ts';
+import type { Walk } from '#src/shared/graph-format/GraphTypes.ts';
 
 export function finishComponent(node: number, walk: Walk): void {
   if (walk.low[node] !== walk.order[node]) {

@@ -161,3 +161,13 @@ export const INITIAL_EXPORT_STATE: ExportState = {
   status: IDLE_STATUS,
 };
 export const START_VIEW: View = { zoom: 1, panX: 0, panY: 0 };
+export const RING_MAX_NAMED = 16;
+export const RING_MIN_TEXT = 11;
+export const RING_CHAR_WIDTH = 8;
+export const RING_MARGIN = 120;
+export const RING_SINGLE_RADIUS = 60;
+export const RING_NODE_RADIUS = 8;
+export const RING_LINE_OFFSET = 6;
+export const RING_ARROW_LENGTH = 10;
+export const RING_ARROW_HALF_WIDTH = 4;
+export const RING_LOOP_RADIUS = 14;

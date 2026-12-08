@@ -1,5 +1,5 @@
-import { visit } from '#src/features/analysis/lib/visit.ts';
-import type { Edge, Walk } from '#src/features/analysis/types/CyclesTypes.ts';
+import { visit } from '#src/shared/graph-format/lib/visit.ts';
+import type { Edge, Walk } from '#src/shared/graph-format/GraphTypes.ts';
 
 export function componentsOf(fileCount: number, edges: Edge[]): number[] {
   const successors: number[][] = Array.from({ length: fileCount }, () => []);

@@ -1,5 +1,5 @@
-import { finishComponent } from '#src/features/analysis/lib/finishComponent.ts';
-import type { Frame, Walk } from '#src/features/analysis/types/CyclesTypes.ts';
+import { finishComponent } from '#src/shared/graph-format/lib/finishComponent.ts';
+import type { Frame, Walk } from '#src/shared/graph-format/GraphTypes.ts';
 
 function lowerLow(walk: Walk, node: number, value: number | undefined): void {
   walk.low[node] = Math.min(walk.low[node] ?? 0, value ?? 0);
