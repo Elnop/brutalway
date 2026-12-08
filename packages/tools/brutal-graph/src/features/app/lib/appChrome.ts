@@ -1,4 +1,4 @@
-import { NO_SEARCH_RESULT } from '#src/features/app/AppConfig.ts';
+import { NO_SEARCH_RESULT } from '#src/features/app/configs/AppConfig.ts';
 import type {
   AppChrome,
   ChromeShell,

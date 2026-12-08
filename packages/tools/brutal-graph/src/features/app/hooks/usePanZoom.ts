@@ -1,6 +1,6 @@
 import { createRef, useEffect, useMemo, useState } from 'react';
 import type { RefObject } from 'react';
-import { START_VIEW, WHEEL_COMMIT_MS, WHEEL_SPEED } from '#src/features/app/AppConfig.ts';
+import { START_VIEW, WHEEL_COMMIT_MS, WHEEL_SPEED } from '#src/features/app/configs/AppConfig.ts';
 import type { PointerLive, Rect, View } from '#src/features/app/AppTypes.ts';
 import { useAutoFit } from '#src/features/app/hooks/useAutoFit.ts';
 import { rebasedDrag } from '#src/features/app/lib/dragView.ts';

@@ -1,5 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import { CHANGES_TEXTS } from '#src/features/app/AppConfig.ts';
+import { CHANGES_TEXTS } from '#src/features/app/configs/AppConfig.ts';
 
 type ChangesFrameProps = { onHome: () => void; children: ReactNode };
 

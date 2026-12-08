@@ -6,7 +6,7 @@ import {
   HEADER,
   RANK_GAP,
   VGAP,
-} from '#src/features/app/AppConfig.ts';
+} from '#src/features/app/configs/AppConfig.ts';
 import type {
   Arrangement,
   BoxContent,

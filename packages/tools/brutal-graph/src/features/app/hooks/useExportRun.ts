@@ -1,5 +1,6 @@
 import type { RefObject } from 'react';
 import type {
+  DrawingContent,
   ExportAction,
   ExportContent,
   ExportEvent,
@@ -11,7 +12,7 @@ import { launchExport } from '#src/features/app/lib/launchExport.ts';
 
 type RunInput = {
   root: RefObject<HTMLElement | null>;
-  content: ExportContent;
+  content: ExportContent | DrawingContent;
   state: ExportState;
   dispatch: (event: ExportEvent) => void;
 };

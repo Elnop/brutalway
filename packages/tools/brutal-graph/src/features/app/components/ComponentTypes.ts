@@ -34,6 +34,7 @@ export type AppContainerProps = GraphAppProps & {
 export type HeaderSlots = Pick<AppContainerProps, 'leading' | 'trailing' | 'onHome'>;
 
 export type ExportMenuModel = ExportState & {
+  framingChoice: boolean;
   canCopy: boolean;
   dispatch: (event: ExportEvent) => void;
   onRun: (action: ExportAction) => void;
@@ -68,3 +69,7 @@ export type ChangesBarModel = {
   truncated: boolean;
   onGo: (sha: string | null) => void;
 };
+
+export type CyclesContainerProps = GraphAppProps & { link: LinkBinding; onHome: () => void };
+
+export type HotContainerProps = CyclesContainerProps;

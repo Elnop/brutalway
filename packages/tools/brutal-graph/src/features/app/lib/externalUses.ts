@@ -1,4 +1,4 @@
-import { USE_SECTIONS } from '#src/features/app/AppConfig.ts';
+import { USE_SECTIONS } from '#src/features/app/configs/AppConfig.ts';
 import type { ExternalUse, UseLocation, UseSection } from '#src/features/app/AppTypes.ts';
 import { depKeyOf } from '#src/features/app/lib/depKey.ts';
 import { externalKindLabel, externalLabel } from '#src/features/app/lib/externalLabel.ts';

@@ -3,7 +3,7 @@ import {
   BUDGET_FLOOR,
   BUDGET_STEP,
   DEFAULT_BUDGET,
-} from '#src/features/app/AppConfig.ts';
+} from '#src/features/app/configs/AppConfig.ts';
 
 const WHOLE_NUMBER = /^\d+$/u;
 

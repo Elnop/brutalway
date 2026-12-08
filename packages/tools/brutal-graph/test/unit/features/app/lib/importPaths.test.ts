@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { MAX_IMPORT_PATHS } from '#src/features/app/AppConfig.ts';
+import { MAX_IMPORT_PATHS } from '#src/features/app/configs/AppConfig.ts';
 import { importPaths } from '#src/features/app/lib/importPaths.ts';
 import { syntheticGraph } from '#test/support/lib/syntheticGraph.ts';
 

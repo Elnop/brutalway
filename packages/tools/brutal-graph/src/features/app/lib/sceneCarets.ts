@@ -1,4 +1,4 @@
-import { CARET_INSET } from '#src/features/app/AppConfig.ts';
+import { CARET_INSET } from '#src/features/app/configs/AppConfig.ts';
 import type { PlacedItem, SceneCaret, SceneContext } from '#src/features/app/AppTypes.ts';
 import { itemFlags } from '#src/features/app/lib/itemFlags.ts';
 import { itemLabel } from '#src/features/app/lib/itemLabel.ts';

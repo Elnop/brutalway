@@ -25,7 +25,12 @@ export type Capabilities = {
   readSource?: (revision: string, path: string) => Promise<string | null>;
 };
 
-export type ViewRef = { id: string; requires?: string[]; layers?: string[] };
+export type ViewRef = {
+  id: string;
+  requires?: string[];
+  layers?: string[];
+  figure?: (graph: Graph) => string;
+};
 
 export type Route<V extends { id: string }> =
   | { kind: 'landing' }

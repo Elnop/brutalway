@@ -1,4 +1,4 @@
-import { FIT_MIN_HEIGHT, FIT_ZOOM } from '#src/features/app/AppConfig.ts';
+import { FIT_MIN_HEIGHT, FIT_ZOOM } from '#src/features/app/configs/AppConfig.ts';
 import type { Insets, Rect, View } from '#src/features/app/AppTypes.ts';
 
 export function fitView(

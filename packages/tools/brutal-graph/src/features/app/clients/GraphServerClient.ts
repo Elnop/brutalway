@@ -1,4 +1,4 @@
-import { UNREACHABLE } from '#src/features/app/AppConfig.ts';
+import { UNREACHABLE } from '#src/features/app/configs/AppConfig.ts';
 import type { ParsedGraph } from '#src/shared/graph-format/GraphTypes.ts';
 import { parseGraphJson } from '#src/shared/graph-format/lib/parseGraphJson.ts';
 

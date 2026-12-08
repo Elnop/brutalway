@@ -7,8 +7,10 @@ export function layerContext(
   graph: Graph,
   state: ViewState,
   dispatch: (action: ViewAction) => void,
+  view: string,
 ): LayerContext {
   return {
+    view,
     graph,
     state,
     structure: () => stateStructure(graph, state),

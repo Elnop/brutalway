@@ -1,4 +1,4 @@
-import { EXTERNAL_KINDS } from '#src/features/app/AppConfig.ts';
+import { EXTERNAL_KINDS } from '#src/features/app/configs/AppConfig.ts';
 import type { DepNode } from '#src/features/app/AppTypes.ts';
 
 const SCOPES = ['remote', 'same-origin', 'unknown'];

@@ -33,7 +33,10 @@ function externalEntries(structure: Structure, nodes: ReadonlyMap<ItemKey, numbe
   });
 }
 
-function compareEntries(left: HotEntry, right: HotEntry): number {
+export function compareEntries(
+  left: Pick<HotEntry, 'sortLabel' | 'value'>,
+  right: Pick<HotEntry, 'sortLabel' | 'value'>,
+): number {
   if (left.value !== right.value) {
     return right.value - left.value;
   }

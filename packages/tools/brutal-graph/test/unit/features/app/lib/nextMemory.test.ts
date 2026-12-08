@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { DEFAULT_BUDGET, NO_LAYERS } from '#src/features/app/AppConfig.ts';
+import { DEFAULT_BUDGET, NO_LAYERS } from '#src/features/app/configs/AppConfig.ts';
 import type { LinkBinding } from '#src/shared/fragment-format/FragmentTypes.ts';
 import { nextMemory } from '#src/features/app/lib/nextMemory.ts';
 import { syntheticGraph } from '#test/support/lib/syntheticGraph.ts';

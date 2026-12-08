@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { EXPORT_MIME } from '#src/features/app/AppConfig.ts';
+import { EXPORT_MIME } from '#src/features/app/configs/AppConfig.ts';
 import type { ExportDelivery } from '#src/features/app/AppTypes.ts';
 import { canCopyPng } from '#src/features/app/lib/canCopyPng.ts';
 

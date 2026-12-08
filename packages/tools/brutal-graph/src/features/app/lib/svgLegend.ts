@@ -1,4 +1,7 @@
-import { EXPORT_LEGEND_ROW, EXPORT_LEGEND_SWATCH_GAP } from '#src/features/app/AppConfig.ts';
+import {
+  EXPORT_LEGEND_ROW,
+  EXPORT_LEGEND_SWATCH_GAP,
+} from '#src/features/app/configs/AppConfig.ts';
 import type {
   ElementPaint,
   ExportFrame,

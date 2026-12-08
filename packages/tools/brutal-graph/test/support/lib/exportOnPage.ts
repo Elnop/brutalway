@@ -3,7 +3,9 @@ import type { Page } from 'playwright';
 
 type Exported = { name: string; bytes: Buffer };
 
-type ExportChoice = { format: 'SVG' | 'PNG'; framing: 'Ce que je vois' | 'Tout' };
+type ExportFormat = 'SVG' | 'PNG';
+
+type ExportChoice = { format: ExportFormat; framing: 'Ce que je vois' | 'Tout' };
 
 export async function openExportMenu(page: Page): Promise<void> {
   const toggle = page.getByRole('button', { name: 'Exporter', exact: true });
@@ -19,11 +21,21 @@ export async function chooseExport(page: Page, choice: ExportChoice): Promise<vo
   await page.getByRole('radio', { name: choice.framing, exact: true }).check();
 }
 
-export async function downloadExport(page: Page, choice: ExportChoice): Promise<Exported> {
-  await chooseExport(page, choice);
+async function saveDownload(page: Page): Promise<Exported> {
   const pending = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Télécharger', exact: true }).click();
   const download = await pending;
   const path = await download.path();
   return { name: download.suggestedFilename(), bytes: await readFile(path) };
+}
+
+export async function downloadExport(page: Page, choice: ExportChoice): Promise<Exported> {
+  await chooseExport(page, choice);
+  return saveDownload(page);
+}
+
+export async function downloadDrawingExport(page: Page, format: ExportFormat): Promise<Exported> {
+  await openExportMenu(page);
+  await page.getByRole('radio', { name: format, exact: true }).check();
+  return saveDownload(page);
 }

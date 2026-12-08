@@ -1,4 +1,4 @@
-import { ZOOM_RANGE } from '#src/features/app/AppConfig.ts';
+import { ZOOM_RANGE } from '#src/features/app/configs/AppConfig.ts';
 import type { Point, View } from '#src/features/app/AppTypes.ts';
 
 export function zoomAt(view: View, point: Point, next: number): View {

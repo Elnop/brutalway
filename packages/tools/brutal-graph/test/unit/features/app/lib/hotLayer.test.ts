@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { LAYERS } from '#src/features/app/AppConfig.ts';
+import { LAYERS } from '#src/features/app/configs/AppConfig.ts';
 import { hotLayer } from '#src/features/app/lib/hotLayer.ts';
 
 describe('hotLayer', () => {

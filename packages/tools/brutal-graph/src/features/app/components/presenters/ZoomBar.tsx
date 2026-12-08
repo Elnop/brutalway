@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react';
-import { ZOOM_IN, ZOOM_OUT } from '#src/features/app/AppConfig.ts';
+import { ZOOM_IN, ZOOM_OUT } from '#src/features/app/configs/AppConfig.ts';
 import type { PanZoomControls, ZoomState } from '#src/features/app/AppTypes.ts';
 
 type ZoomBarProps = { zoom: ZoomState };

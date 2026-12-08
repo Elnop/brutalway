@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
 import type { RefObject } from 'react';
-import { ZOOM_RANGE } from '#src/features/app/AppConfig.ts';
+import { ZOOM_RANGE } from '#src/features/app/configs/AppConfig.ts';
 import type { FitSnapshot, Insets, LiveView, Rect, Size } from '#src/features/app/AppTypes.ts';
 import { useElementSize } from '#src/features/app/hooks/useElementSize.ts';
 import { fitInsets } from '#src/features/app/lib/fitInsets.ts';

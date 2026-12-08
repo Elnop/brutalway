@@ -9,6 +9,7 @@ import { Landing } from '#src/features/root/components/presenters/Landing.tsx';
 import { LinkNotice } from '#src/features/root/components/presenters/LinkNotice.tsx';
 import { ViewHost } from '#src/features/root/components/presenters/ViewHost.tsx';
 import { useGraphRoot } from '#src/features/root/hooks/useGraphRoot.ts';
+import { cardFigures } from '#src/features/root/lib/cardFigures.ts';
 import { landingFigures } from '#src/features/root/lib/landingFigures.ts';
 
 type RootBodyProps = {
@@ -44,6 +45,7 @@ function RootBody(body: RootBodyProps): ReactElement {
       name={root.title}
       figures={landingFigures(props.graph)}
       entries={root.entries}
+      cardFigures={cardFigures(root.entries, props.views, props.graph)}
       actions={copyButton}
       onOpen={root.openEntry}
     />

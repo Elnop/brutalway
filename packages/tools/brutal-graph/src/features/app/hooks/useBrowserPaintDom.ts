@@ -34,6 +34,9 @@ export function useBrowserPaintDom(): PaintDom<Element> {
       clipHeight: (element) => measured(element, 'clientHeight'),
       text: (element) => element.textContent ?? '',
       color,
+      tag: (element) => element.tagName.toLowerCase(),
+      attribute: (element, name) => element.getAttribute(name),
+      children: (element) => Array.from(element.children),
     }),
     [color],
   );

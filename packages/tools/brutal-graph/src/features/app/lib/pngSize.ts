@@ -3,7 +3,7 @@ import {
   PNG_MAX_SIDE,
   PNG_SCALE,
   PNG_TOO_LARGE,
-} from '#src/features/app/AppConfig.ts';
+} from '#src/features/app/configs/AppConfig.ts';
 import type { ExportFrame, PngSize } from '#src/features/app/AppTypes.ts';
 
 export function pngSize(frame: Pick<ExportFrame, 'width' | 'height'>, scale = PNG_SCALE): PngSize {

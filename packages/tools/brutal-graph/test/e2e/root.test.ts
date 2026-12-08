@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { after, afterEach, before, describe, it } from 'node:test';
 import { chromium } from 'playwright';
@@ -14,6 +15,7 @@ import { pressDepth } from '#test/support/lib/pressDepth.ts';
 import { selectMain } from '#test/support/lib/selectMain.ts';
 import { startCli } from '#test/support/lib/startCli.ts';
 import { waitForHash } from '#test/support/lib/waitForHash.ts';
+import { writeFocusRepo } from '#test/support/lib/writeFocusRepo.ts';
 
 type RunningCli = Awaited<ReturnType<typeof startCli>>;
 
@@ -284,5 +286,53 @@ describe('brutal-graph root', () => {
     await simpleCard(page).click();
     await page.locator('.bg-box').first().waitFor();
     assert.equal(pageHash(page), '#simple');
+  });
+});
+
+describe('brutal-graph landing cards of the focus views', () => {
+  let focusCli: RunningCli | null = null;
+  let focusRepo = '';
+
+  before(async () => {
+    focusRepo = await writeFocusRepo();
+    focusCli = await startCli([focusRepo, '--no-open', '--port', '0']);
+  });
+
+  after(async () => {
+    await focusCli?.stop();
+    await rm(focusRepo, { recursive: true, force: true });
+  });
+
+  async function focusLanding(): Promise<Page> {
+    assert.ok(focusCli !== null);
+    const page = await newPage();
+    await page.goto(focusCli.url);
+    await page.locator('.bg-card').first().waitFor();
+    return page;
+  }
+
+  function cardOf(page: Page, name: string): Locator {
+    return page.locator('.bg-card').filter({ hasText: name });
+  }
+
+  it('shows a figure on Santé and Points chauds and none on Vue simple', async () => {
+    const page = await focusLanding();
+    assert.equal(await cardOf(page, 'Santé').locator('.bg-card-figure').textContent(), '2 cycles');
+    assert.equal(
+      await cardOf(page, 'Points chauds').locator('.bg-card-figure').textContent(),
+      'hub.ts · 41',
+    );
+    assert.equal(await cardOf(page, 'Vue simple').locator('.bg-card-figure').count(), 0);
+  });
+
+  it('opens the dedicated views from Santé and Points chauds', async () => {
+    const page = await focusLanding();
+    await cardOf(page, 'Santé').click();
+    await waitForHash(page, (hash) => hash.startsWith('#cycles'));
+    await page.goBack();
+    await page.locator('.bg-card').first().waitFor();
+    await cardOf(page, 'Points chauds').click();
+    await waitForHash(page, (hash) => hash.startsWith('#hot'));
+    assert.match(pageHash(page), /^#hot/u);
   });
 });

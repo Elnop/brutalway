@@ -3,7 +3,7 @@ import {
   EXPORT_LEGEND_PAD,
   EXPORT_LEGEND_ROW,
   EXPORT_LEGEND_SWATCH_GAP,
-} from '#src/features/app/AppConfig.ts';
+} from '#src/features/app/configs/AppConfig.ts';
 import type { LegendLayout, LegendMeasure, LegendSlot } from '#src/features/app/AppTypes.ts';
 
 type Cursor = { x: number; row: number };

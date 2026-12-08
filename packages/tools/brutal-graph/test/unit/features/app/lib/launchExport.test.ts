@@ -40,6 +40,28 @@ describe('launchExport', () => {
     );
   });
 
+  it('exports a drawing content and ends done', async () => {
+    const events: ExportEvent[] = [];
+    const svg = fake({ tag: 'svg', attributes: { viewBox: '0 0 600 400' } });
+    const drawing = fake({ tag: 'div', classes: ['bg-drawing'], children: [svg] });
+    const job = {
+      env: { dom: fakeDom, delivery: recordingDelivery().delivery },
+      root: fake({ tag: 'div', children: [drawing] }),
+      content: {
+        title: 'synthetic',
+        naming: { project: 'synthetic', view: 'cycles', cwd: '' },
+        legend: [],
+      },
+      dispatch: (event: ExportEvent) => events.push(event),
+    };
+    launchExport(job, REQUEST);
+    await settled();
+    assert.deepEqual(events.at(-1), {
+      type: 'status',
+      status: { kind: 'done', message: 'Fichier téléchargé' },
+    });
+  });
+
   it('reports a failure when the graph is not on screen', async () => {
     const { events, job } = jobOf(null);
     launchExport(job, REQUEST);

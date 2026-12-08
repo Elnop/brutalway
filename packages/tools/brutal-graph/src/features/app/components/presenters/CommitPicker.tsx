@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react';
-import { CHANGES_TEXTS } from '#src/features/app/AppConfig.ts';
+import { CHANGES_TEXTS } from '#src/features/app/configs/AppConfig.ts';
 import type { CommitInfo } from '#src/shared/graph-format/GraphTypes.ts';
 
 type CommitPickerProps = {

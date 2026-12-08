@@ -4,6 +4,10 @@ export const SIMPLE_VIEW_ID = 'simple';
 export const SIMPLE_VIEW_NAME = 'Vue simple';
 export const CHANGES_VIEW_ID = 'changes';
 export const CHANGES_VIEW_NAME = 'Changements';
+export const CYCLES_VIEW_ID = 'cycles';
+export const CYCLES_VIEW_NAME = 'Cycles';
+export const HOT_VIEW_ID = 'hot';
+export const HOT_VIEW_NAME = 'Points chauds';
 export const LANDING_FRAGMENT = '#';
 export const NO_CAPABILITIES: Capabilities = {};
 export const DEFAULT_ENTRY_POINTS: EntryPoint[] = [
@@ -18,16 +22,16 @@ export const DEFAULT_ENTRY_POINTS: EntryPoint[] = [
     id: 'health',
     name: 'Santé',
     description: 'Repérer les imports circulaires et les fichiers pris dans un cycle.',
-    view: SIMPLE_VIEW_ID,
-    state: { layer: 'cycles' },
+    view: CYCLES_VIEW_ID,
+    state: {},
   },
   {
     id: 'hotspots',
     name: 'Points chauds',
     description:
       'Repérer les fichiers les plus importés ou qui importent le plus, et les dossiers couplés.',
-    view: SIMPLE_VIEW_ID,
-    state: { layer: 'hot' },
+    view: HOT_VIEW_ID,
+    state: {},
   },
   {
     id: CHANGES_VIEW_ID,

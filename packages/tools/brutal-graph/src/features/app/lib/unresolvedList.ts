@@ -1,4 +1,4 @@
-import { UNRESOLVED_LABEL } from '#src/features/app/AppConfig.ts';
+import { UNRESOLVED_LABEL } from '#src/features/app/configs/AppConfig.ts';
 import type { InfoList, InfoScope } from '#src/features/app/AppTypes.ts';
 import { filesUnder } from '#src/features/app/lib/filesUnder.ts';
 

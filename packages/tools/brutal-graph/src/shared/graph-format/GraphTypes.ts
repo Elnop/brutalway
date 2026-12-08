@@ -127,3 +127,17 @@ export type FieldName =
   | 'date';
 
 export type JsonObject = Partial<Record<FieldName, unknown>>;
+
+export type Edge = { from: number; to: number };
+
+export type SccWalk = {
+  order: number[];
+  low: number[];
+  onStack: boolean[];
+  stack: number[];
+  component: number[];
+  counter: number;
+  componentCount: number;
+};
+
+export type SccFrame = { node: number; next: number };

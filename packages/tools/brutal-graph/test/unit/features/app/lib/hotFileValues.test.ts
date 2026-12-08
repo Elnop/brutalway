@@ -18,4 +18,14 @@ describe('hotFileValues', () => {
     assert.deepEqual(hotFileValues(graph, false, 'in'), [0, 4, 2, 0, 0]);
     assert.deepEqual(hotFileValues(graph, true, 'out'), [2, 0, 1, 0, 2]);
   });
+
+  it('ignores a file importing itself', () => {
+    const graph = hotGraph();
+    const withSelf = {
+      ...graph,
+      edges: [...graph.edges, { from: 1, to: 1, kind: 'static' as const, cycle: true }],
+    };
+    assert.deepEqual(hotFileValues(withSelf, false, 'in'), [0, 4, 2, 0, 0]);
+    assert.deepEqual(hotFileValues(withSelf, false, 'both'), hotFileValues(graph, false, 'both'));
+  });
 });

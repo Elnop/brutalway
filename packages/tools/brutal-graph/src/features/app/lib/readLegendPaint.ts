@@ -1,5 +1,5 @@
 import type { LegendPaint, PaintDom } from '#src/features/app/AppTypes.ts';
-import { EXPORT_LEGEND_SWATCH_GAP } from '#src/features/app/AppConfig.ts';
+import { EXPORT_LEGEND_SWATCH_GAP } from '#src/features/app/configs/AppConfig.ts';
 import { elementFrame } from '#src/features/app/lib/elementFrame.ts';
 import { readBoxPaint } from '#src/features/app/lib/readBoxPaint.ts';
 import { readElementPaint } from '#src/features/app/lib/readElementPaint.ts';

@@ -1,5 +1,5 @@
-import { componentsOf } from '#src/features/analysis/lib/componentsOf.ts';
-import type { Edge } from '#src/features/analysis/types/CyclesTypes.ts';
+import { componentsOf } from '#src/shared/graph-format/lib/componentsOf.ts';
+import type { Edge } from '#src/shared/graph-format/GraphTypes.ts';
 
 export function markCycles(fileCount: number, edges: Edge[]): boolean[] {
   const component = componentsOf(fileCount, edges);

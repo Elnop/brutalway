@@ -1,8 +1,10 @@
 import { useMemo } from 'react';
 import type { ReactElement } from 'react';
-import { LAYERS } from '#src/features/app/AppConfig.ts';
+import { LAYERS } from '#src/features/app/configs/AppConfig.ts';
 import type { LayerScope } from '#src/features/app/AppTypes.ts';
 import type { SourceProvider } from '#src/shared/source-provider/SourceProviderTypes.ts';
+import { cyclesDeclaration } from '#src/cyclesDeclaration.tsx';
+import { hotDeclaration } from '#src/hotDeclaration.tsx';
 import { ChangesContainer } from '#src/features/app/components/orchestrators/ChangesContainer.tsx';
 import { AppContainer } from '#src/features/app/components/orchestrators/AppContainer.tsx';
 import { preferredItems } from '#src/features/app/lib/preferredItems.ts';
@@ -72,6 +74,14 @@ function changesDeclaration(sources: SourceProvider | undefined): ViewDeclaratio
 }
 
 export function GraphRoot({ sources, ...rest }: GraphRootProps): ReactElement {
-  const views = useMemo(() => [simpleDeclaration(sources), changesDeclaration(sources)], [sources]);
+  const views = useMemo(
+    () => [
+      simpleDeclaration(sources),
+      changesDeclaration(sources),
+      cyclesDeclaration(sources),
+      hotDeclaration(sources),
+    ],
+    [sources],
+  );
   return <RootContainer {...rest} views={views} preferredItems={preferredItems} />;
 }

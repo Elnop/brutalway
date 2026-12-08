@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { DEFAULT_BUDGET, NO_LAYERS } from '#src/features/app/AppConfig.ts';
+import { DEFAULT_BUDGET, NO_LAYERS } from '#src/features/app/configs/AppConfig.ts';
 import type { UrlViewState } from '#src/features/app/AppTypes.ts';
 import { simpleCodec } from '#src/features/app/lib/simpleCodec.ts';
 import { cyclesScope } from '#test/support/lib/cyclesScope.ts';

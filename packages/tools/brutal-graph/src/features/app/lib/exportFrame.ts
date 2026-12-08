@@ -2,7 +2,7 @@ import {
   EXPORT_MARGIN,
   EXPORT_MIN_WIDTH,
   EXPORT_TITLE_HEIGHT,
-} from '#src/features/app/AppConfig.ts';
+} from '#src/features/app/configs/AppConfig.ts';
 import type {
   ExportFrame,
   ExportFraming,

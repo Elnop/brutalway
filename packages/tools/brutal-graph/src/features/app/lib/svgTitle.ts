@@ -1,4 +1,4 @@
-import { EXPORT_TITLE_HEIGHT, EXPORT_TITLE_SIZE } from '#src/features/app/AppConfig.ts';
+import { EXPORT_TITLE_HEIGHT, EXPORT_TITLE_SIZE } from '#src/features/app/configs/AppConfig.ts';
 import type { ThemePaint } from '#src/features/app/AppTypes.ts';
 import { fitText } from '#src/features/app/lib/fitText.ts';
 import { svgAttributes } from '#src/features/app/lib/svgAttributes.ts';

@@ -1,4 +1,4 @@
-import { MOBILE_MAX_WIDTH } from '#src/features/app/AppConfig.ts';
+import { MOBILE_MAX_WIDTH } from '#src/features/app/configs/AppConfig.ts';
 
 export function isNarrowViewport(): boolean {
   const matchMedia: unknown = Reflect.get(globalThis, 'matchMedia');

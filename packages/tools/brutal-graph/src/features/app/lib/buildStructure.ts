@@ -1,4 +1,4 @@
-import { BUDGET } from '#src/features/app/AppConfig.ts';
+import { BUDGET } from '#src/features/app/configs/AppConfig.ts';
 import type {
   FolderIndex,
   ItemKey,

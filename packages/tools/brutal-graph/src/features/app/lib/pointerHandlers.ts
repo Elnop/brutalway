@@ -1,4 +1,4 @@
-import { DRAG_THRESHOLD } from '#src/features/app/AppConfig.ts';
+import { DRAG_THRESHOLD } from '#src/features/app/configs/AppConfig.ts';
 import type { PointerInput, PointerLive } from '#src/features/app/AppTypes.ts';
 import { draggedView } from '#src/features/app/lib/dragView.ts';
 import { beginPinch, endPinch, movePinch } from '#src/features/app/lib/pinchGesture.ts';
