@@ -4,7 +4,9 @@ import { componentsOf } from '#src/shared/graph-format/lib/componentsOf.ts';
 function groupedByComponent(component: number[]): number[][] {
   const groups = new Map<number, number[]>();
   for (const [file, id] of component.entries()) {
-    groups.set(id, [...(groups.get(id) ?? []), file]);
+    const group = groups.get(id) ?? [];
+    group.push(file);
+    groups.set(id, group);
   }
   return [...groups.values()];
 }

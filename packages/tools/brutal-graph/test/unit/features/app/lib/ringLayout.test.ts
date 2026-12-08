@@ -48,9 +48,11 @@ describe('ringLayout', () => {
     assert.ok(coordinatesOf(drawing).every((value) => !Number.isNaN(value)));
   });
 
-  it('offsets the two lines of a two-file cycle', () => {
+  it('offsets the two lines of a two-file cycle by 6 px each', () => {
     const [first, second] = drawingOf(twoFile()).lines;
-    assert.notDeepEqual(first?.points[0], second?.points[0]);
+    const start = first?.points[0] ?? [0, 0];
+    const end = second?.points.at(-1) ?? [0, 0];
+    assert.ok(Math.abs(Math.hypot(start[0] - end[0], start[1] - end[1]) - 12) < 1e-9);
   });
 
   it('keeps forty members at readable distance with names only', () => {

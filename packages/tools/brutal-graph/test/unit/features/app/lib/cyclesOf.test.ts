@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { cyclesOf } from '#src/features/app/lib/cyclesOf.ts';
 import { cyclicGraph } from '#test/support/lib/cyclicGraph.ts';
+import { syntheticGraph } from '#test/support/lib/syntheticGraph.ts';
 import { testOnly } from '#test/support/lib/focusGraph.ts';
 
 function pathsOf(graphPaths: string[], cycle: number[]): string[] {
@@ -59,5 +60,17 @@ describe('cyclesOf', () => {
     const graph = testOnly();
     assert.equal(cyclesOf(graph, true), cyclesOf(graph, true));
     assert.equal(cyclesOf(graph, false), cyclesOf(graph, false));
+  });
+
+  it('finds a cycle whatever the persisted cycle flags say', () => {
+    const graph = syntheticGraph(
+      ['a.ts', 'b.ts'],
+      [
+        ['a.ts', 'b.ts'],
+        ['b.ts', 'a.ts'],
+      ],
+    );
+    assert.equal(cyclesOf(graph, false).length, 1);
+    assert.equal(cyclesOf(graph, true).length, 1);
   });
 });

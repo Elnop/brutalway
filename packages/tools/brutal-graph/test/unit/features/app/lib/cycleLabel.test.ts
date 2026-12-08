@@ -18,4 +18,8 @@ describe('cycleLabel', () => {
     const graph = syntheticGraph(['a/x.ts', 'b/y.ts', 'c/z.ts'], []);
     assert.equal(cycleLabel(graph, [0, 1, 2]), 'racine');
   });
+
+  it('falls back to racine for an empty list', () => {
+    assert.equal(cycleLabel(syntheticGraph([], []), []), 'racine');
+  });
 });

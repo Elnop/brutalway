@@ -20,6 +20,8 @@ export function cycleLabel(graph: Graph, files: number[]): string {
   if (paths.length === 2) {
     return `${lastSegment(paths[0] ?? '')} ↔ ${lastSegment(paths[1] ?? '')}`;
   }
-  const common = paths.map(foldersOf).reduce(commonPrefix);
+  const common = paths
+    .map(foldersOf)
+    .reduce(commonPrefix, paths[0] === undefined ? [] : foldersOf(paths[0]));
   return common.length === 0 ? NO_FOLDER : common.join('/');
 }

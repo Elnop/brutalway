@@ -17,7 +17,9 @@ function kindsByPair(graph: Graph, files: number[]): Map<string, ImportKind[]> {
   for (const edge of graph.edges) {
     if (inside.has(edge.from) && inside.has(edge.to)) {
       const key = `${edge.from}>${edge.to}`;
-      pairs.set(key, [...(pairs.get(key) ?? []), edge.kind]);
+      const kinds = pairs.get(key) ?? [];
+      kinds.push(edge.kind);
+      pairs.set(key, kinds);
     }
   }
   return pairs;

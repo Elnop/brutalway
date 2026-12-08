@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { cycleEdges } from '#src/features/app/lib/cycleEdges.ts';
-import { twoFile } from '#test/support/lib/focusGraph.ts';
+import { selfLoop, twoFile } from '#test/support/lib/focusGraph.ts';
 import { withKinds } from '#test/support/lib/withKinds.ts';
 
 function firstEdge(kinds: Array<'static' | 'type' | 'dynamic'>) {
@@ -30,5 +30,10 @@ describe('cycleEdges', () => {
 
   it('gives a two-file cycle exactly two edges', () => {
     assert.equal(cycleEdges(twoFile(), [0, 1]).length, 2);
+  });
+
+  it('keeps a self edge', () => {
+    const edges = cycleEdges(selfLoop(), [0]);
+    assert.deepEqual(edges, [{ from: 0, to: 0, style: 'solid', label: null }]);
   });
 });
