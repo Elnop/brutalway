@@ -1081,3 +1081,48 @@ export type RingFrame = {
 };
 
 export type CyclesTarget = { graph: Graph; link: LinkBinding };
+
+export type HotRow = { file: number; value: number };
+
+export type Neighbour = { file: number; typeOnly: boolean };
+
+export type HotNeighbours = { importers: Neighbour[]; imports: Neighbour[] };
+
+export type SideBox =
+  | { kind: 'file'; file: number; typeOnly: boolean }
+  | {
+      kind: 'group';
+      key: string;
+      label: string;
+      count: number;
+      typeOnly: number;
+      openable: boolean;
+    }
+  | { kind: 'open'; key: string; label: string; children: SideBox[] };
+
+export type HotGroup = {
+  key: string;
+  label: string;
+  count: number;
+  typeOnly: number;
+  files: Neighbour[];
+  parts: HotGroup[];
+  openable: boolean;
+};
+
+export type HotBox = {
+  side: 'in' | 'out';
+  box: SideBox;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  stroke: number;
+};
+
+export type HotDrawing = {
+  centre: { x: number; y: number; w: number; h: number };
+  boxes: HotBox[];
+  width: number;
+  height: number;
+};
