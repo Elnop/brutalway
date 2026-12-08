@@ -1,4 +1,4 @@
-import { HOT_COLUMN_GAP, HOT_MARGIN, HOT_TEXTS } from '#src/features/app/AppConfig.ts';
+import { HOT_COLUMN_GAP, HOT_MARGIN, HOT_TEXTS } from '#src/features/app/configs/AppConfig.ts';
 import type { HotCaption, HotDrawing, SideBox } from '#src/features/app/AppTypes.ts';
 import { boxCount } from '#src/features/app/lib/hotSize.ts';
 

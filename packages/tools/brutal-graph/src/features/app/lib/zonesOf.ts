@@ -1,4 +1,4 @@
-import { EXT_COLUMN_HEIGHT, SIZE } from '#src/features/app/AppConfig.ts';
+import { EXT_COLUMN_HEIGHT, SIZE } from '#src/features/app/configs/AppConfig.ts';
 import type { Column, ExtNode, Structure, Zones } from '#src/features/app/AppTypes.ts';
 import { chunkColumns } from '#src/features/app/lib/chunkColumns.ts';
 import { depOrder } from '#src/features/app/lib/depOrder.ts';

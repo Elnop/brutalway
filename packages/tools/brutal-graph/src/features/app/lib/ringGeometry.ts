@@ -5,7 +5,7 @@ import {
   RING_MIN_TEXT,
   RING_PAIR_RADIUS,
   RING_SINGLE_RADIUS,
-} from '#src/features/app/AppConfig.ts';
+} from '#src/features/app/configs/AppConfig.ts';
 import type { RingNode } from '#src/features/app/AppTypes.ts';
 
 export function ringRadius(count: number): number {

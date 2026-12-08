@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { HOT_BOX_HEIGHT, HOT_LINE_EXTRA, HOT_ROW_GAP } from '#src/features/app/AppConfig.ts';
+import {
+  HOT_BOX_HEIGHT,
+  HOT_LINE_EXTRA,
+  HOT_ROW_GAP,
+} from '#src/features/app/configs/AppConfig.ts';
 import type { SideBox } from '#src/features/app/AppTypes.ts';
 import { boxCount, boxHeight, columnHeight } from '#src/features/app/lib/hotSize.ts';
 

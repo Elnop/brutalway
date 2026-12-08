@@ -1,4 +1,4 @@
-import { EXPORT_MIME } from '#src/features/app/AppConfig.ts';
+import { EXPORT_MIME } from '#src/features/app/configs/AppConfig.ts';
 
 type CopyEnvironment = {
   clipboard: { write?: unknown } | undefined;

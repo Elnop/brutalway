@@ -1,4 +1,4 @@
-import { FIT_MARGIN, FIT_TOP_FLOATING, OVERLAY_GAP } from '#src/features/app/AppConfig.ts';
+import { FIT_MARGIN, FIT_TOP_FLOATING, OVERLAY_GAP } from '#src/features/app/configs/AppConfig.ts';
 import type { Insets } from '#src/features/app/AppTypes.ts';
 
 export function fitInsets(overlayHeight: number, floating: boolean): Insets {

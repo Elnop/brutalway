@@ -1,4 +1,4 @@
-import { HOT_TEXTS } from '#src/features/app/AppConfig.ts';
+import { HOT_TEXTS } from '#src/features/app/configs/AppConfig.ts';
 import type { HeaderFigure, HeaderModel, HotModel, HotState } from '#src/features/app/AppTypes.ts';
 import { headerStats } from '#src/features/app/lib/headerStats.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';

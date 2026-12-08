@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import type { ReactElement } from 'react';
-import { HOT_MEASURE_CHOICES, HOT_TEXTS } from '#src/features/app/AppConfig.ts';
+import { HOT_MEASURE_CHOICES, HOT_TEXTS } from '#src/features/app/configs/AppConfig.ts';
 import type { HotMeasure } from '#src/features/app/AppTypes.ts';
 
 type MeasureControlProps = { value: HotMeasure; onChange: (measure: HotMeasure) => void };

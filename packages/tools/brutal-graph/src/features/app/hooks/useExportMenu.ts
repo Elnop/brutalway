@@ -1,6 +1,6 @@
 import { useCallback, useReducer } from 'react';
 import type { RefObject } from 'react';
-import { INITIAL_EXPORT_STATE } from '#src/features/app/AppConfig.ts';
+import { INITIAL_EXPORT_STATE } from '#src/features/app/configs/AppConfig.ts';
 import type { DrawingContent, ExportContent } from '#src/features/app/AppTypes.ts';
 import type { ExportMenuModel } from '#src/features/app/components/ComponentTypes.ts';
 import { useExportDismissal } from '#src/features/app/hooks/useExportDismissal.ts';

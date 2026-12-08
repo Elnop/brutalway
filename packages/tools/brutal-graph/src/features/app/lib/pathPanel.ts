@@ -1,4 +1,4 @@
-import { PATH_TITLE, PICK_MESSAGE } from '#src/features/app/AppConfig.ts';
+import { PATH_TITLE, PICK_MESSAGE } from '#src/features/app/configs/AppConfig.ts';
 import type { PathPanel, ViewState } from '#src/features/app/AppTypes.ts';
 import {
   closePath,

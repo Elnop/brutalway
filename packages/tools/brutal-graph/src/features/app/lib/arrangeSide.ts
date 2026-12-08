@@ -1,4 +1,4 @@
-import { HOT_MAX_BOXES } from '#src/features/app/AppConfig.ts';
+import { HOT_MAX_BOXES } from '#src/features/app/configs/AppConfig.ts';
 import type { HotGroup, Neighbour, SideBox } from '#src/features/app/AppTypes.ts';
 import { fileBox, filesWithRest, groupBox } from '#src/features/app/lib/hotBoxes.ts';
 import { capGroups } from '#src/features/app/lib/hotCap.ts';

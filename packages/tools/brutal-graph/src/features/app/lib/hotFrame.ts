@@ -1,4 +1,4 @@
-import { HOT_MAX_SCALE } from '#src/features/app/AppConfig.ts';
+import { HOT_MAX_SCALE } from '#src/features/app/configs/AppConfig.ts';
 import type { HotDrawing, HotFrame } from '#src/features/app/AppTypes.ts';
 
 export function hotFrame(drawing: HotDrawing): HotFrame {

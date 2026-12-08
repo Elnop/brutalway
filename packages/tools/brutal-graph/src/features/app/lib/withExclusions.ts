@@ -1,4 +1,4 @@
-import { HOT_OTHERS_KEY, HOT_REST_KEY } from '#src/features/app/AppConfig.ts';
+import { HOT_OTHERS_KEY, HOT_REST_KEY } from '#src/features/app/configs/AppConfig.ts';
 import type { SideBox } from '#src/features/app/AppTypes.ts';
 import { lastSegment } from '#src/features/app/lib/lastSegment.ts';
 

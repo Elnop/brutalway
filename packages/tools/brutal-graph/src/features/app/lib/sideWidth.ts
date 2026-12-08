@@ -5,10 +5,10 @@ import {
   HOT_CHEVRON_SPACE,
   HOT_FRAME_PAD,
   HOT_TEXT_PAD,
-} from '#src/features/app/AppConfig.ts';
+} from '#src/features/app/configs/AppConfig.ts';
 import type { SideBox } from '#src/features/app/AppTypes.ts';
 import { boxCount } from '#src/features/app/lib/hotSize.ts';
-import { ringLabel } from '#src/features/app/lib/ringLabel.ts';
+import { pathParts } from '#src/features/app/lib/pathParts.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 
 const FRAME_CHARS = Math.ceil((2 * HOT_FRAME_PAD) / HOT_CHAR_WIDTH);
@@ -16,7 +16,7 @@ const CHEVRON_CHARS = Math.ceil(HOT_CHEVRON_SPACE / HOT_CHAR_WIDTH);
 
 function charsOf(graph: Graph, box: SideBox): number {
   if (box.kind === 'file') {
-    const label = ringLabel(graph.files[box.file]?.path ?? '');
+    const label = pathParts(graph.files[box.file]?.path ?? '');
     return Math.max(label.name.length, label.folder?.length ?? 0);
   }
   const caption = `${box.label} · ${boxCount(box)}`.length;

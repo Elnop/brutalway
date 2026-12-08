@@ -1,4 +1,4 @@
-import { RING_MAX_SCALE } from '#src/features/app/AppConfig.ts';
+import { RING_MAX_SCALE } from '#src/features/app/configs/AppConfig.ts';
 import type { RingDrawing, RingFrame } from '#src/features/app/AppTypes.ts';
 import { ringBounds } from '#src/features/app/lib/ringBounds.ts';
 import { spansFolders } from '#src/features/app/lib/spansFolders.ts';

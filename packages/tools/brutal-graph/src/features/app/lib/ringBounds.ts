@@ -3,9 +3,9 @@ import {
   RING_CHAR_WIDTH,
   RING_LABEL_HALF_HEIGHT,
   RING_NODE_RADIUS,
-} from '#src/features/app/AppConfig.ts';
+} from '#src/features/app/configs/AppConfig.ts';
 import type { Rect, RingDrawing, RingNode } from '#src/features/app/AppTypes.ts';
-import { ringLabel } from '#src/features/app/lib/ringLabel.ts';
+import { pathParts } from '#src/features/app/lib/pathParts.ts';
 import { ringText } from '#src/features/app/lib/ringText.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 
@@ -29,7 +29,7 @@ function dotBox(node: RingNode): Box {
 }
 
 function nodeBoxes(graph: Graph, node: RingNode, size: number, showFolder: boolean): Box[] {
-  const label = ringLabel(graph.files[node.file]?.path ?? '');
+  const label = pathParts(graph.files[node.file]?.path ?? '');
   const text = ringText(node, size);
   const lines = [{ y: text.nameY, length: label.name.length }];
   if (showFolder && node.named && label.folder !== null) {

@@ -1,4 +1,4 @@
-import { VGAP } from '#src/features/app/AppConfig.ts';
+import { VGAP } from '#src/features/app/configs/AppConfig.ts';
 import type { Column } from '#src/features/app/AppTypes.ts';
 
 export function chunkColumns<T>(

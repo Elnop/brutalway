@@ -2,7 +2,7 @@ import type { CyclesState, FindingCodec } from '#src/features/app/AppTypes.ts';
 import { cycleIndexOf } from '#src/features/app/lib/cycleIndexOf.ts';
 import { cyclesOf } from '#src/features/app/lib/cyclesOf.ts';
 import { parseTests, strayEntries } from '#src/features/app/lib/fragmentValue.ts';
-import { parseAnchor, parseSelected } from '#src/features/app/lib/parseCycleChoice.ts';
+import { parseAnchor, parseSelected } from '#src/features/app/lib/parsePathChoice.ts';
 import type { FragmentRecord } from '#src/shared/fragment-format/FragmentTypes.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 

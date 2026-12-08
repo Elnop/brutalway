@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { CyclesEvent } from '#src/features/app/AppTypes.ts';
-import { cyclesKeyHandlers } from '#src/features/app/lib/cyclesKeyHandlers.ts';
+import type { FindingEvent } from '#src/features/app/AppTypes.ts';
+import { findingKeyHandlers } from '#src/features/app/lib/findingKeyHandlers.ts';
 
-describe('cyclesKeyHandlers', () => {
+describe('findingKeyHandlers', () => {
   it('steps back, steps forward and clears the selection', () => {
-    const events: CyclesEvent[] = [];
-    const handlers = cyclesKeyHandlers((event) => events.push(event));
+    const events: FindingEvent[] = [];
+    const handlers = findingKeyHandlers((event) => events.push(event));
     handlers.previous();
     handlers.next();
     handlers.clear();

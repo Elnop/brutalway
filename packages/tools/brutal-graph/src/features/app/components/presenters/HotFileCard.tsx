@@ -1,10 +1,10 @@
 import type { ReactElement } from 'react';
-import { HOT_NAME_LINE, HOT_SUB_LINE, HOT_TEXT_PAD } from '#src/features/app/AppConfig.ts';
-import type { Rect, RingLabel } from '#src/features/app/AppTypes.ts';
+import { HOT_NAME_LINE, HOT_SUB_LINE, HOT_TEXT_PAD } from '#src/features/app/configs/AppConfig.ts';
+import type { Rect, PathParts } from '#src/features/app/AppTypes.ts';
 import { HotText } from '#src/features/app/components/presenters/HotText.tsx';
 import { charsFor, clipEnd, clipStart } from '#src/features/app/lib/hotText.ts';
 import { isActivationKey } from '#src/features/app/lib/isActivationKey.ts';
-import { ringLabel } from '#src/features/app/lib/ringLabel.ts';
+import { pathParts } from '#src/features/app/lib/pathParts.ts';
 import type { Graph, GraphFile } from '#src/shared/graph-format/GraphTypes.ts';
 
 type HotFileCardProps = {
@@ -16,7 +16,7 @@ type HotFileCardProps = {
   onSelect: (file: number) => void;
 };
 
-type HotFileTextsProps = { label: RingLabel; rect: Rect };
+type HotFileTextsProps = { label: PathParts; rect: Rect };
 
 type HotFileFaceProps = { entry: GraphFile | undefined; rect: Rect; tone: string };
 
@@ -47,7 +47,7 @@ function HotFileFace({ entry, rect, tone }: HotFileFaceProps): ReactElement {
         width={rect.w}
         height={rect.h}
       />
-      <HotFileTexts label={ringLabel(entry?.path ?? '')} rect={rect} />
+      <HotFileTexts label={pathParts(entry?.path ?? '')} rect={rect} />
     </>
   );
 }

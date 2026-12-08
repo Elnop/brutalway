@@ -4,7 +4,7 @@ import {
   RING_CHAR_WIDTH,
   RING_LABEL_HALF_HEIGHT,
   RING_MIN_TEXT,
-} from '#src/features/app/AppConfig.ts';
+} from '#src/features/app/configs/AppConfig.ts';
 import type { RingDrawing } from '#src/features/app/AppTypes.ts';
 import { cyclicGraph } from '#test/support/lib/cyclicGraph.ts';
 import { ringGraph, selfLoop, twoFile } from '#test/support/lib/focusGraph.ts';

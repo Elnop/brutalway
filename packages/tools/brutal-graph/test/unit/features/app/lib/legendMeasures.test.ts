@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { EXPORT_LEGEND_CHAR } from '#src/features/app/AppConfig.ts';
+import { EXPORT_LEGEND_CHAR } from '#src/features/app/configs/AppConfig.ts';
 import { legendMeasures } from '#src/features/app/lib/legendMeasures.ts';
 import { exportScene } from '#test/support/lib/exportScene.ts';
 

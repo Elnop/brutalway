@@ -4,7 +4,7 @@ import {
   HOT_FRAME_PAD,
   HOT_LINE_EXTRA,
   HOT_ROW_GAP,
-} from '#src/features/app/AppConfig.ts';
+} from '#src/features/app/configs/AppConfig.ts';
 import type { SideBox } from '#src/features/app/AppTypes.ts';
 
 export function boxCount(box: SideBox): number {

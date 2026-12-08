@@ -1,4 +1,4 @@
-import { BOX_FILLS } from '#src/features/app/AppConfig.ts';
+import { BOX_FILLS } from '#src/features/app/configs/AppConfig.ts';
 import type { PlacedItem, SceneBox, SceneContext } from '#src/features/app/AppTypes.ts';
 import { filesUnder } from '#src/features/app/lib/filesUnder.ts';
 import { itemFlags } from '#src/features/app/lib/itemFlags.ts';

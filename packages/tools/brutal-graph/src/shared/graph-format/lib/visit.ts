@@ -1,11 +1,11 @@
 import { finishComponent } from '#src/shared/graph-format/lib/finishComponent.ts';
-import type { Frame, Walk } from '#src/shared/graph-format/GraphTypes.ts';
+import type { SccFrame, SccWalk } from '#src/shared/graph-format/GraphTypes.ts';
 
-function lowerLow(walk: Walk, node: number, value: number | undefined): void {
+function lowerLow(walk: SccWalk, node: number, value: number | undefined): void {
   walk.low[node] = Math.min(walk.low[node] ?? 0, value ?? 0);
 }
 
-function enter(node: number, walk: Walk, calls: Frame[]): void {
+function enter(node: number, walk: SccWalk, calls: SccFrame[]): void {
   walk.order[node] = walk.counter;
   walk.low[node] = walk.counter;
   walk.counter += 1;
@@ -14,7 +14,7 @@ function enter(node: number, walk: Walk, calls: Frame[]): void {
   calls.push({ node, next: 0 });
 }
 
-function leave(frame: Frame, walk: Walk, calls: Frame[]): void {
+function leave(frame: SccFrame, walk: SccWalk, calls: SccFrame[]): void {
   calls.pop();
   finishComponent(frame.node, walk);
   const parent = calls.at(-1);
@@ -23,7 +23,7 @@ function leave(frame: Frame, walk: Walk, calls: Frame[]): void {
   }
 }
 
-function step(frame: Frame, successors: number[][], walk: Walk, calls: Frame[]): void {
+function step(frame: SccFrame, successors: number[][], walk: SccWalk, calls: SccFrame[]): void {
   const target = successors[frame.node]?.[frame.next];
   if (target === undefined) {
     leave(frame, walk, calls);
@@ -37,8 +37,8 @@ function step(frame: Frame, successors: number[][], walk: Walk, calls: Frame[]):
   }
 }
 
-export function visit(root: number, successors: number[][], walk: Walk): void {
-  const calls: Frame[] = [];
+export function visit(root: number, successors: number[][], walk: SccWalk): void {
+  const calls: SccFrame[] = [];
   enter(root, walk, calls);
   let frame = calls.at(-1);
   while (frame !== undefined) {

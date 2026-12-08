@@ -1,4 +1,4 @@
-import { HOT_PAGE } from '#src/features/app/AppConfig.ts';
+import { HOT_PAGE } from '#src/features/app/configs/AppConfig.ts';
 import type { HotMeasure, HotRow } from '#src/features/app/AppTypes.ts';
 import { hotFileValues } from '#src/features/app/lib/hotFileValues.ts';
 import { compareEntries } from '#src/features/app/lib/hotRanking.ts';

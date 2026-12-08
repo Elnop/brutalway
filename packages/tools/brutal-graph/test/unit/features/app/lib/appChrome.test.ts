@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { layerHostOf } from '#test/support/lib/layerHostOf.ts';
-import { NO_LAYERS } from '#src/features/app/AppConfig.ts';
+import { NO_LAYERS } from '#src/features/app/configs/AppConfig.ts';
 import { appChrome } from '#src/features/app/lib/appChrome.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 import { syntheticGraph } from '#test/support/lib/syntheticGraph.ts';

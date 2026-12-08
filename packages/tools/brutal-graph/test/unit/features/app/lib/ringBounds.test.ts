@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { RING_CHAR_WIDTH } from '#src/features/app/AppConfig.ts';
+import { RING_CHAR_WIDTH } from '#src/features/app/configs/AppConfig.ts';
 import { ringBounds } from '#src/features/app/lib/ringBounds.ts';
 import { cyclicGraph } from '#test/support/lib/cyclicGraph.ts';
 import { ringDrawingOf } from '#test/support/lib/ringDrawingOf.ts';

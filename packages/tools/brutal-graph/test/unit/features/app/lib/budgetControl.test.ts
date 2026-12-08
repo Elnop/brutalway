@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { BUDGET } from '#src/features/app/AppConfig.ts';
+import { BUDGET } from '#src/features/app/configs/AppConfig.ts';
 import { budgetControl } from '#src/features/app/lib/budgetControl.ts';
 import { largeTree } from '#test/support/lib/largeTree.ts';
 import { readableBudgetOf } from '#test/support/lib/readableBudgetOf.ts';

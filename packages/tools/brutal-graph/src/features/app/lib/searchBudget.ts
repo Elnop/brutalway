@@ -1,4 +1,4 @@
-import { BUDGET, MIN_BUDGET } from '#src/features/app/AppConfig.ts';
+import { BUDGET, MIN_BUDGET } from '#src/features/app/configs/AppConfig.ts';
 import type { BudgetProbe } from '#src/features/app/AppTypes.ts';
 import { isReadable } from '#src/features/app/lib/isReadable.ts';
 

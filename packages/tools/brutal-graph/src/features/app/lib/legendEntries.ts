@@ -1,4 +1,4 @@
-import { ROLE_LABELS } from '#src/features/app/AppConfig.ts';
+import { ROLE_LABELS } from '#src/features/app/configs/AppConfig.ts';
 import type { LegendEntry, Structure } from '#src/features/app/AppTypes.ts';
 import { depLegend } from '#src/features/app/lib/depLegend.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';

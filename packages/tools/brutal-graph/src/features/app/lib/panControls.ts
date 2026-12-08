@@ -1,4 +1,4 @@
-import { ZOOM_RANGE } from '#src/features/app/AppConfig.ts';
+import { ZOOM_RANGE } from '#src/features/app/configs/AppConfig.ts';
 import type { Insets, LiveView, PanZoomControls, Size } from '#src/features/app/AppTypes.ts';
 import { fitView } from '#src/features/app/lib/fitView.ts';
 import { showView } from '#src/features/app/lib/showView.ts';

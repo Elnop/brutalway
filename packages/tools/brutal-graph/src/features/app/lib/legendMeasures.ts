@@ -1,4 +1,4 @@
-import { EXPORT_LEGEND_CHAR } from '#src/features/app/AppConfig.ts';
+import { EXPORT_LEGEND_CHAR } from '#src/features/app/configs/AppConfig.ts';
 import type { LegendEntry, LegendMeasure, LegendPaint } from '#src/features/app/AppTypes.ts';
 
 export function legendMeasures(entries: LegendEntry[], paint: LegendPaint): LegendMeasure[] {

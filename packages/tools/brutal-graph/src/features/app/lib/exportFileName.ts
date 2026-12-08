@@ -1,4 +1,4 @@
-import { EXPORT_DEFAULT_FILE } from '#src/features/app/AppConfig.ts';
+import { EXPORT_DEFAULT_FILE } from '#src/features/app/configs/AppConfig.ts';
 import type { ExportNaming } from '#src/features/app/AppTypes.ts';
 
 function sanitized(text: string): string {

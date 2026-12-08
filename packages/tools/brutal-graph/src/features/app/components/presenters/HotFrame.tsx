@@ -4,7 +4,7 @@ import {
   HOT_FRAME_HEADER,
   HOT_TEXT_PAD,
   HOT_TEXTS,
-} from '#src/features/app/AppConfig.ts';
+} from '#src/features/app/configs/AppConfig.ts';
 import type { HotBox, OpenSideBox } from '#src/features/app/AppTypes.ts';
 import { HotText } from '#src/features/app/components/presenters/HotText.tsx';
 import { hotFrameCaption } from '#src/features/app/lib/hotFrameCaption.ts';

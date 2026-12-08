@@ -1,5 +1,5 @@
 import type { HotNeighbours, Neighbour } from '#src/features/app/AppTypes.ts';
-import { comparePaths } from '#src/features/app/lib/comparePaths.ts';
+import { comparePaths } from '#src/features/app/lib/pathComparator.ts';
 import type { Graph, GraphEdge } from '#src/shared/graph-format/GraphTypes.ts';
 
 function isShown(graph: Graph, hideTests: boolean, file: number): boolean {

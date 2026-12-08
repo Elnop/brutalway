@@ -1,6 +1,6 @@
-import type { FindingKeyHandlers, HotEvent } from '#src/features/app/AppTypes.ts';
+import type { FindingEvent, FindingKeyHandlers } from '#src/features/app/AppTypes.ts';
 
-export function hotKeyHandlers(dispatch: (event: HotEvent) => void): FindingKeyHandlers {
+export function findingKeyHandlers(dispatch: (event: FindingEvent) => void): FindingKeyHandlers {
   return {
     previous: () => dispatch({ type: 'step', by: -1 }),
     next: () => dispatch({ type: 'step', by: 1 }),

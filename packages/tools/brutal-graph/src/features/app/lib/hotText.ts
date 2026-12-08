@@ -1,4 +1,4 @@
-import { HOT_CHAR_WIDTH, HOT_REST_KEY, HOT_TEXT_PAD } from '#src/features/app/AppConfig.ts';
+import { HOT_CHAR_WIDTH, HOT_REST_KEY, HOT_TEXT_PAD } from '#src/features/app/configs/AppConfig.ts';
 import type { GroupSideBox } from '#src/features/app/AppTypes.ts';
 
 const ELLIPSIS = '…';

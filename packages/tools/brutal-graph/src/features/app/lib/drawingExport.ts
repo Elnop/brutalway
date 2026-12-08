@@ -1,4 +1,4 @@
-import { START_VIEW } from '#src/features/app/AppConfig.ts';
+import { START_VIEW } from '#src/features/app/configs/AppConfig.ts';
 import type {
   DocumentInput,
   DrawingContent,

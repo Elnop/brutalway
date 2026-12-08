@@ -1,4 +1,4 @@
-import { EMPTY_TEXTS } from '#src/features/app/AppConfig.ts';
+import { EMPTY_TEXTS } from '#src/features/app/configs/AppConfig.ts';
 import type { InfoItem, InfoList, PanelItem, PanelList } from '#src/features/app/AppTypes.ts';
 import { depKeyOf } from '#src/features/app/lib/depKey.ts';
 import { depSwatchOf } from '#src/features/app/lib/depSwatchOf.ts';

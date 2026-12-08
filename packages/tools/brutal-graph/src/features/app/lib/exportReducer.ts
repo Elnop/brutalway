@@ -1,4 +1,4 @@
-import { IDLE_STATUS } from '#src/features/app/AppConfig.ts';
+import { IDLE_STATUS } from '#src/features/app/configs/AppConfig.ts';
 import type { ExportEvent, ExportState } from '#src/features/app/AppTypes.ts';
 
 export function exportReducer(state: ExportState, event: ExportEvent): ExportState {

@@ -11,6 +11,13 @@ import type {
 } from '#src/features/app/AppTypes.ts';
 import { cyclesLayer } from '#src/features/app/lib/cyclesLayer.ts';
 import { hotLayer } from '#src/features/app/lib/hotLayer.ts';
+import {
+  CYCLES_VIEW_ID,
+  HOT_VIEW_ID,
+  SIMPLE_VIEW_ID,
+} from '#src/features/app/configs/ViewsConfig.ts';
+
+export { CYCLES_VIEW_ID, HOT_VIEW_ID, SIMPLE_VIEW_ID };
 
 export const BUDGET = 60;
 export const DEFAULT_BUDGET = 24;
@@ -36,7 +43,7 @@ export const USE_SECTIONS = [
   { label: 'Appels réseau', kinds: ['http'] },
 ];
 export const LAYERS: LayerDeclaration[] = [cyclesLayer, hotLayer];
-export const NO_LAYERS: LayerScope = { view: 'simple', layers: [] };
+export const NO_LAYERS: LayerScope = { view: SIMPLE_VIEW_ID, layers: [] };
 export const BUDGET_STORAGE_KEY = 'brutal-graph.budget';
 export const READABLE_ZOOM = 0.6;
 export const PAD = 40;
@@ -171,7 +178,6 @@ export const RING_LINE_OFFSET = 6;
 export const RING_ARROW_LENGTH = 10;
 export const RING_ARROW_HALF_WIDTH = 4;
 export const RING_LOOP_RADIUS = 14;
-export const CYCLES_VIEW_ID = 'cycles';
 export const CYCLES_TEXTS = {
   title: 'Cycles',
   list: 'Cycles',
@@ -206,7 +212,7 @@ export const HOT_MAX_BOXES = 8;
 export const HOT_PAGE = 20;
 export const HOT_OTHERS_KEY = '…';
 export const HOT_REST_KEY = '+';
-export const HOT_ROOT_LABEL = 'racine';
+export const ROOT_LABEL = 'racine';
 export const HOT_BOX_WIDTH = 180;
 export const HOT_BOX_MAX_WIDTH = 280;
 export const HOT_BOX_HEIGHT = 44;
@@ -219,7 +225,6 @@ export const HOT_FRAME_PAD = 10;
 export const HOT_MARGIN = 24;
 export const HOT_STROKE_MIN = 1.5;
 export const HOT_STROKE_RANGE = 6;
-export const HOT_VIEW_ID = 'hot';
 export const HOT_TEXTS = {
   title: 'Points chauds',
   list: 'Points chauds',

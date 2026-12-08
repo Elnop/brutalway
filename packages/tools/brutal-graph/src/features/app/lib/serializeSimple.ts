@@ -1,4 +1,4 @@
-import { DEFAULT_BUDGET, DEFAULT_DEPTH } from '#src/features/app/AppConfig.ts';
+import { DEFAULT_BUDGET, DEFAULT_DEPTH } from '#src/features/app/configs/AppConfig.ts';
 import type { ItemKey, LayerScope, UrlViewState } from '#src/features/app/AppTypes.ts';
 import type { FragmentRecord } from '#src/shared/fragment-format/FragmentTypes.ts';
 import { shownKinds } from '#src/features/app/lib/shownKinds.ts';

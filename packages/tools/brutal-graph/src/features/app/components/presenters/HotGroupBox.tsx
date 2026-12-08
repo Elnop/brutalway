@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react';
-import { HOT_TEXT_PAD, HOT_TEXTS } from '#src/features/app/AppConfig.ts';
+import { HOT_TEXT_PAD, HOT_TEXTS } from '#src/features/app/configs/AppConfig.ts';
 import type { GroupSideBox, HotBox } from '#src/features/app/AppTypes.ts';
 import { HotText } from '#src/features/app/components/presenters/HotText.tsx';
 import { groupLines } from '#src/features/app/lib/groupLines.ts';

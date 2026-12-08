@@ -1,4 +1,4 @@
-import { RING_LINE_OFFSET, RING_NODE_RADIUS } from '#src/features/app/AppConfig.ts';
+import { RING_LINE_OFFSET, RING_NODE_RADIUS } from '#src/features/app/configs/AppConfig.ts';
 import type { RingNode } from '#src/features/app/AppTypes.ts';
 
 function unitOf(from: RingNode, to: RingNode): [number, number] {

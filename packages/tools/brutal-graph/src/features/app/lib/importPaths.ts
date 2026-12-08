@@ -1,4 +1,4 @@
-import { MAX_IMPORT_PATHS } from '#src/features/app/AppConfig.ts';
+import { MAX_IMPORT_PATHS } from '#src/features/app/configs/AppConfig.ts';
 import type { ImportPaths } from '#src/features/app/AppTypes.ts';
 import { followers } from '#src/features/app/lib/followers.ts';
 import { shortestParents } from '#src/features/app/lib/shortestParents.ts';

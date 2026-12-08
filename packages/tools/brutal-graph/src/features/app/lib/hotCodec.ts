@@ -2,9 +2,9 @@ import type { HotChoice, HotSides, HotState, FindingCodec } from '#src/features/
 import { strayEntries } from '#src/features/app/lib/fragmentValue.ts';
 import { hotNeighbourhood } from '#src/features/app/lib/hotNeighbourhood.ts';
 import { hotRows } from '#src/features/app/lib/hotRows.ts';
-import { parseSelected } from '#src/features/app/lib/parseCycleChoice.ts';
+import { parseSelected } from '#src/features/app/lib/parsePathChoice.ts';
 import { parseSides } from '#src/features/app/lib/parseHotGroups.ts';
-import { parseChoice } from '#src/features/app/lib/parseChoice.ts';
+import { parseHotCentre } from '#src/features/app/lib/parseHotCentre.ts';
 import type { FragmentRecord } from '#src/shared/fragment-format/FragmentTypes.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 
@@ -16,7 +16,7 @@ function stateOf(choice: HotChoice, sides: HotSides, selected: number | null): H
 }
 
 function parseHot(record: FragmentRecord, graph: Graph): { state: HotState; ignored: string[] } {
-  const choice = parseChoice(record, graph);
+  const choice = parseHotCentre(record, graph);
   const neighbourhood = hotNeighbourhood(graph, choice.centre, !choice.showTests);
   const selected = parseSelected(record, graph, neighbourhood);
   const sides = parseSides(record, graph);

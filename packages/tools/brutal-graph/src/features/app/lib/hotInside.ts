@@ -1,4 +1,4 @@
-import { comparePaths } from '#src/features/app/lib/comparePaths.ts';
+import { comparePaths } from '#src/features/app/lib/pathComparator.ts';
 import type { HotGroup, Neighbour } from '#src/features/app/AppTypes.ts';
 import { capGroups } from '#src/features/app/lib/hotCap.ts';
 import { depthOf, groupByFolder } from '#src/features/app/lib/hotFolderGroups.ts';

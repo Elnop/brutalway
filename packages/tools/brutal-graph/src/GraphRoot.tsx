@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import type { ReactElement } from 'react';
-import { LAYERS } from '#src/features/app/AppConfig.ts';
+import { LAYERS } from '#src/features/app/configs/AppConfig.ts';
 import type { LayerScope } from '#src/features/app/AppTypes.ts';
 import type { SourceProvider } from '#src/shared/source-provider/SourceProviderTypes.ts';
 import { cyclesDeclaration } from '#src/cyclesDeclaration.tsx';

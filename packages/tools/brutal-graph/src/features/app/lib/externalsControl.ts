@@ -1,4 +1,8 @@
-import { EXTERNAL_FILTERS, EXTERNAL_KINDS, EXTERNALS_SWITCH } from '#src/features/app/AppConfig.ts';
+import {
+  EXTERNAL_FILTERS,
+  EXTERNAL_KINDS,
+  EXTERNALS_SWITCH,
+} from '#src/features/app/configs/AppConfig.ts';
 import type { ExternalFilter, ExternalsControl } from '#src/features/app/AppTypes.ts';
 
 function filterOf(shown: readonly string[], kind: string): ExternalFilter {

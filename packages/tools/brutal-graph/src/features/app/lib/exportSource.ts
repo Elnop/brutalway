@@ -1,4 +1,4 @@
-import { START_VIEW } from '#src/features/app/AppConfig.ts';
+import { START_VIEW } from '#src/features/app/configs/AppConfig.ts';
 import type { ExportContent, ExportSource, PaintDom } from '#src/features/app/AppTypes.ts';
 import { parseStageMatrix } from '#src/features/app/lib/parseStageMatrix.ts';
 

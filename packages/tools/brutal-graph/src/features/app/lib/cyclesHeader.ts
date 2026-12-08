@@ -1,4 +1,4 @@
-import { CYCLES_TEXTS } from '#src/features/app/AppConfig.ts';
+import { CYCLES_TEXTS } from '#src/features/app/configs/AppConfig.ts';
 import type {
   CyclesModel,
   CyclesState,

@@ -1,4 +1,4 @@
-import { EXTERNAL_KINDS } from '#src/features/app/AppConfig.ts';
+import { EXTERNAL_KINDS } from '#src/features/app/configs/AppConfig.ts';
 import type { LayerScope, Parsed, UrlViewState } from '#src/features/app/AppTypes.ts';
 import type { FragmentRecord } from '#src/shared/fragment-format/FragmentTypes.ts';
 import { activeLayer } from '#src/features/app/lib/activeLayer.ts';

@@ -1,9 +1,9 @@
 import type { ReactElement, ReactNode } from 'react';
-import { RING_NODE_RADIUS, RING_TYPE_LABEL } from '#src/features/app/AppConfig.ts';
+import { RING_NODE_RADIUS, RING_TYPE_LABEL } from '#src/features/app/configs/AppConfig.ts';
 import type { RingDrawing, RingLine, RingNode, RingText } from '#src/features/app/AppTypes.ts';
 import { isActivationKey } from '#src/features/app/lib/isActivationKey.ts';
 import { ringFrame } from '#src/features/app/lib/ringFrame.ts';
-import { ringLabel } from '#src/features/app/lib/ringLabel.ts';
+import { pathParts } from '#src/features/app/lib/pathParts.ts';
 import { ringPoints } from '#src/features/app/lib/ringPoints.ts';
 import { ringText } from '#src/features/app/lib/ringText.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
@@ -63,7 +63,7 @@ function RingLineView({ line }: RingLineViewProps): ReactElement {
 }
 
 function RingNodeText({ path, node, size, showFolder }: RingNodeTextProps): ReactElement {
-  const label = ringLabel(path);
+  const label = pathParts(path);
   const text = ringText(node, size);
   return (
     <>

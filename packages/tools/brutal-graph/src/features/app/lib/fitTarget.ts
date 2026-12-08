@@ -1,4 +1,4 @@
-import { FIT_PAD } from '#src/features/app/AppConfig.ts';
+import { FIT_PAD } from '#src/features/app/configs/AppConfig.ts';
 import type { Focus, Rect, Scene } from '#src/features/app/AppTypes.ts';
 
 function boundsOf(rects: Rect[]): Rect {

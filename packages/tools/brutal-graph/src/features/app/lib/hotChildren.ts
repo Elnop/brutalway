@@ -1,4 +1,8 @@
-import { HOT_FRAME_HEADER, HOT_FRAME_PAD, HOT_ROW_GAP } from '#src/features/app/AppConfig.ts';
+import {
+  HOT_FRAME_HEADER,
+  HOT_FRAME_PAD,
+  HOT_ROW_GAP,
+} from '#src/features/app/configs/AppConfig.ts';
 import type { HotBox } from '#src/features/app/AppTypes.ts';
 import { boxHeight } from '#src/features/app/lib/hotSize.ts';
 

@@ -1,4 +1,4 @@
-import { HOT_OTHERS_KEY } from '#src/features/app/AppConfig.ts';
+import { HOT_OTHERS_KEY } from '#src/features/app/configs/AppConfig.ts';
 import type { HotSides, Parsed } from '#src/features/app/AppTypes.ts';
 import { entry } from '#src/features/app/lib/fragmentValue.ts';
 import { knownFolders } from '#src/features/app/lib/knownFolders.ts';

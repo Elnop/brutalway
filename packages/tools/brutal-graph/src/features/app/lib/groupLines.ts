@@ -1,4 +1,4 @@
-import { HOT_EXCLUDED_NAMES, HOT_TEXTS } from '#src/features/app/AppConfig.ts';
+import { HOT_EXCLUDED_NAMES, HOT_TEXTS } from '#src/features/app/configs/AppConfig.ts';
 import type { GroupSideBox } from '#src/features/app/AppTypes.ts';
 import { clipEnd, groupCaption, typeCaption } from '#src/features/app/lib/hotText.ts';
 

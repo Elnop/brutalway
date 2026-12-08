@@ -1,4 +1,4 @@
-import { TREE_INDENT, TREE_STEP } from '#src/features/app/AppConfig.ts';
+import { TREE_INDENT, TREE_STEP } from '#src/features/app/configs/AppConfig.ts';
 import type { TreeEntry, TreeRow, ViewAction } from '#src/features/app/AppTypes.ts';
 import { lastSegment } from '#src/features/app/lib/lastSegment.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';

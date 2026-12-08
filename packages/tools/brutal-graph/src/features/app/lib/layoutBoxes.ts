@@ -1,4 +1,4 @@
-import { COLUMN_GAP, HGAP, PAD, SIZE, VGAP } from '#src/features/app/AppConfig.ts';
+import { COLUMN_GAP, HGAP, PAD, SIZE, VGAP } from '#src/features/app/configs/AppConfig.ts';
 import type {
   BoxLayout,
   Column,

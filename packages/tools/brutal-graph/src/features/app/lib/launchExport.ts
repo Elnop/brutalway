@@ -1,4 +1,4 @@
-import { EXPORT_LABELS } from '#src/features/app/AppConfig.ts';
+import { EXPORT_LABELS } from '#src/features/app/configs/AppConfig.ts';
 import type { ExportJob, ExportRequest, ExportStatus } from '#src/features/app/AppTypes.ts';
 import { runDrawingExport } from '#src/features/app/lib/runDrawingExport.ts';
 import { runExport } from '#src/features/app/lib/runExport.ts';

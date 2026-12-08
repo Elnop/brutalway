@@ -1,4 +1,4 @@
-import { RING_LOOP_RADIUS } from '#src/features/app/AppConfig.ts';
+import { RING_LOOP_RADIUS } from '#src/features/app/configs/AppConfig.ts';
 import type { RingNode } from '#src/features/app/AppTypes.ts';
 
 const LOOP_ANGLES = [40, 110, 180, 250, 320];

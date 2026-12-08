@@ -1,4 +1,4 @@
-import { DEFAULT_DEPTH } from '#src/features/app/AppConfig.ts';
+import { DEFAULT_DEPTH } from '#src/features/app/configs/AppConfig.ts';
 import type { ViewAction, ViewState } from '#src/features/app/AppTypes.ts';
 import { displayState } from '#src/features/app/lib/displayState.ts';
 import { externalsState } from '#src/features/app/lib/externalsState.ts';

@@ -1,4 +1,4 @@
-import { BUDGET_STORAGE_KEY, DEFAULT_BUDGET } from '#src/features/app/AppConfig.ts';
+import { BUDGET_STORAGE_KEY, DEFAULT_BUDGET } from '#src/features/app/configs/AppConfig.ts';
 import type { BudgetStorage } from '#src/features/app/AppTypes.ts';
 import { parseStoredBudget, serializeBudget } from '#src/features/app/lib/budgetSetting.ts';
 

@@ -1,17 +1,16 @@
 import { useMemo } from 'react';
 import type { ReactElement } from 'react';
-import { HOT_TEXTS } from '#src/features/app/AppConfig.ts';
+import { HOT_TEXTS } from '#src/features/app/configs/AppConfig.ts';
 import type { HotActions, HotBinding } from '#src/features/app/AppTypes.ts';
 import type {
   ExportBinding,
   HotContainerProps,
 } from '#src/features/app/components/ComponentTypes.ts';
+import { HotList, HotSelect } from '#src/features/app/components/orchestrators/HotPanels.tsx';
 import {
-  HotDetails,
-  HotFoot,
-  HotList,
-  HotSelect,
-} from '#src/features/app/components/orchestrators/HotPanels.tsx';
+  FileDetails,
+  FindingFoot,
+} from '#src/features/app/components/orchestrators/FindingPanels.tsx';
 import { AppHeader } from '#src/features/app/components/presenters/AppHeader.tsx';
 import { EmptyFinding } from '#src/features/app/components/presenters/EmptyFinding.tsx';
 import { FocusFrame } from '#src/features/app/components/presenters/FocusFrame.tsx';
@@ -25,7 +24,7 @@ import { focusTrail } from '#src/features/app/lib/focusTrail.ts';
 import { hotDrawingLegend } from '#src/features/app/lib/hotDrawingLegend.ts';
 import { hotHandlers } from '#src/features/app/lib/hotHandlers.ts';
 import { hotHeader } from '#src/features/app/lib/hotHeader.ts';
-import { hotKeyHandlers } from '#src/features/app/lib/hotKeyHandlers.ts';
+import { findingKeyHandlers } from '#src/features/app/lib/findingKeyHandlers.ts';
 import { hotView } from '#src/features/app/lib/hotView.ts';
 import { projectName } from '#src/features/app/lib/projectName.ts';
 
@@ -73,16 +72,23 @@ function HotScreen(screen: HotScreenProps): ReactElement {
       drawing={<HotColumns view={view} model={binding.model} />}
       foot={{
         legend: <LegendBar legend={hotDrawingLegend(app.graph, binding.model)} />,
-        actions: <HotFoot binding={binding} actions={actions} />,
+        actions: <FindingFoot binding={binding} texts={HOT_TEXTS} onJump={actions.onJump} />,
       }}
-      details={<HotDetails app={app} binding={binding} actions={actions} />}
+      details={
+        <FileDetails
+          graph={app.graph}
+          binding={binding}
+          sources={app.sources}
+          onAction={actions.onInfo}
+        />
+      }
     />
   );
 }
 
 export function HotContainer(app: HotContainerProps): ReactElement {
   const binding = useHotModel(app.graph, app.link);
-  const keys = useMemo(() => hotKeyHandlers(binding.dispatch), [binding.dispatch]);
+  const keys = useMemo(() => findingKeyHandlers(binding.dispatch), [binding.dispatch]);
   useFindingKeys(keys);
   const actions = hotHandlers(app, binding);
   const exporter = useHotExport(app, binding);

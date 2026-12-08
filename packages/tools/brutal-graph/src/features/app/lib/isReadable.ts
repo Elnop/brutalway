@@ -1,4 +1,4 @@
-import { READABLE_ZOOM, ZOOM_RANGE } from '#src/features/app/AppConfig.ts';
+import { READABLE_ZOOM, ZOOM_RANGE } from '#src/features/app/configs/AppConfig.ts';
 import type { BudgetProbe, Overrides, Structure } from '#src/features/app/AppTypes.ts';
 import { buildStructure } from '#src/features/app/lib/buildStructure.ts';
 import { fitView } from '#src/features/app/lib/fitView.ts';

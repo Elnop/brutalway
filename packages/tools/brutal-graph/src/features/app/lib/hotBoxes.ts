@@ -1,4 +1,4 @@
-import { HOT_MAX_BOXES, HOT_REST_KEY } from '#src/features/app/AppConfig.ts';
+import { HOT_MAX_BOXES, HOT_REST_KEY } from '#src/features/app/configs/AppConfig.ts';
 import type { HotGroup, Neighbour, SideBox } from '#src/features/app/AppTypes.ts';
 
 export function restKey(prefix: string): string {

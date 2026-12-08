@@ -1,4 +1,8 @@
-import { RING_FOLDER_GAP, RING_TEXT_GAP, RING_VERTICAL_GAP } from '#src/features/app/AppConfig.ts';
+import {
+  RING_FOLDER_GAP,
+  RING_TEXT_GAP,
+  RING_VERTICAL_GAP,
+} from '#src/features/app/configs/AppConfig.ts';
 import type { RingNode, RingText } from '#src/features/app/AppTypes.ts';
 
 function centredText(node: RingNode, size: number): RingText {

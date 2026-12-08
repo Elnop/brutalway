@@ -1,4 +1,4 @@
-import { EXPORT_LABELS } from '#src/features/app/AppConfig.ts';
+import { EXPORT_LABELS } from '#src/features/app/configs/AppConfig.ts';
 import type {
   DrawingContent,
   ExportEnvironment,

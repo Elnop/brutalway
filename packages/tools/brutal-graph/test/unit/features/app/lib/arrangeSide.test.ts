@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { HOT_MAX_BOXES } from '#src/features/app/AppConfig.ts';
+import { HOT_MAX_BOXES } from '#src/features/app/configs/AppConfig.ts';
 import type { Neighbour, SideBox } from '#src/features/app/AppTypes.ts';
 import { arrangeSide } from '#src/features/app/lib/arrangeSide.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';

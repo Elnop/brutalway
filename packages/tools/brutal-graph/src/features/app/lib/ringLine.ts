@@ -1,4 +1,4 @@
-import { RING_LABEL_OFFSET } from '#src/features/app/AppConfig.ts';
+import { RING_LABEL_OFFSET } from '#src/features/app/configs/AppConfig.ts';
 import type { RingEdge, RingLine, RingNode } from '#src/features/app/AppTypes.ts';
 import { ringArrow } from '#src/features/app/lib/ringArrow.ts';
 import { ringLoop } from '#src/features/app/lib/ringLoop.ts';

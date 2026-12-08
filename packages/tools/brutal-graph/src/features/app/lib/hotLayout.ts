@@ -7,7 +7,7 @@ import {
   HOT_ROW_GAP,
   HOT_STROKE_MIN,
   HOT_STROKE_RANGE,
-} from '#src/features/app/AppConfig.ts';
+} from '#src/features/app/configs/AppConfig.ts';
 import type { HotBox, HotDrawing, HotWidths, SideBox } from '#src/features/app/AppTypes.ts';
 import { boxCount, boxHeight, columnHeight } from '#src/features/app/lib/hotSize.ts';
 

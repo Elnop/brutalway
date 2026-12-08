@@ -1,4 +1,4 @@
-import { COMMIT_PAGES } from '#src/features/app/AppConfig.ts';
+import { COMMIT_PAGES } from '#src/features/app/configs/AppConfig.ts';
 import type { CommitInfo } from '#src/shared/graph-format/GraphTypes.ts';
 
 type Lister = (from?: string) => Promise<CommitInfo[]>;

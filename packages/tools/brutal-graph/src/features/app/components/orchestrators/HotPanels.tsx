@@ -1,25 +1,18 @@
 import { useMemo } from 'react';
 import type { ReactElement } from 'react';
-import { HOT_TEXTS } from '#src/features/app/AppConfig.ts';
-import type { HotActions, HotBinding, HotPaging } from '#src/features/app/AppTypes.ts';
+import { HOT_TEXTS } from '#src/features/app/configs/AppConfig.ts';
+import type { HotBinding, HotPaging } from '#src/features/app/AppTypes.ts';
 import type { HotContainerProps } from '#src/features/app/components/ComponentTypes.ts';
 import { FindingList } from '#src/features/app/components/presenters/FindingList.tsx';
-import { FindingNav } from '#src/features/app/components/presenters/FindingNav.tsx';
 import { FindingSelect } from '#src/features/app/components/presenters/FindingSelect.tsx';
-import { InfoPanel } from '#src/features/app/components/presenters/InfoPanel.tsx';
 import { MeasureControl } from '#src/features/app/components/presenters/MeasureControl.tsx';
 import { MoreButton } from '#src/features/app/components/presenters/MoreButton.tsx';
-import { filePanel } from '#src/features/app/lib/filePanel.ts';
 import { hotListRows } from '#src/features/app/lib/hotListRows.ts';
 import { hotSelectRows } from '#src/features/app/lib/hotSelectRows.ts';
 
 type HotPanelProps = { app: HotContainerProps; binding: HotBinding; paging: HotPaging };
 
 type HotSelectProps = { app: HotContainerProps; binding: HotBinding };
-
-type HotDetailsProps = { app: HotContainerProps; binding: HotBinding; actions: HotActions };
-
-type HotFootProps = { binding: HotBinding; actions: HotActions };
 
 function pick(binding: HotBinding, index: number): void {
   const row = binding.model.rows[index];
@@ -65,34 +58,5 @@ export function HotSelect({ app, binding }: HotSelectProps): ReactElement {
       current={binding.model.index}
       onPick={(index) => pick(binding, index)}
     />
-  );
-}
-
-export function HotDetails({ app, binding, actions }: HotDetailsProps): ReactElement | null {
-  const { selected, showTests } = binding.state;
-  return selected === null ? null : (
-    <InfoPanel
-      info={filePanel(app.graph, selected, !showTests)}
-      sources={app.sources}
-      onAction={actions.onInfo}
-    />
-  );
-}
-
-export function HotFoot({ binding, actions }: HotFootProps): ReactElement {
-  return (
-    <div className="bg-find-actions">
-      <FindingNav
-        position={binding.model.position}
-        previousLabel={HOT_TEXTS.previous}
-        nextLabel={HOT_TEXTS.next}
-        onStep={(by) => binding.dispatch({ type: 'step', by })}
-      />
-      {actions.onJump !== null && (
-        <button type="button" className="bg-action" onClick={actions.onJump}>
-          {HOT_TEXTS.jump}
-        </button>
-      )}
-    </div>
   );
 }

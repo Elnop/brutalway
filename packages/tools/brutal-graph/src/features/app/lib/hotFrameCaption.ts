@@ -1,4 +1,4 @@
-import { HOT_CHEVRON_SPACE } from '#src/features/app/AppConfig.ts';
+import { HOT_CHEVRON_SPACE } from '#src/features/app/configs/AppConfig.ts';
 import type { OpenSideBox } from '#src/features/app/AppTypes.ts';
 import { boxCount } from '#src/features/app/lib/hotSize.ts';
 import { charsFor, clipStart } from '#src/features/app/lib/hotText.ts';

@@ -1,4 +1,4 @@
-import { CYCLES_TEXTS, CYCLES_VIEW_ID } from '#src/features/app/AppConfig.ts';
+import { CYCLES_TEXTS, CYCLES_VIEW_ID } from '#src/features/app/configs/AppConfig.ts';
 import type { CyclesModel, DrawingContent } from '#src/features/app/AppTypes.ts';
 import { cyclesLegend } from '#src/features/app/lib/cyclesLegend.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';

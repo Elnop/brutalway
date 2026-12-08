@@ -1,4 +1,4 @@
-import { FIT_PAD } from '#src/features/app/AppConfig.ts';
+import { FIT_PAD } from '#src/features/app/configs/AppConfig.ts';
 import type { Rect, SceneView, StepFocus } from '#src/features/app/AppTypes.ts';
 
 export function stepRect(scene: SceneView, focus: StepFocus | null): Rect | null {

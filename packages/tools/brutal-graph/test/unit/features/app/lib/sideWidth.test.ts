@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { HOT_BOX_MAX_WIDTH, HOT_BOX_WIDTH } from '#src/features/app/AppConfig.ts';
+import { HOT_BOX_MAX_WIDTH, HOT_BOX_WIDTH } from '#src/features/app/configs/AppConfig.ts';
 import type { SideBox } from '#src/features/app/AppTypes.ts';
 import { sideWidth } from '#src/features/app/lib/sideWidth.ts';
 import { hubGraphOf } from '#test/support/lib/hubGraph.ts';

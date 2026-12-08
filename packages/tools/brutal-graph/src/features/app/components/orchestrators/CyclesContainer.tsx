@@ -1,18 +1,20 @@
 import { useMemo } from 'react';
 import type { ReactElement } from 'react';
-import { CYCLES_TEXTS } from '#src/features/app/AppConfig.ts';
+import { CYCLES_TEXTS } from '#src/features/app/configs/AppConfig.ts';
 import type { CyclesActions, CyclesBinding } from '#src/features/app/AppTypes.ts';
 import type {
   CyclesContainerProps,
   ExportBinding,
 } from '#src/features/app/components/ComponentTypes.ts';
 import {
-  CyclesDetails,
   CyclesDrawing,
-  CyclesFoot,
   CyclesList,
   CyclesSelect,
 } from '#src/features/app/components/orchestrators/CyclesPanels.tsx';
+import {
+  FileDetails,
+  FindingFoot,
+} from '#src/features/app/components/orchestrators/FindingPanels.tsx';
 import { AppHeader } from '#src/features/app/components/presenters/AppHeader.tsx';
 import { EmptyFinding } from '#src/features/app/components/presenters/EmptyFinding.tsx';
 import { FocusFrame } from '#src/features/app/components/presenters/FocusFrame.tsx';
@@ -22,7 +24,7 @@ import { useCyclesModel } from '#src/features/app/hooks/useCyclesModel.ts';
 import { useFindingKeys } from '#src/features/app/hooks/useFindingKeys.ts';
 import { cyclesHandlers } from '#src/features/app/lib/cyclesHandlers.ts';
 import { cyclesHeader } from '#src/features/app/lib/cyclesHeader.ts';
-import { cyclesKeyHandlers } from '#src/features/app/lib/cyclesKeyHandlers.ts';
+import { findingKeyHandlers } from '#src/features/app/lib/findingKeyHandlers.ts';
 import { cyclesLegend } from '#src/features/app/lib/cyclesLegend.ts';
 import { focusTrail } from '#src/features/app/lib/focusTrail.ts';
 import { projectName } from '#src/features/app/lib/projectName.ts';
@@ -70,15 +72,25 @@ function CyclesScreen(screen: CyclesScreenProps): ReactElement {
       list={<CyclesList binding={binding} />}
       select={<CyclesSelect binding={binding} />}
       drawing={<CyclesDrawing app={app} binding={binding} />}
-      foot={{ legend, actions: <CyclesFoot binding={binding} actions={actions} /> }}
-      details={<CyclesDetails app={app} binding={binding} actions={actions} />}
+      foot={{
+        legend,
+        actions: <FindingFoot binding={binding} texts={CYCLES_TEXTS} onJump={actions.onJump} />,
+      }}
+      details={
+        <FileDetails
+          graph={app.graph}
+          binding={binding}
+          sources={app.sources}
+          onAction={actions.onInfo}
+        />
+      }
     />
   );
 }
 
 export function CyclesContainer(app: CyclesContainerProps): ReactElement {
   const binding = useCyclesModel(app.graph, app.link);
-  const keys = useMemo(() => cyclesKeyHandlers(binding.dispatch), [binding.dispatch]);
+  const keys = useMemo(() => findingKeyHandlers(binding.dispatch), [binding.dispatch]);
   useFindingKeys(keys);
   const actions = cyclesHandlers(app, binding);
   const exporter = useCyclesExport(app, binding.model);

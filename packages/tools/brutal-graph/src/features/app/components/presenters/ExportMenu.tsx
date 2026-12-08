@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import type { ReactElement, RefObject } from 'react';
-import { EXPORT_LABELS } from '#src/features/app/AppConfig.ts';
+import { EXPORT_LABELS } from '#src/features/app/configs/AppConfig.ts';
 import type { ExportMenuModel } from '#src/features/app/components/ComponentTypes.ts';
 
 type ExportMenuProps = { rootRef: RefObject<HTMLDivElement | null>; menu: ExportMenuModel };

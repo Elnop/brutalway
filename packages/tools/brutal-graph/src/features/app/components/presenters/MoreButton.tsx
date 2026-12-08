@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react';
-import { HOT_TEXTS } from '#src/features/app/AppConfig.ts';
+import { HOT_TEXTS } from '#src/features/app/configs/AppConfig.ts';
 
 type MoreButtonProps = { onMore: () => void };
 

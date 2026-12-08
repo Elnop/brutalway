@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { INITIAL_EXPORT_STATE } from '#src/features/app/AppConfig.ts';
+import { INITIAL_EXPORT_STATE } from '#src/features/app/configs/AppConfig.ts';
 import { exportReducer } from '#src/features/app/lib/exportReducer.ts';
 
 describe('exportReducer', () => {

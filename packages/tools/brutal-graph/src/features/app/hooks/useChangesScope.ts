@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { CHANGES_VIEW_ID } from '#src/features/app/AppConfig.ts';
+import { CHANGES_VIEW_ID } from '#src/features/app/configs/AppConfig.ts';
 import type { ChangesModel, LayerScope } from '#src/features/app/AppTypes.ts';
 import type { ChangesContainerProps } from '#src/features/app/components/ComponentTypes.ts';
 import { useSourceProvider } from '#src/features/app/hooks/useSourceProvider.ts';

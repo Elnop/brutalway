@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { PNG_TOO_LARGE } from '#src/features/app/AppConfig.ts';
+import { PNG_TOO_LARGE } from '#src/features/app/configs/AppConfig.ts';
 import type { ExportDocument, ExportRequest } from '#src/features/app/AppTypes.ts';
 import { deliverExport } from '#src/features/app/lib/deliverExport.ts';
 import { exportScene } from '#test/support/lib/exportScene.ts';

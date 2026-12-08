@@ -1,6 +1,6 @@
-import { HOT_MAX_BOXES } from '#src/features/app/AppConfig.ts';
+import { HOT_MAX_BOXES } from '#src/features/app/configs/AppConfig.ts';
 import type { HotGroup } from '#src/features/app/AppTypes.ts';
-import { comparePaths } from '#src/features/app/lib/comparePaths.ts';
+import { comparePaths } from '#src/features/app/lib/pathComparator.ts';
 import { depthOf, newGroup } from '#src/features/app/lib/hotFolderGroups.ts';
 import { parentOf } from '#src/features/app/lib/parentOf.ts';
 

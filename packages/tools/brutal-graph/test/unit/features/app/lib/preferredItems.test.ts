@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { BUDGET_STORAGE_KEY } from '#src/features/app/AppConfig.ts';
+import { BUDGET_STORAGE_KEY } from '#src/features/app/configs/AppConfig.ts';
 import { preferredItems } from '#src/features/app/lib/preferredItems.ts';
 
 function storageWith(value: string | null): {

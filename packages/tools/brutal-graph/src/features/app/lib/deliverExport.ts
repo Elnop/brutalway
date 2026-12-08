@@ -1,4 +1,4 @@
-import { EXPORT_LABELS, EXPORT_MIME } from '#src/features/app/AppConfig.ts';
+import { EXPORT_LABELS, EXPORT_MIME } from '#src/features/app/configs/AppConfig.ts';
 import type {
   ExportAction,
   ExportDelivery,

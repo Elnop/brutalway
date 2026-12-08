@@ -1056,6 +1056,15 @@ export type CodecStep<S> = {
 
 export type FindingKey = 'previous' | 'next' | 'clear';
 
+export type FindingEvent = { type: 'step'; by: 1 | -1 } | { type: 'select'; file: number | null };
+
+export type SteppingBinding = {
+  model: { position: string };
+  dispatch: (event: FindingEvent) => void;
+};
+
+export type SelectionBinding = { state: { selected: number | null; showTests: boolean } };
+
 export type FindingKeyHandlers = Record<FindingKey, () => void>;
 
 export type FindingRow = { position: string; label: string; note?: string; value: string };
@@ -1067,11 +1076,9 @@ export type RingText = {
   folderY: number;
 };
 
-export type RingLabel = { name: string; folder: string | null };
+export type PathParts = { name: string; folder: string | null };
 
 export type FocusOutcome<E> = { event: E } | { jump: string } | null;
-
-export type CyclesOutcome = FocusOutcome<CyclesEvent>;
 
 export type CyclesBinding = {
   state: CyclesState;
@@ -1179,8 +1186,6 @@ export type HotActions = {
   onHeader: (action: ViewAction) => void;
   onJump: (() => void) | null;
 };
-
-export type HotOutcome = FocusOutcome<HotEvent>;
 
 export type HotChoice = {
   showTests: boolean;

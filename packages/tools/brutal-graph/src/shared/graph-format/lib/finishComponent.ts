@@ -1,6 +1,6 @@
-import type { Walk } from '#src/shared/graph-format/GraphTypes.ts';
+import type { SccWalk } from '#src/shared/graph-format/GraphTypes.ts';
 
-export function finishComponent(node: number, walk: Walk): void {
+export function finishComponent(node: number, walk: SccWalk): void {
   if (walk.low[node] !== walk.order[node]) {
     return;
   }

@@ -1,4 +1,4 @@
-import { UNREACHABLE } from '#src/features/app/AppConfig.ts';
+import { UNREACHABLE } from '#src/features/app/configs/AppConfig.ts';
 import { serverResponse } from '#src/features/app/clients/GraphServerClient.ts';
 import { comparisonQuery } from '#src/features/app/lib/comparisonQuery.ts';
 import { isCommitList } from '#src/features/app/lib/isCommitList.ts';

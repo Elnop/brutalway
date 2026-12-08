@@ -5,7 +5,7 @@ import {
   HOT_FRAME_HEADER,
   HOT_FRAME_PAD,
   HOT_ROW_GAP,
-} from '#src/features/app/AppConfig.ts';
+} from '#src/features/app/configs/AppConfig.ts';
 import type { HotBox, SideBox } from '#src/features/app/AppTypes.ts';
 import { hotChildren } from '#src/features/app/lib/hotChildren.ts';
 

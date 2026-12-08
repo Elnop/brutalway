@@ -1,6 +1,6 @@
-import { HOT_MAX_BOXES, HOT_OTHERS_KEY } from '#src/features/app/AppConfig.ts';
+import { HOT_MAX_BOXES, HOT_OTHERS_KEY } from '#src/features/app/configs/AppConfig.ts';
 import type { HotGroup } from '#src/features/app/AppTypes.ts';
-import { comparePaths } from '#src/features/app/lib/comparePaths.ts';
+import { comparePaths } from '#src/features/app/lib/pathComparator.ts';
 
 export function othersKey(prefix: string): string {
   return prefix === '' ? HOT_OTHERS_KEY : `${prefix}/${HOT_OTHERS_KEY}`;

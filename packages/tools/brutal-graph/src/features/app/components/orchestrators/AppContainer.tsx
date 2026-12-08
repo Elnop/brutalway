@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import type { ReactElement } from 'react';
-import { NO_LAYERS } from '#src/features/app/AppConfig.ts';
+import { NO_LAYERS } from '#src/features/app/configs/AppConfig.ts';
 import type { AppInput } from '#src/features/app/AppTypes.ts';
 import type { AppContainerProps } from '#src/features/app/components/ComponentTypes.ts';
 import { AppHeader } from '#src/features/app/components/presenters/AppHeader.tsx';

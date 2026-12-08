@@ -130,7 +130,7 @@ export type JsonObject = Partial<Record<FieldName, unknown>>;
 
 export type Edge = { from: number; to: number };
 
-export type Walk = {
+export type SccWalk = {
   order: number[];
   low: number[];
   onStack: boolean[];
@@ -140,4 +140,4 @@ export type Walk = {
   componentCount: number;
 };
 
-export type Frame = { node: number; next: number };
+export type SccFrame = { node: number; next: number };

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { EXPORT_MARGIN } from '#src/features/app/AppConfig.ts';
+import { EXPORT_MARGIN } from '#src/features/app/configs/AppConfig.ts';
 import type { DrawingContent } from '#src/features/app/AppTypes.ts';
 import { drawingExport } from '#src/features/app/lib/drawingExport.ts';
 import { fake, fakeDom } from '#test/support/lib/fakeDom.ts';

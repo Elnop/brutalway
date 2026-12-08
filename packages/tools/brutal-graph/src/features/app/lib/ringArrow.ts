@@ -1,4 +1,4 @@
-import { RING_ARROW_HALF_WIDTH, RING_ARROW_LENGTH } from '#src/features/app/AppConfig.ts';
+import { RING_ARROW_HALF_WIDTH, RING_ARROW_LENGTH } from '#src/features/app/configs/AppConfig.ts';
 
 export function ringArrow(tip: [number, number], from: [number, number]): [number, number][] {
   const length = Math.hypot(tip[0] - from[0], tip[1] - from[1]) || 1;
