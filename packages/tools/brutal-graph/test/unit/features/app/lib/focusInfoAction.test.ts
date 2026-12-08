@@ -22,4 +22,14 @@ describe('focusInfoAction', () => {
     const intent = focusInfoAction({ type: 'enter', key: 'f:1' }, () => true);
     assert.deepEqual(intent, { kind: 'none' });
   });
+
+  it('ignores opening the info panel', () => {
+    const intent = focusInfoAction({ type: 'panel', side: 'info', open: true }, () => true);
+    assert.deepEqual(intent, { kind: 'none' });
+  });
+
+  it('ignores closing another panel', () => {
+    const intent = focusInfoAction({ type: 'panel', side: 'tree', open: false }, () => true);
+    assert.deepEqual(intent, { kind: 'none' });
+  });
 });
