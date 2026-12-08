@@ -1,4 +1,4 @@
-import { HOT_BOX_WIDTH, HOT_MARGIN, HOT_TEXTS } from '#src/features/app/AppConfig.ts';
+import { HOT_COLUMN_GAP, HOT_MARGIN, HOT_TEXTS } from '#src/features/app/AppConfig.ts';
 import type { HotCaption, HotDrawing, SideBox } from '#src/features/app/AppTypes.ts';
 import { boxCount } from '#src/features/app/lib/hotSize.ts';
 
@@ -11,7 +11,7 @@ export function hotCaptions(drawing: HotDrawing, left: SideBox[], right: SideBox
     { text: `${HOT_TEXTS.imports} · ${totalOf(left)}`, x: HOT_MARGIN },
     {
       text: `${HOT_TEXTS.importedBy} · ${totalOf(right)}`,
-      x: drawing.width - HOT_MARGIN - HOT_BOX_WIDTH,
+      x: drawing.centre.x + drawing.centre.w + HOT_COLUMN_GAP,
     },
   ];
 }

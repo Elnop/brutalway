@@ -65,4 +65,14 @@ describe('hotLayout', () => {
     assert.deepEqual(drawing.boxes, []);
     assert.ok(Number.isFinite(drawing.width) && Number.isFinite(drawing.height));
   });
+
+  it('sizes each column and places the centre and the right column after them', () => {
+    const drawing = hotLayout([groupOf('a', 1)], [groupOf('b', 1)], { left: 250, right: 200 });
+    const [left, right] = drawing.boxes;
+    assert.equal(left?.w, 250);
+    assert.equal(right?.w, 200);
+    assert.equal(drawing.centre.x, 24 + 250 + 60);
+    assert.equal(right?.x, drawing.centre.x + drawing.centre.w + 60);
+    assert.equal(drawing.width, (right?.x ?? 0) + 200 + 24);
+  });
 });

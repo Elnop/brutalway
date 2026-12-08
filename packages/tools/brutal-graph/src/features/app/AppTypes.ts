@@ -1210,3 +1210,5 @@ export type HotView = {
 };
 
 export type HotPaging = { visible: number; onMore: () => void };
+
+export type HotWidths = { left: number; right: number };

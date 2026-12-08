@@ -207,6 +207,7 @@ export const HOT_PAGE = 20;
 export const HOT_OTHERS_KEY = '…';
 export const HOT_ROOT_LABEL = 'racine';
 export const HOT_BOX_WIDTH = 180;
+export const HOT_BOX_MAX_WIDTH = 280;
 export const HOT_BOX_HEIGHT = 44;
 export const HOT_CENTRE_WIDTH = 160;
 export const HOT_CENTRE_HEIGHT = 60;
