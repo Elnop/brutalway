@@ -12,7 +12,8 @@ function neighbours(
   const into = graph.files.map(() => new Set<number>());
   const from = graph.files.map(() => new Set<number>());
   for (const edge of graph.edges) {
-    if (isShown(graph, hideTests, edge.from) && isShown(graph, hideTests, edge.to)) {
+    const distinct = edge.from !== edge.to;
+    if (distinct && isShown(graph, hideTests, edge.from) && isShown(graph, hideTests, edge.to)) {
       from[edge.from]?.add(edge.to);
       into[edge.to]?.add(edge.from);
     }

@@ -46,4 +46,9 @@ describe('withExclusions', () => {
     const boxes = withExclusions([groupOf('src/lib'), groupOf('src/library')]);
     assert.deepEqual(excludesOf(boxes), [[], []]);
   });
+
+  it('keeps the excluded line of a folder whose name ends with a plus', () => {
+    const boxes = withExclusions([groupOf('src/c++'), groupOf('src/c++/card'), groupOf('src/a…b')]);
+    assert.deepEqual(excludesOf(boxes), [['card'], [], []]);
+  });
 });

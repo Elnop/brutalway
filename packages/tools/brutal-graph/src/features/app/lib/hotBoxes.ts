@@ -1,5 +1,9 @@
-import { HOT_MAX_BOXES } from '#src/features/app/AppConfig.ts';
+import { HOT_MAX_BOXES, HOT_REST_KEY } from '#src/features/app/AppConfig.ts';
 import type { HotGroup, Neighbour, SideBox } from '#src/features/app/AppTypes.ts';
+
+export function restKey(prefix: string): string {
+  return prefix === '' ? HOT_REST_KEY : `${prefix}/${HOT_REST_KEY}`;
+}
 
 export function fileBox(neighbour: Neighbour): SideBox {
   return { kind: 'file', file: neighbour.file, typeOnly: neighbour.typeOnly };
@@ -30,7 +34,7 @@ export function filesWithRest(files: Neighbour[], key: string): SideBox[] {
   const rest = files.slice(HOT_MAX_BOXES - 1);
   const restGroup: SideBox = {
     kind: 'group',
-    key: key === '' ? '+' : `${key}/+`,
+    key: restKey(key),
     label: `+ ${rest.length} fichiers`,
     count: rest.length,
     typeOnly: rest.filter((neighbour) => neighbour.typeOnly).length,

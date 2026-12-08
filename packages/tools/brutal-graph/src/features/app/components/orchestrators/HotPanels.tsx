@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import type { ReactElement } from 'react';
 import { HOT_TEXTS } from '#src/features/app/AppConfig.ts';
 import type { HotActions, HotBinding, HotPaging } from '#src/features/app/AppTypes.ts';
@@ -30,6 +31,10 @@ function pick(binding: HotBinding, index: number): void {
 export function HotList({ app, binding, paging }: HotPanelProps): ReactElement {
   const { model, state } = binding;
   const more = paging.visible < model.rows.length;
+  const rows = useMemo(
+    () => hotListRows(app.graph, model.rows, paging.visible),
+    [app.graph, model.rows, paging.visible],
+  );
   return (
     <div className="bg-hot-side">
       <MeasureControl
@@ -38,7 +43,7 @@ export function HotList({ app, binding, paging }: HotPanelProps): ReactElement {
       />
       <FindingList
         label={HOT_TEXTS.list}
-        rows={hotListRows(app.graph, model, paging.visible)}
+        rows={rows}
         current={model.index}
         onPick={(index) => pick(binding, index)}
         after={more && <MoreButton onMore={paging.onMore} />}
@@ -48,10 +53,15 @@ export function HotList({ app, binding, paging }: HotPanelProps): ReactElement {
 }
 
 export function HotSelect({ app, binding }: HotSelectProps): ReactElement {
+  const { rows } = binding.model;
+  const choices = useMemo(
+    () => hotSelectRows(hotListRows(app.graph, rows, rows.length)),
+    [app.graph, rows],
+  );
   return (
     <FindingSelect
       label={HOT_TEXTS.choose}
-      rows={hotSelectRows(hotListRows(app.graph, binding.model, binding.model.rows.length))}
+      rows={choices}
       current={binding.model.index}
       onPick={(index) => pick(binding, index)}
     />

@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import type { CodecMemory, ViewCodec } from '#src/features/app/AppTypes.ts';
+import type { CodecMemory, FindingCodec } from '#src/features/app/AppTypes.ts';
 import { codecStep } from '#src/features/app/lib/codecStep.ts';
 import type { LinkBinding } from '#src/shared/fragment-format/FragmentTypes.ts';
 import { parseFragment } from '#src/shared/fragment-format/lib/parseFragment.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 
 export function useCodecState<S>(
-  codec: ViewCodec<S>,
+  codec: FindingCodec<S>,
   graph: Graph,
   link: LinkBinding,
 ): [S, (next: (current: S) => S) => void] {

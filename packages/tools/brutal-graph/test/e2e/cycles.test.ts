@@ -122,6 +122,14 @@ describe('brutal-graph cycles layer', () => {
     assert.equal(await page.locator('.bg-edge-cycle').count(), 0);
   });
 
+  it('tints the cycle edges and explains them in the legend', async () => {
+    const page = await newPage();
+    await openView(page, urlOf(cyclic), CYCLES_FRAGMENT);
+    assert.ok((await page.locator('.bg-edge-cycle').count()) >= 2);
+    const legend = page.getByRole('group', { name: 'Légende' });
+    assert.match((await legend.textContent()) ?? '', /dépendance circulaire/u);
+  });
+
   it('shows neither count, legend entry nor cycle edge without cycles', async () => {
     const page = await newPage();
     await openView(page, urlOf(calm), CYCLES_FRAGMENT);

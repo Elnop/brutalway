@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { CodecMemory, CyclesState } from '#src/features/app/AppTypes.ts';
+import type { CodecMemory, CyclesState, HotState } from '#src/features/app/AppTypes.ts';
 import { codecStep } from '#src/features/app/lib/codecStep.ts';
 import { cyclesCodecOf } from '#test/support/lib/cyclesCodecOf.ts';
+import { hotCodecOf } from '#test/support/lib/hotCodecOf.ts';
+import { hotGraph } from '#test/support/lib/hotGraph.ts';
 import type { LinkBinding } from '#src/shared/fragment-format/FragmentTypes.ts';
 import { monorepoGraph } from '#test/support/lib/monorepoGraph.ts';
 
@@ -85,5 +87,63 @@ describe('codecStep', () => {
     assert.equal(step.write, null);
     assert.equal(step.apply, null);
     assert.deepEqual(step.memory, memory);
+  });
+});
+
+describe('codecStep history for a dropped or kept cycle', () => {
+  const WITH_TESTS: CyclesState = { anchor: 6, selected: null, showTests: true };
+
+  it('pushes when hiding the tests drops the chosen cycle', () => {
+    const memory = settled('#cycles?c=pkg/s.ts&tests=1', WITH_TESTS);
+    const step = stepOf(memory, '#cycles?c=pkg/s.ts&tests=1', { ...WITH_TESTS, showTests: false });
+    assert.deepEqual(step.write, { mode: 'push', fragment: '#cycles' });
+  });
+
+  it('replaces when hiding the tests keeps the chosen cycle', () => {
+    const kept: CyclesState = { anchor: 3, selected: null, showTests: true };
+    const memory = settled('#cycles?c=ui/x.ts&tests=1', kept);
+    const step = stepOf(memory, '#cycles?c=ui/x.ts&tests=1', { ...kept, showTests: false });
+    assert.deepEqual(step.write, { mode: 'replace', fragment: '#cycles?c=ui/x.ts' });
+  });
+});
+
+describe('codecStep history for the hotspot centre', () => {
+  const HOT_GRAPH = hotGraph();
+  const HOT_CODEC = hotCodecOf();
+  const START: HotState = {
+    file: null,
+    measure: 'in',
+    by: [],
+    imp: [],
+    selected: null,
+    showTests: false,
+  };
+
+  function hotStep(memory: CodecMemory, fragment: string, state: HotState) {
+    return codecStep(memory, {
+      codec: HOT_CODEC,
+      graph: HOT_GRAPH,
+      link: { ...linkOf(fragment), view: 'hot' },
+      state,
+    });
+  }
+
+  it('replaces when the measure changes and the default centre stays', () => {
+    const memory = hotStep(FRESH, '#hot', START).memory;
+    const step = hotStep(memory, '#hot', { ...START, measure: 'both' });
+    assert.deepEqual(step.write, { mode: 'replace', fragment: '#hot?measure=both' });
+  });
+
+  it('pushes when the measure moves the default centre', () => {
+    const memory = hotStep(FRESH, '#hot', START).memory;
+    const step = hotStep(memory, '#hot', { ...START, measure: 'out' });
+    assert.equal(step.write?.mode, 'push');
+  });
+
+  it('replaces when the measure change leaves the chosen centre', () => {
+    const chosen: HotState = { ...START, file: 2 };
+    const memory = hotStep(FRESH, '#hot?f=lib/b.ts', chosen).memory;
+    const step = hotStep(memory, '#hot?f=lib/b.ts', { ...chosen, measure: 'both' });
+    assert.equal(step.write?.mode, 'replace');
   });
 });

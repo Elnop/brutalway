@@ -137,14 +137,14 @@ describe('brutal-graph hot view', () => {
     assert.equal(await centreName(page), 'hub.ts');
   });
 
-  it('goes back to the previous file and adds no entry for measure or groups', async () => {
+  it('adds no entry for groups or for a measure that keeps the centre', async () => {
     const page = await newPage();
     await openFocusView(page, urlOf(focus), '#hot');
     const initial = await historyLength(page);
     await page.getByRole('button', { name: 'Ouvrir lib' }).click();
     await waitForHash(page, (hash) => hash.includes('by=lib'));
-    await page.getByRole('radio', { name: 'Importe', exact: true }).check();
-    await waitForHash(page, (hash) => hash.includes('measure=out'));
+    await page.getByRole('radio', { name: 'Les deux', exact: true }).check();
+    await waitForHash(page, (hash) => hash.includes('measure=both'));
     assert.equal(await historyLength(page), initial);
     await page.getByRole('radio', { name: 'Importé par', exact: true }).check();
     await waitForHash(page, (hash) => !hash.includes('measure='));
@@ -275,6 +275,8 @@ describe('brutal-graph hot view', () => {
     const page = await newPage(700, 900);
     await page.goto(`${urlOf(bare)}#hot`);
     await page.getByRole('heading', { name: 'Aucun import' }).waitFor();
+    assert.equal(await page.getByRole('group', { name: 'Exporter' }).count(), 0);
+    assert.equal(await page.getByRole('button', { name: 'Exporter' }).count(), 0);
     assert.equal(await page.locator('.bg-drawing').count(), 0);
     assert.equal(await page.locator('.bg-find-row').count(), 0);
   });

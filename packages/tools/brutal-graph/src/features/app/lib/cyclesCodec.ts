@@ -1,4 +1,4 @@
-import type { CyclesState, ViewCodec } from '#src/features/app/AppTypes.ts';
+import type { CyclesState, FindingCodec } from '#src/features/app/AppTypes.ts';
 import { cycleIndexOf } from '#src/features/app/lib/cycleIndexOf.ts';
 import { cyclesOf } from '#src/features/app/lib/cyclesOf.ts';
 import { parseTests, strayEntries } from '#src/features/app/lib/fragmentValue.ts';
@@ -40,6 +40,12 @@ function serializeCycles(state: CyclesState, graph: Graph): FragmentRecord {
   };
 }
 
-export function cyclesCodec(): ViewCodec<CyclesState> {
-  return { parse: parseCycles, serialize: serializeCycles };
+function cycleFinding(state: CyclesState, graph: Graph): string {
+  const cycles = cyclesOf(graph, !state.showTests);
+  const first = cycles[cycleIndexOf(cycles, state.anchor)]?.[0];
+  return graph.files[first ?? -1]?.path ?? '';
+}
+
+export function cyclesCodec(): FindingCodec<CyclesState> {
+  return { parse: parseCycles, serialize: serializeCycles, finding: cycleFinding };
 }

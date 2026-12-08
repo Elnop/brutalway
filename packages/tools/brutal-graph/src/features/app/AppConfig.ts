@@ -205,6 +205,7 @@ export const RING_LABEL_OFFSET = 20;
 export const HOT_MAX_BOXES = 8;
 export const HOT_PAGE = 20;
 export const HOT_OTHERS_KEY = '…';
+export const HOT_REST_KEY = '+';
 export const HOT_ROOT_LABEL = 'racine';
 export const HOT_BOX_WIDTH = 180;
 export const HOT_BOX_MAX_WIDTH = 280;

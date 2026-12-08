@@ -1,4 +1,4 @@
-import type { HotChoice, HotSides, HotState, ViewCodec } from '#src/features/app/AppTypes.ts';
+import type { HotChoice, HotSides, HotState, FindingCodec } from '#src/features/app/AppTypes.ts';
 import { strayEntries } from '#src/features/app/lib/fragmentValue.ts';
 import { hotNeighbourhood } from '#src/features/app/lib/hotNeighbourhood.ts';
 import { hotRows } from '#src/features/app/lib/hotRows.ts';
@@ -45,6 +45,11 @@ function serializeHot(state: HotState, graph: Graph): FragmentRecord {
   };
 }
 
-export function hotCodec(): ViewCodec<HotState> {
-  return { parse: parseHot, serialize: serializeHot };
+function hotFinding(state: HotState, graph: Graph): string {
+  const centre = state.file ?? hotRows(graph, !state.showTests, state.measure)[0]?.file;
+  return graph.files[centre ?? -1]?.path ?? '';
+}
+
+export function hotCodec(): FindingCodec<HotState> {
+  return { parse: parseHot, serialize: serializeHot, finding: hotFinding };
 }

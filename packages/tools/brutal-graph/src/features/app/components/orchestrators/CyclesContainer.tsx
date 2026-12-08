@@ -34,7 +34,11 @@ type CyclesScreenProps = {
   exporter: ExportBinding;
 };
 
-function CyclesHeader({ app, binding, actions, exporter }: CyclesScreenProps): ReactElement {
+type CyclesHeaderProps = Omit<CyclesScreenProps, 'exporter'> & {
+  exporter?: ExportBinding | undefined;
+};
+
+function CyclesHeader({ app, binding, actions, exporter }: CyclesHeaderProps): ReactElement {
   return (
     <AppHeader
       header={cyclesHeader(app.graph, binding.state, binding.model)}
@@ -46,13 +50,13 @@ function CyclesHeader({ app, binding, actions, exporter }: CyclesScreenProps): R
   );
 }
 
-function CyclesEmpty(screen: CyclesScreenProps): ReactElement {
+function CyclesEmpty({ app, binding, actions }: CyclesScreenProps): ReactElement {
   return (
     <EmptyFinding
-      header={<CyclesHeader {...screen} />}
+      header={<CyclesHeader app={app} binding={binding} actions={actions} />}
       title={CYCLES_TEXTS.empty}
       hint={CYCLES_TEXTS.emptyHint}
-      home={{ label: CYCLES_TEXTS.home, onHome: screen.app.onHome }}
+      home={{ label: CYCLES_TEXTS.home, onHome: app.onHome }}
     />
   );
 }

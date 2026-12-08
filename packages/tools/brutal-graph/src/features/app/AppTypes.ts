@@ -222,6 +222,10 @@ export type ViewCodec<S> = {
   serialize: (state: S, graph: Graph) => FragmentRecord;
 };
 
+export type FindingCodec<S> = ViewCodec<S> & {
+  finding: (state: S, graph: Graph) => string;
+};
+
 export type RoutedState = { view: string } & UrlViewState;
 
 export type WrittenLink = { routed: RoutedState; fragment: string };
@@ -1037,7 +1041,7 @@ export type CyclesEvent =
 export type CodecMemory = { revision: number | null; fragment: string | null };
 
 export type CodecInput<S> = {
-  codec: ViewCodec<S>;
+  codec: FindingCodec<S>;
   graph: Graph;
   link: LinkBinding;
   state: S;

@@ -112,6 +112,14 @@ describe('brutal-graph hotspots layer', () => {
     assert.equal((await topLabels(details))[0], 'lib/a.ts · 5');
   });
 
+  it('badges the hottest files and explains the scale in the legend', async () => {
+    const page = await newPage();
+    await openView(page, urlOf(), HOT_FRAGMENT);
+    assert.ok((await page.locator('.bg-badge-hot').count()) > 0);
+    const legend = page.getByRole('group', { name: 'Légende' });
+    assert.match((await legend.textContent()) ?? '', /importé par : faible → fort/u);
+  });
+
   it('selects and reveals a file when clicking it in the top list', async () => {
     const page = await newPage();
     await openView(page, urlOf(), HOT_FRAGMENT);

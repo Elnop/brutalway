@@ -4,6 +4,15 @@ import { hotRows, pageSize } from '#src/features/app/lib/hotRows.ts';
 import { hotGraph } from '#test/support/lib/hotGraph.ts';
 
 describe('hotRows', () => {
+  it('computes once per graph, tests visibility and measure', () => {
+    const graph = hotGraph();
+    const first = hotRows(graph, false, 'in');
+    assert.equal(hotRows(graph, false, 'in'), first);
+    assert.notEqual(hotRows(graph, true, 'in'), first);
+    assert.notEqual(hotRows(graph, false, 'out'), first);
+    assert.notEqual(hotRows(hotGraph(), false, 'in'), first);
+  });
+
   it('ranks files by value then path and hides the tests on request', () => {
     const graph = hotGraph();
     const hidden = hotRows(graph, true, 'in');

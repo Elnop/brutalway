@@ -2,11 +2,10 @@ import type { CodecInput, CodecMemory, CodecStep } from '#src/features/app/AppTy
 import { formatFragment } from '#src/shared/fragment-format/lib/formatFragment.ts';
 import { parseFragment } from '#src/shared/fragment-format/lib/parseFragment.ts';
 
-const FINDING_KEYS = ['c', 'f'];
-
-function findingOf(fragment: string | null): string {
-  const { record } = parseFragment(fragment ?? '');
-  return JSON.stringify(FINDING_KEYS.map((key) => record[key] ?? []));
+function findingOf<S>(input: CodecInput<S>, fragment: string | null): string {
+  const { codec, graph } = input;
+  const { state } = codec.parse(parseFragment(fragment ?? '').record, graph);
+  return codec.finding(state, graph);
 }
 
 function fragmentOf<S>(input: CodecInput<S>, state: S): string {
@@ -30,7 +29,7 @@ function writeState<S>(memory: CodecMemory, input: CodecInput<S>): CodecStep<S> 
   if (fragment === memory.fragment) {
     return { memory, apply: null, write: null, ignored: null };
   }
-  const moved = findingOf(fragment) !== findingOf(memory.fragment);
+  const moved = findingOf(input, fragment) !== findingOf(input, memory.fragment);
   return {
     memory: { revision: memory.revision, fragment },
     apply: null,

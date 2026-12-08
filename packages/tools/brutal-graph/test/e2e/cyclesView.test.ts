@@ -200,6 +200,8 @@ describe('brutal-graph cycles view', () => {
     const page = await newPage();
     await page.goto(`${urlOf(calm)}#cycles`);
     await page.getByRole('heading', { name: 'Aucun cycle' }).waitFor();
+    assert.equal(await page.getByRole('group', { name: 'Exporter' }).count(), 0);
+    assert.equal(await page.getByRole('button', { name: 'Exporter' }).count(), 0);
     assert.equal(await page.locator('.bg-drawing').count(), 0);
   });
 });

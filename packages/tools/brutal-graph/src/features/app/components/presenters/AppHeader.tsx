@@ -9,7 +9,7 @@ type AppHeaderProps = {
   header: HeaderModel;
   trail: TrailModel;
   slots: HeaderSlots;
-  exporter: ExportBinding;
+  exporter?: ExportBinding | undefined;
   onAction: (action: ViewAction) => void;
 };
 
@@ -44,7 +44,7 @@ export function AppHeader({
         <FigureView key={figure.label} figure={figure} onAction={onAction} />
       ))}
       <div className="bg-header-spacer" />
-      <ExportMenu rootRef={exporter.root} menu={exporter.menu} />
+      {exporter !== undefined && <ExportMenu rootRef={exporter.root} menu={exporter.menu} />}
       {hasContent(slots.trailing) && <div className="bg-header-slot">{slots.trailing}</div>}
     </header>
   );

@@ -1,8 +1,7 @@
-import { HOT_CHAR_WIDTH, HOT_TEXT_PAD } from '#src/features/app/AppConfig.ts';
+import { HOT_CHAR_WIDTH, HOT_REST_KEY, HOT_TEXT_PAD } from '#src/features/app/AppConfig.ts';
 import type { GroupSideBox } from '#src/features/app/AppTypes.ts';
 
 const ELLIPSIS = '…';
-const REST_SUFFIX = '+';
 
 export function charsFor(width: number, reserved = 0): number {
   return Math.max(1, Math.floor((width - 2 * HOT_TEXT_PAD - reserved) / HOT_CHAR_WIDTH));
@@ -21,7 +20,7 @@ export function clipStart(text: string, chars: number): string {
 }
 
 export function groupCaption(box: GroupSideBox, chars: number): string {
-  const isRest = box.key === REST_SUFFIX || box.key.endsWith(`/${REST_SUFFIX}`);
+  const isRest = box.key === HOT_REST_KEY || box.key.endsWith(`/${HOT_REST_KEY}`);
   if (isRest) {
     return clipEnd(box.label, chars);
   }

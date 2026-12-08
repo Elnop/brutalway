@@ -36,7 +36,9 @@ type HotScreenProps = {
   exporter: ExportBinding;
 };
 
-function HotHeader({ app, binding, actions, exporter }: HotScreenProps): ReactElement {
+type HotHeaderProps = Omit<HotScreenProps, 'exporter'> & { exporter?: ExportBinding | undefined };
+
+function HotHeader({ app, binding, actions, exporter }: HotHeaderProps): ReactElement {
   return (
     <AppHeader
       header={hotHeader(app.graph, binding.state, binding.model)}
@@ -48,13 +50,13 @@ function HotHeader({ app, binding, actions, exporter }: HotScreenProps): ReactEl
   );
 }
 
-function HotEmpty(screen: HotScreenProps): ReactElement {
+function HotEmpty({ app, binding, actions }: HotScreenProps): ReactElement {
   return (
     <EmptyFinding
-      header={<HotHeader {...screen} />}
+      header={<HotHeader app={app} binding={binding} actions={actions} />}
       title={HOT_TEXTS.empty}
       hint={HOT_TEXTS.emptyHint}
-      home={{ label: HOT_TEXTS.home, onHome: screen.app.onHome }}
+      home={{ label: HOT_TEXTS.home, onHome: app.onHome }}
     />
   );
 }
