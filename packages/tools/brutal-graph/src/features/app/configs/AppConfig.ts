@@ -112,6 +112,16 @@ export const EMPTY_TEXTS: Record<string, string> = {
 export const PATH_TITLE = 'Chemin d’import';
 export const PICK_MESSAGE = 'Cliquez sur le fichier cible, dans le graphe ou dans l’arborescence.';
 export const CHANGES_VIEW_ID = 'changes';
+export const INACTIVE_TEXTS = {
+  focus: {
+    label: 'Masquer les dossiers inactifs',
+    hint: 'Pendant un focus, n’affiche que les éléments reliés à la sélection',
+  },
+  changes: {
+    label: 'Masquer les fichiers inchangés',
+    hint: 'N’affiche que les fichiers ajoutés, modifiés, renommés ou supprimés, et leurs dossiers',
+  },
+};
 export const CHANGES_TEXTS = {
   region: 'Changements',
   previous: 'Commit précédent',

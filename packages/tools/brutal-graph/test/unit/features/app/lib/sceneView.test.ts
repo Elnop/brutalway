@@ -7,6 +7,7 @@ import { layerHostOf } from '#test/support/lib/layerHostOf.ts';
 import { fakeScope } from '#test/support/lib/fakeLayers.ts';
 import { sampleExternalGraph } from '#test/support/lib/externalGraph.ts';
 import { fitZoomOf } from '#test/support/lib/fitZoomOf.ts';
+import { changesOverlayOf } from '#test/support/lib/changesOverlayOf.ts';
 import { changesModelOf } from '#test/support/lib/changesModelOf.ts';
 import { fixtureGraph } from '#test/support/lib/fixtureGraph.ts';
 import { largeTree } from '#test/support/lib/largeTree.ts';
@@ -321,7 +322,7 @@ describe('sceneView with external dependencies', () => {
 describe('sceneView with ghosts', () => {
   const model = changesModelOf();
   function withGhosts(changes: Partial<ViewState>): SceneView {
-    return sceneView(model.graph, viewStateOf(changes), null, model.ghosts);
+    return sceneView(model.graph, viewStateOf(changes), null, changesOverlayOf(model));
   }
   function without(changes: Partial<ViewState>): SceneView {
     return sceneView(model.graph, viewStateOf(changes), null);
@@ -353,5 +354,44 @@ describe('sceneView with ghosts', () => {
   it('finds no import path through a ghost edge', () => {
     const view = withGhosts({ selected: 'f:3', target: 'f:0' });
     assert.ok(!view.model.nodes.some((node) => node.onPath));
+  });
+});
+
+describe('sceneView of the changes with the unchanged files hidden', () => {
+  const base = {
+    paths: ['a.ts', 'b.ts', 'c.ts'],
+    edges: [['a.ts', 'b.ts']] as Array<[string, string]>,
+  };
+  const head = {
+    paths: ['a.ts', 'b.ts', 'c.ts', 'n.ts'],
+    edges: [
+      ['a.ts', 'b.ts'],
+      ['n.ts', 'a.ts'],
+    ] as Array<[string, string]>,
+  };
+  const model = changesModelOf(base, head, []);
+  const overlay = changesOverlayOf(model);
+
+  function viewWith(changes: Partial<ViewState>): SceneView {
+    return sceneView(model.graph, viewStateOf(changes), null, overlay);
+  }
+
+  it('draws only the touched files', () => {
+    const keys = viewWith({ hideInactive: true }).model.nodes.map((node) => node.key);
+    assert.deepEqual(keys.toSorted(), ['f:0', 'f:3']);
+  });
+
+  it('draws the unchanged files too once they are shown', () => {
+    const keys = viewWith({ hideInactive: false }).model.nodes.map((node) => node.key);
+    assert.deepEqual(keys.toSorted(), ['f:0', 'f:1', 'f:2', 'f:3']);
+  });
+
+  it('does not let the selection prune what is shown, nor change the fit', () => {
+    const view = viewWith({ hideInactive: true, selected: 'f:3', depth: 1 });
+    assert.equal(view.focusPrunes, false);
+    assert.deepEqual(
+      [...view.scene.byKey.keys()].filter((key) => key.startsWith('f:')).toSorted(),
+      ['f:0', 'f:3'],
+    );
   });
 });

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { layerHostOf } from '#test/support/lib/layerHostOf.ts';
-import { NO_LAYERS } from '#src/features/app/configs/AppConfig.ts';
+import { INACTIVE_TEXTS, NO_LAYERS, CHANGES_VIEW_ID } from '#src/features/app/configs/AppConfig.ts';
 import { appChrome } from '#src/features/app/lib/appChrome.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 import { syntheticGraph } from '#test/support/lib/syntheticGraph.ts';
@@ -34,6 +34,7 @@ describe('appChrome', () => {
     assert.deepEqual(chrome.settings, {
       open: false,
       hideInactive: false,
+      inactiveText: INACTIVE_TEXTS.focus,
       hideTests: true,
       externals: chrome.settings.externals,
     });
@@ -53,9 +54,22 @@ describe('appChrome', () => {
     assert.deepEqual(chrome.settings, {
       open: true,
       hideInactive: true,
+      inactiveText: INACTIVE_TEXTS.focus,
       hideTests: false,
       externals: chrome.settings.externals,
     });
+  });
+
+  it('words the inactive option for what the changes view hides', () => {
+    const state = viewStateOf({});
+    const view = viewOf(GRAPH, { cwd: state.cwd });
+    const scope = { ...NO_LAYERS, view: CHANGES_VIEW_ID };
+    const chrome = appChrome(GRAPH, state, view, {
+      title: 'x',
+      layers: layerHostOf(GRAPH, state, scope),
+    });
+    assert.equal(chrome.settings.inactiveText, INACTIVE_TEXTS.changes);
+    assert.equal(INACTIVE_TEXTS.changes.label, 'Masquer les fichiers inchangés');
   });
 
   it('names the root crumb after the given title', () => {

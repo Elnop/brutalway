@@ -2,6 +2,7 @@ import { NO_SEARCH_RESULT } from '#src/features/app/configs/AppConfig.ts';
 import type {
   AppChrome,
   ChromeShell,
+  LayerScope,
   SceneView,
   SettingsModel,
   TreeModel,
@@ -13,6 +14,7 @@ import { depthBar } from '#src/features/app/lib/depthBar.ts';
 import { externalsControl } from '#src/features/app/lib/externalsControl.ts';
 import { folderIndex } from '#src/features/app/lib/folderIndex.ts';
 import { headerStats } from '#src/features/app/lib/headerStats.ts';
+import { inactiveText } from '#src/features/app/lib/inactiveDefault.ts';
 import { infoPanel } from '#src/features/app/lib/infoPanel.ts';
 import { layerChoices } from '#src/features/app/lib/layerChoices.ts';
 import { layerHeader } from '#src/features/app/lib/layerHeader.ts';
@@ -34,10 +36,11 @@ function treeModel(graph: Graph, state: ViewState): TreeModel {
   };
 }
 
-function settingsModel(state: ViewState): SettingsModel {
+function settingsModel(state: ViewState, scope: LayerScope): SettingsModel {
   return {
     open: state.showSettings,
     hideInactive: state.hideInactive,
+    inactiveText: inactiveText(scope),
     hideTests: state.hideTests,
     externals: externalsControl(state.ext),
   };
@@ -54,7 +57,7 @@ export function appChrome(
       stats: headerStats(graph, state.hideTests),
       figures: layerHeader(shell.layers.composed),
     },
-    settings: settingsModel(state),
+    settings: settingsModel(state, shell.layers.scope),
     trail: { crumbs: crumbsOf(state.cwd, shell.title) },
     tree: treeModel(graph, state),
     info: infoPanel(graph, view, state, layerDetails(shell.layers.composed)),
