@@ -1,13 +1,18 @@
-import { lastSegment } from '#src/features/app/lib/lastSegment.ts';
+function tail(path: string, depth: number): string {
+  return path.split('/').slice(-depth).join('/');
+}
 
-function twoSegments(path: string): string {
-  return path.split('/').slice(-2).join('/');
+function labelOf(path: string, paths: string[]): string {
+  const depths = path.split('/').length;
+  for (let depth = 1; depth < depths; depth += 1) {
+    const clashes = paths.filter((other) => tail(other, depth) === tail(path, depth));
+    if (clashes.length === 1) {
+      return tail(path, depth);
+    }
+  }
+  return path;
 }
 
 export function shortLabels(paths: string[]): string[] {
-  const names = paths.map(lastSegment);
-  return paths.map((path, position) => {
-    const name = names[position] ?? path;
-    return names.filter((other) => other === name).length > 1 ? twoSegments(path) : name;
-  });
+  return paths.map((path) => labelOf(path, paths));
 }

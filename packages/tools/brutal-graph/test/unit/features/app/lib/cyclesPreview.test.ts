@@ -48,4 +48,18 @@ describe('cyclesPreview', () => {
     assert.equal(cyclesPreview(viaTest).drawing, null);
     assert.equal(cyclesPreview(cyclicGraph([], [])).headline, 'Aucun cycle');
   });
+
+  it('lays a two-file cycle out horizontally', () => {
+    const pair = cyclicGraph(
+      ['a.ts', 'b.ts'],
+      [
+        ['a.ts', 'b.ts'],
+        ['b.ts', 'a.ts'],
+      ],
+    );
+    const nodes = cyclesPreview(pair).drawing?.nodes ?? [];
+    assert.equal(nodes.length, 2);
+    assert.equal(nodes[0]?.y, nodes[1]?.y);
+    assert.notEqual(nodes[0]?.x, nodes[1]?.x);
+  });
 });

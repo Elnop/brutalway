@@ -6,8 +6,8 @@ import { syntheticGraph } from '#test/support/lib/syntheticGraph.ts';
 
 const PROPS: PreviewProps = { graph: syntheticGraph([], []), capabilities: {} };
 
-function entry(id: string, view: string): EntryPoint {
-  return { id, name: id, description: '', view, state: {} };
+function entry(id: string, view: string, state: Record<string, string> = {}): EntryPoint {
+  return { id, name: id, description: '', view, state };
 }
 
 function view(id: string, preview?: (props: PreviewProps) => string): Previewable<string> {
@@ -38,5 +38,11 @@ describe('cardPreviews', () => {
     const entries = [entry('a', 'cycles'), entry('b', 'cycles'), entry('c', 'gone')];
     const previews = cardPreviews(entries, [view('cycles', () => 'ring')], PROPS);
     assert.deepEqual(previews, { a: 'ring', b: 'ring' });
+  });
+
+  it('gives nothing to an entry that opens its view with a state of its own', () => {
+    const entries = [entry('a', 'cycles'), entry('b', 'cycles', { layer: 'x' })];
+    const previews = cardPreviews(entries, [view('cycles', () => 'ring')], PROPS);
+    assert.deepEqual(previews, { a: 'ring' });
   });
 });

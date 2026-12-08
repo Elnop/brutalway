@@ -82,7 +82,7 @@ describe('brutal-graph root', () => {
       'Changements',
     ]);
     await simpleCard(page).click();
-    await page.locator('.bg-box').first().waitFor();
+    await page.locator('.bg-viewport .bg-box').first().waitFor();
     assert.equal(pageHash(page), '#simple');
   });
 
@@ -94,7 +94,7 @@ describe('brutal-graph root', () => {
     const imports = /· (\d+) imports?/u.exec(totals);
     assert.ok(files !== null && imports !== null, totals);
     await simpleCard(page).click();
-    await page.locator('.bg-box').first().waitFor();
+    await page.locator('.bg-viewport .bg-box').first().waitFor();
     assert.equal(
       await page.locator('.bg-project').textContent(),
       `${files[1]} fichiers · ${imports[1]} imports`,
@@ -105,14 +105,14 @@ describe('brutal-graph root', () => {
     const page = await newPage();
     await openLanding(page);
     await simpleCard(page).click();
-    await page.locator('.bg-box').first().waitFor();
+    await page.locator('.bg-viewport .bg-box').first().waitFor();
     await selectMain(page);
     const state = pageHash(page);
     await page.goBack();
     await page.goBack();
     await page.locator('.bg-card').first().waitFor();
     await page.goForward();
-    await page.locator('.bg-box').first().waitFor();
+    await page.locator('.bg-viewport .bg-box').first().waitFor();
     await page.goForward();
     await waitForHash(page, (hash) => hash === state);
     await page.locator('.bg-node.bg-selected').first().waitFor();
@@ -120,7 +120,7 @@ describe('brutal-graph root', () => {
     await page.locator('.bg-card').first().waitFor();
     assert.ok(page.url().endsWith('#'));
     await page.goBack();
-    await page.locator('.bg-box').first().waitFor();
+    await page.locator('.bg-viewport .bg-box').first().waitFor();
     assert.equal(pageHash(page), state);
   });
 
@@ -170,7 +170,7 @@ describe('brutal-graph root', () => {
     assert.equal(link, page.url());
     const copy = await context.newPage();
     await copy.goto(link);
-    await copy.locator('.bg-box').first().waitFor();
+    await copy.locator('.bg-viewport .bg-box').first().waitFor();
     assert.equal(await lastCrumb(copy), await lastCrumb(page));
     assert.equal(pageHash(copy), pageHash(page));
     await openSettings(copy);
@@ -197,11 +197,11 @@ describe('brutal-graph root', () => {
   it('keeps the folder of a deep link on reload without adding history entries', async () => {
     const page = await newPage();
     await page.goto(`${runningCli().url}#simple?cwd=apps`);
-    await page.locator('.bg-box').first().waitFor();
+    await page.locator('.bg-viewport .bg-box').first().waitFor();
     const length = await historyLength(page);
     assert.equal(await lastCrumb(page), 'apps');
     await page.reload();
-    await page.locator('.bg-box').first().waitFor();
+    await page.locator('.bg-viewport .bg-box').first().waitFor();
     assert.equal(await lastCrumb(page), 'apps');
     assert.equal(await historyLength(page), length);
   });
@@ -212,7 +212,7 @@ describe('brutal-graph root', () => {
     const before = await historyLength(page);
     const hash = `#simple?sel=${MAIN_PATH}&cwd=apps`;
     await page.goto(`${runningCli().url}${hash}`);
-    await page.locator('.bg-box').first().waitFor();
+    await page.locator('.bg-viewport .bg-box').first().waitFor();
     await page.waitForTimeout(300);
     assert.equal(await historyLength(page), before + 1);
     assert.equal(pageHash(page), hash);
@@ -223,7 +223,7 @@ describe('brutal-graph root', () => {
   it('names an ignored link value in a notice, cleans the hash and can dismiss it', async () => {
     const page = await newPage();
     await page.goto(`${runningCli().url}#simple?sel=nowhere/missing.ts&cwd=apps`);
-    await page.locator('.bg-box').first().waitFor();
+    await page.locator('.bg-viewport .bg-box').first().waitFor();
     const notice = page.locator('.bg-notice');
     await notice.waitFor();
     assert.match((await notice.textContent()) ?? '', /nowhere\/missing\.ts/u);
@@ -236,7 +236,7 @@ describe('brutal-graph root', () => {
   it('ignores a link to an unknown layer and still offers the registered ones', async () => {
     const page = await newPage();
     await page.goto(`${runningCli().url}#simple?layer=x`);
-    await page.locator('.bg-box').first().waitFor();
+    await page.locator('.bg-viewport .bg-box').first().waitFor();
     const notice = page.locator('.bg-notice');
     await notice.waitFor();
     assert.match((await notice.textContent()) ?? '', /layer=x/u);
@@ -272,7 +272,7 @@ describe('brutal-graph root', () => {
     await input.blur();
     await page.locator('.bg-home').click();
     await simpleCard(page).click();
-    await page.locator('.bg-box').first().waitFor();
+    await page.locator('.bg-viewport .bg-box').first().waitFor();
     assert.equal(pageHash(page), '#simple?items=7');
     await openSettings(page);
     assert.equal(await input.inputValue(), '7');
@@ -286,7 +286,7 @@ describe('brutal-graph root', () => {
     const reopened = await fresh.newPage();
     await openLanding(reopened);
     await simpleCard(reopened).click();
-    await reopened.locator('.bg-box').first().waitFor();
+    await reopened.locator('.bg-viewport .bg-box').first().waitFor();
     assert.equal(pageHash(reopened), '#simple?items=7');
     await openSettings(reopened);
     assert.equal(await input.inputValue(), '7');
@@ -300,7 +300,7 @@ describe('brutal-graph root', () => {
     );
     assert.equal(overflow, false);
     await simpleCard(page).click();
-    await page.locator('.bg-box').first().waitFor();
+    await page.locator('.bg-viewport .bg-box').first().waitFor();
     assert.equal(pageHash(page), '#simple');
   });
 });

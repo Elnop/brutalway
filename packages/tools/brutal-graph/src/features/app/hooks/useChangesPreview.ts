@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ChangesPreviewState, ComparisonCapabilities } from '#src/features/app/AppTypes.ts';
-import { changesPreviewOutcome } from '#src/features/app/lib/changesPreviewOutcome.ts';
+import { cachedChangesPreview } from '#src/features/app/lib/cachedChangesPreview.ts';
 
 type Load = ComparisonCapabilities['loadComparison'];
 
@@ -14,7 +14,7 @@ export function useChangesPreview(load: Load): ChangesPreviewState {
   });
   useEffect(() => {
     const controller = new AbortController();
-    void changesPreviewOutcome(latest.current, controller.signal).then((outcome) => {
+    void cachedChangesPreview(latest.current, controller.signal).then((outcome) => {
       if (!controller.signal.aborted) {
         setState(outcome);
       }

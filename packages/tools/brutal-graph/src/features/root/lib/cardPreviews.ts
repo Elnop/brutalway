@@ -9,7 +9,8 @@ export function cardPreviews<Preview>(
   return Object.fromEntries(
     entries.flatMap((entry) => {
       const preview = previews.get(entry.view);
-      return preview === undefined ? [] : [[entry.id, preview(props)]];
+      const plain = Object.keys(entry.state).length === 0;
+      return preview === undefined || !plain ? [] : [[entry.id, preview(props)]];
     }),
   );
 }

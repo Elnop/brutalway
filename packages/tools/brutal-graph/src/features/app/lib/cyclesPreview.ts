@@ -2,6 +2,7 @@ import { PREVIEW_TEXTS } from '#src/features/app/configs/AppConfig.ts';
 import type { CyclesPreviewModel } from '#src/features/app/AppTypes.ts';
 import { cycleEdges } from '#src/features/app/lib/cycleEdges.ts';
 import { cyclesOf } from '#src/features/app/lib/cyclesOf.ts';
+import { horizontalPair } from '#src/features/app/lib/horizontalPair.ts';
 import { plural } from '#src/features/app/lib/plural.ts';
 import { ringLayout } from '#src/features/app/lib/ringLayout.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
@@ -18,6 +19,6 @@ export function cyclesPreview(graph: Graph): CyclesPreviewModel {
   return {
     headline: plural(others.length + 1, 'cycle', 'cycles'),
     more: moreText(others.length),
-    drawing: ringLayout(largest, cycleEdges(graph, largest)),
+    drawing: horizontalPair(ringLayout(largest, cycleEdges(graph, largest))),
   };
 }
