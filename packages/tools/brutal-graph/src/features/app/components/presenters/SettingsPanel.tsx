@@ -53,8 +53,8 @@ function DisplaySection({ settings, onAction }: DisplaySectionProps): ReactEleme
     <div role="group" aria-label="Affichage" className="bg-bar">
       <span className="bg-bar-title">Affichage</span>
       <SettingsOption
-        label="Masquer les dossiers inactifs"
-        hint="Pendant un focus, n’affiche que les éléments reliés à la sélection"
+        label={settings.inactiveText.label}
+        hint={settings.inactiveText.hint}
         checked={settings.hideInactive}
         onToggle={() => onAction({ type: 'toggleInactive' })}
       />

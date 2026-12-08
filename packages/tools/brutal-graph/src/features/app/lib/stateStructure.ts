@@ -27,8 +27,8 @@ function structureOfState(graph: Graph, state: ViewState): Structure {
   });
 }
 
-const memoized = perStateMemo(structureOfState);
+const memoized = perStateMemo<null>(structureOfState);
 
 export function stateStructure(graph: Graph, state: ViewState): Structure {
-  return memoized(graph, state);
+  return memoized(graph, state, null);
 }

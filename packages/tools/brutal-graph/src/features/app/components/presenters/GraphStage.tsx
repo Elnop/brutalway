@@ -30,7 +30,7 @@ type GraphStageProps = {
 export function GraphStage(props: GraphStageProps): ReactElement {
   const overlay = useRef<HTMLDivElement>(null);
   const section = useRef<HTMLElement>(null);
-  const pan = usePanZoom(props.scene.fit, fitKey(props.state), {
+  const pan = usePanZoom(props.scene.fit, fitKey(props.state, props.scene.focusPrunes), {
     overlay,
     floating: isFloating(props.state),
   });

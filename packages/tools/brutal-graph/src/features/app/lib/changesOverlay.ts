@@ -1,4 +1,5 @@
 import type { ChangesModel, ChangesOverlay } from '#src/features/app/AppTypes.ts';
+import { touchedKeysOf } from '#src/features/app/lib/touchedKeysOf.ts';
 import { changeEdgeDecoration } from '#src/features/app/lib/changeEdgeDecoration.ts';
 import { changeFolderBadge } from '#src/features/app/lib/changeFolderBadge.ts';
 import { changeHeader } from '#src/features/app/lib/changeHeader.ts';
@@ -20,5 +21,5 @@ function overlayLayer(model: ChangesModel): ChangesOverlay['layer'] {
 }
 
 export function changesOverlay(model: ChangesModel): ChangesOverlay {
-  return { layer: overlayLayer(model), ghosts: model.ghosts };
+  return { layer: overlayLayer(model), ghosts: model.ghosts, touchedKeys: touchedKeysOf(model) };
 }

@@ -20,6 +20,7 @@ function LandingFigures({ figures }: LandingFiguresProps): ReactElement {
         <div key={figure.label} className="bg-figure">
           <dt>{figure.label}</dt>
           <dd className="bg-mono">{figure.value}</dd>
+          {figure.note !== undefined && <dd className="bg-figure-note">{figure.note}</dd>}
         </div>
       ))}
     </dl>

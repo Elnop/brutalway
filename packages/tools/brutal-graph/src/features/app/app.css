@@ -1108,6 +1108,12 @@ a.bg-figure-action {
   font-weight: 700;
 }
 
+.bg-figure dd.bg-figure-note {
+  color: #57534a;
+  font-size: 12px;
+  font-weight: 400;
+}
+
 .bg-cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
@@ -1475,6 +1481,16 @@ a.bg-figure-action {
   font-size: 16px;
 }
 
+.bg-changes-action {
+  margin-left: 12px;
+  min-height: 32px;
+  padding: 0 8px;
+  border: 2px solid #141414;
+  background: #ffffff;
+  color: #141414;
+  cursor: pointer;
+}
+
 .bg-changes-head {
   display: flex;
   flex-wrap: wrap;
@@ -1626,11 +1642,7 @@ a.bg-figure-action {
 }
 
 .bg-find-label {
-  display: -webkit-box;
-  overflow: hidden;
   overflow-wrap: anywhere;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
 }
 
 .bg-find-value {

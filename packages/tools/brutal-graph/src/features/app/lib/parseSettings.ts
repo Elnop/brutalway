@@ -11,6 +11,16 @@ function parseFlag(record: FragmentRecord, key: string): Parsed<boolean> {
   return { patch: value === '1', ignored: [...ignoredWhen(value !== '1', key, value), ...extra] };
 }
 
+function parseInactive(record: FragmentRecord, hiddenByDefault: boolean): Parsed<boolean> {
+  const { value, extra } = firstOf(record, 'inactive');
+  const accepted = hiddenByDefault ? ['0', '1'] : ['1'];
+  const known = value === null || accepted.includes(value);
+  return {
+    patch: value === null || !known ? hiddenByDefault : value === '1',
+    ignored: [...ignoredWhen(!known, 'inactive', value), ...extra],
+  };
+}
+
 function parseDepth(record: FragmentRecord): Parsed<Depth> {
   const { value, extra } = firstOf(record, 'depth');
   const depth = DEPTHS.find((candidate) => String(candidate) === value);
@@ -30,10 +40,13 @@ function parseItems(record: FragmentRecord): Parsed<number | null> {
   };
 }
 
-export function parseSettings(record: FragmentRecord): Parsed<Settings> {
+export function parseSettings(
+  record: FragmentRecord,
+  inactiveHiddenByDefault: boolean,
+): Parsed<Settings> {
   const depth = parseDepth(record);
   const tests = parseFlag(record, 'tests');
-  const inactive = parseFlag(record, 'inactive');
+  const inactive = parseInactive(record, inactiveHiddenByDefault);
   const items = parseItems(record);
   return {
     patch: {

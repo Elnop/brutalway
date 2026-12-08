@@ -9,6 +9,7 @@ import { AppContainer } from '#src/features/app/components/orchestrators/AppCont
 import { ChangesBar } from '#src/features/app/components/presenters/ChangesBar.tsx';
 import { ChangesFrame } from '#src/features/app/components/presenters/ChangesFrame.tsx';
 import { ChangesMessage } from '#src/features/app/components/presenters/ChangesMessage.tsx';
+import { ChangesNotice } from '#src/features/app/components/presenters/ChangesNotice.tsx';
 import { useChangesBar } from '#src/features/app/hooks/useChangesBar.ts';
 import { useChangesScope } from '#src/features/app/hooks/useChangesScope.ts';
 import { useChangesSource } from '#src/features/app/hooks/useChangesSource.ts';
@@ -16,7 +17,11 @@ import { useComparison } from '#src/features/app/hooks/useComparison.ts';
 import { useIgnoredNotice } from '#src/features/app/hooks/useIgnoredNotice.ts';
 import { changesContext } from '#src/features/app/lib/changesContext.ts';
 import { emptyMessage } from '#src/features/app/lib/comparisonTitle.ts';
+import { onlyTestsChanged } from '#src/features/app/lib/onlyTestsChanged.ts';
+import { readLink } from '#src/features/app/lib/readLink.ts';
+import { withTestsShown } from '#src/features/app/lib/withTestsShown.ts';
 import { hasDependencyChanges } from '#src/features/app/lib/hasDependencyChanges.ts';
+import type { LinkBinding } from '#src/shared/fragment-format/FragmentTypes.ts';
 import type { ParsedSource } from '#src/shared/graph-format/GraphTypes.ts';
 
 type Slots = Pick<ChangesContainerProps, 'title' | 'sources' | 'leading' | 'trailing'>;
@@ -27,6 +32,13 @@ function slotsOf(app: ChangesContainerProps): Slots {
     ...(app.sources === undefined ? {} : { sources: app.sources }),
     ...(app.leading === undefined ? {} : { leading: app.leading }),
     ...(app.trailing === undefined ? {} : { trailing: app.trailing }),
+  };
+}
+
+function testsAction(link: LinkBinding): { label: string; onClick: () => void } {
+  return {
+    label: CHANGES_TEXTS.showTests,
+    onClick: () => link.onWrite('replace', withTestsShown(link.fragment)),
   };
 }
 
@@ -41,12 +53,11 @@ function ChangesReady({ app, model, parsed, bar }: ReadyProps): ReactElement {
   const { scope, link, sources } = useChangesScope(app, model, parsed);
   const { diff } = model.comparison;
   if (!hasDependencyChanges(diff)) {
-    return (
-      <ChangesFrame onHome={app.onHome}>
-        <ChangesBar bar={bar} />
-        <ChangesMessage text={emptyMessage(diff)} />
-      </ChangesFrame>
-    );
+    return <ChangesNotice onHome={app.onHome} bar={bar} text={emptyMessage(diff)} />;
+  }
+  if (onlyTestsChanged(model, readLink(link.fragment, model.graph, scope).state)) {
+    const text = CHANGES_TEXTS.onlyTests;
+    return <ChangesNotice onHome={app.onHome} bar={bar} text={text} action={testsAction(link)} />;
   }
   return (
     <AppContainer

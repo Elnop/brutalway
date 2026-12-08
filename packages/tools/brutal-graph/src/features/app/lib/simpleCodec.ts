@@ -8,6 +8,7 @@ import { parseDecor } from '#src/features/app/lib/parseDecor.ts';
 import { parseExternalSelection } from '#src/features/app/lib/parseExternalSelection.ts';
 import { parsePlace } from '#src/features/app/lib/parsePlace.ts';
 import { parseSettings } from '#src/features/app/lib/parseSettings.ts';
+import { inactiveHiddenByDefault } from '#src/features/app/lib/inactiveDefault.ts';
 import { serializeSimple } from '#src/features/app/lib/serializeSimple.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 
@@ -66,7 +67,7 @@ function combined(parts: SimpleParts, record: FragmentRecord): ParsedSimple {
 function parseSimple(record: FragmentRecord, graph: Graph, scope: LayerScope): ParsedSimple {
   const place = parsePlace(record, graph, knownFolders(graph));
   const decor = parseDecor(record, scope);
-  const settings = parseSettings(record);
+  const settings = parseSettings(record, inactiveHiddenByDefault(scope));
   const external = parseExternalSelection(record, graph, {
     shown: decor.patch.ext,
     selected: place.patch.selected,

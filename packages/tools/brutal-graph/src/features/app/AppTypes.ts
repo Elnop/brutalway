@@ -325,6 +325,8 @@ export type StepFocus = { file: number; count: number };
 export type ShownScope = {
   focus: Focus | null;
   hideInactive: boolean;
+  touchedKeys: ReadonlySet<ItemKey> | null;
+  selected: ItemKey | null;
   layer: ActiveLayer | null;
   path: PathHighlight | null;
 };
@@ -512,6 +514,7 @@ export type SceneView = {
   scene: Scene;
   model: SceneModel;
   fit: Rect;
+  focusPrunes: boolean;
 };
 
 export type SceneActions = {
@@ -569,7 +572,11 @@ export type Ghosts = {
   externalEdges: GraphExternalEdge[];
 };
 
-export type ChangesOverlay = { layer: LayerDeclaration; ghosts: Ghosts };
+export type ChangesOverlay = {
+  layer: LayerDeclaration;
+  ghosts: Ghosts;
+  touchedKeys: ReadonlySet<ItemKey>;
+};
 
 export type LayerScope = { view: string; layers: LayerDeclaration[]; overlay?: ChangesOverlay };
 
@@ -630,9 +637,12 @@ export type ExternalsControl = {
   filters: ExternalFilter[];
 };
 
+export type InactiveText = { label: string; hint: string };
+
 export type SettingsModel = {
   open: boolean;
   hideInactive: boolean;
+  inactiveText: InactiveText;
   hideTests: boolean;
   externals: ExternalsControl;
 };

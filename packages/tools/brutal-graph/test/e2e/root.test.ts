@@ -85,6 +85,21 @@ describe('brutal-graph root', () => {
     assert.equal(pageHash(page), '#simple');
   });
 
+  it('counts what the views count and says how many tests it left out', async () => {
+    const page = await newPage();
+    await openLanding(page);
+    const figures = await page.locator('.bg-figures .bg-figure').allTextContents();
+    const files = /^fichiers(\d+)\+ (\d+) tests?$/u.exec(figures[0] ?? '');
+    const imports = /^imports(\d+)$/u.exec(figures[1] ?? '');
+    assert.ok(files !== null && imports !== null, figures.join(' | '));
+    await simpleCard(page).click();
+    await page.locator('.bg-box').first().waitFor();
+    assert.equal(
+      await page.locator('.bg-project').textContent(),
+      `${files[1]} fichiers · ${imports[1]} imports`,
+    );
+  });
+
   it('goes back to the landing, forward to the view, and home from the header', async () => {
     const page = await newPage();
     await openLanding(page);

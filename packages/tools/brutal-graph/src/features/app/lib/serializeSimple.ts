@@ -5,6 +5,7 @@ import { shownKinds } from '#src/features/app/lib/shownKinds.ts';
 import { externalIdOf } from '#src/features/app/lib/depKey.ts';
 import { activeLayer } from '#src/features/app/lib/activeLayer.ts';
 import { serializeLayerOptions } from '#src/features/app/lib/layerOptionsRecord.ts';
+import { inactiveValues } from '#src/features/app/lib/inactiveDefault.ts';
 import { serializeBudget } from '#src/features/app/lib/budgetSetting.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 
@@ -47,7 +48,7 @@ export function serializeSimple(
     ...optional('depth', when(state.depth !== DEFAULT_DEPTH, String(state.depth))),
     ...optional('items', when(state.budget !== DEFAULT_BUDGET, serializeBudget(state.budget))),
     ...optional('tests', when(!state.hideTests, '1')),
-    ...optional('inactive', when(state.hideInactive, '1')),
+    ...optional('inactive', inactiveValues(state.hideInactive, scope)),
     ...optional('layer', when(layer !== null, layer?.id ?? '')),
     ...serializeLayerOptions(state.layerState, layer),
     ...optional('ext', shownKinds(state.ext)),

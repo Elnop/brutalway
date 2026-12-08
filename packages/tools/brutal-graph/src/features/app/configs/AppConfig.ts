@@ -112,6 +112,16 @@ export const EMPTY_TEXTS: Record<string, string> = {
 export const PATH_TITLE = 'Chemin d’import';
 export const PICK_MESSAGE = 'Cliquez sur le fichier cible, dans le graphe ou dans l’arborescence.';
 export const CHANGES_VIEW_ID = 'changes';
+export const INACTIVE_TEXTS = {
+  focus: {
+    label: 'Masquer les dossiers inactifs',
+    hint: 'Pendant un focus, n’affiche que les éléments reliés à la sélection',
+  },
+  changes: {
+    label: 'Masquer les fichiers inchangés',
+    hint: 'Garde les fichiers modifiés et ceux au bout d’un import changé, avec leurs dossiers',
+  },
+};
 export const CHANGES_TEXTS = {
   region: 'Changements',
   previous: 'Commit précédent',
@@ -123,6 +133,8 @@ export const CHANGES_TEXTS = {
     'Liste des fichiers tronquée par GitHub (300 fichiers) : des changements manquent peut-être.',
   home: 'Accueil',
   homeHint: 'Retour à l’accueil',
+  onlyTests: 'Seuls des tests ont changé',
+  showTests: 'Afficher les tests',
 };
 export const UNREACHABLE =
   'Serveur brutal-graph injoignable : relancez brutal-graph, puis rechargez la page.';

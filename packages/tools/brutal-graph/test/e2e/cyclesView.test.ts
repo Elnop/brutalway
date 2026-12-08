@@ -13,6 +13,7 @@ import { outsideDrawing } from '#test/support/lib/outsideDrawing.ts';
 import { pageHash } from '#test/support/lib/pageHash.ts';
 import { hasPngSignature } from '#test/support/lib/pngDimensions.ts';
 import { parseSvgInPage } from '#test/support/lib/parseSvgInPage.ts';
+import { truncatedCount } from '#test/support/lib/truncatedCount.ts';
 import { startCli } from '#test/support/lib/startCli.ts';
 import { waitForHash } from '#test/support/lib/waitForHash.ts';
 
@@ -77,6 +78,17 @@ describe('brutal-graph cycles view', () => {
     assert.equal(await page.locator('.bg-drawing .bg-ring-dashed').count(), 1);
     assert.equal(await page.locator('.bg-drawing .bg-ring-label').textContent(), 'type');
     assert.equal(await page.locator('.bg-drawing polygon').count(), 3);
+  });
+
+  it('shows each cycle label in full, however long the file names are', async () => {
+    const page = await newPage();
+    await openFocusView(page, urlOf(focus), '#cycles');
+    const labels = page.locator('.bg-find-label');
+    assert.ok((await labels.count()) >= 2);
+    assert.equal(await truncatedCount(labels), 0);
+    assert.ok(
+      (await labels.allTextContents()).some((text) => text.includes('WidgetPresenterContract')),
+    );
   });
 
   it('steps with the arrows, keeps the link and survives reload', async () => {

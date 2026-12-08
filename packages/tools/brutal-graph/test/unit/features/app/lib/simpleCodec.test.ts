@@ -367,3 +367,36 @@ describe('simpleCodec selx', () => {
     assert.equal(shown.state.selected, 'x:package:@scope/name');
   });
 });
+
+describe('simpleCodec in the changes view', () => {
+  const changes = simpleCodec({ ...NO_LAYERS, view: 'changes' });
+
+  it('hides the unchanged files when the link says nothing', () => {
+    const parsed = changes.parse({}, GRAPH);
+    assert.equal(parsed.state.hideInactive, true);
+    assert.deepEqual(parsed.ignored, []);
+  });
+
+  it('writes nothing for the default and inactive=0 once the unchanged files are shown', () => {
+    assert.deepEqual(changes.serialize(urlPart({ hideInactive: true }), GRAPH), {});
+    assert.deepEqual(changes.serialize(urlPart({ hideInactive: false }), GRAPH), {
+      inactive: ['0'],
+    });
+  });
+
+  it('reads inactive=0 as shown and inactive=1 as hidden', () => {
+    assert.equal(changes.parse({ inactive: ['0'] }, GRAPH).state.hideInactive, false);
+    assert.equal(changes.parse({ inactive: ['1'] }, GRAPH).state.hideInactive, true);
+  });
+
+  it('ignores any other inactive value and keeps the default', () => {
+    const parsed = changes.parse({ inactive: ['yes'] }, GRAPH);
+    assert.equal(parsed.state.hideInactive, true);
+    assert.deepEqual(parsed.ignored, ['inactive=yes']);
+  });
+
+  it('leaves the simple view reading inactive=1 only', () => {
+    assert.equal(codec.parse({ inactive: ['0'] }, GRAPH).state.hideInactive, false);
+    assert.deepEqual(ignoredOf({ inactive: ['0'] }), ['inactive=0']);
+  });
+});
