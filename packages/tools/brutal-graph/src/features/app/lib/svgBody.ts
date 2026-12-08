@@ -1,7 +1,9 @@
-import type { ExportFrame, SvgInput } from '#src/features/app/AppTypes.ts';
+import type { ExportFrame } from '#src/features/app/AppTypes.ts';
 import { svgAttributes } from '#src/features/app/lib/svgAttributes.ts';
 
 const BODY_CLIP = 'bg-body-clip';
+
+type BodyInput = { frame: ExportFrame; canvas: string };
 
 function sceneOrigin(frame: ExportFrame): string {
   const { window, scale, body } = frame;
@@ -13,14 +15,13 @@ function clipMarkup(frame: ExportFrame): string {
   return `<clipPath id="${BODY_CLIP}"><rect${rect}/></clipPath>`;
 }
 
-export function svgBody(input: SvgInput, scene: string): string {
-  const { frame } = input;
-  const canvas = svgAttributes({
+export function svgBody({ frame, canvas }: BodyInput, scene: string): string {
+  const background = svgAttributes({
     y: frame.body.y,
     width: frame.width,
     height: frame.body.h,
-    fill: input.paints.theme.canvas,
+    fill: canvas,
   });
   const drawing = `<g transform="${sceneOrigin(frame)}">${scene}</g>`;
-  return `${clipMarkup(frame)}<rect${canvas}/><g clip-path="url(#${BODY_CLIP})">${drawing}</g>`;
+  return `${clipMarkup(frame)}<rect${background}/><g clip-path="url(#${BODY_CLIP})">${drawing}</g>`;
 }

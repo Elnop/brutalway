@@ -20,6 +20,7 @@ export function fake(init: FakeInit): FakeElement {
   const box = init.box ?? { x: 0, y: 0, w: 10, h: 10 };
   return {
     classes: [],
+    attributes: {},
     text: '',
     box,
     textBox: box,
@@ -57,4 +58,7 @@ export const fakeDom: PaintDom<FakeElement> = {
   clipHeight: (element) => element.clipHeight,
   text: (element) => element.text,
   color: (css) => (css === 'rgba(0, 0, 0, 0)' ? 'none' : css),
+  tag: (element) => element.tag,
+  attribute: (element, name) => element.attributes[name] ?? null,
+  children: (element) => element.children,
 };

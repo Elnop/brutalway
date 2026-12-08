@@ -64,12 +64,14 @@ function ExportPanel({ menu }: PanelProps): ReactElement {
         value={menu.format}
         onChange={(format) => menu.dispatch({ type: 'format', format })}
       />
-      <ChoiceGroup
-        label={EXPORT_LABELS.framing}
-        choices={EXPORT_LABELS.framings}
-        value={menu.framing}
-        onChange={(framing) => menu.dispatch({ type: 'framing', framing })}
-      />
+      {menu.framingChoice && (
+        <ChoiceGroup
+          label={EXPORT_LABELS.framing}
+          choices={EXPORT_LABELS.framings}
+          value={menu.framing}
+          onChange={(framing) => menu.dispatch({ type: 'framing', framing })}
+        />
+      )}
       <ExportActions menu={menu} />
       <p role="status" className={`bg-export-status bg-export-${menu.status.kind}`}>
         {menu.status.message}

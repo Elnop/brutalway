@@ -34,6 +34,7 @@ export type AppContainerProps = GraphAppProps & {
 export type HeaderSlots = Pick<AppContainerProps, 'leading' | 'trailing' | 'onHome'>;
 
 export type ExportMenuModel = ExportState & {
+  framingChoice: boolean;
   canCopy: boolean;
   dispatch: (event: ExportEvent) => void;
   onRun: (action: ExportAction) => void;

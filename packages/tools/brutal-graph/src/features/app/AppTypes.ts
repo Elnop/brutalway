@@ -872,6 +872,9 @@ export type PaintDom<E> = {
   clipHeight: (element: E) => number;
   text: (element: E) => string;
   color: (css: string) => string;
+  tag: (element: E) => string;
+  attribute: (element: E, name: string) => string | null;
+  children: (element: E) => E[];
 };
 
 export type ExportSource<E> = {
@@ -921,6 +924,14 @@ export type SvgInput = {
   legend: LegendEntry[];
 };
 
+export type DocumentInput = {
+  title: string;
+  theme: ThemePaint;
+  legend: { entries: LegendEntry[]; paint: LegendPaint };
+  frame: ExportFrame;
+  scene: (defs: SvgDefs) => string;
+};
+
 export type ExportDocument = {
   title: string;
   frame: ExportFrame;
@@ -952,6 +963,8 @@ export type ExportContent = {
   context?: string;
 };
 
+export type DrawingContent = { title: string; naming: ExportNaming; legend: LegendEntry[] };
+
 export type ExportState = {
   open: boolean;
   format: ExportFormat;
@@ -969,6 +982,6 @@ export type ExportEvent =
 export type ExportJob<E> = {
   env: ExportEnvironment<E>;
   root: E | null;
-  content: ExportContent;
+  content: ExportContent | DrawingContent;
   dispatch: (event: ExportEvent) => void;
 };
