@@ -3,6 +3,7 @@ import {
   RING_MARGIN,
   RING_MAX_NAMED,
   RING_MIN_TEXT,
+  RING_PAIR_RADIUS,
   RING_SINGLE_RADIUS,
 } from '#src/features/app/AppConfig.ts';
 import type { RingNode } from '#src/features/app/AppTypes.ts';
@@ -10,6 +11,9 @@ import type { RingNode } from '#src/features/app/AppTypes.ts';
 export function ringRadius(count: number): number {
   if (count < 2) {
     return RING_SINGLE_RADIUS;
+  }
+  if (count === 2) {
+    return RING_PAIR_RADIUS;
   }
   return Math.ceil((RING_MIN_TEXT * RING_CHAR_WIDTH) / (2 * Math.sin(Math.PI / count)));
 }

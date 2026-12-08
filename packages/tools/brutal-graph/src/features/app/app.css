@@ -1605,14 +1605,17 @@
 }
 
 .bg-find-label {
+  display: -webkit-box;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .bg-find-value {
   color: #57534a;
   font-size: 12px;
+  text-align: right;
   white-space: nowrap;
 }
 

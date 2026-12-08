@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { RING_MIN_TEXT } from '#src/features/app/AppConfig.ts';
+import {
+  RING_CHAR_WIDTH,
+  RING_LABEL_HALF_HEIGHT,
+  RING_MIN_TEXT,
+} from '#src/features/app/AppConfig.ts';
 import type { RingDrawing } from '#src/features/app/AppTypes.ts';
 import { cyclicGraph } from '#test/support/lib/cyclicGraph.ts';
 import { ringGraph, selfLoop, twoFile } from '#test/support/lib/focusGraph.ts';
@@ -73,5 +77,26 @@ describe('ringLayout', () => {
     assert.ok(coordinatesOf(drawing).every((value) => Number.isFinite(value)));
     assert.equal(drawing.lines.length, 1);
     assert.ok((drawing.lines[0]?.points.length ?? 0) >= 3);
+  });
+
+  it('keeps the two labels of a mutual pair of type imports apart', () => {
+    const base = twoFile();
+    const graph = {
+      ...base,
+      edges: base.edges.map((edge) => ({ ...edge, kind: 'type' as const })),
+    };
+    const drawing = drawingOf(graph);
+    const [first, second] = drawing.lines.map((line) => line.label);
+    assert.ok(first !== null && first !== undefined && second !== null && second !== undefined);
+    const apartX = Math.abs(first.x - second.x) >= 4 * RING_CHAR_WIDTH;
+    const apartY = Math.abs(first.y - second.y) >= 2 * RING_LABEL_HALF_HEIGHT;
+    assert.ok(apartX || apartY);
+  });
+
+  it('spaces the two nodes of a pair generously', () => {
+    const [first, second] = drawingOf(twoFile()).nodes;
+    assert.ok(
+      Math.hypot((first?.x ?? 0) - (second?.x ?? 0), (first?.y ?? 0) - (second?.y ?? 0)) >= 150,
+    );
   });
 });
