@@ -40,7 +40,7 @@ export type Route<V extends { id: string }> =
 
 export type Notice = { title: string; items: string[] };
 
-export type Figure = { label: string; value: string };
+export type Figure = { label: string; value: string; note?: string };
 
 export type HistoryMode = 'push' | 'replace';
 

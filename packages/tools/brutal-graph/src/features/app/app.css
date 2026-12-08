@@ -1108,6 +1108,12 @@ a.bg-figure-action {
   font-weight: 700;
 }
 
+.bg-figure dd.bg-figure-note {
+  color: #57534a;
+  font-size: 12px;
+  font-weight: 400;
+}
+
 .bg-cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));

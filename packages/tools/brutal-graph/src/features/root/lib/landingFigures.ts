@@ -1,5 +1,6 @@
 import type { Figure } from '#src/features/root/RootTypes.ts';
 import type { Graph, GraphExternal } from '#src/shared/graph-format/GraphTypes.ts';
+import { shownCounts } from '#src/shared/graph-format/lib/shownCounts.ts';
 
 function isPackage(external: GraphExternal): boolean {
   return external.kind === 'package';
@@ -13,10 +14,16 @@ function countOf(graph: Graph, matches: (external: GraphExternal) => boolean): n
   return graph.externals.filter(matches).length;
 }
 
+function filesFigure(files: number, hiddenTests: number): Figure {
+  const figure = { label: 'fichiers', value: String(files) };
+  return hiddenTests === 0 ? figure : { ...figure, note: `+ ${hiddenTests} tests` };
+}
+
 export function landingFigures(graph: Graph): Figure[] {
+  const { files, imports, hiddenTests } = shownCounts(graph, true);
   return [
-    { label: 'fichiers', value: String(graph.files.length) },
-    { label: 'imports', value: String(graph.edges.length) },
+    filesFigure(files, hiddenTests),
+    { label: 'imports', value: String(imports) },
     { label: 'paquets externes', value: String(countOf(graph, isPackage)) },
     { label: 'origines HTTP', value: String(countOf(graph, isOrigin)) },
   ];

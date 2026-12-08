@@ -30,12 +30,24 @@ const GRAPH: Graph = {
 };
 
 describe('landingFigures', () => {
-  it('counts files, imports, external packages and HTTP origins only', () => {
+  it('counts files and imports with the tests hidden, as the views do, and says how many', () => {
     assert.deepEqual(landingFigures(GRAPH), [
-      { label: 'fichiers', value: '3' },
-      { label: 'imports', value: '2' },
+      { label: 'fichiers', value: '2', note: '+ 1 tests' },
+      { label: 'imports', value: '1' },
       { label: 'paquets externes', value: '2' },
       { label: 'origines HTTP', value: '1' },
+    ]);
+  });
+
+  it('adds no note when the graph has no test', () => {
+    const graph: Graph = {
+      ...GRAPH,
+      files: GRAPH.files.slice(0, 2),
+      edges: GRAPH.edges.slice(0, 1),
+    };
+    assert.deepEqual(landingFigures(graph).slice(0, 2), [
+      { label: 'fichiers', value: '2' },
+      { label: 'imports', value: '1' },
     ]);
   });
 
