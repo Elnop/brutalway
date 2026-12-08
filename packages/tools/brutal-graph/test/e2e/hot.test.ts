@@ -68,18 +68,23 @@ after(async () => {
 });
 
 describe('brutal-graph hotspots layer', () => {
-  it('opens the simple view with the layer on from the Points chauds card', async () => {
+  it('opens the hotspots view from the Points chauds card with the top file on it', async () => {
     const page = await newPage();
     await page.goto(urlOf());
-    await page.locator('.bg-card').filter({ hasText: 'Points chauds' }).click();
-    await page.locator('.bg-box').first().waitFor();
-    assert.match(pageHash(page), /^#simple\?layer=hot/u);
-    assert.ok((await page.locator('.bg-node.bg-hot').count()) > 0);
-    assert.equal(await page.locator('.bg-badge-hot').first().textContent(), '5');
-    assert.match(
-      (await page.getByRole('group', { name: 'Légende' }).textContent()) ?? '',
-      /importé par : faible → fort \(max 5\)/u,
-    );
+    const card = page.locator('.bg-card').filter({ hasText: 'Points chauds' });
+    assert.equal(await card.locator('.bg-card-figure').textContent(), 'a.ts · 5');
+    await card.click();
+    await waitForHash(page, (hash) => hash.startsWith('#hot'));
+    assert.match(pageHash(page), /^#hot/u);
+  });
+
+  it('opens the hotspots view from the link of the details section', async () => {
+    const page = await newPage();
+    await openView(page, urlOf(), HOT_FRAGMENT);
+    const details = await openTopList(page);
+    await details.getByRole('link', { name: 'Ouvrir la vue Points chauds' }).click();
+    await waitForHash(page, (hash) => hash.startsWith('#hot'));
+    assert.match(pageHash(page), /^#hot/u);
   });
 
   it('lists the top files for the measure and follows the measure switch', async () => {

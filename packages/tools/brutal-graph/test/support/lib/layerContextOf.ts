@@ -7,6 +7,7 @@ export function layerContextOf(
   graph: Graph,
   changes: Partial<ViewState> = {},
   dispatch: (action: ViewAction) => void = () => undefined,
+  view = 'simple',
 ): LayerContext {
-  return layerContext(graph, viewStateOf(changes), dispatch);
+  return layerContext(graph, viewStateOf(changes), dispatch, view);
 }

@@ -79,6 +79,13 @@
   cursor: pointer;
 }
 
+a.bg-figure-action {
+  display: inline-flex;
+  align-items: center;
+  color: #be123c;
+  text-decoration: none;
+}
+
 .bg-check {
   display: flex;
   align-items: center;
@@ -531,6 +538,14 @@
   flex-direction: column;
   max-height: 168px;
   overflow: auto;
+}
+
+.bg-info-link {
+  display: inline-block;
+  margin-top: 6px;
+  color: #141414;
+  font-size: 12.5px;
+  font-weight: 700;
 }
 
 .bg-info-item {
@@ -1129,6 +1144,12 @@
 .bg-card-description {
   color: #57534a;
   font-size: 14px;
+}
+
+.bg-card-figure {
+  color: #be123c;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .bg-notice {

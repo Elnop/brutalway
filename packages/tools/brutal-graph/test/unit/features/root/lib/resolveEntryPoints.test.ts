@@ -79,22 +79,30 @@ describe('resolveEntryPoints', () => {
     );
   });
 
-  it('adds Santé and Points chauds when the view offers their layers', () => {
+  it('opens the Santé and Points chauds cards on their dedicated views', () => {
     const resolved = resolveEntryPoints(
       DEFAULT_ENTRY_POINTS,
-      [view('simple', undefined, ['cycles', 'hot'])],
+      [view('simple'), view('cycles'), view('hot')],
       {},
     );
     assert.deepEqual(
       resolved.map((item) => item.name),
       ['Vue simple', 'Santé', 'Points chauds'],
     );
-    assert.deepEqual(resolved[2]?.state, { layer: 'hot' });
-    assert.deepEqual(resolved[1]?.state, { layer: 'cycles' });
-    assert.equal(resolved[1]?.view, 'simple');
+    assert.equal(resolved[1]?.view, 'cycles');
+    assert.deepEqual(resolved[1]?.state, {});
+    assert.equal(resolved[2]?.view, 'hot');
+    assert.deepEqual(resolved[2]?.state, {});
   });
+
+  it('keeps a host entry that tints the simple view with a layer', () => {
+    const layered: EntryPoint = { ...entry('health', 'simple'), state: { layer: 'cycles' } };
+    const resolved = resolveEntryPoints([layered], [view('simple', undefined, ['cycles'])], {});
+    assert.deepEqual(resolved[0]?.state, { layer: 'cycles' });
+  });
+
   it('offers Changements only to a host that can load a comparison', () => {
-    const views = [view('simple', undefined, ['cycles']), view('changes', ['loadComparison'])];
+    const views = [view('simple'), view('cycles'), view('changes', ['loadComparison'])];
     const without = resolveEntryPoints(DEFAULT_ENTRY_POINTS, views, {});
     const withIt = resolveEntryPoints(DEFAULT_ENTRY_POINTS, views, {
       loadComparison: () => Promise.reject(new Error('unused')),

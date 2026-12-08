@@ -78,7 +78,7 @@ The « Réglages » button, at the top left of the graph, opens a settings panel
 
 ### Landing and links
 
-The page opens on a landing that lists the entry points of the host. The CLI offers three: « Vue simple », which opens the simple view, « Santé », which opens it with the cycles layer on (`#simple?layer=cycles`), and « Points chauds », which opens it with the hotspots layer on (`#simple?layer=hot`). An entry point whose state names a layer is shown only when its view offers that layer. The landing shows the figures of the repository: files, imports, external packages and HTTP origins (the origins of the network calls and the paths of the site itself, not the node of unresolved targets). The « Accueil » button of the header goes back to the landing, and « Copier le lien » copies the current address. In the CLI that address is the local one, and the tooltip of the button says that it only works on this machine.
+The page opens on a landing that lists the entry points of the host. The CLI offers three: « Vue simple », which opens the simple view, « Santé », which opens the cycles view (`#cycles`), and « Points chauds », which opens the hotspots view (`#hot`). An entry point whose state names a layer is shown only when its view offers that layer, so a host entry such as `{ view: 'simple', state: { layer: 'cycles' } }` keeps working unchanged. A view declaration may carry `figure(graph)`, a short French string, and the landing shows it on every card whose entry opens that view: `3 cycles` on « Santé » (cycles with the tests hidden, `0 cycle` when there is none), the most imported file and its count on « Points chauds » (`cards.ts · 12`, or `Aucun import`). Both views read the shared keys `tests` and `sel` from the link, and each one its own (`c` for the cycles view, `f`, `measure`, `by` and `imp` for the hotspots view). The landing shows the figures of the repository: files, imports, external packages and HTTP origins (the origins of the network calls and the paths of the site itself, not the node of unresolved targets). The « Accueil » button of the header goes back to the landing, and « Copier le lien » copies the current address. In the CLI that address is the local one, and the tooltip of the button says that it only works on this machine.
 
 The address fragment holds the state of the view, so a link restores it: `#` is the landing, `#simple` the simple view with nothing changed, and
 
@@ -163,15 +163,15 @@ The « Cycles » layer is the first one in the registry, for the simple view. A 
 
 - Cycle edges are drawn in a dedicated color and dashed, so they read without color; the legend explains it.
 - A collapsed folder that touches cycle edges (one end inside it) shows a badge `↻ n` with their count.
-- The header shows « Cycles n ». Clicking it selects the first file, by path, of the first cycle and reveals it; each further click moves to the next cycle, from the cycle of the selected file, and wraps around after the last. With nothing selected, or a file outside any cycle, it goes to the first cycle.
+- The header shows « Cycles n ». In the simple view it is a link to the cycles view (`#cycles`, with `tests=1` when the tests are shown). In the changes view it keeps selecting the first file, by path, of the next cycle and revealing it, wrapping around after the last.
 - The details panel of a file has a « Cycle » list: the files of its cycle, each one a button that selects and reveals it, or an empty list when the file is in none.
 - « Seulement les fichiers en cycle » (`cycles.only=1` in the link) keeps only the files in a cycle in the layout, and the folders that hold them. Folder counts keep counting the whole folder. Turning the layer off gives back the plain display, whatever the option.
 
-« Santé » on the landing is the shortcut: the simple view with this layer on.
+The layer stays a tinting of the simple and changes views; « Santé » on the landing opens the cycles view instead.
 
 ### Cycles view
 
-`#cycles` is a view of its own for the cycles, reached by that address (the landing cards follow). It starts from the cycles, not from the folder tree: a ranked list on the left, the chosen cycle drawn large in the centre, and the details of a selected file on the right. It needs no capability from the host.
+`#cycles` is a view of its own for the cycles, reached by that address and by the « Santé » card. It starts from the cycles, not from the folder tree: a ranked list on the left, the chosen cycle drawn large in the centre, and the details of a selected file on the right. It needs no capability from the host.
 
 - The cycles are the strongly connected components of the graph as shown: with the tests hidden, the default, they are computed without the test files, so a cycle that only closes through a test disappears and a larger one may shrink. The list holds one row per cycle, largest first and then by path, with its position, a short label (the folder the files share, or `a.ts ↔ b.ts` for two files) and its file count. The header says « N cycles ». When the tests hide some cycles it also offers « +N avec les tests », which sets `tests=1`; once the tests are shown, « Tests inclus » takes them away again.
 - The cycle is drawn as a ring: the files sit on a circle in an order that follows the imports, so that most imports join two neighbours, and the remaining imports between the files of the cycle are chords across the ring. Each file is a dot filled with the colour of its kind (the same as in the folder view), with its name and its folder next to it; above 16 files only the names are written. Every import is an arrow. A type-only import is dashed and labelled `type`, usually the cheapest one to break, a dynamic import is dotted, and the legend says so. A file that imports itself is drawn as a small loop. The ring never shrinks the text below its minimal size: a large cycle makes the drawing area scroll.
@@ -185,7 +185,7 @@ The « Cycles » layer is the first one in the registry, for the simple view. A 
 
 ### Hotspots view
 
-`#hot` is a view of its own for the files that concentrate the imports, reached by that address (the landing cards follow). A ranked list on the left, the chosen file in the centre of a drawing with its importers on the right and its imports on the left, and the details of a selected file on the right. It needs no capability from the host. The simple view with the hotspots layer keeps its tinting.
+`#hot` is a view of its own for the files that concentrate the imports, reached by that address and by the « Points chauds » card. A ranked list on the left, the chosen file in the centre of a drawing with its importers on the right and its imports on the left, and the details of a selected file on the right. It needs no capability from the host. The simple view with the hotspots layer keeps its tinting.
 
 - Measures: a segmented control above the list picks « Importé par » (fan-in, default), « Importe » (fan-out) or « Les deux » (their sum), counted as in the layer: distinct files, every kind of import, hidden tests counting for nothing. External packages are not ranked, since they cannot be refactored. Changing the measure keeps the file at the centre only while the new measure still ranks it, and replaces the history entry.
 - The list ranks the files by the measure, then by path, and writes for each row its position, its name, its folder and its value. It shows 20 rows; « Voir plus » adds 20 more, and the row of the file at the centre is always shown. Files with a value of 0 are not ranked. Choosing a row, or `←` and `→` (or `j` and `k`), moves to the previous or the next row, wrapping around, and clears the opened groups and the selection. `Escape` clears the selection.
@@ -211,7 +211,7 @@ The « Points chauds » layer (`layer=hot` in the link) shows where the imports 
 - « Top fichiers » is a section of the details panel, shown whatever the selection: the 10 first files of the view for the measure, then by path when values are equal, each one a button that selects and reveals the file. An external dependency can be listed too, marked `◆`, and selects its node. Files with a value of 0 are not listed.
 - The per-file counts are computed once per graph, test visibility and measure; the node values, couplings and list once per visible structure.
 
-« Points chauds » on the landing is the shortcut: the simple view with this layer on.
+In the simple view, the « Top fichiers » section ends with the link « Ouvrir la vue Points chauds » (`#hot`, with `measure=out` or `measure=both` for another measure and `tests=1` when the tests are shown); the changes view has no such link. The layer stays a tinting; « Points chauds » on the landing opens the hotspots view instead.
 
 ### Changes view
 

@@ -361,7 +361,9 @@ export type TreeWalk = { graph: Graph; state: ViewState; index: FolderIndex; que
 
 export type InfoItem = { label: string; key: ItemKey | null; file: number | null };
 
-export type InfoList = { label: string; items: InfoItem[] };
+export type ListLink = { label: string; href: string };
+
+export type InfoList = { label: string; items: InfoItem[]; link?: ListLink };
 
 export type InfoModel = {
   title: string;
@@ -554,7 +556,7 @@ export type InfoAction = { label: string; action: ViewAction; primary: boolean }
 
 export type PanelItem = { id: string; label: string; swatch: string; action: ViewAction };
 
-export type PanelList = { label: string; empty: string; items: PanelItem[] };
+export type PanelList = { label: string; empty: string; items: PanelItem[]; link?: ListLink };
 
 export type Ghosts = {
   files: GraphFile[];
@@ -697,12 +699,13 @@ export type HeaderFigure = {
   value: string;
   neutral?: boolean;
   hint?: string;
+  href?: string;
   action?: ViewAction;
 };
 
 export type CycleIndex = { groups: number[][]; groupOf: ReadonlyMap<number, number> };
 
-export type DetailsSection = { label: string; items: InfoItem[] };
+export type DetailsSection = { label: string; items: InfoItem[]; link?: ListLink };
 
 export type HotMeasure = 'in' | 'out' | 'both';
 
@@ -720,6 +723,7 @@ export type HotValues = {
 };
 
 export type LayerContext = {
+  view: string;
   graph: Graph;
   state: UrlViewState;
   structure: () => Structure;

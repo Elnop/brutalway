@@ -47,5 +47,6 @@ export function infoLists(graph: Graph, lists: InfoList[]): PanelList[] {
     label: list.label,
     empty: EMPTY_TEXTS[list.label] ?? '',
     items: list.items.map((item) => panelItem(graph, depSwatches, item)),
+    ...(list.link === undefined ? {} : { link: list.link }),
   }));
 }

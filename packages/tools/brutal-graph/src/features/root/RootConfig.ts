@@ -22,16 +22,16 @@ export const DEFAULT_ENTRY_POINTS: EntryPoint[] = [
     id: 'health',
     name: 'Santé',
     description: 'Repérer les imports circulaires et les fichiers pris dans un cycle.',
-    view: SIMPLE_VIEW_ID,
-    state: { layer: 'cycles' },
+    view: CYCLES_VIEW_ID,
+    state: {},
   },
   {
     id: 'hotspots',
     name: 'Points chauds',
     description:
       'Repérer les fichiers les plus importés ou qui importent le plus, et les dossiers couplés.',
-    view: SIMPLE_VIEW_ID,
-    state: { layer: 'hot' },
+    view: HOT_VIEW_ID,
+    state: {},
   },
   {
     id: CHANGES_VIEW_ID,

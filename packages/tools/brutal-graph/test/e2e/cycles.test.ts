@@ -64,30 +64,25 @@ after(async () => {
 });
 
 describe('brutal-graph cycles layer', () => {
-  it('opens the simple view with the layer on from the Santé card', async () => {
+  it('opens the cycles view from the Santé card and shows the count on the card', async () => {
     const page = await newPage();
     await page.goto(urlOf(cyclic));
-    await page.locator('.bg-card').filter({ hasText: 'Santé' }).click();
-    await page.locator('.bg-box').first().waitFor();
-    assert.match(pageHash(page), /^#simple\?layer=cycles/u);
-    assert.equal(await figure(page).textContent(), 'Cycles 2');
-    assert.ok((await page.locator('.bg-edge-cycle').count()) >= 4);
-    assert.match(
-      (await page.getByRole('group', { name: 'Légende' }).textContent()) ?? '',
-      /cycle/u,
-    );
+    const card = page.locator('.bg-card').filter({ hasText: 'Santé' });
+    assert.equal(await card.locator('.bg-card-figure').textContent(), '2 cycles');
+    await card.click();
+    await waitForHash(page, (hash) => hash.startsWith('#cycles'));
+    assert.match(pageHash(page), /^#cycles/u);
   });
 
-  it('selects the successive cycles from the header count and wraps around', async () => {
+  it('links the header count of the simple view to the cycles view', async () => {
     const page = await newPage();
     await openView(page, urlOf(cyclic), CYCLES_FRAGMENT);
-    for (const expected of ['a/x.ts', 'b/p.ts', 'a/x.ts']) {
-      await figure(page).click();
-      await waitForHash(page, (hash) => hash.includes(`sel=${expected}`));
-      const label = page.locator('.bg-node.bg-selected .bg-node-label');
-      await label.waitFor();
-      assert.equal(await label.textContent(), expected.split('/')[1]);
-    }
+    const link = figure(page);
+    assert.equal(await link.textContent(), 'Cycles 2');
+    assert.match((await link.getAttribute('href')) ?? '', /#cycles$/u);
+    await link.click();
+    await waitForHash(page, (hash) => hash.startsWith('#cycles'));
+    assert.match(pageHash(page), /^#cycles/u);
   });
 
   it('badges a collapsed folder with its cycle edges', async () => {

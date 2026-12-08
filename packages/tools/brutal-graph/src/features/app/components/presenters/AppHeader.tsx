@@ -1,13 +1,9 @@
 import type { ReactElement, ReactNode } from 'react';
 import type { ExportBinding, HeaderSlots } from '#src/features/app/components/ComponentTypes.ts';
 import { TrailNav } from '#src/features/app/components/presenters/TrailNav.tsx';
+import { FigureView } from '#src/features/app/components/presenters/FigureView.tsx';
 import { ExportMenu } from '#src/features/app/components/presenters/ExportMenu.tsx';
-import type {
-  HeaderFigure,
-  HeaderModel,
-  TrailModel,
-  ViewAction,
-} from '#src/features/app/AppTypes.ts';
+import type { HeaderModel, TrailModel, ViewAction } from '#src/features/app/AppTypes.ts';
 
 type AppHeaderProps = {
   header: HeaderModel;
@@ -27,31 +23,6 @@ function HomeButton({ onHome }: HomeButtonProps): ReactElement {
   return (
     <button type="button" className="bg-home" title="Retour à l’accueil" onClick={onHome}>
       Accueil
-    </button>
-  );
-}
-
-type FigureViewProps = { figure: HeaderFigure; onAction: (action: ViewAction) => void };
-
-function FigureView({ figure, onAction }: FigureViewProps): ReactElement {
-  const { action } = figure;
-  const text = `${figure.label} ${figure.value}`;
-  const tone = figure.neutral === true ? ' bg-figure-neutral' : '';
-  if (action === undefined) {
-    return (
-      <span className={`bg-mono bg-figure${tone}`} title={figure.hint}>
-        {text}
-      </span>
-    );
-  }
-  return (
-    <button
-      type="button"
-      className={`bg-mono bg-figure bg-figure-action${tone}`}
-      title={figure.hint}
-      onClick={() => onAction(action)}
-    >
-      {text}
     </button>
   );
 }
