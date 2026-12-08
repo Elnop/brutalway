@@ -1235,3 +1235,20 @@ export type HotView = {
 export type HotPaging = { visible: number; onMore: () => void };
 
 export type HotWidths = { left: number; right: number };
+
+export type PreviewBar = { label: string; value: number; share: number };
+
+export type CyclesPreviewModel = {
+  headline: string;
+  more: string | null;
+  drawing: RingDrawing | null;
+};
+
+export type ChangeSummary = { added: number; changed: number; removed: number };
+
+export type ChangesPreviewState =
+  { status: 'loading' } | { status: 'failed' } | { status: 'ready'; summary: ChangeSummary };
+
+export type ThumbnailPoints = { xs: number[]; ys: number[] };
+
+export type ThumbnailFrame = { viewBox: string; radius: number };

@@ -284,3 +284,15 @@ export const HOT_CAPTION_Y = 12;
 export const HOT_NAME_LINE = 0.36;
 export const HOT_SUB_LINE = 0.72;
 export const HOT_CHEVRON_SPACE = 20;
+export const PREVIEW_ROWS = 5;
+export const BACKDROP_BUDGET = 1;
+export const BACKDROP_LEFT_SHARE = 0.6;
+export const THUMBNAIL_PAD = 14;
+export const THUMBNAIL_NODE_SHARE = 0.07;
+export const THUMBNAIL_MARGIN_SHARE = 0.09;
+export const THUMBNAIL_CROWD_SHARE = 1.1;
+export const PREVIEW_TEXTS = {
+  none: 'Aucun cycle',
+  noChange: 'Aucune modification en cours',
+  loading: 'Lecture des modifications…',
+};
