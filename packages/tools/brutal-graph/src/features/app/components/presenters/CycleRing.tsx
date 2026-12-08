@@ -2,6 +2,7 @@ import type { ReactElement, ReactNode } from 'react';
 import { RING_NODE_RADIUS, RING_TYPE_LABEL } from '#src/features/app/AppConfig.ts';
 import type { RingDrawing, RingLine, RingNode, RingText } from '#src/features/app/AppTypes.ts';
 import { isActivationKey } from '#src/features/app/lib/isActivationKey.ts';
+import { ringFrame } from '#src/features/app/lib/ringFrame.ts';
 import { ringLabel } from '#src/features/app/lib/ringLabel.ts';
 import { ringPoints } from '#src/features/app/lib/ringPoints.ts';
 import { ringText } from '#src/features/app/lib/ringText.ts';
@@ -24,12 +25,13 @@ type RingCaptionProps = {
 
 type RingLineViewProps = { line: RingLine };
 
-type RingNodeTextProps = { path: string; node: RingNode; size: number };
+type RingNodeTextProps = { path: string; node: RingNode; size: number; showFolder: boolean };
 
 type RingNodeViewProps = {
   graph: Graph;
   node: RingNode;
   size: number;
+  showFolder: boolean;
   selected: boolean;
   onSelect: (file: number) => void;
 };
@@ -60,7 +62,7 @@ function RingLineView({ line }: RingLineViewProps): ReactElement {
   );
 }
 
-function RingNodeText({ path, node, size }: RingNodeTextProps): ReactElement {
+function RingNodeText({ path, node, size, showFolder }: RingNodeTextProps): ReactElement {
   const label = ringLabel(path);
   const text = ringText(node, size);
   return (
@@ -68,7 +70,7 @@ function RingNodeText({ path, node, size }: RingNodeTextProps): ReactElement {
       <RingCaption className="bg-ring-name" x={text.x} y={text.nameY} anchor={text.anchor}>
         {label.name}
       </RingCaption>
-      {node.named && label.folder !== null && (
+      {showFolder && node.named && label.folder !== null && (
         <RingCaption className="bg-ring-folder" x={text.x} y={text.folderY} anchor={text.anchor}>
           {label.folder}
         </RingCaption>
@@ -77,7 +79,14 @@ function RingNodeText({ path, node, size }: RingNodeTextProps): ReactElement {
   );
 }
 
-function RingNodeView({ graph, node, size, selected, onSelect }: RingNodeViewProps): ReactElement {
+function RingNodeView({
+  graph,
+  node,
+  size,
+  showFolder,
+  selected,
+  onSelect,
+}: RingNodeViewProps): ReactElement {
   const file = graph.files[node.file];
   const tone = `bg-role-${file?.role ?? 'module'}${selected ? ' bg-ring-selected' : ''}`;
   return (
@@ -91,18 +100,16 @@ function RingNodeView({ graph, node, size, selected, onSelect }: RingNodeViewPro
       onKeyDown={(event) => isActivationKey(event.key) && onSelect(node.file)}
     >
       <circle className={`bg-ring-node ${tone}`} cx={node.x} cy={node.y} r={RING_NODE_RADIUS} />
-      <RingNodeText path={file?.path ?? ''} node={node} size={size} />
+      <RingNodeText path={file?.path ?? ''} node={node} size={size} showFolder={showFolder} />
     </g>
   );
 }
 
 export function CycleRing({ graph, drawing, selected, onSelect }: CycleRingProps): ReactElement {
+  const frame = ringFrame(graph, drawing);
   return (
     <div className="bg-drawing">
-      <svg
-        viewBox={`0 0 ${drawing.width} ${drawing.height}`}
-        style={{ minWidth: drawing.width, minHeight: drawing.height }}
-      >
+      <svg viewBox={frame.viewBox} style={frame.style}>
         {drawing.lines.map((line) => (
           <RingLineView key={`${line.from}>${line.to}`} line={line} />
         ))}
@@ -112,6 +119,7 @@ export function CycleRing({ graph, drawing, selected, onSelect }: CycleRingProps
             graph={graph}
             node={node}
             size={drawing.width}
+            showFolder={frame.showFolders}
             selected={node.file === selected}
             onSelect={onSelect}
           />

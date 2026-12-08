@@ -1073,3 +1073,11 @@ export type CyclesActions = {
   onHeader: (action: ViewAction) => void;
   onJump: (() => void) | null;
 };
+
+export type RingFrame = {
+  showFolders: boolean;
+  viewBox: string;
+  style: { minWidth: number; minHeight: number; maxWidth: number; maxHeight: number };
+};
+
+export type CyclesTarget = { graph: Graph; link: LinkBinding };

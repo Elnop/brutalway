@@ -5,8 +5,13 @@ import { parseShadow } from '#src/features/app/lib/parseShadow.ts';
 
 type StrokePaint = Pick<BoxPaint, 'stroke' | 'strokeWidth' | 'dash'>;
 
-const DASH_PATTERN = [3, 2];
+const DASH_PATTERNS: Record<string, number[]> = { dashed: [3, 2], dotted: [1, 2] };
 const NO_STROKE: StrokePaint = { stroke: null, strokeWidth: 0, dash: null };
+
+function dashOf(style: string, width: number): string | null {
+  const pattern = DASH_PATTERNS[style];
+  return pattern === undefined ? null : pattern.map((unit) => unit * width).join(' ');
+}
 
 function strokeOf<E>(dom: PaintDom<E>, element: E): StrokePaint {
   const width = Number.parseFloat(dom.style(element, 'border-top-width'));
@@ -17,7 +22,7 @@ function strokeOf<E>(dom: PaintDom<E>, element: E): StrokePaint {
   return {
     stroke: paintColor(dom, dom.style(element, 'border-top-color')),
     strokeWidth: width,
-    dash: style === 'dashed' ? DASH_PATTERN.map((unit) => unit * width).join(' ') : null,
+    dash: dashOf(style, width),
   };
 }
 

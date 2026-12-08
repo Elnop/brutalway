@@ -197,3 +197,6 @@ export const RING_TEXT_GAP = 14;
 export const RING_FOLDER_GAP = 14;
 export const RING_VERTICAL_GAP = 16;
 export const RING_TYPE_LABEL = 'type';
+export const RING_BOUNDS_MARGIN = 16;
+export const RING_MAX_SCALE = 1.25;
+export const RING_LABEL_HALF_HEIGHT = 8;

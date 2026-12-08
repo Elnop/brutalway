@@ -9,6 +9,7 @@ import { downloadDrawingExport, openExportMenu } from '#test/support/lib/exportO
 import { writeFocusRepo } from '#test/support/lib/writeFocusRepo.ts';
 import { historyLength } from '#test/support/lib/historyLength.ts';
 import { openFocusView } from '#test/support/lib/openFocusView.ts';
+import { outsideDrawing } from '#test/support/lib/outsideDrawing.ts';
 import { pageHash } from '#test/support/lib/pageHash.ts';
 import { hasPngSignature } from '#test/support/lib/pngDimensions.ts';
 import { parseSvgInPage } from '#test/support/lib/parseSvgInPage.ts';
@@ -115,7 +116,7 @@ describe('brutal-graph cycles view', () => {
     await openFocusView(page, urlOf(focus), '#cycles');
     const node = page.locator('.bg-drawing [data-file]').first();
     const path = await node.getAttribute('aria-label');
-    await node.click();
+    await node.locator('circle').click();
     await waitForHash(page, (hash) => hash.includes('sel='));
     const details = page.getByRole('complementary', { name: 'Détails' });
     await details.waitFor();
@@ -180,6 +181,20 @@ describe('brutal-graph cycles view', () => {
     await select.selectOption({ index: 1 });
     await waitForPosition(page, '2/2');
   });
+
+  for (const [width, height] of [
+    [1440, 900],
+    [1000, 700],
+  ] as const) {
+    it(`keeps every node and label inside the drawing area at ${width}x${height}`, async () => {
+      const page = await newPage(width, height);
+      await openFocusView(page, urlOf(focus), '#cycles');
+      assert.deepEqual(await outsideDrawing(page), []);
+      await page.keyboard.press('ArrowRight');
+      await waitForPosition(page, '2/2');
+      assert.deepEqual(await outsideDrawing(page), []);
+    });
+  }
 
   it('says there is no cycle in a repo without one', async () => {
     const page = await newPage();

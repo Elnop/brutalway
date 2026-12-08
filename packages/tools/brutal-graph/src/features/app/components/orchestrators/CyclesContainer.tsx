@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import type { ReactElement } from 'react';
 import { CYCLES_TEXTS } from '#src/features/app/AppConfig.ts';
 import type { CyclesActions, CyclesBinding } from '#src/features/app/AppTypes.ts';
@@ -16,10 +17,10 @@ import { AppHeader } from '#src/features/app/components/presenters/AppHeader.tsx
 import { EmptyFinding } from '#src/features/app/components/presenters/EmptyFinding.tsx';
 import { FocusFrame } from '#src/features/app/components/presenters/FocusFrame.tsx';
 import { LegendBar } from '#src/features/app/components/presenters/LegendBar.tsx';
-import { useCyclesActions } from '#src/features/app/hooks/useCyclesActions.ts';
 import { useCyclesExport } from '#src/features/app/hooks/useCyclesExport.ts';
 import { useCyclesModel } from '#src/features/app/hooks/useCyclesModel.ts';
 import { useFindingKeys } from '#src/features/app/hooks/useFindingKeys.ts';
+import { cyclesHandlers } from '#src/features/app/lib/cyclesHandlers.ts';
 import { cyclesHeader } from '#src/features/app/lib/cyclesHeader.ts';
 import { cyclesKeyHandlers } from '#src/features/app/lib/cyclesKeyHandlers.ts';
 import { cyclesLegend } from '#src/features/app/lib/cyclesLegend.ts';
@@ -73,8 +74,9 @@ function CyclesScreen(screen: CyclesScreenProps): ReactElement {
 
 export function CyclesContainer(app: CyclesContainerProps): ReactElement {
   const binding = useCyclesModel(app.graph, app.link);
-  useFindingKeys(cyclesKeyHandlers(binding.dispatch));
-  const actions = useCyclesActions(app, binding);
+  const keys = useMemo(() => cyclesKeyHandlers(binding.dispatch), [binding.dispatch]);
+  useFindingKeys(keys);
+  const actions = cyclesHandlers(app, binding);
   const exporter = useCyclesExport(app, binding.model);
   const screen = { app, binding, actions, exporter };
   return binding.model.cycles.length === 0 ? (

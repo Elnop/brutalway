@@ -10,8 +10,10 @@ const BASE_FILES: Record<string, string> = {
   'core/a.ts': "import { b } from './b.ts';\nexport type A = string;\nexport const a = () => b;\n",
   'core/b.ts': "import { c } from './c.ts';\nexport const b = () => c;\n",
   'core/c.ts': "import type { A } from './a.ts';\nexport const c: A = 'c';\n",
-  'ui/x.ts': "import { y } from './y.ts';\nexport const x = () => y;\n",
-  'ui/y.ts': "import { x } from './x.ts';\nexport const y = () => x;\n",
+  'ui/WidgetController.ts':
+    "import { y } from './WidgetPresenterContract.ts';\nexport const x = () => y;\n",
+  'ui/WidgetPresenterContract.ts':
+    "import { x } from './WidgetController.ts';\nexport const y = () => x;\n",
   'pkg/s.ts': "import { t } from './t.test.ts';\nexport const s = () => t;\n",
   'pkg/t.test.ts': "import { s } from './s.ts';\nexport const t = () => s;\n",
   'hub/hub.ts': 'export const hub = 1;\n',
