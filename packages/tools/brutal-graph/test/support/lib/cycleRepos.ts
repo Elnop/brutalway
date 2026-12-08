@@ -16,6 +16,11 @@ const CALM_FILES: Record<string, string> = {
   'c/z.ts': 'export const z = 1;\n',
 };
 
+const BARE_FILES: Record<string, string> = {
+  'main.ts': 'export const main = 1;\n',
+  'c/z.ts': 'export const z = 1;\n',
+};
+
 async function writeRepo(files: Record<string, string>): Promise<string> {
   const root = await mkdtemp(join(tmpdir(), 'brutal-graph-cycles-'));
   for (const [path, content] of Object.entries(files)) {
@@ -31,4 +36,8 @@ export function writeCyclicRepo(): Promise<string> {
 
 export function writeCalmRepo(): Promise<string> {
   return writeRepo(CALM_FILES);
+}
+
+export function writeBareRepo(): Promise<string> {
+  return writeRepo(BARE_FILES);
 }

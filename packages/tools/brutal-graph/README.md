@@ -103,8 +103,14 @@ The part before `?` is the view id. The part after is a list of `key=value` pair
 | `ext` | kinds of external dependencies shown, comma separated (`package`, `builtin`, `http`), or `all`. Missing or empty means none are shown |
 | `<layerId>.<key>` | an option of a layer, written only while that layer is active |
 | `c` | `cycles` view only: a file of the chosen cycle, a relative path, written as the first file of that cycle by path. Left out for the first cycle (the largest). A path that is in no cycle of what is shown, tests hidden or not, is ignored with the usual notice |
+| `f` | `hot` view only: the file at the centre, a relative path. Left out for the first row of the ranking. A path that is not ranked for the measure (a value of 0, a test while the tests are hidden) is ignored with the usual notice |
+| `measure` | `hot` view only: `in` (default, not written), `out` or `both` |
+| `by` | `hot` view only: a group opened on the « Importé par » side, the key repeated for each. The value is a folder of the graph, `…` (the group `autres`), `<folder>/…` (the `autres` inside an opened folder, nested as `…/…`); anything else is ignored with the notice |
+| `imp` | `hot` view only: the same, for a group opened on the « Importe » side |
 
 In the `cycles` view only `c`, `sel` and `tests` are read, and every other key (`layer` included) is ignored with the notice: `sel` is the selected file and must be a file of the chosen cycle, and `tests=1` takes the cycles of the graph with its tests instead of without them. `#cycles` alone is the largest cycle with nothing selected.
+
+In the `hot` view only `f`, `measure`, `by`, `imp`, `sel` and `tests` are read, and every other key is ignored with the notice: `sel` is the centre file or one of its neighbours (a file that imports it, or that it imports), and `tests=1` ranks the files with their tests. `#hot` alone is the most imported file with nothing selected or opened.
 
 `selx` applies only when the external exists in the graph, its kind is in `ext` and a file of the current folder uses it: otherwise it is ignored and listed in the notice. `to` is the target of an import path.
 
@@ -176,6 +182,21 @@ The « Cycles » layer is the first one in the registry, for the simple view. A 
 - « Exporter » saves the ring as an SVG or a PNG, with the title `<project> › Cycles 1/3`, the legend and a frame, in a file named `<project>-cycles-1`. There is no framing choice here: the whole drawing is always exported.
 - A repository with no cycle shows « Aucun cycle » and a link back to the landing (and « +N avec les tests » when only a test closes a cycle).
 - Under 900 px the list becomes a select above the drawing, and the details panel opens over it, as in the simple view.
+
+### Hotspots view
+
+`#hot` is a view of its own for the files that concentrate the imports, reached by that address (the landing cards follow). A ranked list on the left, the chosen file in the centre of a drawing with its importers on the right and its imports on the left, and the details of a selected file on the right. It needs no capability from the host. The simple view with the hotspots layer keeps its tinting.
+
+- Measures: a segmented control above the list picks « Importé par » (fan-in, default), « Importe » (fan-out) or « Les deux » (their sum), counted as in the layer: distinct files, every kind of import, hidden tests counting for nothing. External packages are not ranked, since they cannot be refactored. Changing the measure keeps the file at the centre only while the new measure still ranks it, and replaces the history entry.
+- The list ranks the files by the measure, then by path, and writes for each row its position, its name, its folder and its value. It shows 20 rows; « Voir plus » adds 20 more, and the row of the file at the centre is always shown. Files with a value of 0 are not ranked. Choosing a row, or `←` and `→` (or `j` and `k`), moves to the previous or the next row, wrapping around, and clears the opened groups and the selection. `Escape` clears the selection.
+- The drawing has the chosen file in the centre, what imports it in the right column and what it imports in the left one, each side grouped by folder. The grouping starts from the folder that holds each neighbour (the files at the root form a group named `racine`). While a side has more than 8 groups, the deepest are merged into their parent folder, the smallest first among equal depths, down to the top-level folders; if more than 8 remain, the smallest ones past the 7th merge into `autres (n dossiers)`. A group of one file is drawn as that file. A group is a box with the folder and its number of files (`lib · 30`), joined to the centre by one edge whose thickness grows with that number; a `dont N type` line counts the files that reach the centre only through type imports, the cheapest links to cut, and an edge made only of type imports is dashed. Counts are distinct files, like the list.
+- Clicking a group opens it in place (`by=<key>` for the importers, `imp=<key>` for the imports in the link): its files, or its sub-groups if there are more than 8, replace the box in a frame. A folder with more than 8 files in it shows 7 files and a box `+ n fichiers`, which does not open. The `‹` in the header of the frame closes it. Opening `autres (n dossiers)` shows its folders, capped the same way (`…` and `<folder>/…` in the link). Reloading the link reproduces the opened groups.
+- Clicking a file box, or the centre, selects the file (`sel`) and opens the details panel: facts, imports, importers and source. A file of its lists that is drawn is selected in the view; any other opens in the folder view. A selected file that sits in a group that is not opened keeps that group highlighted. The tests can be shown or hidden from the header (`tests=1` in the link), which keeps the centre while it is still ranked.
+- « Voir dans l'arborescence » opens the folder view on the selected file, or on the file at the centre: `#simple?sel=<file>&layer=hot` (with `tests=1` when the tests are shown).
+- The history gets a new entry when the file at the centre changes (`f`); the measure, the opened groups, the selection and the tests replace the current entry. Back and forward read the link again without writing to it. A key or a value that does not apply is ignored with the notice, and the cleaned link replaces the address.
+- « Exporter » saves the drawing as an SVG or a PNG, with the title `<project> › Points chauds › cards.ts (importé par)` (`importe`, or `importé par et importe`, for the other measures), the legend and a frame, in a file named `<project>-hot-cards`. There is no framing choice: the whole drawing is exported.
+- A repository without any import shows « Aucun import », an empty list and a link back to the landing.
+- The drawing fills its area and scales up to 1.6 times; below a minimal size the area scrolls. Under 900 px the list becomes a select above the drawing, the measure control stays on top, and the details panel opens over it.
 
 ### Hotspots layer
 

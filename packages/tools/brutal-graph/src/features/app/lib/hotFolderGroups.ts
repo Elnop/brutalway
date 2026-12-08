@@ -1,11 +1,7 @@
 import { HOT_ROOT_LABEL } from '#src/features/app/AppConfig.ts';
 import type { HotGroup, Neighbour } from '#src/features/app/AppTypes.ts';
+import { parentOf } from '#src/features/app/lib/parentOf.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
-
-export function parentOf(path: string): string {
-  const slash = path.lastIndexOf('/');
-  return slash < 0 ? '' : path.slice(0, slash);
-}
 
 export function depthOf(key: string): number {
   return key === '' ? 0 : key.split('/').length;

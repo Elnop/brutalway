@@ -217,3 +217,46 @@ export const HOT_FRAME_PAD = 10;
 export const HOT_MARGIN = 24;
 export const HOT_STROKE_MIN = 1.5;
 export const HOT_STROKE_RANGE = 6;
+export const HOT_VIEW_ID = 'hot';
+export const HOT_TEXTS = {
+  title: 'Points chauds',
+  list: 'Points chauds',
+  choose: 'Choisir un fichier',
+  previous: 'Fichier précédent',
+  next: 'Fichier suivant',
+  jump: "Voir dans l'arborescence",
+  empty: 'Aucun import',
+  emptyHint: 'Aucun fichier n’en importe un autre.',
+  home: 'Accueil',
+  more: 'Voir plus',
+  measure: 'Mesure',
+  importedBy: 'Importé par',
+  imports: 'Importe',
+  both: 'Les deux',
+  open: 'Ouvrir',
+  close: 'Fermer',
+  edgeWidth: 'nombre de fichiers (épaisseur)',
+  testsLabel: 'Tests',
+  testsShown: 'inclus',
+  testsShownHint: 'Masquer les fichiers de test',
+  testsHidden: 'masqués',
+  testsHiddenHint: 'Afficher les fichiers de test',
+};
+export const HOT_MEASURE_CHOICES = [
+  { id: 'in', label: HOT_TEXTS.importedBy },
+  { id: 'out', label: HOT_TEXTS.imports },
+  { id: 'both', label: HOT_TEXTS.both },
+] as const;
+export const HOT_EXPORT_SIDES = {
+  in: 'importé par',
+  out: 'importe',
+  both: 'importé par et importe',
+};
+export const HOT_CHAR_WIDTH = 8;
+export const HOT_TEXT_PAD = 10;
+export const HOT_MIN_SCALE = 0.6;
+export const HOT_MAX_SCALE = 1.6;
+export const HOT_CAPTION_Y = 12;
+export const HOT_NAME_LINE = 0.36;
+export const HOT_SUB_LINE = 0.72;
+export const HOT_CHEVRON_SPACE = 20;

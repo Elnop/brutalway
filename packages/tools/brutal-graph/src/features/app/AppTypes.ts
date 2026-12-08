@@ -1049,7 +1049,7 @@ export type FindingKey = 'previous' | 'next' | 'clear';
 
 export type FindingKeyHandlers = Record<FindingKey, () => void>;
 
-export type FindingRow = { position: string; label: string; value: string };
+export type FindingRow = { position: string; label: string; note?: string; value: string };
 
 export type RingText = {
   anchor: 'start' | 'middle' | 'end';
@@ -1060,7 +1060,9 @@ export type RingText = {
 
 export type RingLabel = { name: string; folder: string | null };
 
-export type CyclesOutcome = { event: CyclesEvent } | { jump: string } | null;
+export type FocusOutcome<E> = { event: E } | { jump: string } | null;
+
+export type CyclesOutcome = FocusOutcome<CyclesEvent>;
 
 export type CyclesBinding = {
   state: CyclesState;
@@ -1080,7 +1082,7 @@ export type RingFrame = {
   style: { minWidth: number; minHeight: number; maxWidth: number; maxHeight: number };
 };
 
-export type CyclesTarget = { graph: Graph; link: LinkBinding };
+export type FocusTarget = { graph: Graph; link: LinkBinding };
 
 export type HotRow = { file: number; value: number };
 
@@ -1097,6 +1099,7 @@ export type SideBox =
       count: number;
       typeOnly: number;
       openable: boolean;
+      members: number[];
     }
   | { kind: 'open'; key: string; label: string; children: SideBox[] };
 
@@ -1126,3 +1129,82 @@ export type HotDrawing = {
   width: number;
   height: number;
 };
+
+export type HotState = {
+  file: number | null;
+  measure: HotMeasure;
+  by: string[];
+  imp: string[];
+  selected: number | null;
+  showTests: boolean;
+};
+
+export type HotModel = {
+  rows: HotRow[];
+  index: number;
+  position: string;
+  centre: number | null;
+  left: SideBox[];
+  right: SideBox[];
+  drawing: HotDrawing | null;
+};
+
+export type HotEvent =
+  | { type: 'pick'; file: number }
+  | { type: 'step'; by: 1 | -1 }
+  | { type: 'measure'; measure: HotMeasure }
+  | { type: 'open'; side: 'in' | 'out'; key: string }
+  | { type: 'close'; side: 'in' | 'out'; key: string }
+  | { type: 'select'; file: number | null }
+  | { type: 'tests'; show: boolean };
+
+export type HotBinding = {
+  state: HotState;
+  model: HotModel;
+  dispatch: (event: HotEvent) => void;
+};
+
+export type HotActions = {
+  onInfo: (action: ViewAction) => void;
+  onHeader: (action: ViewAction) => void;
+  onJump: (() => void) | null;
+};
+
+export type HotOutcome = FocusOutcome<HotEvent>;
+
+export type HotChoice = {
+  showTests: boolean;
+  measure: HotMeasure;
+  file: number | null;
+  centre: number | null;
+  ignored: string[];
+};
+
+export type HotSides = { by: string[]; imp: string[]; ignored: string[] };
+
+export type HotColumnHandlers = {
+  onSelect: (file: number) => void;
+  onOpen: (side: 'in' | 'out', key: string) => void;
+  onClose: (side: 'in' | 'out', key: string) => void;
+};
+
+export type HotFrame = {
+  viewBox: string;
+  style: { minWidth: number; minHeight: number; maxWidth: number; maxHeight: number };
+};
+
+export type FileSideBox = Extract<SideBox, { kind: 'file' }>;
+
+export type GroupSideBox = Extract<SideBox, { kind: 'group' }>;
+
+export type OpenSideBox = Extract<SideBox, { kind: 'open' }>;
+
+export type HotCaption = { text: string; x: number };
+
+export type HotView = {
+  graph: Graph;
+  selected: number | null;
+  handlers: HotColumnHandlers;
+};
+
+export type HotPaging = { visible: number; onMore: () => void };

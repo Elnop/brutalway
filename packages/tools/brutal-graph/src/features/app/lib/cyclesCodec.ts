@@ -1,26 +1,12 @@
-import type { CyclesState, Parsed, ViewCodec } from '#src/features/app/AppTypes.ts';
+import type { CyclesState, ViewCodec } from '#src/features/app/AppTypes.ts';
 import { cycleIndexOf } from '#src/features/app/lib/cycleIndexOf.ts';
 import { cyclesOf } from '#src/features/app/lib/cyclesOf.ts';
-import { entry, firstOf, ignoredWhen } from '#src/features/app/lib/fragmentValue.ts';
+import { parseTests, strayEntries } from '#src/features/app/lib/fragmentValue.ts';
 import { parseAnchor, parseSelected } from '#src/features/app/lib/parseCycleChoice.ts';
 import type { FragmentRecord } from '#src/shared/fragment-format/FragmentTypes.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 
 const OWN_KEYS = new Set(['c', 'sel', 'tests']);
-
-function parseTests(record: FragmentRecord): Parsed<boolean> {
-  const { value, extra } = firstOf(record, 'tests');
-  return {
-    patch: value === '1',
-    ignored: [...ignoredWhen(value !== '1', 'tests', value), ...extra],
-  };
-}
-
-function strayEntries(record: FragmentRecord): string[] {
-  return Object.entries(record)
-    .filter(([key]) => !OWN_KEYS.has(key))
-    .flatMap(([key, values]) => values.map((value) => entry(key, value)));
-}
 
 function parseCycles(
   record: FragmentRecord,
@@ -33,7 +19,12 @@ function parseCycles(
   const selected = parseSelected(record, graph, chosen);
   return {
     state: { anchor: anchor.patch, selected: selected.patch, showTests: tests.patch },
-    ignored: [...anchor.ignored, ...selected.ignored, ...tests.ignored, ...strayEntries(record)],
+    ignored: [
+      ...anchor.ignored,
+      ...selected.ignored,
+      ...tests.ignored,
+      ...strayEntries(record, OWN_KEYS),
+    ],
   };
 }
 

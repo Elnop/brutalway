@@ -1,3 +1,4 @@
+import type { Parsed } from '#src/features/app/AppTypes.ts';
 import type { FragmentRecord } from '#src/shared/fragment-format/FragmentTypes.ts';
 
 export function entry(key: string, value: string): string {
@@ -14,4 +15,18 @@ export function firstOf(
 
 export function ignoredWhen(rejected: boolean, key: string, value: string | null): string[] {
   return rejected && value !== null ? [entry(key, value)] : [];
+}
+
+export function parseTests(record: FragmentRecord): Parsed<boolean> {
+  const { value, extra } = firstOf(record, 'tests');
+  return {
+    patch: value === '1',
+    ignored: [...ignoredWhen(value !== '1', 'tests', value), ...extra],
+  };
+}
+
+export function strayEntries(record: FragmentRecord, ownKeys: ReadonlySet<string>): string[] {
+  return Object.entries(record)
+    .filter(([key]) => !ownKeys.has(key))
+    .flatMap(([key, values]) => values.map((value) => entry(key, value)));
 }

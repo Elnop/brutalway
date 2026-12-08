@@ -71,3 +71,5 @@ export type ChangesBarModel = {
 };
 
 export type CyclesContainerProps = GraphAppProps & { link: LinkBinding; onHome: () => void };
+
+export type HotContainerProps = CyclesContainerProps;

@@ -12,6 +12,7 @@ const group: SideBox = {
   count: 5,
   typeOnly: 0,
   openable: true,
+  members: [],
 };
 const open: SideBox = { kind: 'open', key: 'b', label: 'b', children: [file, group] };
 
