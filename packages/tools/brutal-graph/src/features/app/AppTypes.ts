@@ -299,6 +299,12 @@ export type InteractionAction = Exclude<
   { type: 'budget' | 'link' | 'layer' | 'layerState' | 'externals' | PathAction['type'] }
 >;
 
+export type FocusIntent =
+  | { kind: 'select'; file: number }
+  | { kind: 'folderView'; file: number }
+  | { kind: 'clear' }
+  | { kind: 'none' };
+
 export type PathAction = Extract<
   ViewAction,
   { type: 'pick' | 'target' | 'pathStep' | 'pathReverse' | 'pathFromPrevious' | 'focusStep' }
