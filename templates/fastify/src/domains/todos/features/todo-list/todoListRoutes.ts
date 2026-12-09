@@ -1,18 +1,18 @@
 import { z } from 'zod';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
-import { orNotFound } from '#src/features/todo-list/orNotFound.ts';
+import { orNotFound } from '#src/domains/todos/features/todo-list/orNotFound.ts';
 import {
   ClearedSchema,
   ErrorSchema,
   TodoIdParamsSchema,
-} from '#src/features/todo-list/TodoListSchemas.ts';
-import type { TodoListService } from '#src/features/todo-list/TodoListTypes.ts';
+} from '#src/domains/todos/features/todo-list/TodoListSchemas.ts';
+import type { TodoListService } from '#src/domains/todos/features/todo-list/TodoListTypes.ts';
 import {
   TodoDraftSchema,
   TodoFilterSchema,
   TodoPatchSchema,
   TodoSchema,
-} from '#src/shared/features/todos/TodosSchemas.ts';
+} from '#src/domains/todos/shared/features/todos/TodosSchemas.ts';
 
 type TodoApp = Parameters<FastifyPluginAsyncZod>[0];
 

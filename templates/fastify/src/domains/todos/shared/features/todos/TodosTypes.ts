@@ -4,7 +4,7 @@ import type {
   TodoFilterSchema,
   TodoPatchSchema,
   TodoSchema,
-} from '#src/shared/features/todos/TodosSchemas.ts';
+} from '#src/domains/todos/shared/features/todos/TodosSchemas.ts';
 
 export type Todo = z.infer<typeof TodoSchema>;
 

@@ -1,6 +1,6 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
-import { StatsSchema } from '#src/features/todo-stats/TodoStatsSchemas.ts';
-import type { TodoStatsService } from '#src/features/todo-stats/TodoStatsTypes.ts';
+import { StatsSchema } from '#src/domains/todos/features/todo-stats/TodoStatsSchemas.ts';
+import type { TodoStatsService } from '#src/domains/todos/features/todo-stats/TodoStatsTypes.ts';
 
 export function todoStatsRoutes(service: TodoStatsService): FastifyPluginAsyncZod {
   return async (app) => {

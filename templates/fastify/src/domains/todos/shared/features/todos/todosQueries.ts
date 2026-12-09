@@ -1,6 +1,9 @@
 import type { DatabaseSync, SQLOutputValue } from 'node:sqlite';
-import { CREATE_TODOS_TABLE, UPDATE_TODO } from '#src/shared/features/todos/TodosSqlConfig.ts';
-import type { Todo, TodosQueries } from '#src/shared/features/todos/TodosTypes.ts';
+import {
+  CREATE_TODOS_TABLE,
+  UPDATE_TODO,
+} from '#src/domains/todos/shared/features/todos/TodosSqlConfig.ts';
+import type { Todo, TodosQueries } from '#src/domains/todos/shared/features/todos/TodosTypes.ts';
 
 function toTodo(row: Record<string, SQLOutputValue>): Todo {
   return { id: Number(row['id']), title: String(row['title']), completed: row['completed'] === 1 };

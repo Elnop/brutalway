@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { todoStatsRoutes } from '#src/features/todo-stats/todoStatsRoutes.ts';
+import { todoStatsRoutes } from '#src/domains/todos/features/todo-stats/todoStatsRoutes.ts';
 import { createTestServer } from '#test-support/createTestServer.ts';
 import { memoryTodos } from '#test-support/memoryTodos.ts';
 
