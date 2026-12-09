@@ -1,4 +1,4 @@
-export { addTodo } from '#src/features/add-todo/addTodo.ts';
-export { completeTodo } from '#src/features/complete-todo/completeTodo.ts';
-export { listTodos } from '#src/features/list-todos/listTodos.ts';
-export type { Todo } from '#src/shared/features/todos/TodosTypes.ts';
+export { addTodo } from '#src/domains/todos/features/add-todo/addTodo.ts';
+export { completeTodo } from '#src/domains/todos/features/complete-todo/completeTodo.ts';
+export { listTodos } from '#src/domains/todos/features/list-todos/listTodos.ts';
+export type { Todo } from '#src/domains/todos/features/list-todos/listTodos.ts';

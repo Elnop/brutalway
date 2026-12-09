@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { completeTodo } from '#src/features/complete-todo/completeTodo.ts';
+import { completeTodo } from '#src/domains/todos/features/complete-todo/completeTodo.ts';
 
 function todosFile(): string {
   const file = join(mkdtempSync(join(tmpdir(), 'complete-todo-')), 'todos.json');
