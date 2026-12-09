@@ -1,0 +1,1 @@
+`src/shared/features/theme/` holds the theme (`ThemeConfig.ts`) and the `Button` every feature uses.

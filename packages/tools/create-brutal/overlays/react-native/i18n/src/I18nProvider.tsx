@@ -2,8 +2,8 @@ import { getLocales } from 'expo-localization';
 import type { ReactNode } from 'react';
 import { I18nextProvider } from 'react-i18next';
 import { createI18n } from '@/createI18n.ts';
-import { saveLanguage, savedLanguage } from '@/shared/language-storage/languageStorage.ts';
-import { pickLanguage } from '@/shared/language/pickLanguage.ts';
+import { saveLanguage, savedLanguage } from '@/shared/features/language-storage/languageStorage.ts';
+import { pickLanguage } from '@/shared/features/language/pickLanguage.ts';
 
 const i18n = createI18n();
 const deviceLanguages = getLocales().map((locale) => locale.languageCode ?? '');

@@ -1,0 +1,1 @@
+ Keep `src/shared/features/theme/ThemeConfig.ts` and `src/shared/features/theme/Button.tsx` if the look suits you.

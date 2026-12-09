@@ -1,0 +1,1 @@
+`src/shared/features/theme/` holds the theme (`ThemeConfig.ts`), used by every feature. The `Button` of the todo example is in the shared feature `src/domains/todos/shared/features/button/`, since only its members use it.

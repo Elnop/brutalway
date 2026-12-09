@@ -452,8 +452,8 @@ describe('create-brutal', () => {
       'src/features/query-client/QueryProvider.tsx',
       'src/app/locales/fr/app.json',
       'src/features/language-switch/components/LanguageContainer.tsx',
-      'src/features/todo-stats/useTodoStatsQuery.ts',
-      'src/shared/analytics/analyticsTracker.ts',
+      'src/domains/todos/features/todo-stats/useTodoStatsQuery.ts',
+      'src/shared/features/analytics/analyticsTracker.ts',
     ]) {
       assert.equal(existsSync(join(project, file)), true, file);
     }

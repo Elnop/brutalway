@@ -9,7 +9,7 @@ import { candidateValues, isChoice } from '#test-support/optionValues.ts';
 import type { AnswerValue, StackOption } from '#src/shared/stack/StackTypes.ts';
 
 const OPTIONS_DOC = 'docs/reference/options.md';
-const DOMAIN_LAYOUT_STACK_IDS = ['package', 'fastify', 'vite', 'next'];
+const DOMAIN_LAYOUT_STACK_IDS = ['package', 'fastify', 'vite', 'next', 'react-native'];
 const REPOSITORY_ROOT = join(import.meta.dirname, ...Array<string>(8).fill('..'));
 
 function shownValue(value: AnswerValue): string {
