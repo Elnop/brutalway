@@ -27,7 +27,7 @@ Before tsc, `npm run typecheck` runs `i18next-cli types`, which writes the types
 - a function holds 25 lines at most, blank lines not counted, with blocks and callbacks nested 3 levels deep at most. Tests have no length limit
 - a function takes 4 parameters at most, and declares 5 local variables at most, each name of a destructuring counted. Tests have no variable limit
 - a file declares 5 top-level functions at most, exported or not: the helpers move into files of their own
-- a line holds 100 columns at most, with no exception: a text too long moves out of the code, into a `.json` file for messages or a `.md` file for prose
+- a line holds 100 columns at most, import and re-export lines (side-effect imports included) excepted: a text too long moves out of the code, into a `.json` file for messages or a `.md` file for prose
 - no visible text in JSX, in `aria-label`, `placeholder`, `title` or `alt`, nor in a template literal: it goes in the `locales/en/` folder of its feature and through `t()`. The message only says "disallow literal string"
 - in tests, `it()` inside a `describe`, `toStrictEqual` over `toEqual`, typed mocks (`vi.fn<() => void>()`)
 
@@ -102,7 +102,7 @@ knip (`knip.json`) rejects exports nobody imports, unused files, unused dependen
 
 | Kind | What it tests | Where | Command |
 |---|---|---|---|
-| Unit | a pure function, a selector | `test/unit/domains/todos/shared/features/todos/lib/cleanTitle.test.ts` | `npm run test:unit` |
+| Unit | a pure function, a selector | `test/unit/domains/todos/shared/features/todos/lib/normalizeTitle.test.ts` | `npm run test:unit` |
 | Component | a presenter alone, through its props | `test/unit/domains/todos/features/todo-list/components/presenters/TodoInput.test.tsx` | `npm run test:component` |
 | E2e | a user flow on the built app | `test/e2e/app.spec.ts` | `npm run e2e` |
 

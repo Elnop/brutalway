@@ -1,9 +1,9 @@
 import { useId } from 'react';
 import type { KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ErrorText } from '@/domains/todos/features/todo-list/shared/features/error/ErrorText.tsx';
-import { TextInput } from '@/domains/todos/features/todo-list/shared/features/input/TextInput.tsx';
-import { useTitle } from '@/domains/todos/features/todo-list/shared/features/form/useTitle.ts';
+import { TitleError } from '@/domains/todos/features/todo-list/shared/features/title-error/TitleError.tsx';
+import { TitleInput } from '@/domains/todos/features/todo-list/shared/features/title-input/TitleInput.tsx';
+import { useTitleForm } from '@/domains/todos/features/todo-list/shared/features/title-form/useTitleForm.ts';
 import styles from '@/domains/todos/features/todo-list/features/todo-editor/TodoEditor.module.css';
 
 type TodoEditorProps = {
@@ -40,11 +40,11 @@ function TodoEditorActions({ onCancel }: TodoEditorActionsProps) {
 export function TodoEditor({ title, onSave, onCancel }: TodoEditorProps) {
   const { t } = useTranslation('todoList');
   const id = useId();
-  const form = useTitle({ initialTitle: title, clearOnSubmit: false, onSubmit: onSave });
+  const form = useTitleForm({ initialTitle: title, clearOnSubmit: false, onSubmit: onSave });
 
   return (
     <form className={styles.editor} onSubmit={form.submit}>
-      <TextInput
+      <TitleInput
         id={id}
         label={t('rename', { title })}
         error={form.error}
@@ -53,7 +53,7 @@ export function TodoEditor({ title, onSave, onCancel }: TodoEditorProps) {
         onKeyDown={cancelOnEscape(onCancel)}
       />
       <TodoEditorActions onCancel={onCancel} />
-      <ErrorText id={id} error={form.error} />
+      <TitleError id={id} error={form.error} />
     </form>
   );
 }

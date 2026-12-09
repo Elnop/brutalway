@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardHeader } from '@third-party/shadcn/card';
-import { FilterBar } from '@/domains/todos/features/todo-list/components/presenters/FilterBar.tsx';
+import { TodoFilters } from '@/domains/todos/features/todo-list/components/presenters/TodoFilters.tsx';
 import { TodoInput } from '@/domains/todos/features/todo-list/components/presenters/TodoInput.tsx';
 import { TodoItems } from '@/domains/todos/features/todo-list/components/presenters/TodoItems.tsx';
 import { useTodoList } from '@/domains/todos/features/todo-list/useTodoList.ts';
@@ -24,7 +24,7 @@ export function TodoListLayout() {
         <TodoListTitle />
         <CardContent>
           <TodoInput onAdd={list.add} />
-          <FilterBar filter={list.filter} onChange={list.setFilter} />
+          <TodoFilters filter={list.filter} onChange={list.setFilter} />
           <TodoItems
             todos={list.todos}
             onToggle={list.toggle}

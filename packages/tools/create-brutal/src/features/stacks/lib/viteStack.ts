@@ -108,7 +108,7 @@ const DOMAIN_OVERRIDES: Record<string, string> = {
   'import type { TodoFilterSchema, TodoSchema } from':
     'import type {\n  TodoFilterSchema,\n  TodoSchema,\n} from',
   'import type { TodoDraftSchema, TodoFilterSchema, TodoSchema } from':
-    'import type {\n  DraftSchema,\n  TodoFilterSchema,\n  TodoSchema,\n} from',
+    'import type {\n  TodoDraftSchema,\n  TodoFilterSchema,\n  TodoSchema,\n} from',
   'import type { Todo, TodoFilter, TodoUpdate }':
     'import type {\n  Todo,\n  TodoFilter,\n  TodoUpdate,\n}',
   'import type { Todo, TodoDraft, TodoFilter, TodoUpdate }':

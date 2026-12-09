@@ -1,5 +1,5 @@
 import { TodoListLayout } from '@/domains/todos/features/todo-list/components/TodoListLayout.tsx';
-import { StatsContainer } from '@/domains/todos/features/todo-stats/components/StatsContainer.tsx';
+import { TodoStatsContainer } from '@/domains/todos/features/todo-stats/components/TodoStatsContainer.tsx';
 
 export function App() {
   return (
@@ -10,7 +10,7 @@ export function App() {
       </header>
       <main className="grid grid-cols-[minmax(0,1fr)] gap-8">
         <TodoListLayout />
-        <StatsContainer />
+        <TodoStatsContainer />
       </main>
     </div>
   );

@@ -1,14 +1,14 @@
 import { Button } from '@third-party/shadcn/button';
-import { ErrorText } from '@/domains/todos/features/todo-list/shared/features/error/ErrorText.tsx';
-import { TextInput } from '@/domains/todos/features/todo-list/shared/features/input/TextInput.tsx';
-import { useTitle } from '@/domains/todos/features/todo-list/shared/features/form/useTitle.ts';
+import { TitleError } from '@/domains/todos/features/todo-list/shared/features/title-error/TitleError.tsx';
+import { TitleInput } from '@/domains/todos/features/todo-list/shared/features/title-input/TitleInput.tsx';
+import { useTitleForm } from '@/domains/todos/features/todo-list/shared/features/title-form/useTitleForm.ts';
 
 type TodoInputProps = {
   onAdd: (title: string) => void;
 };
 
 export function TodoInput({ onAdd }: TodoInputProps) {
-  const { field, error, submit } = useTitle({
+  const { field, error, submit } = useTitleForm({
     initialTitle: '',
     clearOnSubmit: true,
     onSubmit: onAdd,
@@ -16,7 +16,7 @@ export function TodoInput({ onAdd }: TodoInputProps) {
 
   return (
     <form className="mb-5 flex flex-wrap gap-3" onSubmit={submit}>
-      <TextInput
+      <TitleInput
         id="new-todo"
         className="h-auto flex-1 bg-paper py-[0.55rem] text-base text-ink"
         label="New task"
@@ -28,7 +28,7 @@ export function TodoInput({ onAdd }: TodoInputProps) {
       <Button type="submit" className="h-auto">
         Add
       </Button>
-      <ErrorText id="new-todo" error={error} />
+      <TitleError id="new-todo" error={error} />
     </form>
   );
 }

@@ -1,6 +1,6 @@
-import { ErrorText } from '@/domains/todos/features/todo-list/shared/features/error/ErrorText.tsx';
-import { TextInput } from '@/domains/todos/features/todo-list/shared/features/input/TextInput.tsx';
-import { useTitle } from '@/domains/todos/features/todo-list/shared/features/form/useTitle.ts';
+import { TitleError } from '@/domains/todos/features/todo-list/shared/features/title-error/TitleError.tsx';
+import { TitleInput } from '@/domains/todos/features/todo-list/shared/features/title-input/TitleInput.tsx';
+import { useTitleForm } from '@/domains/todos/features/todo-list/shared/features/title-form/useTitleForm.ts';
 import styles from '@/domains/todos/features/todo-list/components/presenters/TodoInput.module.css';
 
 type TodoInputProps = {
@@ -8,7 +8,7 @@ type TodoInputProps = {
 };
 
 export function TodoInput({ onAdd }: TodoInputProps) {
-  const { field, error, submit } = useTitle({
+  const { field, error, submit } = useTitleForm({
     initialTitle: '',
     clearOnSubmit: true,
     onSubmit: onAdd,
@@ -16,7 +16,7 @@ export function TodoInput({ onAdd }: TodoInputProps) {
 
   return (
     <form className={styles.form} onSubmit={submit}>
-      <TextInput
+      <TitleInput
         id="new-todo"
         label="New task"
         error={error}
@@ -27,7 +27,7 @@ export function TodoInput({ onAdd }: TodoInputProps) {
       <button type="submit" className="button button-yellow">
         Add
       </button>
-      <ErrorText id="new-todo" error={error} />
+      <TitleError id="new-todo" error={error} />
     </form>
   );
 }

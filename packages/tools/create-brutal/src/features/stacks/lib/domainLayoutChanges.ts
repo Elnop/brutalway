@@ -1,7 +1,4 @@
-import {
-  DOMAIN_LAYOUT_NAMES,
-  DOMAIN_LAYOUT_PATHS,
-} from '#src/features/stacks/configs/DomainLayoutConfig.ts';
+import { DOMAIN_LAYOUT_PATHS } from '#src/features/stacks/configs/DomainLayoutConfig.ts';
 import type { FileEdit, StackChange } from '#src/shared/stack/StackTypes.ts';
 
 const SKELETON_KEPT_FOLDER = 'src/features';
@@ -11,7 +8,7 @@ type Overrides = Map<string, string>;
 function domainText(text: string, overrides: Overrides): string {
   const override = overrides.get(text);
   if (override !== undefined) return override;
-  return [...DOMAIN_LAYOUT_PATHS, ...DOMAIN_LAYOUT_NAMES].reduce(
+  return DOMAIN_LAYOUT_PATHS.reduce(
     (current, [pattern, replacement]) => current.replace(pattern, replacement),
     text,
   );

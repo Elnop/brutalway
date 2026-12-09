@@ -1,5 +1,5 @@
 import { TodoListLayout } from '@/domains/todos/features/todo-list/components/TodoListLayout.tsx';
-import { StatsContainer } from '@/domains/todos/features/todo-stats/components/StatsContainer.tsx';
+import { TodoStatsContainer } from '@/domains/todos/features/todo-stats/components/TodoStatsContainer.tsx';
 import styles from '@/app/App.module.css';
 
 export function App() {
@@ -11,7 +11,7 @@ export function App() {
       </header>
       <main className={styles.body}>
         <TodoListLayout />
-        <StatsContainer />
+        <TodoStatsContainer />
       </main>
     </div>
   );
