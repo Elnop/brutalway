@@ -39,11 +39,11 @@ flowchart TB
   domains --> shared
 ```
 
-A sub-feature is imported by its parent only, and a feature that wants `src/app/` to import its parts becomes a domain. One level down, inside `src/features/todo-list/`:
+A sub-feature is imported by its parent only, and a feature that wants `src/app/` to import its parts becomes a domain. One level down, inside `src/domains/todos/features/todo-list/`:
 
 ```mermaid
 flowchart TB
-  list["src/features/todo-list/"]
+  list["src/domains/todos/features/todo-list/"]
   editor["features/todo-editor/"]
   subgraph listShared["shared/features/"]
     direction LR
@@ -57,7 +57,7 @@ flowchart TB
 Checked by dependency-cruiser, with [`@brutalway/dependency-cruiser-config`](../../packages/configs/dependency-cruiser-config).
 
 ```
-error no-cross-feature: src/features/todo-stats/useTodoProgress.ts → src/features/todo-list/useTodoList.ts
+error no-cross-feature: src/domains/todos/features/todo-stats/useTodoProgress.ts → src/domains/todos/features/todo-list/useTodoList.ts
   A feature never imports another feature, and a member of a domain
   (features/<m>/ in a domain) is a feature: it imports no other member, no
   feature and no member of another domain. Move what they share down to a
@@ -126,8 +126,8 @@ A store file named `xStore` exports `xStore` and, optionally, `xActions`, and no
 Checked by [`@brutalway/eslint-plugin-file-named-after-export`](../../packages/plugins/eslint-plugin-file-named-after-export) for the names, by [`@brutalway/eslint-plugin-store-layout`](../../packages/plugins/eslint-plugin-store-layout) for the store files and by [`@brutalway/check-tree`](../../packages/tools/check-tree) for the tree. On vite, next and react-native, the store rule comes with [`@brutalway/oxlint-config-zustand`](../../packages/configs/oxlint-config-zustand), which loads the plugin as an Oxlint JS plugin and adds the selector rules.
 
 ```
-src/features/todo-stats/hooks holds a single child: move it up one level and delete the folder
-src/shared/features/todos holds 2 lib files (normalizeTitle.ts, percent.ts): move them into lib/
+src/domains/todos/features/todo-stats/hooks holds a single child: move it up one level and delete the folder
+src/domains/todos/shared/features/todos holds 2 lib files (normalizeTitle.ts, percent.ts): move them into lib/
 ```
 
 ## Visible text
@@ -150,7 +150,7 @@ Checked by [`@brutalway/check-repo`](../../packages/tools/check-repo) for the ve
 
 ```
 Unused files (1)
-src/features/todo-stats/useTodoProgress.ts
+src/domains/todos/features/todo-stats/useTodoProgress.ts
 ```
 
 ## Docs

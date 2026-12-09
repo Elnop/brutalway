@@ -28,22 +28,23 @@ The stats bar under the list shows how many tasks are left and how many are done
 The bar is the `todo-stats` feature:
 
 ```
-src/features/todo-stats/
+src/domains/todos/features/todo-stats/
   components/
     TodoStats.tsx            the presenter: it only gets props
     TodoStatsContainer.tsx   the orchestrator: it reads the store
+  locales/en/todoStats.json
   todo-stats.css
 ```
 
-Its tests sit in `test/unit/`, at the same path: `test/unit/features/todo-stats/components/TodoStats.test.tsx` tests the presenter.
+Its tests sit in `test/unit/`, at the same path: `test/unit/domains/todos/features/todo-stats/components/TodoStats.test.tsx` tests the presenter.
 
 ## A hook in its own folder
 
-The percentage needs a hook. Hooks go in `hooks/`, so create `src/features/todo-stats/hooks/useTodoProgress.ts`:
+The percentage needs a hook. Hooks go in `hooks/`, so create `src/domains/todos/features/todo-stats/hooks/useTodoProgress.ts`:
 
 ```ts
-import { selectCompletedCount } from '@/shared/features/todos/lib/todosSelectors.ts';
-import { useTodos } from '@/shared/features/todos/useTodos.ts';
+import { selectCompletedCount } from '@/domains/todos/shared/features/todos/lib/todosSelectors.ts';
+import { useTodos } from '@/domains/todos/shared/features/todos/useTodos.ts';
 
 export function useTodoProgress() {
   const total = useTodos((state) => state.todos.length);
@@ -59,25 +60,26 @@ npm run tree
 ```
 
 ```
-src/features/todo-stats/hooks holds a single child: move it up one level and delete the folder
+src/domains/todos/features/todo-stats/hooks holds a single child: move it up one level and delete the folder
 ```
 
 A kind folder only exists once it holds two files. With one hook, the file stays at the root of the feature:
 
 ```sh
-mv src/features/todo-stats/hooks/useTodoProgress.ts src/features/todo-stats/
-rmdir src/features/todo-stats/hooks
+mv src/domains/todos/features/todo-stats/hooks/useTodoProgress.ts src/domains/todos/features/todo-stats/
+rmdir src/domains/todos/features/todo-stats/hooks
 ```
 
-Before and after the move:
+Before and after the move, inside `src/domains/todos/features/`:
 
 ```
-src/features/todo-stats/          src/features/todo-stats/
+todo-stats/                       todo-stats/
   components/                       components/
     TodoStats.tsx                     TodoStats.tsx
     TodoStatsContainer.tsx            TodoStatsContainer.tsx
-  hooks/                            useTodoProgress.ts
-    useTodoProgress.ts              todo-stats.css
+  hooks/                            locales/en/todoStats.json
+    useTodoProgress.ts              useTodoProgress.ts
+  locales/en/todoStats.json         todo-stats.css
   todo-stats.css
 ```
 
@@ -86,7 +88,7 @@ src/features/todo-stats/          src/features/todo-stats/
 The `todo-list` feature already has a `useTodoList` hook that returns the tasks. It is tempting to count them from there. Import it at the top of `useTodoProgress.ts`:
 
 ```ts
-import { useTodoList } from '@/features/todo-list/useTodoList.ts';
+import { useTodoList } from '@/domains/todos/features/todo-list/useTodoList.ts';
 ```
 
 and use it on the first line of the hook:
@@ -100,7 +102,7 @@ npm run deps
 ```
 
 ```
-error no-cross-feature: src/features/todo-stats/useTodoProgress.ts → src/features/todo-list/useTodoList.ts
+error no-cross-feature: src/domains/todos/features/todo-stats/useTodoProgress.ts → src/domains/todos/features/todo-list/useTodoList.ts
   A feature never imports another feature, and a member of a domain
   (features/<m>/ in a domain) is a feature: it imports no other member, no
   feature and no member of another domain. Move what they share down to a
@@ -108,12 +110,12 @@ error no-cross-feature: src/features/todo-stats/useTodoProgress.ts → src/featu
   their domain, named after its concept.
 ```
 
-Two features never import each other, so that deleting one never breaks the other. What they share lives one layer down, in `src/shared/features/todos/`, which is where the first version read the tasks. Put it back.
+Two features never import each other, so that deleting one never breaks the other. What they share lives one layer down, in the `shared/features/todos/` of their domain, which is where the first version read the tasks. Put it back.
 
 ```mermaid
 flowchart LR
   stats["todo-stats/useTodoProgress.ts"] -. no-cross-feature .-x list["todo-list/useTodoList.ts"]
-  stats --> todos["src/shared/features/todos/useTodos.ts"]
+  stats --> todos["src/domains/todos/shared/features/todos/useTodos.ts"]
   list --> todos
 ```
 
@@ -122,7 +124,7 @@ flowchart LR
 Pass the value from the orchestrator to the presenter. In `TodoStatsContainer.tsx`:
 
 ```tsx
-import { useTodoProgress } from '@/features/todo-stats/useTodoProgress.ts';
+import { useTodoProgress } from '@/domains/todos/features/todo-stats/useTodoProgress.ts';
 ```
 
 ```tsx
@@ -144,7 +146,7 @@ npm run lint
 error i18next(no-literal-string): disallow literal string: <p className="todo-stats-chip">{progress}% done</p>
 ```
 
-Every text a user reads goes through i18next, even in a project with one language. Add the message to `src/features/todo-stats/locales/en/todoStats.json`:
+Every text a user reads goes through i18next, even in a project with one language. Add the message to `src/domains/todos/features/todo-stats/locales/en/todoStats.json`:
 
 ```json
 "progress": "{{percent}}% done"
@@ -165,7 +167,7 @@ npm run check
 ```
 
 ```
-test/unit/features/todo-stats/components/TodoStats.test.tsx(8,34): error TS2741: Property 'progress' is missing in type '{ remaining: number; completed: number; onClearCompleted: Mock<() => void>; }' but required in type 'TodoStatsProps'.
+test/unit/domains/todos/features/todo-stats/components/TodoStats.test.tsx(8,34): error TS2741: Property 'progress' is missing in type '{ remaining: number; completed: number; onClearCompleted: Mock<() => void>; }' but required in type 'TodoStatsProps'.
 ```
 
 The presenter test renders `TodoStats` with its old props. Give it `progress={67}` in the first test and `progress={0}` in the second, and check the new chip in the first one:
