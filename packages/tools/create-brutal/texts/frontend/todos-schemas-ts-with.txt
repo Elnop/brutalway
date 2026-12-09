@@ -1,2 +1,2 @@
-import { normalizeTitle } from '@/shared/todos/lib/normalizeTitle.ts';
-import { TITLE_ERRORS, TODO_FILTERS } from '@/shared/todos/TodosConfig.ts';
+import { normalizeTitle } from '@/domains/todos/shared/features/todos/lib/normalizeTitle.ts';
+import { TITLE_ERRORS, TODO_FILTERS } from '@/domains/todos/shared/features/todos/TodosConfig.ts';

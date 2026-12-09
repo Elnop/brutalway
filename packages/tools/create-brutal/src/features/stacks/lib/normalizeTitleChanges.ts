@@ -1,12 +1,12 @@
 import type { StackChange } from '#src/shared/stack/StackTypes.ts';
 
-const TODOS = 'src/shared/todos';
+const TODOS = 'src/domains/todos/shared/features/todos';
 const TODOS_LIB = `${TODOS}/lib`;
 
 function mirrorOf(path: string): string {
   return path.replace(/^src\//u, 'test/unit/');
 }
-const TITLE_FORM = 'src/features/todo-list/shared/title-form';
+const TITLE_FORM = 'src/domains/todos/features/todo-list/shared/features/title-form';
 
 type Variant = Pick<StackChange, 'when'> & { folder: string; importers: string[] };
 
@@ -26,7 +26,7 @@ const VARIANTS: Variant[] = [
 function moveNormalizeTitle({ when, folder, importers }: Variant, docs: string[]): StackChange {
   const sourceEdits = [...importers, `${mirrorOf(folder)}/normalizeTitle.test.ts`].map((file) => ({
     file,
-    replace: "'@/shared/todos/lib/normalizeTitle.ts'",
+    replace: "'@/domains/todos/shared/features/todos/lib/normalizeTitle.ts'",
     with: `'${folder.replace(/^src\//u, '@/')}/normalizeTitle.ts'`,
   }));
   const docEdits = docs.map((file) => ({

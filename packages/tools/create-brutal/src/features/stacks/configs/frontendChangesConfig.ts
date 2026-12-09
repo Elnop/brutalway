@@ -41,9 +41,15 @@ const COMPONENT_PROJECT = `        {
         },
 `;
 
+const PRESENTER_TEST =
+  'test/unit/domains/todos/features/todo-list/components/presenters/TodoInput.test.tsx';
+
+const ANALYTICS_EVENTS_LINE =
+  '- Events leave the app through `src/shared/features/analytics/analyticsTracker.ts` only.\n';
+
 export const PRESENTER_TEST_EXAMPLE = {
   file: 'docs/concepts/architecture.md',
-  replace: ', as `test/unit/features/todo-list/components/presenters/TodoInput.test.tsx` does,',
+  replace: `, as \`${PRESENTER_TEST}\` does,`,
   with: ',',
 };
 
@@ -321,7 +327,11 @@ export const FRONTEND_BASE: StackChange[] = [
 export const FRONTEND_SKELETON: StackChange[] = [
   {
     when: { example: false },
-    remove: ['src/features/todo-list', 'src/features/todo-stats', 'src/shared/todos'],
+    remove: [
+      'src/domains/todos/features/todo-list',
+      'src/domains/todos/features/todo-stats',
+      'src/domains/todos/shared/features/todos',
+    ],
     edits: [
       {
         file: 'README.md',
@@ -330,12 +340,12 @@ export const FRONTEND_SKELETON: StackChange[] = [
       },
       {
         file: 'docs/reference/layout.md',
-        replace: readText('frontend/layout-md-replace.txt'),
+        replace: '{{layoutWithDomain}}',
         with: '',
       },
       {
         file: 'docs/guides/start-your-own-app.md',
-        dropLines: '1. Delete `src/features/todo-list/`',
+        dropLines: '1. Delete `src/domains/todos/`',
       },
       {
         file: 'docs/guides/translations.md',
@@ -359,12 +369,13 @@ export const FRONTEND_SKELETON: StackChange[] = [
       },
       {
         file: 'docs/reference/verifications.md',
-        replace: '`test/unit/shared/todos/lib/normalizeTitle.test.ts`',
+        replace: '`test/unit/domains/todos/shared/features/todos/lib/normalizeTitle.test.ts`',
         with: 'in `test/unit/`, at the path of its source',
       },
       {
         file: 'docs/reference/verifications.md',
-        replace: '`test/unit/features/todo-list/components/presenters/TodoInput.test.tsx`',
+        replace:
+          '`test/unit/domains/todos/features/todo-list/components/presenters/TodoInput.test.tsx`',
         with: 'in `test/unit/`, at the path of the presenter',
       },
       {
@@ -383,7 +394,6 @@ export const FRONTEND_SKELETON: StackChange[] = [
       },
     ],
     overlay: 'skeleton',
-    keep: ['src/features'],
   },
 ];
 
@@ -439,7 +449,10 @@ export const FRONTEND_TAILWIND: StackChange[] = [
 export const FRONTEND_UI_AND_STYLING: StackChange[] = [
   {
     when: { styling: 'tailwind', example: true },
-    remove: ['src/features/todo-list/todo-list.css', 'src/features/todo-stats/todo-stats.css'],
+    remove: [
+      'src/domains/todos/features/todo-list/todo-list.css',
+      'src/domains/todos/features/todo-stats/todo-stats.css',
+    ],
     overlay: 'tailwind-example',
   },
   {
@@ -637,7 +650,10 @@ export const FRONTEND_UI_AND_STYLING: StackChange[] = [
   },
   {
     when: { styling: 'css-modules', example: true },
-    remove: ['src/features/todo-list/todo-list.css', 'src/features/todo-stats/todo-stats.css'],
+    remove: [
+      'src/domains/todos/features/todo-list/todo-list.css',
+      'src/domains/todos/features/todo-stats/todo-stats.css',
+    ],
     overlay: 'css-modules-example',
   },
   {
@@ -679,9 +695,9 @@ export const FORMS_SCHEMAS_IN_TITLE_FORM: Pick<StackChange, 'overlay' | 'edits'>
   overlay: 'forms-schemas',
   edits: [
     {
-      file: 'src/features/todo-list/shared/title-form/useTitleForm.ts',
-      replace: "'@/shared/todos/TodosSchemas.ts'",
-      with: "'@/features/todo-list/shared/title-form/TodosSchemas.ts'",
+      file: 'src/domains/todos/features/todo-list/shared/features/title-form/useTitleForm.ts',
+      replace: "'@/domains/todos/shared/features/todos/TodosSchemas.ts'",
+      with: "'@/domains/todos/features/todo-list/shared/features/title-form/TodosSchemas.ts'",
     },
   ],
 };
@@ -702,12 +718,12 @@ export const FRONTEND_FORMS_EXAMPLE: StackChange[] = [
     overlay: 'forms-example',
     edits: [
       {
-        file: 'src/shared/todos/TodosConfig.ts',
+        file: 'src/domains/todos/shared/features/todos/TodosConfig.ts',
         after: "export const TODO_FILTERS = ['all', 'active', 'completed'] as const;\n",
         insert: "\nexport const TITLE_ERRORS = ['blankTitle', 'longTitle'] as const;\n",
       },
       {
-        file: 'src/features/todo-list/locales/en/todoList.json',
+        file: 'src/domains/todos/features/todo-list/locales/en/todoList.json',
         replace: '"blankTitle": "The title is blank"',
         with: readText('frontend/todo-list-json-with.txt'),
       },
@@ -737,7 +753,7 @@ export const FRONTEND_I18N_FORMS: StackChange[] = [
     when: { i18n: 'en-fr', example: true, forms: true },
     edits: [
       {
-        file: 'src/features/todo-list/locales/fr/todoList.json',
+        file: 'src/domains/todos/features/todo-list/locales/fr/todoList.json',
         replace: '"blankTitle": "Le titre est vide"',
         with: readText('frontend/todo-list-json-with-2.txt'),
       },
@@ -1075,17 +1091,18 @@ export const FRONTEND_ANALYTICS_AND_AGENTS: StackChange[] = [
     when: { analytics: 'module', example: true },
     edits: [
       {
-        file: 'src/features/todo-list/components/TodoListLayout.tsx',
-        after: "import { useTodoList } from '@/features/todo-list/useTodoList.ts';\n",
-        insert: "import { analyticsTracker } from '@/shared/analytics/analyticsTracker.ts';\n",
+        file: 'src/domains/todos/features/todo-list/components/TodoListLayout.tsx',
+        after: "import { useTodoList } from '@/domains/todos/features/todo-list/useTodoList.ts';\n",
+        insert:
+          "import { analyticsTracker } from '@/shared/features/analytics/analyticsTracker.ts';\n",
       },
       {
-        file: 'src/features/todo-list/components/TodoListLayout.tsx',
+        file: 'src/domains/todos/features/todo-list/components/TodoListLayout.tsx',
         after: '= useTodoList();\n',
         insert: ANALYTICS_LAYOUT_FUNCTION,
       },
       {
-        file: 'src/features/todo-list/components/TodoListLayout.tsx',
+        file: 'src/domains/todos/features/todo-list/components/TodoListLayout.tsx',
         replace: 'onAdd={list.add}',
         with: 'onAdd={addTodo}',
       },
@@ -1095,17 +1112,18 @@ export const FRONTEND_ANALYTICS_AND_AGENTS: StackChange[] = [
     when: { analytics: 'posthog', example: true },
     edits: [
       {
-        file: 'src/features/todo-list/components/TodoListLayout.tsx',
-        after: "import { useTodoList } from '@/features/todo-list/useTodoList.ts';\n",
-        insert: "import { analyticsTracker } from '@/shared/analytics/analyticsTracker.ts';\n",
+        file: 'src/domains/todos/features/todo-list/components/TodoListLayout.tsx',
+        after: "import { useTodoList } from '@/domains/todos/features/todo-list/useTodoList.ts';\n",
+        insert:
+          "import { analyticsTracker } from '@/shared/features/analytics/analyticsTracker.ts';\n",
       },
       {
-        file: 'src/features/todo-list/components/TodoListLayout.tsx',
+        file: 'src/domains/todos/features/todo-list/components/TodoListLayout.tsx',
         after: '= useTodoList();\n',
         insert: ANALYTICS_LAYOUT_FUNCTION,
       },
       {
-        file: 'src/features/todo-list/components/TodoListLayout.tsx',
+        file: 'src/domains/todos/features/todo-list/components/TodoListLayout.tsx',
         replace: 'onAdd={list.add}',
         with: 'onAdd={addTodo}',
       },
@@ -1181,7 +1199,7 @@ export const FRONTEND_AGENTS: StackChange[] = [
       {
         file: 'AGENTS.md',
         before: '- No comments,',
-        insert: '- Events leave the app through `src/shared/analytics/analyticsTracker.ts` only.\n',
+        insert: ANALYTICS_EVENTS_LINE,
       },
     ],
   },
@@ -1191,7 +1209,7 @@ export const FRONTEND_AGENTS: StackChange[] = [
       {
         file: 'AGENTS.md',
         before: '- No comments,',
-        insert: '- Events leave the app through `src/shared/analytics/analyticsTracker.ts` only.\n',
+        insert: ANALYTICS_EVENTS_LINE,
       },
     ],
   },
@@ -1310,38 +1328,39 @@ export const FRONTEND_FORMS_SERVER_STATE: StackChange[] = [
     when: { forms: true, example: true, 'server-state': true },
     edits: [
       {
-        file: 'src/shared/todos/TodosSchemas.ts',
-        replace: "import { TODO_FILTERS } from '@/shared/todos/TodosConfig.ts';\n",
+        file: 'src/domains/todos/shared/features/todos/TodosSchemas.ts',
+        replace:
+          "import { TODO_FILTERS } from '@/domains/todos/shared/features/todos/TodosConfig.ts';\n",
         with: readText('frontend/todos-schemas-ts-with.txt'),
       },
       {
-        file: 'src/shared/todos/TodosSchemas.ts',
+        file: 'src/domains/todos/shared/features/todos/TodosSchemas.ts',
         after: 'export const ClearedSchema = z.object({ deleted: z.number().int().min(0) });\n',
         insert: readText('frontend/todos-schemas-ts-insert.txt'),
       },
       {
-        file: 'src/shared/todos/TodosTypes.ts',
-        replace: 'import type { TodoFilterSchema, TodoSchema } from',
-        with: 'import type { TodoDraftSchema, TodoFilterSchema, TodoSchema } from',
+        file: 'src/domains/todos/shared/features/todos/TodosTypes.ts',
+        replace: 'import type {\n  TodoFilterSchema,\n  TodoSchema,\n} from',
+        with: 'import type {\n  TodoDraftSchema,\n  TodoFilterSchema,\n  TodoSchema,\n} from',
       },
       {
-        file: 'src/shared/todos/TodosTypes.ts',
+        file: 'src/domains/todos/shared/features/todos/TodosTypes.ts',
         after: 'export type TodoFilter = z.infer<typeof TodoFilterSchema>;\n',
         insert: '\nexport type TodoDraft = z.output<typeof TodoDraftSchema>;\n',
       },
       {
-        file: 'src/shared/todos/todosClient.ts',
-        replace: 'import type { Todo, TodoFilter, TodoUpdate }',
-        with: 'import type { Todo, TodoDraft, TodoFilter, TodoUpdate }',
+        file: 'src/domains/todos/shared/features/todos/todosClient.ts',
+        replace: 'import type {\n  Todo,\n  TodoFilter,\n  TodoUpdate,\n}',
+        with: 'import type {\n  Todo,\n  TodoDraft,\n  TodoFilter,\n  TodoUpdate,\n}',
       },
       {
-        file: 'src/shared/todos/todosClient.ts',
+        file: 'src/domains/todos/shared/features/todos/todosClient.ts',
         replace:
           "create: async (title: string) => request(TodoSchema, 'POST', '/todos', { title }),",
         with: "create: async (draft: TodoDraft) => request(TodoSchema, 'POST', '/todos', draft),",
       },
       {
-        file: 'src/features/todo-list/useTodoList.ts',
+        file: 'src/domains/todos/features/todo-list/useTodoList.ts',
         replace: readText('frontend/use-todo-list-ts-replace.txt'),
         with: readText('frontend/use-todo-list-ts-with.txt'),
       },
@@ -1354,12 +1373,12 @@ export const FRONTEND_COMPILER_EXAMPLE: StackChange[] = [
     when: { 'react-compiler': true, example: true, 'server-state': false },
     edits: [
       {
-        file: 'src/features/todo-list/useTodoList.ts',
+        file: 'src/domains/todos/features/todo-list/useTodoList.ts',
         replace: "import { useMemo } from 'react';\n",
         with: '',
       },
       {
-        file: 'src/features/todo-list/useTodoList.ts',
+        file: 'src/domains/todos/features/todo-list/useTodoList.ts',
         replace: readText('frontend/use-todo-list-ts-replace-2.txt'),
         with: 'const todos = selectVisibleTodos({ todos: allTodos, filter });',
       },

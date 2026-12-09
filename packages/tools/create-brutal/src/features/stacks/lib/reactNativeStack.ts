@@ -14,7 +14,6 @@ import {
   NATIVE_NO_I18N_SERVER_STATE,
 } from '#src/features/stacks/configs/nativeNoI18nConfig.ts';
 import { serverStateExtends } from '#src/features/stacks/lib/serverStateExtends.ts';
-import { domainLayoutChanges } from '#src/features/stacks/lib/domainLayoutChanges.ts';
 import { frontendI18nLocales } from '#src/features/stacks/lib/frontendI18nLocales.ts';
 import { i18nLocaleEdits } from '#src/features/stacks/lib/i18nLocaleEdits.ts';
 import type { FileEdit, Stack, StackChange, StackOption } from '#src/shared/stack/StackTypes.ts';
@@ -110,6 +109,7 @@ const ANALYTICS_HOME_IMPORTS: FileEdit[] = [
 ];
 
 const ANCHORS = {
+  layoutWithDomain: readText('react-native/layout-md-with-domain.txt'),
   template: 'react-native',
   preset: 'reactNativeConfig',
   presetImport: "import { reactNativeConfig } from '@brutalway/oxlint-config-react-native';",
@@ -310,19 +310,6 @@ const THEME_SKELETON_CHANGES: StackChange[] = [
   },
 ];
 
-const DOMAIN_OVERRIDES: Record<string, string> = {
-  [readText('frontend/layout-md-replace.txt')]: readText('react-native/layout-md-replace.txt'),
-  '1. Delete `src/features/todo-list/`': '1. Delete `src/domains/todos/`',
-  'import type { TodoFilterSchema, TodoSchema } from':
-    'import type {\n  TodoFilterSchema,\n  TodoSchema,\n} from',
-  'import type { TodoDraftSchema, TodoFilterSchema, TodoSchema } from':
-    'import type {\n  TodoDraftSchema,\n  TodoFilterSchema,\n  TodoSchema,\n} from',
-  'import type { Todo, TodoFilter, TodoUpdate }':
-    'import type {\n  Todo,\n  TodoFilter,\n  TodoUpdate,\n}',
-  'import type { Todo, TodoDraft, TodoFilter, TodoUpdate }':
-    'import type {\n  Todo,\n  TodoDraft,\n  TodoFilter,\n  TodoUpdate,\n}',
-};
-
 export const reactNativeStack: Stack = {
   id: 'react-native',
   label: 'React Native + Expo',
@@ -359,404 +346,398 @@ export const reactNativeStack: Stack = {
     sharedOption('ci'),
     PACKAGE_MANAGER_OPTION,
   ],
-  changes: domainLayoutChanges(
-    fillAnchors(
-      [
-        ...LEVEL_CHANGES,
-        ...FRONTEND_BASE,
-        ...FRONTEND_NO_I18N_LINT,
-        ...NATIVE_NO_I18N_LAYOUT,
-        {
-          when: {},
-          edits: [
-            {
-              file: 'app.json',
-              replace: 'template-react-native',
-              with: '__PROJECT_NAME__',
-              all: true,
-            },
-            {
-              file: 'app.json',
-              replace: 'com.example.templatereactnative',
-              with: 'com.example.__PROJECT_ID__',
-              all: true,
-            },
-          ],
-        },
-        ...FRONTEND_SKELETON,
-        ...FRONTEND_NO_I18N_LOOKS,
-        {
-          when: { example: false },
-          edits: [{ file: 'docs/concepts/architecture.md', replace: PERSISTENCE_DOC, with: '' }],
-          removeDependencies: ['expo-crypto'],
-        },
-        {
-          when: { example: false, i18n: ['none', 'en'] },
-          edits: WITHOUT_ASYNC_STORAGE,
-          removeDependencies: ['@react-native-async-storage/async-storage'],
-        },
-        {
-          when: { example: false, 'component-tests': false },
-          edits: [JEST_WITHOUT_TESTS],
-        },
-        {
-          when: { example: false, i18n: ['none', 'en'], 'component-tests': true },
-          remove: ['test/unit/domains/todos/shared/features/button/Button.test.tsx'],
-        },
-        {
-          when: { example: false, i18n: 'en', 'component-tests': true },
-          remove: ['test/unit/I18nProvider.test.tsx'],
-        },
-        {
-          when: { example: false, i18n: ['none', 'en'] },
-          remove: [`${BUTTON_HOME}/Button.tsx`, `${BUTTON_HOME}/ThemeTypes.ts`],
-          edits: [
-            {
-              file: 'docs/concepts/architecture.md',
-              replace: readText('react-native/architecture-md-replace.txt'),
-              with: '',
-            },
-            {
-              file: 'docs/reference/verifications.md',
-              dropLines: '`no-unused-styles` only sees a style read as',
-            },
-          ],
-        },
-        {
-          when: { example: false, i18n: ['none', 'en'] },
-          edits: [
-            {
-              file: 'knip.json',
-              replace: '"ignoreDependencies": [\n    "@swc/core",\n',
-              with: '"ignoreDependencies": [\n    "@swc/core",\n    "@jest/globals",\n',
-            },
-          ],
-        },
-        {
-          when: { 'dark-theme': true },
-          edits: [
-            {
-              file: 'src/shared/features/theme/ThemeConfig.ts',
-              replace: 'const COLORS = {',
-              with: "import { Appearance } from 'react-native';\n\nconst LIGHT = {",
-            },
-            {
-              file: 'src/shared/features/theme/ThemeConfig.ts',
-              replace: '} as const;\n\nexport const THEME',
-              with: `} as const;\n\n${DARK_COLORS}export const THEME`,
-            },
-            {
-              file: 'app.json',
-              after: '"orientation": "portrait",\n',
-              insert: '    "userInterfaceStyle": "automatic",\n',
-            },
-            { file: 'README.md', before: 'Part of [brutalway]', insert: DARK_THEME_README },
-            {
-              file: 'AGENTS.md',
-              before: '- No comments,',
-              insert: readText('react-native/agents-md-insert.txt'),
-            },
-          ],
-          addDependencies: { 'expo-system-ui': '58.0.7' },
-        },
-        ...FRONTEND_SERVER_STATE,
-        ...NATIVE_NO_I18N_SERVER_STATE,
-        {
-          when: { 'server-state': true, i18n: ['en', 'en-fr'] },
-          edits: [
-            {
-              file: 'src/app/_layout.tsx',
-              after:
-                "import { STACK_SCREEN_OPTIONS } from '@/features/page-layout/StackConfig.ts';\n",
-              insert:
-                "import { QueryProvider } from '@/features/query-client/QueryProvider.tsx';\n",
-            },
-            { file: 'src/app/_layout.tsx', replace: PLAIN_LAYOUT, with: SERVER_STATE_LAYOUT },
-          ],
-        },
-        {
-          when: { 'server-state': true, example: true },
-          overlay: 'server-state-example',
-          remove: [
-            'src/domains/todos/shared/features/todos/useTodos.ts',
-            'src/domains/todos/shared/features/todos/todosStore.ts',
-            'src/domains/todos/shared/features/todos/lib/todosStorage.ts',
-            'src/domains/todos/shared/features/todos/lib/todosSelectors.ts',
-          ],
-          edits: [
-            { file: 'docs/concepts/architecture.md', replace: PERSISTENCE_DOC, with: '' },
-            { file: 'README.md', before: '## Documentation', insert: SERVER_STATE_README },
-            {
-              file: 'docs/reference/layout.md',
-              replace: TODOS_HOLD_TASKS,
-              with: readText('next/layout-md-with.txt'),
-            },
-            {
-              file: 'docs/concepts/architecture.md',
-              replace: readText('frontend/architecture-md-replace-2.txt'),
-              with: readText('next/architecture-md-with-2.txt'),
-            },
-          ],
-          removeDependencies: ['expo-crypto'],
-          addDependencies: { zod: '4.6.7' },
-        },
-        {
-          when: { 'server-state': true, example: true, i18n: ['none', 'en'] },
-          edits: WITHOUT_ASYNC_STORAGE,
-          removeDependencies: ['@react-native-async-storage/async-storage'],
-        },
-        ...FRONTEND_FORMS,
-        ...FRONTEND_FORMS_EXAMPLE,
-        ...FRONTEND_NO_I18N_FORMS,
-        {
-          when: { forms: true, example: true, 'server-state': false },
-          ...FORMS_SCHEMAS_IN_TITLE_FORM,
-        },
-        ...FRONTEND_FORMS_SERVER_STATE,
-        ...serverStateExtends({
-          preset: 'reactNativeConfig',
-          serverState: ['tanstackQueryConfig'],
-          looks: [{ when: {}, configs: [] }],
-        }),
-        ...normalizeTitleChanges(['docs/reference/verifications.md']),
-        {
-          when: { i18n: 'en-fr' },
-          overlay: 'i18n',
-          edits: [
-            ...i18nLocaleEdits(NATIVE_CREATE_I18N),
-            {
-              file: 'src/app/index.tsx',
-              before: "import { PageLayout } from '@/features/page-layout/PageLayout.tsx';\n",
-              insert: readText('react-native/index-tsx-insert.txt'),
-            },
-            {
-              file: 'src/app/index.tsx',
-              replace: "<PageLayout title={t('title')}",
-              with: "<PageLayout actions={<LanguageContainer />} title={t('title')}",
-            },
-            {
-              file: 'docs/guides/translations.md',
-              replace: readText('react-native/translations-md-replace.txt'),
-              with: I18N_README,
-            },
-          ],
-          addDependencies: { 'expo-localization': '58.0.5' },
-        },
-        ...frontendI18nLocales(NATIVE_CREATE_I18N),
-        ...FRONTEND_I18N_FORMS,
-        {
-          when: { i18n: 'en-fr', 'component-tests': true },
-          overlay: 'i18n-component-tests',
-        },
-        {
-          when: { example: false, 'component-tests': true },
-          edits: [PRESENTER_TEST_EXAMPLE],
-        },
-        ...FRONTEND_SKELETON_ZUSTAND,
-        ...FRONTEND_NO_ZUSTAND,
-        {
-          when: { 'component-tests': false, example: true },
-          remove: ['test/unit/**/*.test.tsx'],
-        },
-        {
-          when: { 'component-tests': false, example: false },
-          remove: ['test/unit/**/*.test.tsx'],
-        },
-        {
-          when: { 'component-tests': false },
-          edits: [
-            {
-              file: 'docs/reference/commands.md',
-              replace: COMPONENT_TESTS_COMMAND,
-              with: 'Jest with the `jest-expo` preset: unit tests, in Node',
-            },
-            { file: 'docs/reference/verifications.md', dropLines: '| Component |' },
-            PRESENTER_TEST_EXAMPLE,
-            {
-              file: 'docs/reference/verifications.md',
-              replace: TESTS_PARAGRAPH,
-              with: readText('react-native/verifications-md-with.txt'),
-            },
-          ],
-          removeDependencies: ['@testing-library/react-native'],
-        },
-        {
-          when: { coverage: true },
-          edits: [
-            {
-              file: 'package.json',
-              after: '    "preset": "jest-expo",\n',
-              insert: COVERAGE_JEST,
-            },
-            { file: 'package.json', replace: '"test": "jest', with: '"test": "jest --coverage' },
-            { file: '.gitignore', after: '.expo\n', insert: 'coverage\n' },
-            { file: '.prettierignore', after: '.expo\n', insert: 'coverage\n' },
-            {
-              file: 'docs/reference/verifications.md',
-              before: 'Before keeping a test,',
-              insert: COVERAGE_DOC,
-            },
-            {
-              file: 'docs/reference/commands.md',
-              replace: COMPONENT_TESTS_COMMAND,
-              with: `${COMPONENT_TESTS_COMMAND}, 90 % coverage`,
-            },
-          ],
-        },
-        {
-          when: { 'expo-go': true },
-          overlay: 'expo-go',
-          remove: ['scripts', 'eas.json'],
-          edits: [
-            { file: 'package.json', dropLines: '"start:go":' },
-            { file: 'package.json', dropLines: '"phone":' },
-            {
-              file: 'package.json',
-              replace: '"android": "expo run:android",',
-              with: '"android": "expo start --android",',
-            },
-            {
-              file: 'package.json',
-              replace: '"ios": "expo run:ios",',
-              with: '"ios": "expo start --ios",',
-            },
-            {
-              file: 'package.json',
-              replace: 'oxlint --type-aware src test scripts ',
-              with: 'oxlint --type-aware src test ',
-            },
-            { file: 'tsconfig.test.json', replace: '    "scripts",\n', with: '' },
-            { file: 'knip.json', replace: ', "scripts/*.ts"]', with: ']' },
-            { file: 'knip.json', replace: ',\n  "ignoreBinaries": ["wslpath"]\n', with: '\n' },
-            { file: 'app.json', replace: ', "expo-dev-client"]', with: ']' },
-            {
-              file: 'docs/reference/verifications.md',
-              replace: readText('react-native/dev-client-knip-sentence.txt'),
-              with: '',
-            },
-            { file: 'README.md', replace: 'npm run android\n```', with: 'npm start\n```' },
-            { file: 'README.md', replace: DEV_BUILD_README, with: EXPO_GO_README },
-            {
-              file: 'README.md',
-              replace: 'the development build on Android and iOS, a USB phone from WSL2, Expo Go',
-              with: 'Expo Go, and when to move to a development build',
-            },
-            {
-              file: 'docs/reference/commands.md',
-              replace: DEV_BUILD_COMMANDS,
-              with: EXPO_GO_COMMANDS,
-            },
-            {
-              file: 'docs/reference/commands.md',
-              replace: readText('react-native/commands-md-replace.txt'),
-              with: ' It builds no native app.',
-            },
-            {
-              file: 'docs/reference/verifications.md',
-              replace: readText('react-native/verifications-md-replace.txt'),
-              with: 'Root config files are the only exception',
-            },
-          ],
-          removeDependencies: ['expo-dev-client'],
-        },
-        ...FRONTEND_E2E_AND_REPOSITORY,
-        ...FRONTEND_COMPILER,
-        {
-          when: { 'react-compiler': true },
-          edits: [
-            {
-              file: 'app.json',
-              after: '"orientation": "portrait",\n',
-              insert: '    "experiments": { "reactCompiler": true },\n',
-            },
-            {
-              file: 'docs/reference/verifications.md',
-              before: '## Dependencies',
-              insert: REACT_COMPILER_DOC,
-            },
-            {
-              file: 'knip.json',
-              replace: '"ignoreDependencies": [\n    "@swc/core",\n',
-              with: KNIP_WITH_COMPILER,
-            },
-          ],
-          addDevDependencies: { 'babel-plugin-react-compiler': '1.0.0' },
-        },
-        ...FRONTEND_COMPILER_EXAMPLE,
-        {
-          when: { analytics: 'module' },
-          overlay: 'analytics-module',
-          edits: [
-            { file: 'README.md', before: '## Documentation', insert: ANALYTICS_MODULE_README },
-          ],
-        },
-        {
-          when: { analytics: 'posthog' },
-          overlay: 'analytics-posthog',
-          edits: [
-            { file: 'README.md', before: '## Documentation', insert: ANALYTICS_POSTHOG_README },
-          ],
-          addDependencies: {
-            'posthog-react-native': '5.0.0',
-            'expo-application': '58.1.2',
-            'expo-device': '58.0.5',
-            'expo-file-system': '58.0.16',
-            'expo-localization': '58.0.5',
+  changes: fillAnchors(
+    [
+      ...LEVEL_CHANGES,
+      ...FRONTEND_BASE,
+      ...FRONTEND_NO_I18N_LINT,
+      ...NATIVE_NO_I18N_LAYOUT,
+      {
+        when: {},
+        edits: [
+          {
+            file: 'app.json',
+            replace: 'template-react-native',
+            with: '__PROJECT_NAME__',
+            all: true,
           },
-        },
-        ...FRONTEND_ANALYTICS_AND_AGENTS,
-        { when: { analytics: 'module' }, edits: APP_OPENED, overlay: 'analytics-app-opened' },
-        { when: { analytics: 'posthog' }, edits: APP_OPENED, overlay: 'analytics-app-opened' },
-        {
-          when: { analytics: 'module', example: false },
-          move: {
-            [`${ANALYTICS_SHARED}/analyticsTracker.ts`]: `${ANALYTICS_HOME}/analyticsTracker.ts`,
+          {
+            file: 'app.json',
+            replace: 'com.example.templatereactnative',
+            with: 'com.example.__PROJECT_ID__',
+            all: true,
           },
-          edits: ANALYTICS_HOME_IMPORTS,
-        },
-        {
-          when: { analytics: 'posthog', example: false },
-          move: {
-            [`${ANALYTICS_SHARED}/analyticsTracker.ts`]: `${ANALYTICS_HOME}/analyticsTracker.ts`,
-            [`${ANALYTICS_SHARED}/AnalyticsTypes.ts`]: `${ANALYTICS_HOME}/AnalyticsTypes.ts`,
+        ],
+      },
+      ...FRONTEND_SKELETON,
+      ...FRONTEND_NO_I18N_LOOKS,
+      {
+        when: { example: false },
+        edits: [{ file: 'docs/concepts/architecture.md', replace: PERSISTENCE_DOC, with: '' }],
+        removeDependencies: ['expo-crypto'],
+      },
+      {
+        when: { example: false, i18n: ['none', 'en'] },
+        edits: WITHOUT_ASYNC_STORAGE,
+        removeDependencies: ['@react-native-async-storage/async-storage'],
+      },
+      {
+        when: { example: false, 'component-tests': false },
+        edits: [JEST_WITHOUT_TESTS],
+      },
+      {
+        when: { example: false, i18n: ['none', 'en'], 'component-tests': true },
+        remove: ['test/unit/domains/todos/shared/features/button/Button.test.tsx'],
+      },
+      {
+        when: { example: false, i18n: 'en', 'component-tests': true },
+        remove: ['test/unit/I18nProvider.test.tsx'],
+      },
+      {
+        when: { example: false, i18n: ['none', 'en'] },
+        remove: [`${BUTTON_HOME}/Button.tsx`, `${BUTTON_HOME}/ThemeTypes.ts`],
+        edits: [
+          {
+            file: 'docs/concepts/architecture.md',
+            replace: readText('react-native/architecture-md-replace.txt'),
+            with: '',
           },
-          edits: [
-            ...ANALYTICS_HOME_IMPORTS,
-            {
-              file: `${ANALYTICS_HOME}/analyticsTracker.ts`,
-              replace: "'@/shared/features/analytics/AnalyticsTypes.ts'",
-              with: "'@/features/analytics/AnalyticsTypes.ts'",
-            },
-          ],
+          {
+            file: 'docs/reference/verifications.md',
+            dropLines: '`no-unused-styles` only sees a style read as',
+          },
+        ],
+      },
+      {
+        when: { example: false, i18n: ['none', 'en'] },
+        edits: [
+          {
+            file: 'knip.json',
+            replace: '"ignoreDependencies": [\n    "@swc/core",\n',
+            with: '"ignoreDependencies": [\n    "@swc/core",\n    "@jest/globals",\n',
+          },
+        ],
+      },
+      {
+        when: { 'dark-theme': true },
+        edits: [
+          {
+            file: 'src/shared/features/theme/ThemeConfig.ts',
+            replace: 'const COLORS = {',
+            with: "import { Appearance } from 'react-native';\n\nconst LIGHT = {",
+          },
+          {
+            file: 'src/shared/features/theme/ThemeConfig.ts',
+            replace: '} as const;\n\nexport const THEME',
+            with: `} as const;\n\n${DARK_COLORS}export const THEME`,
+          },
+          {
+            file: 'app.json',
+            after: '"orientation": "portrait",\n',
+            insert: '    "userInterfaceStyle": "automatic",\n',
+          },
+          { file: 'README.md', before: 'Part of [brutalway]', insert: DARK_THEME_README },
+          {
+            file: 'AGENTS.md',
+            before: '- No comments,',
+            insert: readText('react-native/agents-md-insert.txt'),
+          },
+        ],
+        addDependencies: { 'expo-system-ui': '58.0.7' },
+      },
+      ...FRONTEND_SERVER_STATE,
+      ...NATIVE_NO_I18N_SERVER_STATE,
+      {
+        when: { 'server-state': true, i18n: ['en', 'en-fr'] },
+        edits: [
+          {
+            file: 'src/app/_layout.tsx',
+            after:
+              "import { STACK_SCREEN_OPTIONS } from '@/features/page-layout/StackConfig.ts';\n",
+            insert: "import { QueryProvider } from '@/features/query-client/QueryProvider.tsx';\n",
+          },
+          { file: 'src/app/_layout.tsx', replace: PLAIN_LAYOUT, with: SERVER_STATE_LAYOUT },
+        ],
+      },
+      {
+        when: { 'server-state': true, example: true },
+        overlay: 'server-state-example',
+        remove: [
+          'src/domains/todos/shared/features/todos/useTodos.ts',
+          'src/domains/todos/shared/features/todos/todosStore.ts',
+          'src/domains/todos/shared/features/todos/lib/todosStorage.ts',
+          'src/domains/todos/shared/features/todos/lib/todosSelectors.ts',
+        ],
+        edits: [
+          { file: 'docs/concepts/architecture.md', replace: PERSISTENCE_DOC, with: '' },
+          { file: 'README.md', before: '## Documentation', insert: SERVER_STATE_README },
+          {
+            file: 'docs/reference/layout.md',
+            replace: TODOS_HOLD_TASKS,
+            with: readText('next/layout-md-with.txt'),
+          },
+          {
+            file: 'docs/concepts/architecture.md',
+            replace: readText('frontend/architecture-md-replace-2.txt'),
+            with: readText('next/architecture-md-with-2.txt'),
+          },
+        ],
+        removeDependencies: ['expo-crypto'],
+        addDependencies: { zod: '4.6.7' },
+      },
+      {
+        when: { 'server-state': true, example: true, i18n: ['none', 'en'] },
+        edits: WITHOUT_ASYNC_STORAGE,
+        removeDependencies: ['@react-native-async-storage/async-storage'],
+      },
+      ...FRONTEND_FORMS,
+      ...FRONTEND_FORMS_EXAMPLE,
+      ...FRONTEND_NO_I18N_FORMS,
+      {
+        when: { forms: true, example: true, 'server-state': false },
+        ...FORMS_SCHEMAS_IN_TITLE_FORM,
+      },
+      ...FRONTEND_FORMS_SERVER_STATE,
+      ...serverStateExtends({
+        preset: 'reactNativeConfig',
+        serverState: ['tanstackQueryConfig'],
+        looks: [{ when: {}, configs: [] }],
+      }),
+      ...normalizeTitleChanges(['docs/reference/verifications.md']),
+      {
+        when: { i18n: 'en-fr' },
+        overlay: 'i18n',
+        edits: [
+          ...i18nLocaleEdits(NATIVE_CREATE_I18N),
+          {
+            file: 'src/app/index.tsx',
+            before: "import { PageLayout } from '@/features/page-layout/PageLayout.tsx';\n",
+            insert: readText('react-native/index-tsx-insert.txt'),
+          },
+          {
+            file: 'src/app/index.tsx',
+            replace: "<PageLayout title={t('title')}",
+            with: "<PageLayout actions={<LanguageContainer />} title={t('title')}",
+          },
+          {
+            file: 'docs/guides/translations.md',
+            replace: readText('react-native/translations-md-replace.txt'),
+            with: I18N_README,
+          },
+        ],
+        addDependencies: { 'expo-localization': '58.0.5' },
+      },
+      ...frontendI18nLocales(NATIVE_CREATE_I18N),
+      ...FRONTEND_I18N_FORMS,
+      {
+        when: { i18n: 'en-fr', 'component-tests': true },
+        overlay: 'i18n-component-tests',
+      },
+      {
+        when: { example: false, 'component-tests': true },
+        edits: [PRESENTER_TEST_EXAMPLE],
+      },
+      ...FRONTEND_SKELETON_ZUSTAND,
+      ...FRONTEND_NO_ZUSTAND,
+      {
+        when: { 'component-tests': false, example: true },
+        remove: ['test/unit/**/*.test.tsx'],
+      },
+      {
+        when: { 'component-tests': false, example: false },
+        remove: ['test/unit/**/*.test.tsx'],
+      },
+      {
+        when: { 'component-tests': false },
+        edits: [
+          {
+            file: 'docs/reference/commands.md',
+            replace: COMPONENT_TESTS_COMMAND,
+            with: 'Jest with the `jest-expo` preset: unit tests, in Node',
+          },
+          { file: 'docs/reference/verifications.md', dropLines: '| Component |' },
+          PRESENTER_TEST_EXAMPLE,
+          {
+            file: 'docs/reference/verifications.md',
+            replace: TESTS_PARAGRAPH,
+            with: readText('react-native/verifications-md-with.txt'),
+          },
+        ],
+        removeDependencies: ['@testing-library/react-native'],
+      },
+      {
+        when: { coverage: true },
+        edits: [
+          {
+            file: 'package.json',
+            after: '    "preset": "jest-expo",\n',
+            insert: COVERAGE_JEST,
+          },
+          { file: 'package.json', replace: '"test": "jest', with: '"test": "jest --coverage' },
+          { file: '.gitignore', after: '.expo\n', insert: 'coverage\n' },
+          { file: '.prettierignore', after: '.expo\n', insert: 'coverage\n' },
+          {
+            file: 'docs/reference/verifications.md',
+            before: 'Before keeping a test,',
+            insert: COVERAGE_DOC,
+          },
+          {
+            file: 'docs/reference/commands.md',
+            replace: COMPONENT_TESTS_COMMAND,
+            with: `${COMPONENT_TESTS_COMMAND}, 90 % coverage`,
+          },
+        ],
+      },
+      {
+        when: { 'expo-go': true },
+        overlay: 'expo-go',
+        remove: ['scripts', 'eas.json'],
+        edits: [
+          { file: 'package.json', dropLines: '"start:go":' },
+          { file: 'package.json', dropLines: '"phone":' },
+          {
+            file: 'package.json',
+            replace: '"android": "expo run:android",',
+            with: '"android": "expo start --android",',
+          },
+          {
+            file: 'package.json',
+            replace: '"ios": "expo run:ios",',
+            with: '"ios": "expo start --ios",',
+          },
+          {
+            file: 'package.json',
+            replace: 'oxlint --type-aware src test scripts ',
+            with: 'oxlint --type-aware src test ',
+          },
+          { file: 'tsconfig.test.json', replace: '    "scripts",\n', with: '' },
+          { file: 'knip.json', replace: ', "scripts/*.ts"]', with: ']' },
+          { file: 'knip.json', replace: ',\n  "ignoreBinaries": ["wslpath"]\n', with: '\n' },
+          { file: 'app.json', replace: ', "expo-dev-client"]', with: ']' },
+          {
+            file: 'docs/reference/verifications.md',
+            replace: readText('react-native/dev-client-knip-sentence.txt'),
+            with: '',
+          },
+          { file: 'README.md', replace: 'npm run android\n```', with: 'npm start\n```' },
+          { file: 'README.md', replace: DEV_BUILD_README, with: EXPO_GO_README },
+          {
+            file: 'README.md',
+            replace: 'the development build on Android and iOS, a USB phone from WSL2, Expo Go',
+            with: 'Expo Go, and when to move to a development build',
+          },
+          {
+            file: 'docs/reference/commands.md',
+            replace: DEV_BUILD_COMMANDS,
+            with: EXPO_GO_COMMANDS,
+          },
+          {
+            file: 'docs/reference/commands.md',
+            replace: readText('react-native/commands-md-replace.txt'),
+            with: ' It builds no native app.',
+          },
+          {
+            file: 'docs/reference/verifications.md',
+            replace: readText('react-native/verifications-md-replace.txt'),
+            with: 'Root config files are the only exception',
+          },
+        ],
+        removeDependencies: ['expo-dev-client'],
+      },
+      ...FRONTEND_E2E_AND_REPOSITORY,
+      ...FRONTEND_COMPILER,
+      {
+        when: { 'react-compiler': true },
+        edits: [
+          {
+            file: 'app.json',
+            after: '"orientation": "portrait",\n',
+            insert: '    "experiments": { "reactCompiler": true },\n',
+          },
+          {
+            file: 'docs/reference/verifications.md',
+            before: '## Dependencies',
+            insert: REACT_COMPILER_DOC,
+          },
+          {
+            file: 'knip.json',
+            replace: '"ignoreDependencies": [\n    "@swc/core",\n',
+            with: KNIP_WITH_COMPILER,
+          },
+        ],
+        addDevDependencies: { 'babel-plugin-react-compiler': '1.0.0' },
+      },
+      ...FRONTEND_COMPILER_EXAMPLE,
+      {
+        when: { analytics: 'module' },
+        overlay: 'analytics-module',
+        edits: [{ file: 'README.md', before: '## Documentation', insert: ANALYTICS_MODULE_README }],
+      },
+      {
+        when: { analytics: 'posthog' },
+        overlay: 'analytics-posthog',
+        edits: [
+          { file: 'README.md', before: '## Documentation', insert: ANALYTICS_POSTHOG_README },
+        ],
+        addDependencies: {
+          'posthog-react-native': '5.0.0',
+          'expo-application': '58.1.2',
+          'expo-device': '58.0.5',
+          'expo-file-system': '58.0.16',
+          'expo-localization': '58.0.5',
         },
-        ...FRONTEND_SERVER_STATE_AGENTS,
-        ...FRONTEND_AGENTS,
-        {
-          when: { analytics: 'module', example: false },
-          edits: [analyticsTrackerPath('AGENTS.md')],
+      },
+      ...FRONTEND_ANALYTICS_AND_AGENTS,
+      { when: { analytics: 'module' }, edits: APP_OPENED, overlay: 'analytics-app-opened' },
+      { when: { analytics: 'posthog' }, edits: APP_OPENED, overlay: 'analytics-app-opened' },
+      {
+        when: { analytics: 'module', example: false },
+        move: {
+          [`${ANALYTICS_SHARED}/analyticsTracker.ts`]: `${ANALYTICS_HOME}/analyticsTracker.ts`,
         },
-        {
-          when: { analytics: 'posthog', example: false },
-          edits: [analyticsTrackerPath('AGENTS.md')],
+        edits: ANALYTICS_HOME_IMPORTS,
+      },
+      {
+        when: { analytics: 'posthog', example: false },
+        move: {
+          [`${ANALYTICS_SHARED}/analyticsTracker.ts`]: `${ANALYTICS_HOME}/analyticsTracker.ts`,
+          [`${ANALYTICS_SHARED}/AnalyticsTypes.ts`]: `${ANALYTICS_HOME}/AnalyticsTypes.ts`,
         },
-        ...THEME_SKELETON_CHANGES,
-        ...FRONTEND_NO_I18N,
-        ...NATIVE_NO_I18N,
-        {
-          when: { example: false },
-          edits: [
-            {
-              file: 'AGENTS.md',
-              replace: ' The todo example is the domain `src/domains/todos/`.',
-              with: '',
-            },
-          ],
-        },
-        ...NATIVE_NO_UNIT_TESTS,
-      ],
-      ANCHORS,
-    ),
-    DOMAIN_OVERRIDES,
+        edits: [
+          ...ANALYTICS_HOME_IMPORTS,
+          {
+            file: `${ANALYTICS_HOME}/analyticsTracker.ts`,
+            replace: "'@/shared/features/analytics/AnalyticsTypes.ts'",
+            with: "'@/features/analytics/AnalyticsTypes.ts'",
+          },
+        ],
+      },
+      ...FRONTEND_SERVER_STATE_AGENTS,
+      ...FRONTEND_AGENTS,
+      {
+        when: { analytics: 'module', example: false },
+        edits: [analyticsTrackerPath('AGENTS.md')],
+      },
+      {
+        when: { analytics: 'posthog', example: false },
+        edits: [analyticsTrackerPath('AGENTS.md')],
+      },
+      ...THEME_SKELETON_CHANGES,
+      ...FRONTEND_NO_I18N,
+      ...NATIVE_NO_I18N,
+      {
+        when: { example: false },
+        edits: [
+          {
+            file: 'AGENTS.md',
+            replace: ' The todo example is the domain `src/domains/todos/`.',
+            with: '',
+          },
+        ],
+      },
+      ...NATIVE_NO_UNIT_TESTS,
+    ],
+    ANCHORS,
   ),
   nextSteps: (answers) => [answers['expo-go'] === true ? 'npm start' : 'npm run android'],
 };

@@ -1,1 +1,1 @@
-owns them: `src/features/todo-list/locales/en/todoList.json`, and `src/app/locales/en/app.json`
+owns them: `src/domains/todos/features/todo-list/locales/en/todoList.json`, and `src/app/locales/en/app.json`
