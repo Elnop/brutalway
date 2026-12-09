@@ -1,5 +1,5 @@
 import { readTodos, writeTodos } from '#src/domains/todos/shared/features/todos/todosFile.ts';
-import type { Todo } from '#src/domains/todos/shared/features/todos/TodosTypes.ts';
+import type { Todo } from '#src/shared/features/todos/TodosTypes.ts';
 
 export function completeTodo(file: string, id: number): Todo {
   const todos = readTodos(file);

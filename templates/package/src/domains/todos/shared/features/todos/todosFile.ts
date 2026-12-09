@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import type { Todo } from '#src/domains/todos/shared/features/todos/TodosTypes.ts';
+import type { Todo } from '#src/shared/features/todos/TodosTypes.ts';
 
 function isTodo(value: unknown): value is Todo {
   if (typeof value !== 'object' || value === null) return false;

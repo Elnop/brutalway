@@ -99,7 +99,7 @@ export const packageStack: Stack = {
     },
     {
       when: { example: false },
-      remove: ['src/domains', 'src/todo.ts', 'src/todos.ts'],
+      remove: ['src/domains', 'src/shared', 'src/todo.ts', 'src/todos.ts'],
       edits: [
         { file: 'package.json', dropLines: '"description": "A todo list' },
         {
@@ -127,7 +127,10 @@ export const packageStack: Stack = {
           replace: readText('package/layout-md-replace.txt'),
           with: '',
         },
-        { file: 'docs/guides/start-your-own-package.md', dropLines: '1. Delete `src/domains/`' },
+        {
+          file: 'docs/guides/start-your-own-package.md',
+          dropLines: '1. Delete `src/domains/` and',
+        },
         { file: 'docs/guides/start-your-own-package.md', dropLines: '2. Rename the entry points' },
         {
           file: 'docs/guides/start-your-own-package.md',

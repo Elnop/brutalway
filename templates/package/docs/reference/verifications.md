@@ -32,7 +32,7 @@ dependency-cruiser extends `@brutalway/dependency-cruiser-config/library`:
 - the `shared/` of a domain is private: only its members, its shared features and its nested domains import it, so an entry point never imports it, and its shared features import no member
 - a member of a domain never imports another member, a feature or a member of another domain
 - a feature never imports another feature
-- inside a feature or a shared feature, at every nesting level, a sub-feature (`features/<y>/`) imports neither its siblings nor the root of its parent, and a shared feature of its `shared/` (`shared/<y>/`) imports neither another shared feature, nor a sub-feature, nor the root of its parent. They nest at most ten levels deep
+- inside a feature or a shared feature, at every nesting level, a sub-feature (`features/<y>/`) imports neither its siblings nor the root of its parent, and a shared feature of its `shared/` (`shared/features/<y>/`) imports neither another shared feature, nor a sub-feature, nor the root of its parent. They nest at most ten levels deep
 - no cycles, no import of `test/`, no devDependency in the code of `src/` unless it is also a peerDependency
 - a unit test imports from `src/` its own source and `xConfig.ts` or `xTypes.ts` files, nothing else, and follows the layer rules of its source
 
