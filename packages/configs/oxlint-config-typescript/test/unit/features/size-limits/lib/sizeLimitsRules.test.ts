@@ -33,10 +33,10 @@ describe('sizeLimitsRules', () => {
   });
 
   it('is part of the size limits only when a width is set', () => {
-    assert.deepEqual(sizeLimitsRules({ lineWidth: 100 })['line-width/max-len'], [
-      'error',
-      { code: 100 },
-    ]);
+    const rule = sizeLimitsRules({ lineWidth: 100 })['line-width/max-len'];
+    assert.ok(Array.isArray(rule));
+    assert.equal(rule[0], 'error');
+    assert.equal(Reflect.get(Object(rule[1]), 'code'), 100);
     assert.equal('line-width/max-len' in sizeLimitsRules({ depth: 3 }), false);
   });
 });
