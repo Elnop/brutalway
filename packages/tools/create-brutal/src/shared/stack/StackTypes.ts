@@ -55,7 +55,6 @@ export type StackChange = {
   addDependencies?: Record<string, string>;
   addDevDependencies?: Record<string, string>;
   overlay?: string;
-  keep?: string[];
 };
 
 export type Stack = {
