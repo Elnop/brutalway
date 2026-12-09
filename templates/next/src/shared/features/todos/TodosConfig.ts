@@ -1,4 +1,4 @@
-import type { Todo } from '@/shared/todos/TodosTypes.ts';
+import type { Todo } from '@/shared/features/todos/TodosTypes.ts';
 
 export const STARTER_TODOS: Todo[] = [
   { id: 'read-the-readme', title: 'Read the README', completed: true },

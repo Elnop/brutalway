@@ -53,7 +53,7 @@ dependency-cruiser checks the direction of imports. The rules come from `@brutal
 - `src/shared/` imports no feature, a shared feature never imports another shared feature, no feature imports `src/app/`
 - `src/app/` imports features only, never `src/shared/`
 - a feature never imports another feature
-- inside a feature or a shared feature, at every nesting level, a sub-feature (`features/<y>/`) imports neither its siblings nor the root of its parent, and a shared feature of its `shared/` (`shared/<y>/`) imports neither another shared feature, nor a sub-feature, nor the root of its parent. They nest at most ten levels deep
+- inside a feature or a shared feature, at every nesting level, a sub-feature (`features/<y>/`) imports neither its siblings nor the root of its parent, and a shared feature of its `shared/` (`shared/features/<y>/`) imports neither another shared feature, nor a sub-feature, nor the root of its parent. They nest at most ten levels deep
 - a presenter reaches no store, no `xClient.ts`, no zustand and no react-query through any chain of imports, so a hook that reads a store is refused there and a hook of local state is fine
 - a presenter imports no orchestrator
 - an orchestrator imports no `xClient.ts`: it reads server data through a query hook
@@ -112,7 +112,7 @@ knip (`knip.json`) rejects exports nobody imports, unused files, unused dependen
 
 | Kind | What it tests | Where | Command |
 |---|---|---|---|
-| Unit | a pure function, a selector | `test/unit/shared/todos/lib/normalizeTitle.test.ts` | `npm run test:unit` |
+| Unit | a pure function, a selector | `test/unit/shared/features/todos/lib/normalizeTitle.test.ts` | `npm run test:unit` |
 | Component | a presenter alone, through its props | `test/unit/features/todo-list/components/presenters/TodoInput.test.tsx` | `npm run test:component` |
 | E2e | a user flow on the built app | `test/e2e/app.spec.ts` | `npm run e2e` |
 

@@ -1,7 +1,7 @@
 import { createStore } from 'zustand/vanilla';
-import { normalizeTitle } from '@/shared/todos/lib/normalizeTitle.ts';
-import { STARTER_TODOS } from '@/shared/todos/TodosConfig.ts';
-import type { TodosActions, TodosState } from '@/shared/todos/TodosTypes.ts';
+import { normalizeTitle } from '@/shared/features/todos/lib/normalizeTitle.ts';
+import { STARTER_TODOS } from '@/shared/features/todos/TodosConfig.ts';
+import type { TodosActions, TodosState } from '@/shared/features/todos/TodosTypes.ts';
 
 export const todosStore = createStore<TodosState>()(() => ({
   todos: STARTER_TODOS,

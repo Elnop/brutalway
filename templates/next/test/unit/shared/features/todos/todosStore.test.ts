@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { STARTER_TODOS } from '@/shared/todos/TodosConfig.ts';
-import { todosActions, todosStore } from '@/shared/todos/todosStore.ts';
+import { STARTER_TODOS } from '@/shared/features/todos/TodosConfig.ts';
+import { todosActions, todosStore } from '@/shared/features/todos/todosStore.ts';
 
 describe('todosActions', () => {
   beforeEach(() => {

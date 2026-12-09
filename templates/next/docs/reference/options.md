@@ -94,7 +94,7 @@ Take it when every read and write goes through an API, a route handler of the pr
 
 `oxlint.config.ts` also extends `noServerFunctionsConfig` of `@brutalway/oxlint-config-next`, which rejects every `'use server'` and every `'use cache'`. A server action would be a second way to the data, outside the API, and `'use cache'` a second cache next to the one of TanStack Query.
 
-With the example, the todos come from a catch-all route handler, `app/api/[...path]/route.ts`, which keeps them in memory with one list per browser through the `todo-api` feature. A client parses each response with Zod (added as a dependency), the API filters the list and gives the counters, and the zustand store only keeps the filter of the list, so it moves into `src/features/todo-list/` and `src/shared/todos/lib/todosSelectors.ts` goes.
+With the example, the todos come from a catch-all route handler, `app/api/[...path]/route.ts`, which keeps them in memory with one list per browser through the `todo-api` feature. A client parses each response with Zod (added as a dependency), the API filters the list and gives the counters, and the zustand store only keeps the filter of the list, so it moves into `src/features/todo-list/` and `src/shared/features/todos/lib/todosSelectors.ts` goes.
 
 ## forms
 
