@@ -3,11 +3,13 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { stacks } from '#src/features/stacks/configs/stacksConfig.ts';
+import { missingStackPaths } from '#test-support/missingStackPaths.ts';
 import { satisfiesRules } from '#test-support/satisfiesRules.ts';
 import { candidateValues, isChoice } from '#test-support/optionValues.ts';
 import type { AnswerValue, StackOption } from '#src/shared/stack/StackTypes.ts';
 
 const OPTIONS_DOC = 'docs/reference/options.md';
+const DOMAIN_LAYOUT_STACK_IDS = ['package'];
 const REPOSITORY_ROOT = join(import.meta.dirname, ...Array<string>(8).fill('..'));
 
 function shownValue(value: AnswerValue): string {
@@ -69,6 +71,14 @@ describe('the options page of each template', () => {
         documentedRows(text),
         stack.options.map((option) => expectedRow(option, stack.options)),
       );
+    });
+  }
+});
+
+describe('the stacks that follow the domain layout', () => {
+  for (const stack of stacks.filter(({ id }) => DOMAIN_LAYOUT_STACK_IDS.includes(id))) {
+    it(`finds every path that a ${stack.id} change removes, moves or edits in its template`, () => {
+      assert.deepStrictEqual(missingStackPaths(stack, REPOSITORY_ROOT), []);
     });
   }
 });

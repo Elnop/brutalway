@@ -2,7 +2,6 @@ import { LEVEL_CHANGES } from '#src/features/stacks/configs/levelChangesConfig.t
 import { LEVEL_OPTION } from '#src/features/stacks/configs/LevelConfig.ts';
 import { PACKAGE_MANAGER_OPTION } from '#src/shared/stack/configs/PackageManagerConfig.ts';
 import { SERVER_NO_UNIT_TESTS } from '#src/features/stacks/configs/noUnitTestsConfig.ts';
-import { sharedFolderDocs } from '#src/features/stacks/lib/sharedFolderDocs.ts';
 import type { Stack } from '#src/shared/stack/StackTypes.ts';
 import { TEMPLATE_ONLY_DOCS } from '#src/features/stacks/configs/templateDocsConfig.ts';
 import { readText } from '#src/features/stacks/lib/readText.ts';
@@ -100,9 +99,14 @@ export const packageStack: Stack = {
     },
     {
       when: { example: false },
-      remove: ['src/features', 'src/shared', 'src/todo.ts', 'src/todos.ts'],
+      remove: ['src/domains', 'src/todo.ts', 'src/todos.ts'],
       edits: [
         { file: 'package.json', dropLines: '"description": "A todo list' },
+        {
+          file: 'AGENTS.md',
+          replace: ' The todo example is the domain `src/domains/todos/`.',
+          with: '',
+        },
         { file: 'package.json', replace: '"./dist/todos.d.ts"', with: '"./dist/greet.d.ts"' },
         { file: 'package.json', replace: '"./dist/todos.js"', with: '"./dist/greet.js"' },
         { file: 'tsdown.config.ts', replace: "'src/todos.ts'", with: "'src/greet.ts'" },
@@ -123,7 +127,7 @@ export const packageStack: Stack = {
           replace: readText('package/layout-md-replace.txt'),
           with: '',
         },
-        { file: 'docs/guides/start-your-own-package.md', dropLines: '1. Delete `src/features/`' },
+        { file: 'docs/guides/start-your-own-package.md', dropLines: '1. Delete `src/domains/`' },
         { file: 'docs/guides/start-your-own-package.md', dropLines: '2. Rename the entry points' },
         {
           file: 'docs/guides/start-your-own-package.md',
@@ -146,7 +150,7 @@ export const packageStack: Stack = {
           with: ' `test/unit/greet.test.ts` checks the names the export offers and calls them.',
         },
         { file: 'docs/reference/verifications.md', dropLines: '| Feature |' },
-        { file: 'docs/reference/verifications.md', dropLines: '| Shared feature |' },
+        { file: 'docs/reference/verifications.md', dropLines: '| Shared feature of a domain |' },
         {
           file: 'docs/reference/verifications.md',
           replace:
@@ -155,15 +159,7 @@ export const packageStack: Stack = {
         },
       ],
       overlay: 'skeleton',
-      keep: ['src/features'],
     },
-    sharedFolderDocs([
-      'AGENTS.md',
-      'docs/reference/layout.md',
-      'docs/reference/verifications.md',
-      'docs/concepts/architecture.md',
-      'docs/guides/start-your-own-package.md',
-    ]),
     {
       when: { example: false, bin: true },
       overlay: 'skeleton-bin',

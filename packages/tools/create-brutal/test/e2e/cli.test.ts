@@ -478,10 +478,10 @@ describe('create-brutal', () => {
     });
     assert.equal(pkg.scripts?.['release'], 'changeset publish');
     for (const file of [
-      'src/shared',
+      'src/domains/todos/shared/features/todos/todosFile.ts',
       'src/todo.ts',
       'src/todos.ts',
-      'src/features/add-todo/addTodo.ts',
+      'src/domains/todos/features/add-todo/addTodo.ts',
       '.changeset/config.json',
       '.github/workflows/release.yml',
       '.github/workflows/ci.yml',
@@ -516,7 +516,7 @@ describe('create-brutal', () => {
     assert.equal(pkg.scripts?.['release'], undefined);
     assert.equal(pkg.devDependencies?.['@changesets/cli'], undefined);
     assert.equal(pkg.devDependencies?.['@brutalway/agent-hook'], undefined);
-    for (const file of ['src/greet.ts', 'test/unit/greet.test.ts', 'src/features/.gitkeep']) {
+    for (const file of ['src/greet.ts', 'test/unit/greet.test.ts']) {
       assert.equal(existsSync(join(project, file)), true, file);
     }
     for (const file of [
