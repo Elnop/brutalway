@@ -1,6 +1,3 @@
-import type { z } from 'zod';
-import type { StatsSchema } from '#src/domains/todos/features/todo-stats/TodoStatsSchemas.ts';
+import type { createTodoStatsService } from '#src/domains/todos/features/todo-stats/todoStatsService.ts';
 
-export type TodoStatsService = {
-  stats: () => z.infer<typeof StatsSchema>;
-};
+export type TodoStatsService = ReturnType<typeof createTodoStatsService>;
