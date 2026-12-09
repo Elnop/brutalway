@@ -1,8 +1,8 @@
 import { localesChecks } from '#src/features/tree-violations/features/layout/lib/localesChecks.ts';
 import { rootFiles } from '#src/features/tree-violations/features/layout/lib/rootFiles.ts';
 import type { FilesCheck } from '#src/features/tree-violations/features/layout/LayoutTypes.ts';
-import { fillMessage } from '#src/shared/messages/fillMessage.ts';
-import type { Violation } from '#src/shared/violations/ViolationTypes.ts';
+import { fillMessage } from '#src/shared/features/messages/fillMessage.ts';
+import type { Violation } from '#src/shared/features/violations/ViolationTypes.ts';
 
 export function rootChecks(
   check: Exclude<FilesCheck, 'groups' | 'none'>,

@@ -12,7 +12,9 @@ function movedInto(f: string, s: string): string {
 }
 
 function domainOnly(f: string, d: string): string {
-  return `${f} is only used by the domain ${d}: move it into ${d}/shared/features/, its test following it under test/unit`;
+  const target = `${d}/shared/features/`;
+  const tail = 'its test following it under test/unit';
+  return `${f} is only used by the domain ${d}: move it into ${target}, ${tail}`;
 }
 
 function graph(edges: Record<string, string[]>) {
@@ -127,7 +129,7 @@ describe('consumerViolations', () => {
     ]);
   });
 
-  it('a file of src/shared/features/ used only by app/ or by the entry points of src/ passes', () => {
+  it('a file of src/shared/ used only by app/ or by an entry point passes', () => {
     const modules = graph({
       'src/main.tsx': ['src/shared/features/env/readEnv.ts'],
       'src/app/App.tsx': ['src/shared/features/theme/theme.ts'],
@@ -174,7 +176,7 @@ describe('consumerViolations', () => {
     ]);
   });
 
-  it('a root shared feature used by two members of the same domain is reported as used by the domain', () => {
+  it('a root shared feature used by two members of one domain is reported for the domain', () => {
     const modules = graph({
       'src/domains/todos/features/list/List.tsx': ['src/shared/features/dates/formatDate.ts'],
       'src/domains/todos/features/stats/Stats.tsx': ['src/shared/features/dates/formatDate.ts'],
@@ -254,7 +256,7 @@ describe('consumerViolations', () => {
     assert.deepEqual(messagesOf(consumerViolations('src', two)), []);
   });
 
-  it('a shared feature of a domain of src/shared/domains/ used by a single member is reported', () => {
+  it('a shared feature of a shared domain used by a single member is reported', () => {
     const modules = graph({
       'src/shared/domains/images/features/crop/Crop.tsx': [
         'src/shared/domains/images/shared/features/resize/resize.ts',
@@ -268,7 +270,7 @@ describe('consumerViolations', () => {
     ]);
   });
 
-  it('a feature folder named shared in a domain is a member, not a shared feature of src/domains', () => {
+  it('a domain named shared holds members, not shared features of src/domains', () => {
     const modules = graph({
       'src/features/a/A.tsx': ['src/domains/shared/features/m/m.ts'],
     });
@@ -285,7 +287,7 @@ describe('consumerViolations', () => {
     assert.deepEqual(messagesOf(consumerViolations('src', modules, ['native'])), []);
   });
 
-  it('a file only imported by tests has no consumer, and a shared feature nobody imports is not reported', () => {
+  it('a file with no importer, such as one only tests import, is not reported', () => {
     const modules = graph({
       'src/domains/d/shared/features/t/t.ts': [],
       'src/shared/features/u/u.ts': [],

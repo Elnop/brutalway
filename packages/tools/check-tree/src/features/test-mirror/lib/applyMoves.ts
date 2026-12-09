@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readdirSync, renameSync, rmdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import type { FileMove } from '#src/shared/violations/ViolationTypes.ts';
+import type { FileMove } from '#src/shared/features/violations/ViolationTypes.ts';
 
 function dropEmptyParents(folder: string, keep: ReadonlySet<string>): void {
   if (keep.has(folder) || !existsSync(folder) || readdirSync(folder).length > 0) return;

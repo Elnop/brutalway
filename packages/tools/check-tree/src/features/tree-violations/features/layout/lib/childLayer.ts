@@ -1,7 +1,7 @@
 import { basename, dirname } from 'node:path';
 import { LOCALES_FOLDER } from '#src/features/tree-violations/features/layout/LayoutConfig.ts';
 import { localesLayer } from '#src/features/tree-violations/features/layout/lib/localesLayer.ts';
-import { fillMessage } from '#src/shared/messages/fillMessage.ts';
+import { fillMessage } from '#src/shared/features/messages/fillMessage.ts';
 import type {
   ChildLayer,
   Layer,

@@ -1,5 +1,5 @@
-import { fillMessage } from '#src/shared/messages/fillMessage.ts';
-import type { Violation } from '#src/shared/violations/ViolationTypes.ts';
+import { fillMessage } from '#src/shared/features/messages/fillMessage.ts';
+import type { Violation } from '#src/shared/features/violations/ViolationTypes.ts';
 
 export function kindViolation(
   name: string,

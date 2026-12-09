@@ -6,13 +6,18 @@ import { checkedPaths } from '#src/features/shared-consumers/lib/checkedPaths.ts
 import { consumerSlots } from '#src/features/shared-consumers/lib/consumerSlots.ts';
 import { sharedFeatureOf } from '#src/features/shared-consumers/lib/sharedFeatureOf.ts';
 import type { ImportedModule } from '#src/features/shared-consumers/SharedConsumersTypes.ts';
-import { fillMessage } from '#src/shared/messages/fillMessage.ts';
-import type { Violation } from '#src/shared/violations/ViolationTypes.ts';
+import { fillMessage } from '#src/shared/features/messages/fillMessage.ts';
+import type { Violation } from '#src/shared/features/violations/ViolationTypes.ts';
 
-function violationKey(owner: string, slot: string): string {
-  if (slot === owner) return 'sharedConsumers.ownerOnly';
-  if (DOMAIN_SLOT_OF_OWNER.test(slot.slice(owner.length + 1))) return 'sharedConsumers.domainOnly';
-  return 'sharedConsumers.slotOnly';
+function violationMessage(path: string, owner: string, slot: string, shown: (p: string) => string) {
+  if (slot === owner) {
+    return fillMessage('sharedConsumers.ownerOnly', { path, owner: shown(owner) });
+  }
+  const values = { path, slot: shown(slot) };
+  if (DOMAIN_SLOT_OF_OWNER.test(slot.slice(owner.length + 1))) {
+    return fillMessage('sharedConsumers.domainOnly', values);
+  }
+  return fillMessage('sharedConsumers.slotOnly', values);
 }
 
 export function consumerViolations(
@@ -33,12 +38,7 @@ export function consumerViolations(
       return [];
     }
     const path = shown(source);
-    const key = violationKey(sharedFeature.owner, slot);
-    const message = fillMessage(key, {
-      path,
-      owner: shown(sharedFeature.owner),
-      slot: shown(slot),
-    });
+    const message = violationMessage(path, sharedFeature.owner, slot, shown);
     return [{ rule: 'single-consumer', path, message }];
   });
 }

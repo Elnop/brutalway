@@ -1,8 +1,8 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { TEST_FOLDER, TEST_FOLDERS } from '#src/features/test-mirror/TestMirrorConfig.ts';
-import { fillMessage } from '#src/shared/messages/fillMessage.ts';
-import type { Violation } from '#src/shared/violations/ViolationTypes.ts';
+import { fillMessage } from '#src/shared/features/messages/fillMessage.ts';
+import type { Violation } from '#src/shared/features/violations/ViolationTypes.ts';
 
 export function testFolderViolations(base: string, source: string): Violation[] {
   const root = join(base, TEST_FOLDER);

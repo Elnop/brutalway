@@ -22,8 +22,8 @@ import type {
   FilesCheck,
   Layer,
 } from '#src/features/tree-violations/features/layout/LayoutTypes.ts';
-import { platformBase } from '#src/shared/platform-variants/platformBase.ts';
-import type { Violation } from '#src/shared/violations/ViolationTypes.ts';
+import { platformBase } from '#src/shared/features/platform-variants/platformBase.ts';
+import type { Violation } from '#src/shared/features/violations/ViolationTypes.ts';
 
 function groupViolations(
   name: string,

@@ -1,8 +1,8 @@
 import { basename, dirname } from 'node:path';
 import { pathIn } from '#src/features/test-mirror/lib/pathIn.ts';
-import { fillMessage } from '#src/shared/messages/fillMessage.ts';
+import { fillMessage } from '#src/shared/features/messages/fillMessage.ts';
 import type { MirrorScan } from '#src/features/test-mirror/TestMirrorTypes.ts';
-import type { FileMove } from '#src/shared/violations/ViolationTypes.ts';
+import type { FileMove } from '#src/shared/features/violations/ViolationTypes.ts';
 
 type OrphanHint = { hint: string; move?: FileMove };
 

@@ -3,7 +3,7 @@ import {
   LANGUAGE_FOLDER,
   LOCALES_FOLDER,
 } from '#src/features/tree-violations/features/layout/LayoutConfig.ts';
-import { fillMessage } from '#src/shared/messages/fillMessage.ts';
+import { fillMessage } from '#src/shared/features/messages/fillMessage.ts';
 import type { ChildLayer } from '#src/features/tree-violations/features/layout/LayoutTypes.ts';
 
 function languageFolder(path: string): ChildLayer {

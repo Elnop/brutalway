@@ -1,4 +1,4 @@
-import type { Violation } from '#src/shared/violations/ViolationTypes.ts';
+import type { Violation } from '#src/shared/features/violations/ViolationTypes.ts';
 
 export type Layer =
   | 'source'

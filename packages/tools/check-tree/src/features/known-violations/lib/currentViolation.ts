@@ -1,4 +1,4 @@
-import type { KnownViolation, Violation } from '#src/shared/violations/ViolationTypes.ts';
+import type { KnownViolation, Violation } from '#src/shared/features/violations/ViolationTypes.ts';
 
 export function currentViolation(
   entry: KnownViolation,

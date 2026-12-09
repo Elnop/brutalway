@@ -4,7 +4,7 @@ import type {
   ImportedModule,
   SharedFeature,
 } from '#src/features/shared-consumers/SharedConsumersTypes.ts';
-import { platformBase } from '#src/shared/platform-variants/platformBase.ts';
+import { platformBase } from '#src/shared/features/platform-variants/platformBase.ts';
 
 function slotOf(owner: string, importer: string): string {
   if (!importer.startsWith(`${owner}/`)) return importer;

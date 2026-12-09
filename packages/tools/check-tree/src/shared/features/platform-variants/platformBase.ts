@@ -1,4 +1,4 @@
-import { DEFAULT_PLATFORMS } from '#src/shared/platform-variants/PlatformVariantsConfig.ts';
+import { DEFAULT_PLATFORMS } from '#src/shared/features/platform-variants/PlatformsConfig.ts';
 
 export function platformBase(
   fileName: string,
