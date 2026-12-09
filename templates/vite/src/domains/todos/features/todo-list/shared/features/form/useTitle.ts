@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { ChangeEvent, SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { normalizeTitle } from '@/domains/todos/shared/features/todos/lib/normalizeTitle.ts';
+import { cleanTitle } from '@/domains/todos/shared/features/todos/lib/cleanTitle.ts';
 
 type TitleOptions = {
   initialTitle: string;
@@ -21,7 +21,7 @@ export function useTitle({ initialTitle, clearOnSubmit, onSubmit }: TitleOptions
 
   function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    const normalized = normalizeTitle(title);
+    const normalized = cleanTitle(title);
     if (normalized === '') {
       setBlank(true);
       return;

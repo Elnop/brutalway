@@ -102,7 +102,7 @@ knip (`knip.json`) rejects exports nobody imports, unused files, unused dependen
 
 | Kind | What it tests | Where | Command |
 |---|---|---|---|
-| Unit | a pure function, a selector | `test/unit/domains/todos/shared/features/todos/lib/normalizeTitle.test.ts` | `npm run test:unit` |
+| Unit | a pure function, a selector | `test/unit/domains/todos/shared/features/todos/lib/cleanTitle.test.ts` | `npm run test:unit` |
 | Component | a presenter alone, through its props | `test/unit/domains/todos/features/todo-list/components/presenters/TodoInput.test.tsx` | `npm run test:component` |
 | E2e | a user flow on the built app | `test/e2e/app.spec.ts` | `npm run e2e` |
 
