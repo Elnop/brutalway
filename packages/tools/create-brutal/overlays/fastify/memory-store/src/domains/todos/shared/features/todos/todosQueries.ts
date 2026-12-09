@@ -1,4 +1,8 @@
-import type { Todo, TodoPatch, TodosQueries } from '#src/shared/todos/TodosTypes.ts';
+import type {
+  Todo,
+  TodoPatch,
+  TodosQueries,
+} from '#src/domains/todos/shared/features/todos/TodosTypes.ts';
 
 const TODOS = new Map<number, Todo>();
 
