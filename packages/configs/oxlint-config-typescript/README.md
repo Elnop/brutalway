@@ -53,7 +53,7 @@ export default defineConfig({
 
 The levels nest: what `permissive` reports, `rigorous` reports too, and what `rigorous` reports, `brutal` reports too, except for the size of a file: `brutal` limits a file by its number of functions (5), not by its lines, so a long table of constants is allowed. A level never turns a rule off for a single file; the test files are exempt from the function, variable and file limits at every level.
 
-From `rigorous` on, the line width has no exception: an import, a string, a template literal, a URL and a regular expression count like the rest. A long text cannot be cut to fit, so these are reported too:
+From `rigorous` on, the line width has one exception: a line that is only an `import … from` or an `export … from` declaration, including the closing `} from '…';` of a wrapped one. The layout's paths (domains, sub-features, kind folders) make import paths long, and Prettier cannot wrap a one-specifier import. A string, a template literal, a URL, a regular expression and any other code count like the rest. A long text cannot be cut to fit, so these are reported too:
 
 - a string cut with a backslash (`no-multi-str`), and a template literal that ends a line with a backslash
 - two literals joined with `+`, on one line (`no-useless-concat`) or over several (a `no-restricted-syntax` selector, since `no-useless-concat` allows the multiline case)

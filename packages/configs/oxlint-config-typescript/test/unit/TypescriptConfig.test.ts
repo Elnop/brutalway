@@ -72,6 +72,10 @@ afterEach(() => {
 
 const LEVELS_DIRECTORY = fileURLToPath(new URL('../../fixtures/levels', import.meta.url));
 
+const WIDE_IMPORTS_DIRECTORY = fileURLToPath(
+  new URL('../../fixtures/wide-imports', import.meta.url),
+);
+
 function lintAtLevel(level: string): string[] {
   process.env['RIGOR_LEVEL'] = level;
   return lintFixture(LEVELS_DIRECTORY);
@@ -137,6 +141,12 @@ describe('typescriptConfig levels', () => {
       () => Reflect.apply(typescriptConfig, undefined, ['strict']),
       /Unknown rigor level 'strict': choose one of permissive, rigorous, brutal/u,
     );
+  });
+
+  it('exempts import and re-export lines from the width and keeps code and strings strict', () => {
+    assert.deepEqual(lintFixture(WIDE_IMPORTS_DIRECTORY), [
+      'wideImports.ts:15 line-width(max-len)',
+    ]);
   });
 
   it('is brutal without an argument', () => {
