@@ -16,6 +16,7 @@
   "sharedConsumers": {
     "ownerOnly": "{path} is only used by {owner} outside its sub-features: move it out of shared/ into the kind folders of {owner}, its test following it under test/unit",
     "slotOnly": "{path} is only used by {slot}: move it into {slot}, its test following it under test/unit",
+    "domainOnly": "{path} is only used by the domain {slot}: move it into {slot}/shared/features/, its test following it under test/unit",
     "groups": "{path} holds {count} groups of files that never import each other {listed}: split it into one shared feature per group"
   },
   "testMirror": {

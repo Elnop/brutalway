@@ -1,4 +1,7 @@
-import { SUB_OR_SHARED_FEATURE } from '#src/features/shared-consumers/SharedConsumersConfig.ts';
+import {
+  DOMAIN_SLOT_OF_OWNER,
+  SLOT_OF_OWNER,
+} from '#src/features/shared-consumers/SharedConsumersConfig.ts';
 import { checkedPaths } from '#src/features/shared-consumers/lib/checkedPaths.ts';
 import { consumerSlots } from '#src/features/shared-consumers/lib/consumerSlots.ts';
 import { sharedFeatureOf } from '#src/features/shared-consumers/lib/sharedFeatureOf.ts';
@@ -6,12 +9,10 @@ import type { ImportedModule } from '#src/features/shared-consumers/SharedConsum
 import { fillMessage } from '#src/shared/messages/fillMessage.ts';
 import type { Violation } from '#src/shared/violations/ViolationTypes.ts';
 
-function violation(path: string, owner: string, slot: string): Violation {
-  const message =
-    slot === owner
-      ? fillMessage('sharedConsumers.ownerOnly', { path, owner })
-      : fillMessage('sharedConsumers.slotOnly', { path, slot });
-  return { rule: 'single-consumer', path, message };
+function violationKey(owner: string, slot: string): string {
+  if (slot === owner) return 'sharedConsumers.ownerOnly';
+  if (DOMAIN_SLOT_OF_OWNER.test(slot.slice(owner.length + 1))) return 'sharedConsumers.domainOnly';
+  return 'sharedConsumers.slotOnly';
 }
 
 export function consumerViolations(
@@ -28,9 +29,16 @@ export function consumerViolations(
     }
     const [slot, ...others] = slots(source, sharedFeature);
     if (slot === undefined || others.length > 0) return [];
-    if (sharedFeature.owner === root && !SUB_OR_SHARED_FEATURE.test(slot.slice(root.length + 1))) {
+    if (sharedFeature.owner === root && !SLOT_OF_OWNER.test(slot.slice(root.length + 1))) {
       return [];
     }
-    return [violation(shown(source), shown(sharedFeature.owner), shown(slot))];
+    const path = shown(source);
+    const key = violationKey(sharedFeature.owner, slot);
+    const message = fillMessage(key, {
+      path,
+      owner: shown(sharedFeature.owner),
+      slot: shown(slot),
+    });
+    return [{ rule: 'single-consumer', path, message }];
   });
 }
