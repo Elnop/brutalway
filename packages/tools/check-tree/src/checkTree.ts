@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { dirname, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { fillMessage } from '#src/shared/messages/fillMessage.ts';
+import { fillMessage } from '#src/shared/features/messages/fillMessage.ts';
 import { treeViolations } from '#src/features/tree-violations/lib/treeViolations.ts';
 import { cruiseImports } from '#src/features/shared-consumers/lib/cruiseImports.ts';
 import { sharedChecks } from '#src/features/shared-consumers/lib/sharedChecks.ts';
@@ -17,7 +17,7 @@ import { readTreeSettings } from '#src/features/tree-settings/readTreeSettings.t
 import { TEST_FOLDER, UNIT_FOLDER } from '#src/features/test-mirror/TestMirrorConfig.ts';
 import { testMirrorViolations } from '#src/features/test-mirror/lib/testMirrorViolations.ts';
 import { applyMoves } from '#src/features/test-mirror/lib/applyMoves.ts';
-import type { Violation } from '#src/shared/violations/ViolationTypes.ts';
+import type { Violation } from '#src/shared/features/violations/ViolationTypes.ts';
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,

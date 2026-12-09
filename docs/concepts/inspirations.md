@@ -58,7 +58,7 @@ Enforced by `@brutalway/eslint-plugin-file-named-after-export` and check-tree.
 
 [Feature-Sliced Design](https://feature-sliced.design/) splits a front end into layers (`app`, `pages`, `widgets`, `features`, `entities`, `shared`), each importing only the layers below it, and slices of the same layer never import each other.
 
-We take the layers and the import rules, which are the Bounded axiom. Our three layers are `app`, `features` and `shared`, and they apply to the API as well as to the front end. An FSD slice of `features` is what we call a feature, and an FSD slice of `shared` is a shared feature: a folder of `shared/` named after its concept. We use the word slice only when we talk about FSD itself, see the [glossary](../reference/glossary.md).
+We take the layers and the import rules, which are the Bounded axiom. Our layers are `app`, `features`, `shared` and `domains`, which groups features at the level of `features` and gives them a private `shared/`. They apply to the API as well as to the front end. An FSD slice of `features` is what we call a feature, and an FSD slice of `shared` is a shared feature: a folder of `shared/features/` named after its concept. We use the word slice only when we talk about FSD itself, see the [glossary](../reference/glossary.md).
 
 We leave out three of the layers (`pages`, `widgets`, `entities`), which are hard to tell apart in a small app, and the public API of each slice, an `index.ts` that re-exports what the slice exposes. We forbid barrel files: an import points to the file that defines the export.
 
@@ -68,7 +68,7 @@ Enforced by `@brutalway/dependency-cruiser-config`.
 
 From [Robert C. Martin](https://blog.cleancoder.com/uncle-bob/2011/09/30/Screaming-Architecture.html) (2011): the folder tree should tell what the application does, not which framework it uses.
 
-We take the domain names inside the layers: `features/todo-list/`, `shared/todos/`. A feature reads as one unit and can be deleted as one.
+We take the domain names inside the layers: `features/todo-list/`, `shared/features/todos/`. A feature reads as one unit and can be deleted as one.
 
 We leave out two things. The top level of `src/` shows the layers, not the domain. And the framework stays visible in file names (`todosStore.ts`, `TodosSchemas.ts`), because a predictable name is worth more to us than hiding the framework.
 

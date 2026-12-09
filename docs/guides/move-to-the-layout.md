@@ -1,6 +1,6 @@
 # Move a project to the layout
 
-How to move the code of an existing project into `src/app/`, `src/features/` and `src/shared/`, one pull request at a time. The words are defined in the [glossary](../reference/glossary.md). Set up the checks first, as [Use the checks in an existing project](existing-project.md) says: check-tree and dependency-cruiser on together, their current errors recorded, and check-exceptions in `npm run check`. On a project laid out another way, that list holds most folders of `src/` at the start: each move below shortens it.
+How to move the code of an existing project into `src/app/`, `src/features/`, `src/shared/` and, when features group together, `src/domains/`, one pull request at a time. The words are defined in the [glossary](../reference/glossary.md). Set up the checks first, as [Use the checks in an existing project](existing-project.md) says: check-tree and dependency-cruiser on together, their current errors recorded, and check-exceptions in `npm run check`. On a project laid out another way, that list holds most folders of `src/` at the start: each move below shortens it.
 
 ## Find the features first
 
@@ -8,23 +8,23 @@ List what the project does for its user: the screens and routes of a front end, 
 
 Write this list down before moving a file. Everything else in the project is either part of one feature or code several features use.
 
-A feature that covers several things the user does, such as `playlists` with its list, its detail screen and its editor, gets sub-features: `src/features/playlists/features/detail/`, `src/features/playlists/features/editor/`. Nest when the parts are distinct for the user and share code among themselves that nothing outside the feature needs. Each level works like the top one: what two sub-features use and that stands alone goes down into the `shared/` of their parent, what combines two of those goes up into the sub-feature that uses them.
+A feature that covers several things the user does, such as `playlists` with its list, its detail screen and its editor, gets sub-features: `src/features/playlists/features/detail/`, `src/features/playlists/features/editor/`. Nest when the parts are distinct for the user and share code among themselves that nothing outside the feature needs. Each level works like the top one: what two sub-features use and that stands alone goes down into the `shared/features/` of their parent, what combines two of those goes up into the sub-feature that uses them.
 
 ## Then what goes down into shared/
 
-A file goes into `src/shared/` when two features use it and it combines nothing: it imports no other file that would end up in another shared feature. Two moves come out of that rule, and a migration needs both:
+A file goes into `src/shared/features/` when two features use it and it combines nothing: it imports no other file that would end up in another shared feature. Two moves come out of that rule, and a migration needs both:
 
 - what two features use and that stands alone moves down, into a shared feature named after its concept
 - what needs two shared features moves up, into the feature that uses it, because a feature combines shared features and a shared feature never imports another one
 
 The trap is to apply only the first move. Everything used twice goes down, including dialogs, a profile card or a media player that use the theme, the primitives and the API client together. Then shared features import each other, and dependency-cruiser reports every pair.
 
-When two features need the same combination, keep the parts in `src/shared/` and let each feature do the combining: a `TrackPlayer` presenter in the design system gets the track and the actions as props, and each feature that shows a player passes what it read from the API. When the combination is something the user sees on its own, it is a feature, and `src/app/` composes it with the others, as [Compose features in src/app/](#compose-features-in-srcapp) shows.
+When two features need the same combination, keep the parts in `src/shared/features/` and let each feature do the combining: a `TrackPlayer` presenter in the design system gets the track and the actions as props, and each feature that shows a player passes what it read from the API. When the combination is something the user sees on its own, it is a feature, and `src/app/` composes it with the others, as [Compose features in src/app/](#compose-features-in-srcapp) shows.
 
 The same split applies inside one component:
 
 - frame down, content up: the backdrop and the centering of a dialog go into the design system, the dialog that reads a store goes into a feature
-- imperative API down, renderer up: for a `showAlert()` callable from anywhere, the store and the function, with no UI, go into `src/shared/alerts/`, and the component that renders the alert goes into a feature that `src/app/` mounts once
+- imperative API down, renderer up: for a `showAlert()` callable from anywhere, the store and the function, with no UI, go into `src/shared/features/alerts/`, and the component that renders the alert goes into a feature that `src/app/` mounts once
 
 ## Name a shared feature after its concept
 
@@ -34,17 +34,17 @@ The same split applies inside one component:
 
 Most front ends end up with the same few:
 
-- the design system: the theme, the primitives (`Text`, `Pressable`, `Card`) and the presenters built only on them. They import each other, so they form a single group, which the group rule of check-tree accepts as one shared feature, for instance `src/shared/design-system/`
+- the design system: the theme, the primitives (`Text`, `Pressable`, `Card`) and the presenters built only on them. They import each other, so they form a single group, which the group rule of check-tree accepts as one shared feature, for instance `src/shared/features/design-system/`
 - shared features without UI, which import nothing else from the project: the API client (`api-client/`), the formatting of dates and numbers (`formatting/`), the platform wrappers (`platform/`)
-- the domain types and pure functions of a concept that several features read: `src/shared/todos/` with `TodosTypes.ts` and `normalizeTitle.ts`
+- the domain types and pure functions of a concept that several features read: `src/shared/features/todos/` with `TodosTypes.ts` and `normalizeTitle.ts`
 
 A presenter that two features share and that only needs the theme goes into the design system, even with a domain name like `ArtistLine` or `GenreChip`, since a shared feature cannot import the theme from next door. It stays there as long as it gets its data through props and imports nothing but the design system. As soon as it reads a store, calls the API client or imports another shared feature, it combines two concepts and goes up into a feature.
 
-Whatever mixes the domain with the UI (a playlist card that calls the API, a profile header that reads the session) belongs to a feature, or to the `shared/` of a feature when its sub-features share it.
+Whatever mixes the domain with the UI (a playlist card that calls the API, a profile header that reads the session) belongs to a feature, or to the `shared/features/` of a feature when its sub-features share it.
 
 ## State
 
-A store that a single feature reads lives in that feature, in its `shared/` when several of its sub-features read it. A store that two features read goes down only if it combines nothing: a store that calls the API client already combines two concepts, so it stays in the feature that owns the data, and the other features get its state through `src/app/`, as the next section shows.
+A store that a single feature reads lives in that feature, in its `shared/features/` when several of its sub-features read it. A store that two features read goes down only if it combines nothing: a store that calls the API client already combines two concepts, so it stays in the feature that owns the data, and the other features get its state through `src/app/`, as the next section shows.
 
 ## Compose features in src/app/
 
@@ -52,7 +52,35 @@ Features never import each other, so `src/app/` connects them. Three patterns co
 
 - a container passes its state to its `children`, and containers nest: a screen of `src/app/` renders `PlanContainer`, which renders `PlaylistPlaybackContainer`, which renders `PlaylistDetailContainer` with what both gave it
 - `src/app/` injects a component: it passes `TrackActionsSheet` as a prop to the playlists feature and to the queue of the playback feature, so neither imports the other
-- the contract goes down, the implementation stays: the type of the `playback` prop, `PlaybackActions`, lives in `src/shared/playback/`. The playlists feature types its prop with it, the playback feature implements it, and `src/app/` passes one to the other. Moving the implementation down instead would make a shared feature that calls the API and reads a store
+- the contract goes down, the implementation stays: the type of the `playback` prop, `PlaybackActions`, lives in `src/shared/features/playback/`. The playlists feature types its prop with it, the playback feature implements it, and `src/app/` passes one to the other. Moving the implementation down instead would make a shared feature that calls the API and reads a store
+
+## A feature with its own code and sub-features
+
+Take `events`, which has a screen of its own and sub-features such as `chat` and `schedule`. Two layouts fit, and the question is who imports the sub-features.
+
+- `events` stays a feature that assembles its sub-features: its container renders `chat` and `schedule`, and `src/app/` imports `events` only. Each sub-feature is imported by `events` and nothing else, and `sub-feature-only-from-parent` rejects any other importer. Choose this when the screen of the parent is what the user opens.
+- `events` becomes a domain, `src/domains/events/`, when `src/app/` needs to import its parts one by one, and each part is a member in `features/`. A domain has no code of its own: the root files of `events` go into a member, or into `shared/features/<x>` when several members use them.
+
+Take `user` or `playlists`, which hold nothing but `features/` and `shared/`: they are domains already. Their sub-features become members, in `src/domains/user/features/<m>/`, and their `shared/<x>` folders move to `src/domains/user/shared/features/<x>/`.
+
+## Move the shared features into shared/features
+
+A project laid out before check-tree 0.19.0 and dependency-cruiser-config 0.15.0 holds its shared features directly in `shared/`, which both now reject. Move them at every level, with no tool but a loop, in a pull request of its own:
+
+```sh
+mkdir -p src/shared/features
+for d in src/shared/*/; do
+  [ "$(basename "$d")" = features ] || [ "$(basename "$d")" = domains ] || git mv "$d" "src/shared/features/$(basename "$d")"
+done
+```
+
+Run the same loop in the `shared/` of each feature and move `test/unit/` the same way, since it mirrors `src/`. Then fix the imports: every `@/shared/x` becomes `@/shared/features/x`, for instance with:
+
+```sh
+grep -rlE "@/shared/" src test | xargs perl -pi -e 's#\@/shared/(?!features/|domains/)([^/]+)/#\@/shared/features/$1/#g'
+```
+
+Rewrite the paths of `.check-tree-known-violations.json` that held a `shared/<x>` before anything else, then run `npx check-tree src --shrink-known-violations`: shrinking first deletes the entries of the moved folders, and their violations come back as new errors.
 
 ## Inside a feature
 
@@ -82,14 +110,18 @@ Test helpers shared by several tests go in `test/support/`, next to `test/unit/`
 | Message | What it means |
 | --- | --- |
 | check-tree: `X is only used by src/features/a: move it into src/features/a, with the tests that import it` | the file went down too early, move it up into that feature, and its tests with it |
-| check-tree: `src/shared/x holds 2 groups of files that never import each other` | the folder holds two concepts, often because it is named after a kind: split it |
+| check-tree: `src/shared/features/x holds 2 groups of files that never import each other` | the folder holds two concepts, often because it is named after a kind: split it |
 | check-tree: `src/features/a holds 2 hooks files (...): move them into hooks/` | two files of one kind: they go into the kind folder |
 | check-tree: `src/features/a/hooks holds a single child: move it up one level and delete the folder` | a kind folder with one file: the file goes back to the root of its folder |
 | check-tree: `src/features/a/hooks is empty: delete it` | a move left the folder empty |
 | check-tree: `.check-tree-known-violations.json lists kind-folder for src/pages, which no longer happens: delete the entry or run check-tree with --shrink-known-violations` | a move fixed a recorded violation: delete its entry |
-| check-tree: `.check-tree-known-violations.json lists shared-feature-groups for src/shared/ui with a count of 9, which is now 8: lower it or run check-tree with --shrink-known-violations` | a move fixed part of a recorded violation: lower its count |
+| check-tree: `.check-tree-known-violations.json lists shared-feature-groups for src/shared/features/ui with a count of 9, which is now 8: lower it or run check-tree with --shrink-known-violations` | a move fixed part of a recorded violation: lower its count |
 | dependency-cruiser `no-cross-shared` | a file of one shared feature needs another one: it combines two concepts, move it up into the feature that uses it, or merge the two shared features when they are one concept |
 | dependency-cruiser `no-cross-feature` | two features share code: move the part they share down, named after its concept, or connect them in `src/app/` |
+| check-tree: `src/shared/x is not a layer: a shared/ holds features/ and domains/ only, move it into shared/features/ as a shared feature, or into shared/domains/ as a domain` | a shared feature sits next to `features/` instead of inside it: move it into `src/shared/features/x` |
+| check-tree: `src/shared/features/x is only used by the domain src/domains/d: move it into src/domains/d/shared/features/, its test following it under test/unit` | only one domain uses it: it goes into the private `shared/features/` of that domain |
+| dependency-cruiser `sub-feature-only-from-parent` | `src/app/` or another feature imports a sub-feature: import its parent, or turn the parent into a domain |
+| dependency-cruiser `domain-shared-private` | something outside a domain imports its `shared/`: move the file into a shared feature of `src/shared/features/`, or into a member |
 | dependency-cruiser `app-only-to-features` | `src/app/` reaches a shared feature: wrap what it needs in a feature, such as a page layout that renders the frame of every page |
 
 When a rule rejects a split that looks right, go back to the two moves above before asking for the rule to change. If it still looks wrong, report it with the smallest code that shows it.
@@ -109,7 +141,7 @@ A prompt for one batch:
 Move the playback feature into src/features/playback/.
 Read docs/guides/move-to-the-layout.md first. A file only this feature uses
 goes into it. A file two features use and that imports no other shared code
-goes into src/shared/, named after its concept. A file that needs two shared
+goes into src/shared/features/, named after its concept. A file that needs two shared
 features stays in the feature. Use git mv and change nothing in a moved file
 but its imports. Tests that import a moved file move with it. You are done
 when npm run check passes, including the messages about the folders you

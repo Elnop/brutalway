@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it } from 'node:test';
 import messages from '#messages.json' with { type: 'json' };
-import { fillMessage } from '#src/shared/messages/fillMessage.ts';
+import { fillMessage } from '#src/shared/features/messages/fillMessage.ts';
 
 const SOURCE_FOLDER = dirname(fileURLToPath(import.meta.resolve('#src/checkTree.ts')));
 const ASKED_KEY = /fillMessage\(\s*'([^']+)'/gu;

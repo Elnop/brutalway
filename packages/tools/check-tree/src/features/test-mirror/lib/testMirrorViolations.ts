@@ -4,7 +4,7 @@ import { testFolderViolations } from '#src/features/test-mirror/lib/testFolderVi
 import { testInSourceViolations } from '#src/features/test-mirror/lib/testInSourceViolations.ts';
 import { treeEntries } from '#src/features/test-mirror/lib/treeEntries.ts';
 import { unitTestViolations } from '#src/features/test-mirror/lib/unitTestViolations.ts';
-import type { Violation } from '#src/shared/violations/ViolationTypes.ts';
+import type { Violation } from '#src/shared/features/violations/ViolationTypes.ts';
 
 export function testMirrorViolations(
   sourceRoot: string,

@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs';
-import { fillMessage } from '#src/shared/messages/fillMessage.ts';
+import { fillMessage } from '#src/shared/features/messages/fillMessage.ts';
 import type { TreeSettings } from '#src/features/tree-settings/TreeSettingsTypes.ts';
 
 function isStringList(value: unknown): value is string[] {

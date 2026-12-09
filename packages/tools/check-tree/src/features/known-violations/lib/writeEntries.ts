@@ -1,5 +1,5 @@
 import { writeFileSync } from 'node:fs';
-import type { KnownViolation } from '#src/shared/violations/ViolationTypes.ts';
+import type { KnownViolation } from '#src/shared/features/violations/ViolationTypes.ts';
 
 export function writeEntries(entries: readonly KnownViolation[], file: string): void {
   const sorted = entries

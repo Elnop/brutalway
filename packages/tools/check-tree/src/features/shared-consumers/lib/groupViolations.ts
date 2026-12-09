@@ -2,8 +2,8 @@ import { checkedPaths } from '#src/features/shared-consumers/lib/checkedPaths.ts
 import { sharedFeatureOf } from '#src/features/shared-consumers/lib/sharedFeatureOf.ts';
 import { variantLinks } from '#src/features/shared-consumers/lib/variantLinks.ts';
 import type { ImportedModule } from '#src/features/shared-consumers/SharedConsumersTypes.ts';
-import { fillMessage } from '#src/shared/messages/fillMessage.ts';
-import type { Violation } from '#src/shared/violations/ViolationTypes.ts';
+import { fillMessage } from '#src/shared/features/messages/fillMessage.ts';
+import type { Violation } from '#src/shared/features/violations/ViolationTypes.ts';
 
 function sharedFeatureFolders(
   root: string,
@@ -11,7 +11,7 @@ function sharedFeatureFolders(
 ): Map<string, string> {
   const folders = new Map<string, string>();
   for (const { source } of modules) {
-    const sharedFeature = sharedFeatureOf(source);
+    const sharedFeature = sharedFeatureOf(root, source);
     if (sharedFeature !== undefined && source.startsWith(`${root}/`)) {
       folders.set(source, sharedFeature.folder);
     }

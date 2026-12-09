@@ -10,6 +10,7 @@ const CLI = fileURLToPath(import.meta.resolve('#src/checkTree.ts'));
 const ONLY_USED_TAIL = /, its test following it under test\/unit$/u;
 const GROUPS_HEAD = /groups of files that never import each other /u;
 const GROUPS_TAIL = /: split it into one shared feature per group$/u;
+const SINGLE_CHILD = 'holds a single child: move it up one level and delete the folder';
 const KNOWN_FILE = /^\.check-tree-known-violations\.json /u;
 const NO_SOURCE_HINT = /a unit test sits at the path of its source, under test\/unit, move it /u;
 
@@ -50,7 +51,7 @@ function assertRun(actual: Run, status: number, expected: (string | RegExp[])[])
 }
 
 function importsOf(files: string[]): string {
-  return files.map((file) => `import '../../shared/${file}';`).join('\n');
+  return files.map((file) => `import '../../shared/features/${file}';`).join('\n');
 }
 
 function textGroups(count: number): string {
@@ -60,7 +61,7 @@ function textGroups(count: number): string {
     [
       'src/features/a/A.ts',
       'src/features/b/B.ts',
-      ...names.slice(0, count).map((name) => `src/shared/${name}`),
+      ...names.slice(0, count).map((name) => `src/shared/features/${name}`),
     ],
     [],
     { 'src/features/a/A.ts': imports, 'src/features/b/B.ts': imports },
@@ -84,7 +85,7 @@ describe('check-tree', () => {
       [
         'web/a.css',
         'web/b.css',
-        'web/shared/text/lib/a.ts',
+        'web/shared/features/text/lib/a.ts',
         'web/features/f/cartTypes.ts',
         'web/features/f/userTypes.ts',
         'web/shared/client.ts',
@@ -96,21 +97,19 @@ describe('check-tree', () => {
       'web/features/empty is empty: delete it',
       'web/features/f holds 2 types files (cartTypes.ts, userTypes.ts): move them into types/',
       [
-        /^web\/shared holds client\.ts: shared\/ holds one folder per shared feature, /u,
+        /^web\/shared holds client\.ts: shared\/ holds features\/ and domains\/ and no file, /u,
         /move each file into the shared feature of its concept$/u,
       ],
-      'web/shared/text/lib holds a single child: move it up one level and delete the folder',
+      `web/shared/features/text/lib ${SINGLE_CHILD}`,
     ]);
   });
 
   it('checks src when no folder is given', () => {
-    const root = project(['src/shared/text/lib/a.ts']);
+    const root = project(['src/shared/features/text/lib/a.ts']);
     assert.deepEqual(run(root), {
       status: 1,
       stdout: '',
-      lines: [
-        'src/shared/text/lib holds a single child: move it up one level and delete the folder',
-      ],
+      lines: [`src/shared/features/text/lib ${SINGLE_CHILD}`],
     });
   });
 
@@ -199,9 +198,9 @@ describe('check-tree', () => {
       [
         'src/features/a/A.ts',
         'src/features/b/B.ts',
-        'src/shared/text/f.ts',
-        'src/shared/text/Types.ts',
-        'src/shared/slugs/SlugTypes.ts',
+        'src/shared/features/text/f.ts',
+        'src/shared/features/text/Types.ts',
+        'src/shared/features/slugs/SlugTypes.ts',
       ],
       [],
       {
@@ -211,14 +210,20 @@ describe('check-tree', () => {
     );
     assertRun(run(root, ['src']), 1, [
       [
-        /^src\/shared\/slugs\/SlugTypes\.ts is only used by src\/features\/a: move it into /u,
+        /^src\/shared\/features\/slugs\/SlugTypes\.ts is only used by src\/features\/a: /u,
+        /move it into /u,
         /src\/features\/a, its test following it under test\/unit$/u,
       ],
       [
-        /^src\/shared\/text\/Types\.ts is only used by src\/features\/a: move it into /u,
+        /^src\/shared\/features\/text\/Types\.ts is only used by src\/features\/a: move it into /u,
         ONLY_USED_TAIL,
       ],
-      [/^src\/shared\/text holds 2 /u, GROUPS_HEAD, /\(f\.ts\) \(Types\.ts\)/u, GROUPS_TAIL],
+      [
+        /^src\/shared\/features\/text holds 2 /u,
+        GROUPS_HEAD,
+        /\(f\.ts\) \(Types\.ts\)/u,
+        GROUPS_TAIL,
+      ],
     ]);
   });
 
@@ -262,7 +267,7 @@ moved test/unit/features/old/format.test.ts to test/unit/features/b/lib/format.t
 
   it('with --write-known-violations, writes the rule, path and count of each violation', () => {
     const root = project(
-      ['src/shared/text/lib/a.ts', 'src/shared/a.ts', 'src/shared/b.ts'],
+      ['src/shared/features/text/lib/a.ts', 'src/shared/a.ts', 'src/shared/b.ts'],
       ['src/features/empty'],
     );
     assert.deepEqual(run(root, ['src', '--write-known-violations']), {
@@ -275,7 +280,7 @@ moved test/unit/features/old/format.test.ts to test/unit/features/b/lib/format.t
       [
         { rule: 'empty-folder', path: 'src/features/empty' },
         { rule: 'shared-root-files', path: 'src/shared', count: 2 },
-        { rule: 'single-child', path: 'src/shared/text/lib' },
+        { rule: 'single-child', path: 'src/shared/features/text/lib' },
       ],
     );
     assert.deepEqual(run(root, ['src']), { status: 0, stdout: '', lines: [] });
@@ -294,7 +299,7 @@ moved test/unit/features/old/format.test.ts to test/unit/features/b/lib/format.t
   });
 
   it('reports a violation missing from the known-violations file, and a fixed entry', () => {
-    const root = project(['src/shared/text/lib/a.ts'], ['src/features/empty']);
+    const root = project(['src/shared/features/text/lib/a.ts'], ['src/features/empty']);
     writeFileSync(
       join(root, '.check-tree-known-violations.json'),
       JSON.stringify([
@@ -303,7 +308,7 @@ moved test/unit/features/old/format.test.ts to test/unit/features/b/lib/format.t
       ]),
     );
     assertRun(run(root, ['src']), 1, [
-      'src/shared/text/lib holds a single child: move it up one level and delete the folder',
+      `src/shared/features/text/lib ${SINGLE_CHILD}`,
       [
         KNOWN_FILE,
         /lists empty-folder for src\/features\/gone, which no longer happens: /u,
@@ -314,7 +319,7 @@ moved test/unit/features/old/format.test.ts to test/unit/features/b/lib/format.t
 
   it('keeps a known violation while its count does not grow, reports it once it does', () => {
     const known = JSON.stringify([
-      { rule: 'shared-feature-groups', path: 'src/shared/t', count: 2 },
+      { rule: 'shared-feature-groups', path: 'src/shared/features/t', count: 2 },
     ]);
     const fewer = textGroups(2);
     writeFileSync(join(fewer, '.check-tree-known-violations.json'), known);
@@ -323,7 +328,7 @@ moved test/unit/features/old/format.test.ts to test/unit/features/b/lib/format.t
     writeFileSync(join(more, '.check-tree-known-violations.json'), known);
     assertRun(run(more, ['src']), 1, [
       [
-        /^src\/shared\/t holds 3 /u,
+        /^src\/shared\/features\/t holds 3 /u,
         GROUPS_HEAD,
         /\(Env\.ts\) \(Keys\.ts\) \(Types\.ts\)/u,
         GROUPS_TAIL,
@@ -335,12 +340,13 @@ moved test/unit/features/old/format.test.ts to test/unit/features/b/lib/format.t
     const root = textGroups(2);
     writeFileSync(
       join(root, '.check-tree-known-violations.json'),
-      JSON.stringify([{ rule: 'shared-feature-groups', path: 'src/shared/t', count: 3 }]),
+      JSON.stringify([{ rule: 'shared-feature-groups', path: 'src/shared/features/t', count: 3 }]),
     );
     assertRun(run(root, ['src']), 1, [
       [
         KNOWN_FILE,
-        /lists shared-feature-groups for src\/shared\/t with a count of 3, which is now 2: /u,
+        /lists shared-feature-groups for src\/shared\/features\/t /u,
+        /with a count of 3, which is now 2: /u,
         /lower it or run check-tree with --shrink-known-violations$/u,
       ],
     ]);
@@ -353,7 +359,7 @@ moved test/unit/features/old/format.test.ts to test/unit/features/b/lib/format.t
       join(root, '.check-tree-known-violations.json'),
       JSON.stringify([
         { rule: 'empty-folder', path: 'src/features/gone' },
-        { rule: 'shared-feature-groups', path: 'src/shared/t', count: 3 },
+        { rule: 'shared-feature-groups', path: 'src/shared/features/t', count: 3 },
       ]),
     );
     assert.deepEqual(run(root, ['src', '--shrink-known-violations']), {
@@ -363,7 +369,7 @@ moved test/unit/features/old/format.test.ts to test/unit/features/b/lib/format.t
     });
     assert.deepEqual(
       JSON.parse(readFileSync(join(root, '.check-tree-known-violations.json'), 'utf8')),
-      [{ rule: 'shared-feature-groups', path: 'src/shared/t', count: 2 }],
+      [{ rule: 'shared-feature-groups', path: 'src/shared/features/t', count: 2 }],
     );
   });
 

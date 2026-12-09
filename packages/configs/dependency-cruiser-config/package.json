@@ -23,6 +23,8 @@
   "files": [
     "layers.cjs",
     "layersDepth.cjs",
+    "lib/scopes.cjs",
+    "lib/domainRules.cjs",
     "server.cjs",
     "shadcn.cjs",
     "library.cjs",

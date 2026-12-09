@@ -1,9 +1,9 @@
 import { existsSync } from 'node:fs';
-import type { KnownViolation, Violation } from '#src/shared/violations/ViolationTypes.ts';
+import type { KnownViolation, Violation } from '#src/shared/features/violations/ViolationTypes.ts';
 import { readKnownViolations } from '#src/features/known-violations/lib/readKnownViolations.ts';
 import { currentViolation } from '#src/features/known-violations/lib/currentViolation.ts';
 import { writeEntries } from '#src/features/known-violations/lib/writeEntries.ts';
-import { fillMessage } from '#src/shared/messages/fillMessage.ts';
+import { fillMessage } from '#src/shared/features/messages/fillMessage.ts';
 import { reportedViolations } from '#src/features/known-violations/lib/reportedViolations.ts';
 
 const SHRINK_HINT = 'run check-tree with --shrink-known-violations';

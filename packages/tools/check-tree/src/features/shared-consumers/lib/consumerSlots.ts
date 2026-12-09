@@ -1,14 +1,14 @@
 import { basename, dirname } from 'node:path';
-import { SUB_OR_SHARED_FEATURE } from '#src/features/shared-consumers/SharedConsumersConfig.ts';
+import { SLOT_OF_OWNER } from '#src/features/shared-consumers/SharedConsumersConfig.ts';
 import type {
   ImportedModule,
   SharedFeature,
 } from '#src/features/shared-consumers/SharedConsumersTypes.ts';
-import { platformBase } from '#src/shared/platform-variants/platformBase.ts';
+import { platformBase } from '#src/shared/features/platform-variants/platformBase.ts';
 
 function slotOf(owner: string, importer: string): string {
   if (!importer.startsWith(`${owner}/`)) return importer;
-  const child = SUB_OR_SHARED_FEATURE.exec(importer.slice(owner.length + 1));
+  const child = SLOT_OF_OWNER.exec(importer.slice(owner.length + 1));
   return child === null ? owner : `${owner}/${child[0]}`;
 }
 
@@ -19,9 +19,11 @@ function unitOf(path: string, platforms: readonly string[] | undefined): string 
 function importersByUnit(
   modules: readonly ImportedModule[],
   platforms: readonly string[] | undefined,
+  root: string,
 ): Map<string, string[]> {
   const importers = new Map<string, string[]>();
   for (const { source, imports } of modules) {
+    if (!source.startsWith(`${root}/`)) continue;
     for (const target of imports) {
       const unit = unitOf(target, platforms);
       importers.set(unit, [...(importers.get(unit) ?? []), source]);
@@ -30,8 +32,12 @@ function importersByUnit(
   return importers;
 }
 
-export function consumerSlots(modules: readonly ImportedModule[], platforms?: readonly string[]) {
-  const importers = importersByUnit(modules, platforms);
+export function consumerSlots(
+  modules: readonly ImportedModule[],
+  platforms: readonly string[] | undefined,
+  root: string,
+) {
+  const importers = importersByUnit(modules, platforms, root);
   const slotsByModule = new Map<string, ReadonlySet<string>>();
   return function slots(path: string, sharedFeature: SharedFeature): ReadonlySet<string> {
     const key = `${sharedFeature.folder}:${path}`;

@@ -4,8 +4,8 @@ import type { MirrorScan, TreeEntries } from '#src/features/test-mirror/TestMirr
 import { orphanTestViolation } from '#src/features/test-mirror/lib/orphanTestViolation.ts';
 import { pathIn } from '#src/features/test-mirror/lib/pathIn.ts';
 import { isSource, unitName } from '#src/features/test-mirror/lib/unitName.ts';
-import { fillMessage } from '#src/shared/messages/fillMessage.ts';
-import type { Violation } from '#src/shared/violations/ViolationTypes.ts';
+import { fillMessage } from '#src/shared/features/messages/fillMessage.ts';
+import type { Violation } from '#src/shared/features/violations/ViolationTypes.ts';
 
 function folderOf(file: string): string {
   const folder = dirname(file);

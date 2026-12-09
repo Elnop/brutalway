@@ -16,6 +16,7 @@
   "sharedConsumers": {
     "ownerOnly": "{path} is only used by {owner} outside its sub-features: move it out of shared/ into the kind folders of {owner}, its test following it under test/unit",
     "slotOnly": "{path} is only used by {slot}: move it into {slot}, its test following it under test/unit",
+    "domainOnly": "{path} is only used by the domain {slot}: move it into {slot}/shared/features/, its test following it under test/unit",
     "groups": "{path} holds {count} groups of files that never import each other {listed}: split it into one shared feature per group"
   },
   "testMirror": {
@@ -25,10 +26,13 @@
     "orphanNoSource": "a unit test sits at the path of its source, under {unit}, move it there or delete it"
   },
   "layout": {
-    "notALayer": "{path} is not a layer: {folder}/ holds app/, features/ and shared/ next to its entry points, move it into one of them",
-    "featureKindReason": "a feature or a shared feature holds kind folders, features/ for its sub-features and shared/ for the shared features they have in common, move it into features/ as a sub-feature, into shared/ as a shared feature, or spread its files into kind folders",
+    "notALayer": "{path} is not a layer: {folder}/ holds app/, features/, shared/ and domains/ next to its entry points, move it into one of them",
+    "notInDomain": "{path} is not a layer: a domain holds features/, shared/ and domains/ only, move it into the features/ of the domain, or into one of its members",
+    "notInShared": "{path} is not a layer: a shared/ holds features/ and domains/ only, move it into shared/features/ as a shared feature, or into shared/domains/ as a domain",
+    "featureKindReason": "a feature or a shared feature holds kind folders, features/ for its sub-features and shared/ for the shared features they have in common, move it into features/ as a sub-feature, into shared/ as a shared feature, or spread its files into kind folders; a feature that groups sub-features in domains is a domain",
     "looseKindFiles": "{name} holds {count} {folder} files ({listed}): move them into {folder}/",
-    "sharedRootFiles": "{name} holds {listed}: shared/ holds one folder per shared feature, move each file into the shared feature of its concept",
+    "sharedRootFiles": "{name} holds {listed}: shared/ holds features/ and domains/ and no file, move each file into the shared feature of its concept",
+    "layerRootFiles": "{name} holds {listed}: a domain, a features/ and a domains/ hold folders only, move each file into a feature or a shared feature",
     "localesRootFile": "{name} holds {file}: {locales}/ holds one folder per language, move it into one",
     "notALanguageFolder": "{path} is not a language folder: {locales}/ holds one folder per language, named like en or fr-CA"
   },
