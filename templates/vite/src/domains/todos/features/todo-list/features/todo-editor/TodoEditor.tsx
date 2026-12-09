@@ -1,0 +1,58 @@
+import { useId } from 'react';
+import type { KeyboardEvent } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ErrorText } from '@/domains/todos/features/todo-list/shared/features/error/ErrorText.tsx';
+import { TextInput } from '@/domains/todos/features/todo-list/shared/features/input/TextInput.tsx';
+import { useTitle } from '@/domains/todos/features/todo-list/shared/features/form/useTitle.ts';
+
+type TodoEditorProps = {
+  title: string;
+  onSave: (title: string) => void;
+  onCancel: () => void;
+};
+
+function cancelOnEscape(onCancel: () => void) {
+  return (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'Escape') onCancel();
+  };
+}
+
+type TodoEditorActionsProps = {
+  onCancel: () => void;
+};
+
+function TodoEditorActions({ onCancel }: TodoEditorActionsProps) {
+  const { t } = useTranslation('todoList');
+
+  return (
+    <>
+      <button type="submit" className="button button-small button-blue">
+        {t('save')}
+      </button>
+      <button type="button" className="button button-small" onClick={onCancel}>
+        {t('cancel')}
+      </button>
+    </>
+  );
+}
+
+export function TodoEditor({ title, onSave, onCancel }: TodoEditorProps) {
+  const { t } = useTranslation('todoList');
+  const id = useId();
+  const form = useTitle({ initialTitle: title, clearOnSubmit: false, onSubmit: onSave });
+
+  return (
+    <form className="todo-editor" onSubmit={form.submit}>
+      <TextInput
+        id={id}
+        label={t('rename', { title })}
+        error={form.error}
+        autoFocus
+        {...form.field}
+        onKeyDown={cancelOnEscape(onCancel)}
+      />
+      <TodoEditorActions onCancel={onCancel} />
+      <ErrorText id={id} error={form.error} />
+    </form>
+  );
+}
