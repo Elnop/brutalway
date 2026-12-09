@@ -69,7 +69,7 @@ check-repo checks that every devDependency is pinned to an exact version (`check
 | Kind | What it tests | Example |
 |---|---|---|
 | Feature | one function on a JSON file in a temporary folder | `test/unit/features/add-todo/addTodo.test.ts` |
-| Shared feature | reading and writing the file, refusal of a file that is not a list of todos | `test/unit/shared/todos/todosFile.test.ts` |
+| Shared feature | reading and writing the file, refusal of a file that is not a list of todos | `test/unit/shared/features/todos/todosFile.test.ts` |
 | Bin | `node src/todo.ts` in a temporary folder: exact output, exit code | `test/unit/todo.test.ts` |
 | Export | the names the export offers, called together on one file | `test/unit/todos.test.ts` |
 
