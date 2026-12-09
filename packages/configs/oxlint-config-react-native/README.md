@@ -88,7 +88,7 @@ export default defineConfig({
     reactNativeConfig,
     designSystemPrimitives({
       components: ['Pressable', 'Text', 'TextInput'],
-      files: ['src/shared/theme/**'],
+      files: ['src/shared/features/theme/**'],
     }),
   ],
 });
@@ -104,7 +104,7 @@ A module that works on colors, such as a palette taken from an image or the pick
 import { colorFiles } from '@brutalway/oxlint-config-react-native/colorFiles';
 
 export default defineConfig({
-  extends: [typescriptConfig(), reactNativeConfig, colorFiles(['src/shared/image-colors/**'])],
+  extends: [typescriptConfig(), reactNativeConfig, colorFiles(['src/shared/features/image-colors/**'])],
 });
 ```
 

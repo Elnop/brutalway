@@ -74,7 +74,13 @@ for d in src/shared/*/; do
 done
 ```
 
-Run the same loop in the `shared/` of each feature, then fix the imports (the aliases already point at `@/shared/...`) and move `test/unit/` the same way, since it mirrors `src/`. Then run `npx check-tree src --shrink-known-violations`, and rewrite by hand the paths of `.check-tree-known-violations.json` that held a `shared/<x>`.
+Run the same loop in the `shared/` of each feature and move `test/unit/` the same way, since it mirrors `src/`. Then fix the imports: every `@/shared/x` becomes `@/shared/features/x`, for instance with:
+
+```sh
+grep -rlE "@/shared/" src test | xargs perl -pi -e 's#\@/shared/(?!features/|domains/)([^/]+)/#\@/shared/features/$1/#g'
+```
+
+Rewrite the paths of `.check-tree-known-violations.json` that held a `shared/<x>` before anything else, then run `npx check-tree src --shrink-known-violations`: shrinking first deletes the entries of the moved folders, and their violations come back as new errors.
 
 ## Inside a feature
 
@@ -112,8 +118,8 @@ Test helpers shared by several tests go in `test/support/`, next to `test/unit/`
 | check-tree: `.check-tree-known-violations.json lists shared-feature-groups for src/shared/features/ui with a count of 9, which is now 8: lower it or run check-tree with --shrink-known-violations` | a move fixed part of a recorded violation: lower its count |
 | dependency-cruiser `no-cross-shared` | a file of one shared feature needs another one: it combines two concepts, move it up into the feature that uses it, or merge the two shared features when they are one concept |
 | dependency-cruiser `no-cross-feature` | two features share code: move the part they share down, named after its concept, or connect them in `src/app/` |
-| check-tree: `src/shared/x is not a layer: shared/ holds features/ and domains/` | a shared feature sits next to `features/` instead of inside it: move it into `src/shared/features/x` |
-| check-tree: `src/shared/features/x is only used by the domain d: move it into d/shared/features/` | only one domain uses it: it goes into the private `shared/features/` of that domain |
+| check-tree: `src/shared/x is not a layer: a shared/ holds features/ and domains/ only, move it into shared/features/ as a shared feature, or into shared/domains/ as a domain` | a shared feature sits next to `features/` instead of inside it: move it into `src/shared/features/x` |
+| check-tree: `src/shared/features/x is only used by the domain src/domains/d: move it into src/domains/d/shared/features/, its test following it under test/unit` | only one domain uses it: it goes into the private `shared/features/` of that domain |
 | dependency-cruiser `sub-feature-only-from-parent` | `src/app/` or another feature imports a sub-feature: import its parent, or turn the parent into a domain |
 | dependency-cruiser `domain-shared-private` | something outside a domain imports its `shared/`: move the file into a shared feature of `src/shared/features/`, or into a member |
 | dependency-cruiser `app-only-to-features` | `src/app/` reaches a shared feature: wrap what it needs in a feature, such as a page layout that renders the frame of every page |

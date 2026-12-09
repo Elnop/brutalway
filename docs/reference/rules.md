@@ -58,14 +58,16 @@ Checked by dependency-cruiser, with [`@brutalway/dependency-cruiser-config`](../
 
 ```
 error no-cross-feature: src/features/todo-stats/useTodoProgress.ts → src/features/todo-list/useTodoList.ts
-  A feature never imports another feature, and a member of a domain is a
-  feature: move what they share down to a shared feature in
-  src/shared/features/, or into the shared/features/ of their domain.
+  A feature never imports another feature, and a member of a domain
+  (features/<m>/ in a domain) is a feature: it imports no other member, no
+  feature and no member of another domain. Move what they share down to a
+  shared feature in src/shared/features/, or into the shared/features/ of
+  their domain, named after its concept.
 ```
 
 The templates run it with `--output-type err-long`, so each error comes with the comment of its rule.
 
-The rules that came with domains are `sub-feature-only-from-parent` (a sub-feature imported from outside its parent), `domain-shared-private` (the `shared/` of a domain imported from outside the domain) and `domain-shared-not-to-features` (a shared feature of a domain importing a member, a feature or another domain). Below the first level their names end with `-level-N`, as for `no-cross-sub-feature`. `domain-shared-not-to-features` covers the private `shared/` of a domain of features. For a shared domain under `src/shared/domains/` and for a domain inside a shared feature, `no-cross-sub-shared`, `no-cross-shared` and `no-cross-feature` report the same imports. The [config README](../../packages/configs/dependency-cruiser-config) lists every rule.
+The rules that came with domains are `sub-feature-only-from-parent` (a sub-feature imported from outside its parent), `domain-shared-private` (the `shared/` of a domain imported from outside the domain) and `domain-shared-not-to-features` (a shared feature of a domain importing a member, a feature or another domain). Below the first level, the names of the first two end with `-level-N`, as for `no-cross-sub-feature`; `domain-shared-not-to-features` is a single rule. It covers the private `shared/` of a domain of features. For the private `shared/` of a shared domain under `src/shared/domains/`, for a domain inside a shared feature and for a shared domain nested in a feature's `shared/` (`src/features/f/shared/domains/d/`), `no-cross-sub-shared`, `no-cross-shared` and `no-cross-feature` report the same imports. The [config README](../../packages/configs/dependency-cruiser-config) lists every rule.
 
 ## Roles
 

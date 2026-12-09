@@ -101,9 +101,11 @@ npm run deps
 
 ```
 error no-cross-feature: src/features/todo-stats/useTodoProgress.ts → src/features/todo-list/useTodoList.ts
-  A feature never imports another feature, and a member of a domain is a
-  feature: move what they share down to a shared feature in
-  src/shared/features/, or into the shared/features/ of their domain.
+  A feature never imports another feature, and a member of a domain
+  (features/<m>/ in a domain) is a feature: it imports no other member, no
+  feature and no member of another domain. Move what they share down to a
+  shared feature in src/shared/features/, or into the shared/features/ of
+  their domain, named after its concept.
 ```
 
 Two features never import each other, so that deleting one never breaks the other. What they share lives one layer down, in `src/shared/features/todos/`, which is where the first version read the tasks. Put it back.
