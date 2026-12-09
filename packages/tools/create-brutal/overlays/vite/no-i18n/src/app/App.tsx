@@ -1,5 +1,5 @@
-import { TodoListLayout } from '@/features/todo-list/components/TodoListLayout.tsx';
-import { TodoStatsContainer } from '@/features/todo-stats/components/TodoStatsContainer.tsx';
+import { TodoListLayout } from '@/domains/todos/features/todo-list/components/TodoListLayout.tsx';
+import { StatsContainer } from '@/domains/todos/features/todo-stats/components/StatsContainer.tsx';
 
 export function App() {
   return (
@@ -10,7 +10,7 @@ export function App() {
       </header>
       <main className="page-body">
         <TodoListLayout />
-        <TodoStatsContainer />
+        <StatsContainer />
       </main>
     </div>
   );

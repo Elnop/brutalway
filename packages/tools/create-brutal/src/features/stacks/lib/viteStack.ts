@@ -1,7 +1,7 @@
 import { LEVEL_CHANGES } from '#src/features/stacks/configs/levelChangesConfig.ts';
 import { LEVEL_OPTION } from '#src/features/stacks/configs/LevelConfig.ts';
 import { PACKAGE_MANAGER_OPTION } from '#src/shared/stack/configs/PackageManagerConfig.ts';
-import { sharedFolderDocs } from '#src/features/stacks/lib/sharedFolderDocs.ts';
+import { domainLayoutChanges } from '#src/features/stacks/lib/domainLayoutChanges.ts';
 import { FRONTEND_NO_UNIT_TESTS } from '#src/features/stacks/configs/noUnitTestsConfig.ts';
 import type { FileEdit, Stack, StackChange } from '#src/shared/stack/StackTypes.ts';
 import { normalizeTitleChanges } from '#src/features/stacks/lib/normalizeTitleChanges.ts';
@@ -102,6 +102,19 @@ const ANCHORS = {
   coverageLeftOut: ' and `src/app/`',
 };
 
+const DOMAIN_OVERRIDES: Record<string, string> = {
+  [readText('frontend/layout-md-replace.txt')]: readText('vite/layout-md-replace.txt'),
+  '1. Delete `src/features/todo-list/`': '1. Delete `src/domains/todos/`',
+  'import type { TodoFilterSchema, TodoSchema } from':
+    'import type {\n  TodoFilterSchema,\n  TodoSchema,\n} from',
+  'import type { TodoDraftSchema, TodoFilterSchema, TodoSchema } from':
+    'import type {\n  DraftSchema,\n  TodoFilterSchema,\n  TodoSchema,\n} from',
+  'import type { Todo, TodoFilter, TodoUpdate }':
+    'import type {\n  Todo,\n  TodoFilter,\n  TodoUpdate,\n}',
+  'import type { Todo, TodoDraft, TodoFilter, TodoUpdate }':
+    'import type {\n  Todo,\n  TodoDraft,\n  TodoFilter,\n  TodoUpdate,\n}',
+};
+
 export const viteStack: Stack = {
   id: 'vite',
   label: 'Vite + React',
@@ -117,230 +130,238 @@ export const viteStack: Stack = {
     ...FRONTEND_FEATURE_OPTIONS,
     PACKAGE_MANAGER_OPTION,
   ],
-  changes: fillAnchors(
-    [
-      ...LEVEL_CHANGES,
-      ...FRONTEND_BASE,
-      ...FRONTEND_NO_I18N_LINT,
-      ...FRONTEND_SKELETON,
-      sharedFolderDocs([
-        'AGENTS.md',
-        'docs/reference/layout.md',
-        'docs/reference/verifications.md',
-      ]),
-      {
-        when: { example: false },
-        edits: [
-          {
-            file: 'index.html',
-            replace: '<title>Todos</title>',
-            with: '<title>__PROJECT_NAME__</title>',
-          },
-        ],
-      },
-      ...FRONTEND_TAILWIND,
-      {
-        when: { styling: 'tailwind' },
-        edits: [
-          {
-            file: 'vite.config.ts',
-            after: "import react from '@vitejs/plugin-react';\n",
-            insert: "import tailwindcss from '@tailwindcss/vite';\n",
-          },
-          {
-            file: 'vite.config.ts',
-            replace: 'plugins: [react()',
-            with: 'plugins: [react(), tailwindcss()',
-          },
-        ],
-        addDevDependencies: { '@tailwindcss/vite': '4.3.5' },
-      },
-      ...FRONTEND_UI_AND_STYLING,
-      ...FRONTEND_NO_I18N_LOOKS,
-      ...FRONTEND_SERVER_STATE,
-      { when: { 'server-state': true, i18n: 'none' }, overlay: 'no-i18n-server-state' },
-      {
-        when: { 'server-state': true, example: true },
-        overlay: 'server-state-example',
-        remove: [
-          'src/shared/todos/useTodos.ts',
-          'src/shared/todos/todosStore.ts',
-          'src/shared/todos/lib/todosSelectors.ts',
-        ],
-        edits: [
-          {
-            file: 'vite.config.ts',
-            after: "import react from '@vitejs/plugin-react';\n",
-            insert: "import { devApi } from './devApi.ts';\n",
-          },
-          {
-            file: 'vite.config.ts',
-            replace: 'plugins: [react()',
-            with: 'plugins: [react(), devApi()',
-          },
-          { file: 'README.md', before: '## Documentation', insert: SERVER_STATE_README },
-          {
-            file: 'docs/reference/layout.md',
-            replace: '`src/shared/todos/` holds the tasks and the current filter,',
-            with: readText('next/layout-md-with.txt'),
-          },
-          {
-            file: 'docs/concepts/architecture.md',
-            replace: readText('frontend/architecture-md-replace-2.txt'),
-            with: readText('next/architecture-md-with-2.txt'),
-          },
-        ],
-        addDependencies: { zod: '4.6.7' },
-      },
-      ...FRONTEND_FORMS,
-      ...FRONTEND_FORMS_EXAMPLE,
-      ...FRONTEND_NO_I18N_FORMS,
-      {
-        when: { forms: true, example: true, 'server-state': false },
-        ...FORMS_SCHEMAS_IN_TITLE_FORM,
-      },
-      ...FRONTEND_FORMS_SERVER_STATE,
-      ...normalizeTitleChanges(['docs/reference/verifications.md']),
-      ...serverStateExtends({ preset: 'reactViteConfig', serverState: ['tanstackQueryConfig'] }),
-      {
-        when: { i18n: 'en-fr' },
-        overlay: 'i18n',
-        edits: [
-          ...i18nLocaleEdits(WEB_CREATE_I18N),
-          {
-            file: 'src/main.tsx',
-            after: "import { createI18n } from '@/app/createI18n.ts';\n",
-            insert: readText('vite/main-tsx-insert.txt'),
-          },
-          {
-            file: 'src/main.tsx',
-            replace: 'const i18n = createI18n();',
-            with: 'const i18n = createI18n(preferredLanguage());\nfollowLanguage(i18n);',
-          },
-          {
-            file: 'src/app/App.tsx',
-            after: "import { useTranslation } from 'react-i18next';\n",
-            insert: readText('vite/app-tsx-insert.txt'),
-          },
-          {
-            file: 'src/app/App.tsx',
-            before: '      </header>',
-            insert: '        <LanguageSwitchContainer />\n',
-          },
-          {
-            file: 'docs/guides/translations.md',
-            replace: readText('next/translations-md-replace-2.txt'),
-            with: I18N_README,
-          },
-        ],
-      },
-      ...FRONTEND_I18N_AND_TESTS,
-      ...FRONTEND_NO_ZUSTAND,
-      ...FRONTEND_TEST_SWITCHES,
-      {
-        when: { e2e: false },
-        edits: [
-          {
-            file: 'docs/reference/verifications.md',
-            replace: '`vite preview` sends them, so the e2e tests run under them, and',
-            with: '`vite preview` sends them, and',
-          },
-          {
-            file: 'docs/reference/verifications.md',
-            replace: readText('vite/verifications-md-replace.txt'),
-            with: 'A script or a request from another origin is then refused: allow it',
-          },
-        ],
-      },
-      ...FRONTEND_E2E_AND_REPOSITORY,
-      {
-        when: { 'server-state': true, example: true },
-        edits: [
-          {
-            file: 'package.json',
-            replace: 'oxlint.config.ts vite.config.ts',
-            with: 'oxlint.config.ts vite.config.ts devApi.ts devApiRoutes.ts',
-          },
-          {
-            file: 'tsconfig.test.json',
-            replace: '"vite.config.ts",',
-            with: '"vite.config.ts", "devApi.ts", "devApiRoutes.ts",',
-          },
-          {
-            file: 'oxlint.config.ts',
-            replace: "files: ['*.config.ts']",
-            with: "files: ['*.config.ts', 'devApi.ts']",
-          },
-        ],
-      },
-      ...FRONTEND_COMPILER,
-      {
-        when: { 'react-compiler': true },
-        edits: [
-          {
-            file: 'vite.config.ts',
-            replace: "import react from '@vitejs/plugin-react';\n",
-            with: readText('vite/vite-config-ts-with.txt'),
-          },
-          {
-            file: 'vite.config.ts',
-            before: 'export default defineConfig({',
-            insert: REACT_COMPILER_PLUGINS,
-          },
-          {
-            file: 'vite.config.ts',
-            replace: 'plugins: [react()',
-            with: 'plugins: [react(), ...reactCompiler',
-          },
-          {
-            file: 'docs/reference/verifications.md',
-            before: '## Dependencies',
-            insert: REACT_COMPILER_DOC,
-          },
-          {
-            file: 'knip.json',
-            replace: '"ignoreDependencies": [\n    "@swc/core",\n',
-            with: readText('vite/knip-json-with.txt'),
-          },
-        ],
-        addDevDependencies: {
-          '@babel/core': '8.1.5',
-          '@rolldown/plugin-babel': '0.3.2',
-          'babel-plugin-react-compiler': '1.0.0',
+  changes: domainLayoutChanges(
+    fillAnchors(
+      [
+        ...LEVEL_CHANGES,
+        ...FRONTEND_BASE,
+        ...FRONTEND_NO_I18N_LINT,
+        ...FRONTEND_SKELETON,
+        {
+          when: { example: false },
+          edits: [
+            {
+              file: 'index.html',
+              replace: '<title>Todos</title>',
+              with: '<title>__PROJECT_NAME__</title>',
+            },
+          ],
         },
-      },
-      ...FRONTEND_COMPILER_EXAMPLE,
-      ...FRONTEND_ANALYTICS,
-      {
-        when: { analytics: 'posthog' },
-        edits: [
-          { file: 'README.md', before: '## Documentation', insert: ANALYTICS_POSTHOG_README },
-        ],
-      },
-      ...FRONTEND_ANALYTICS_AND_AGENTS,
-      ...APP_OPENED_IMPORTS,
-      { when: { analytics: ['module', 'posthog'] }, edits: APP_OPENED },
-      ...FRONTEND_SERVER_STATE_AGENTS,
-      ...FRONTEND_AGENTS_AND_THEME,
-      ...FRONTEND_NO_I18N,
-      ...WEB_NO_I18N,
-      {
-        when: { i18n: 'none' },
-        edits: [
-          {
-            file: 'docs/reference/layout.md',
-            dropLines: 'The messages are data, so they live in a `locales/<language>/` folder',
+        {
+          when: { example: false },
+          edits: [
+            {
+              file: 'AGENTS.md',
+              replace: ' The todo example is the domain `src/domains/todos/`.',
+              with: '',
+            },
+          ],
+        },
+        ...FRONTEND_TAILWIND,
+        {
+          when: { styling: 'tailwind' },
+          edits: [
+            {
+              file: 'vite.config.ts',
+              after: "import react from '@vitejs/plugin-react';\n",
+              insert: "import tailwindcss from '@tailwindcss/vite';\n",
+            },
+            {
+              file: 'vite.config.ts',
+              replace: 'plugins: [react()',
+              with: 'plugins: [react(), tailwindcss()',
+            },
+          ],
+          addDevDependencies: { '@tailwindcss/vite': '4.3.5' },
+        },
+        ...FRONTEND_UI_AND_STYLING,
+        ...FRONTEND_NO_I18N_LOOKS,
+        ...FRONTEND_SERVER_STATE,
+        { when: { 'server-state': true, i18n: 'none' }, overlay: 'no-i18n-server-state' },
+        {
+          when: { 'server-state': true, example: true },
+          overlay: 'server-state-example',
+          remove: [
+            'src/shared/todos/useTodos.ts',
+            'src/shared/todos/todosStore.ts',
+            'src/shared/todos/lib/todosSelectors.ts',
+          ],
+          edits: [
+            {
+              file: 'vite.config.ts',
+              after: "import react from '@vitejs/plugin-react';\n",
+              insert: "import { devApi } from './devApi.ts';\n",
+            },
+            {
+              file: 'vite.config.ts',
+              replace: 'plugins: [react()',
+              with: 'plugins: [react(), devApi()',
+            },
+            { file: 'README.md', before: '## Documentation', insert: SERVER_STATE_README },
+            {
+              file: 'docs/reference/layout.md',
+              replace: '`src/shared/todos/` holds the tasks and the current filter,',
+              with: readText('next/layout-md-with.txt'),
+            },
+            {
+              file: 'docs/concepts/architecture.md',
+              replace: readText('frontend/architecture-md-replace-2.txt'),
+              with: readText('next/architecture-md-with-2.txt'),
+            },
+          ],
+          addDependencies: { zod: '4.6.7' },
+        },
+        ...FRONTEND_FORMS,
+        ...FRONTEND_FORMS_EXAMPLE,
+        ...FRONTEND_NO_I18N_FORMS,
+        {
+          when: { forms: true, example: true, 'server-state': false },
+          ...FORMS_SCHEMAS_IN_TITLE_FORM,
+        },
+        ...FRONTEND_FORMS_SERVER_STATE,
+        ...normalizeTitleChanges(['docs/reference/verifications.md']),
+        ...serverStateExtends({ preset: 'reactViteConfig', serverState: ['tanstackQueryConfig'] }),
+        {
+          when: { i18n: 'en-fr' },
+          overlay: 'i18n',
+          edits: [
+            ...i18nLocaleEdits(WEB_CREATE_I18N),
+            {
+              file: 'src/main.tsx',
+              after: "import { createI18n } from '@/app/createI18n.ts';\n",
+              insert: readText('vite/main-tsx-insert.txt'),
+            },
+            {
+              file: 'src/main.tsx',
+              replace: 'const i18n = createI18n();',
+              with: 'const i18n = createI18n(preferredLanguage());\nfollowLanguage(i18n);',
+            },
+            {
+              file: 'src/app/App.tsx',
+              after: "import { useTranslation } from 'react-i18next';\n",
+              insert: readText('vite/app-tsx-insert.txt'),
+            },
+            {
+              file: 'src/app/App.tsx',
+              before: '      </header>',
+              insert: '        <LanguageSwitchContainer />\n',
+            },
+            {
+              file: 'docs/guides/translations.md',
+              replace: readText('next/translations-md-replace-2.txt'),
+              with: I18N_README,
+            },
+          ],
+        },
+        ...FRONTEND_I18N_AND_TESTS,
+        ...FRONTEND_NO_ZUSTAND,
+        ...FRONTEND_TEST_SWITCHES,
+        {
+          when: { e2e: false },
+          edits: [
+            {
+              file: 'docs/reference/verifications.md',
+              replace: '`vite preview` sends them, so the e2e tests run under them, and',
+              with: '`vite preview` sends them, and',
+            },
+            {
+              file: 'docs/reference/verifications.md',
+              replace: readText('vite/verifications-md-replace.txt'),
+              with: 'A script or a request from another origin is then refused: allow it',
+            },
+          ],
+        },
+        ...FRONTEND_E2E_AND_REPOSITORY,
+        {
+          when: { 'server-state': true, example: true },
+          edits: [
+            {
+              file: 'package.json',
+              replace: 'oxlint.config.ts vite.config.ts',
+              with: 'oxlint.config.ts vite.config.ts devApi.ts devApiRoutes.ts',
+            },
+            {
+              file: 'tsconfig.test.json',
+              replace: '"vite.config.ts",',
+              with: '"vite.config.ts", "devApi.ts", "devApiRoutes.ts",',
+            },
+            {
+              file: 'oxlint.config.ts',
+              replace: "files: ['*.config.ts']",
+              with: "files: ['*.config.ts', 'devApi.ts']",
+            },
+          ],
+        },
+        ...FRONTEND_COMPILER,
+        {
+          when: { 'react-compiler': true },
+          edits: [
+            {
+              file: 'vite.config.ts',
+              replace: "import react from '@vitejs/plugin-react';\n",
+              with: readText('vite/vite-config-ts-with.txt'),
+            },
+            {
+              file: 'vite.config.ts',
+              before: 'export default defineConfig({',
+              insert: REACT_COMPILER_PLUGINS,
+            },
+            {
+              file: 'vite.config.ts',
+              replace: 'plugins: [react()',
+              with: 'plugins: [react(), ...reactCompiler',
+            },
+            {
+              file: 'docs/reference/verifications.md',
+              before: '## Dependencies',
+              insert: REACT_COMPILER_DOC,
+            },
+            {
+              file: 'knip.json',
+              replace: '"ignoreDependencies": [\n    "@swc/core",\n',
+              with: readText('vite/knip-json-with.txt'),
+            },
+          ],
+          addDevDependencies: {
+            '@babel/core': '8.1.5',
+            '@rolldown/plugin-babel': '0.3.2',
+            'babel-plugin-react-compiler': '1.0.0',
           },
-          {
-            file: 'docs/reference/verifications.md',
-            replace: readText('vite/verifications-md-replace-2.txt'),
-            with: '.',
-          },
-        ],
-      },
-      ...FRONTEND_NO_UNIT_TESTS,
-    ],
-    ANCHORS,
+        },
+        ...FRONTEND_COMPILER_EXAMPLE,
+        ...FRONTEND_ANALYTICS,
+        {
+          when: { analytics: 'posthog' },
+          edits: [
+            { file: 'README.md', before: '## Documentation', insert: ANALYTICS_POSTHOG_README },
+          ],
+        },
+        ...FRONTEND_ANALYTICS_AND_AGENTS,
+        ...APP_OPENED_IMPORTS,
+        { when: { analytics: ['module', 'posthog'] }, edits: APP_OPENED },
+        ...FRONTEND_SERVER_STATE_AGENTS,
+        ...FRONTEND_AGENTS_AND_THEME,
+        ...FRONTEND_NO_I18N,
+        ...WEB_NO_I18N,
+        {
+          when: { i18n: 'none' },
+          edits: [
+            {
+              file: 'docs/reference/layout.md',
+              dropLines: 'The messages are data, so they live in a `locales/<language>/` folder',
+            },
+            {
+              file: 'docs/reference/verifications.md',
+              replace: readText('vite/verifications-md-replace-2.txt'),
+              with: '.',
+            },
+          ],
+        },
+        ...FRONTEND_NO_UNIT_TESTS,
+      ],
+      ANCHORS,
+    ),
+    DOMAIN_OVERRIDES,
   ),
   nextSteps: (answers) => [
     ...(answers['e2e'] || answers['component-tests']

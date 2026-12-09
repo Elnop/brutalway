@@ -363,7 +363,7 @@ describe('create-brutal', () => {
       'devApi.ts',
       'devApiRoutes.ts',
       'src/app/locales/fr/app.json',
-      'src/shared/analytics/analyticsTracker.ts',
+      'src/shared/features/analytics/analyticsTracker.ts',
       'tsconfig.third-party.json',
     ]) {
       assert.equal(existsSync(join(project, file)), true, file);
@@ -371,7 +371,7 @@ describe('create-brutal', () => {
     for (const file of [
       'playwright.config.ts',
       'test/e2e/app.spec.ts',
-      'src/features/todo-list/todo-list.css',
+      'src/domains/todos/features/todo-list/todo-list.css',
     ]) {
       assert.equal(existsSync(join(project, file)), false, file);
     }
