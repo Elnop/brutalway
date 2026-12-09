@@ -82,7 +82,7 @@
     "@brutalway/dependency-cruiser-config": "0.15.0",
     "@brutalway/oxlint-config-node": "0.4.3",
     "@brutalway/oxlint-config-node-test": "0.1.1",
-    "@brutalway/oxlint-config-typescript": "0.12.3",
+    "@brutalway/oxlint-config-typescript": "0.12.5",
     "@brutalway/prettier-config": "0.3.0",
     "@brutalway/tsconfig": "0.4.0",
     "@changesets/cli": "3.1.0",

@@ -71,7 +71,7 @@
     "@brutalway/dependency-cruiser-config": "0.14.3",
     "@brutalway/oxlint-config-i18next": "0.4.3",
     "@brutalway/oxlint-config-next": "0.6.4",
-    "@brutalway/oxlint-config-typescript": "0.12.3",
+    "@brutalway/oxlint-config-typescript": "0.12.5",
     "@brutalway/playwright-fixtures": "0.2.2",
     "@brutalway/prettier-config": "0.3.0",
     "@brutalway/stylelint-config": "0.2.4",
