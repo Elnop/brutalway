@@ -1,10 +1,19 @@
 const MESSAGES = require('./messages.json');
 const {
+  domainSharedPrivateRules,
+  subFeatureOnlyFromParentRules,
+} = require('./lib/domainRules.cjs');
+const {
+  ANY_DOMAINS,
+  FIRST_FEATURE,
+  FIRST_SHARED,
   MAX_FEATURE_DEPTH,
-  atEveryDepth,
+  SOME_DOMAINS,
+  SOURCE_OR_MIRROR,
   belowTheDeepest,
-  featureAtDepth,
+  featureScopeAtDepth,
   ruleName,
+  scopeAtDepth,
 } = require('./layersDepth.cjs');
 const ANALYTICS_SDKS = [
   'posthog-js',
@@ -16,22 +25,21 @@ const ANALYTICS_SDKS = [
   '@vercel/analytics',
 ];
 const TEST_CODE = '^test/';
-const SOURCE_OR_MIRROR = '^(?:src|test/unit)/';
 
 function presenter() {
   return {
-    path: '^src/(features|shared)/.+\\.tsx$',
+    path: '^src/(features|shared|domains)/.+\\.tsx$',
     pathNot: '(Container|Layout|Page|Content|Config|Provider)\\.tsx$',
   };
 }
 
 function subFeatureRules() {
-  return belowTheDeepest((feature, level) => ({
+  return belowTheDeepest((scope, level) => ({
     name: ruleName('no-cross-sub-feature', level),
     severity: 'error',
     comment: MESSAGES.layers['no-cross-sub-feature'],
     from: {
-      path: `${SOURCE_OR_MIRROR}(${feature})/features/([^/]+)/`,
+      path: `${SOURCE_OR_MIRROR}(${scope})/features/([^/]+)/`,
     },
     to: {
       path: '^src/$1/',
@@ -41,12 +49,12 @@ function subFeatureRules() {
 }
 
 function subSharedRules() {
-  return belowTheDeepest((feature, level) => ({
+  return belowTheDeepest((scope, level) => ({
     name: ruleName('no-cross-sub-shared', level),
     severity: 'error',
     comment: MESSAGES.layers['no-cross-sub-shared'],
     from: {
-      path: `${SOURCE_OR_MIRROR}(${feature})/shared/([^/]+)/`,
+      path: `${SOURCE_OR_MIRROR}(${scope})/shared/((?:features|domains)/[^/]+)/`,
     },
     to: {
       path: '^src/$1/',
@@ -56,7 +64,7 @@ function subSharedRules() {
 }
 
 function tooDeepRules() {
-  const tooDeep = `^src/${featureAtDepth(MAX_FEATURE_DEPTH + 1)}/`;
+  const tooDeep = `^src/${scopeAtDepth(MAX_FEATURE_DEPTH + 1)}/`;
   const comment = MESSAGES.layers['feature-nesting-too-deep'].replace('{max}', MAX_FEATURE_DEPTH);
   return [
     {
@@ -139,7 +147,7 @@ module.exports = {
         path: `${SOURCE_OR_MIRROR}shared/`,
       },
       to: {
-        path: '^src/(app|features)/',
+        path: '^src/(app|features|domains)/',
       },
     },
     {
@@ -147,11 +155,11 @@ module.exports = {
       severity: 'error',
       comment: MESSAGES.layers['no-cross-shared'],
       from: {
-        path: `${SOURCE_OR_MIRROR}shared/([^/]+)/`,
+        path: `${SOURCE_OR_MIRROR}(${FIRST_SHARED})/`,
       },
       to: {
-        path: '^src/shared/',
-        pathNot: '^src/shared/$1/',
+        path: `^src/shared/${ANY_DOMAINS}features/`,
+        pathNot: '^src/$1/',
       },
     },
     {
@@ -159,7 +167,7 @@ module.exports = {
       severity: 'error',
       comment: MESSAGES.layers['features-not-to-app'],
       from: {
-        path: `${SOURCE_OR_MIRROR}features/`,
+        path: `${SOURCE_OR_MIRROR}(?:features|domains)/`,
       },
       to: {
         path: '^src/app/',
@@ -181,13 +189,27 @@ module.exports = {
       severity: 'error',
       comment: MESSAGES.layers['no-cross-feature'],
       from: {
-        path: `${SOURCE_OR_MIRROR}features/([^/]+)/`,
+        path: `${SOURCE_OR_MIRROR}(${FIRST_FEATURE})/`,
       },
       to: {
-        path: '^src/features/',
-        pathNot: '^src/features/$1/',
+        path: `^src/${ANY_DOMAINS}features/`,
+        pathNot: '^src/$1/',
       },
     },
+    {
+      name: 'domain-shared-not-to-features',
+      severity: 'error',
+      comment: MESSAGES.layers['domain-shared-not-to-features'],
+      from: {
+        path: `${SOURCE_OR_MIRROR}${SOME_DOMAINS}shared/`,
+      },
+      to: {
+        path: '^src/(?:features|domains)/',
+        pathNot: `^src/${SOME_DOMAINS}shared/`,
+      },
+    },
+    ...subFeatureOnlyFromParentRules(),
+    ...domainSharedPrivateRules(),
     ...subFeatureRules(),
     ...subSharedRules(),
     ...tooDeepRules(),
@@ -226,7 +248,7 @@ module.exports = {
       comment: MESSAGES.layers['app-composes-orchestrators'],
       from: { path: `${SOURCE_OR_MIRROR}app/` },
       to: {
-        path: '^src/features/.+\\.tsx$',
+        path: '^src/(?:features|domains)/.+\\.tsx$',
         pathNot: '(Container|Layout|Page|Provider|Content|Config)\\.tsx$',
       },
     },
@@ -255,7 +277,10 @@ module.exports = {
       from: {},
       to: {
         path: 'Store\\.ts$',
-        pathNot: atEveryDepth((feature) => `^src/${feature}/(stores/)?[^/]+Store\\.ts$`),
+        pathNot: Array.from(
+          { length: MAX_FEATURE_DEPTH },
+          (_, index) => `^src/${featureScopeAtDepth(index + 1)}/(stores/)?[^/]+Store\\.ts$`,
+        ),
       },
     },
   ],

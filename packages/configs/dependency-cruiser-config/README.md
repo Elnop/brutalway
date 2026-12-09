@@ -5,13 +5,38 @@
 ```
 src/app/        composes the features, and imports nothing else
 src/features/   one folder per feature
-src/shared/     the code several features use, one shared feature per concept
+src/domains/    one folder per domain: a group of features that share a private shared/
+src/shared/     the code several features use: features/ and domains/ of shared features
 test/unit/      the unit tests, at the path of their source
 test/support/   the helpers the tests share
 test/e2e/       the end-to-end tests
 ```
 
-A shared feature (`shared/todos/`, `shared/errors/`) never imports another one. When shared feature A needs code from shared feature B, the two merge, or the code is copied.
+A shared feature (`shared/features/todos/`, `shared/features/errors/`) never imports another one. When shared feature A needs code from shared feature B, the two merge, or the code is copied.
+
+A domain only groups: it holds no code of its own, but `features/` (its members), `shared/` (private to the domain) and `domains/` (nested domains). A `shared/` holds `features/` and `domains/`, and a feature or a shared feature holds its files, its folders by type, `features/` and `shared/`. `features/` and `domains/` list names chosen by the project, every other folder a name set by the layout:
+
+```
+src/
+  app/
+  features/
+    todo-list/
+      features/todo-editor/             sub-feature: only todo-list imports it
+      shared/features/title-input/      private to todo-list and its sub-features
+  domains/
+    user/
+      features/auth/                    member: app/ imports it
+      features/profile/
+      shared/features/session/          private to the domain
+      domains/...                       nested domains
+  shared/
+    features/theme/
+    domains/images/
+      features/image-picker/            member: every feature imports it
+      shared/features/resize/           private to the domain
+```
+
+A member of a domain is visible where a feature (or a shared feature, under `src/shared/domains/`) would be. A feature holds no `domains/`: one that needs to group its sub-features is a domain.
 
 ## Install
 
@@ -76,28 +101,33 @@ Each rule has a `comment` that says what to do instead.
 
 | Rule                                 | Rejects                                                                                                                                                                         |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `shared-not-to-features`             | a shared feature in `src/shared/` importing `app/` or `features/`                                                                                                                        |
-| `no-cross-shared`                    | a shared feature in `src/shared/` importing another shared feature                                                                                                                                |
-| `app-only-to-features`               | `src/app/` importing `shared/`: what it needs, like a page layout or the server setup, goes into a feature |
-| `app-composes-orchestrators` | `src/app/` importing a presenter of a feature: it imports an `XContainer`, `XLayout`, `XPage` or `XProvider`, and a screen made only of presenters is an `XPage` or an `XLayout` of its feature |
-| `features-not-to-app`                | a feature importing `app/`                                                                                                                                                      |
-| `no-cross-feature`                   | a feature importing another feature                                                                                                                                             |
-| `no-cross-sub-feature` | a sub-feature (`features/<y>/` inside a feature or a shared feature) importing a sibling or the root of its parent instead of a shared feature of the parent `shared/` |
-| `no-cross-sub-shared` | a shared feature of the `shared/` of a feature or a shared feature (`shared/<y>/`) importing another shared feature, a sub-feature or the root of its parent |
-| `feature-nesting-too-deep` | a feature or a shared feature nested more than 10 levels deep                                                                                                                                       |
+| `shared-not-to-features`             | a shared feature or a member of a shared domain in `src/shared/` importing `app/`, `features/` or `domains/`                                                                              |
+| `no-cross-shared`                    | a shared feature in `src/shared/` importing another shared feature. A member of `src/shared/domains/<d>/` counts as a shared feature of the first level, and everything in the domain, its private `shared/` included, never imports a root shared feature or a member of another shared domain |
+| `app-only-to-features`               | `src/app/` importing `src/shared/`: what it needs, like a page layout or the server setup, goes into a feature |
+| `app-composes-orchestrators` | `src/app/` importing a presenter of a feature or a member of a domain: it imports an `XContainer`, `XLayout`, `XPage` or `XProvider`, and a screen made only of presenters is an `XPage` or an `XLayout` of its feature |
+| `features-not-to-app`                | a feature or a domain importing `app/`                                                                                                                                          |
+| `no-cross-feature`                   | a feature importing another feature. A member of a domain, nested or not, is a feature of the first level: it imports no other member, no feature and no member of another domain, and no feature imports a member |
+| `sub-feature-only-from-parent` | a sub-feature (`features/<s>/` inside a feature or a shared feature) imported from outside its parent, from `app/` for instance. A member of a domain is not a sub-feature |
+| `domain-shared-private` | the `shared/` of a domain imported from outside the domain: it is visible to the members, the shared features and the nested domains of the domain, to no one else |
+| `domain-shared-not-to-features` | a shared feature of a domain importing a member, a feature or another domain: it sits below them. It imports shared features of `src/shared/` and members of `src/shared/domains/`, and no other shared feature of its domain (`no-cross-sub-shared`) |
+| `no-cross-sub-feature` | a sub-feature or a member (`features/<y>/` inside a feature, a shared feature or a domain) importing a sibling or the root of its parent instead of a shared feature of the parent `shared/features/` |
+| `no-cross-sub-shared` | a shared feature of the `shared/` of a feature, a domain or a shared feature (`shared/features/<y>/` or `shared/domains/<z>/`) importing another shared feature, a sub-feature, a member or the root of its parent |
+| `feature-nesting-too-deep` | a feature, a domain or a shared feature nested more than 10 levels deep, counting each named level                                                                                                    |
 | `presenters-are-pure`                | a presenter (any component not named `XContainer`, `XLayout`, `XPage`, `XContent`, `XConfig` or `XProvider`) that reaches a store, an `xClient.ts`, `zustand` or `@tanstack/react-query` through any chain of imports. A presenter that calls `useTodoList`, which reads the store through `useTodos`, is reported. A hook of local state, like a `useCopyToClipboard` built on `useState`, stays allowed |
 | `presenters-render-presenters`       | a presenter importing an `XContainer`, `XLayout` or `XPage`: render the orchestrator from the orchestrator above, so a presenter never reaches the store of a child |
 | `orchestrators-use-hooks` | an `XContainer`, `XLayout` or `XPage` importing an `xClient.ts`: it reads server data through a query or service hook |
 | `stores-hold-no-server-data`         | an `xStore.ts` importing an `xClient.ts`, an `xKeys.ts`, a hook or `@tanstack/react-query`                                                                                      |
 | `analytics-in-tracker`                | `posthog-js`, `posthog-react-native`, `@segment/analytics-next`, `mixpanel-browser`, `@amplitude/analytics-browser`, `react-ga4` or `@vercel/analytics` imported anywhere but an `analyticsTracker.ts`   |
-| `stores-in-their-folder`             | an `xStore.ts` outside the root or the `stores/` folder of its level                                                                                                            |
+| `stores-in-their-folder`             | an `xStore.ts` outside the root or the `stores/` folder of a feature or a shared feature, at any depth. A domain has no code of its own, so a store at the root of a domain is rejected |
 | `no-circular`                        | import cycles                                                                                                                                                                   |
 | `no-unresolvable`                    | imports that resolve to no file                                                                                                                                                 |
 | `no-prod-to-tests`                   | production code importing a file of `test/`                                                                                  |
 | `unit-test-own-source`               | a unit test of `test/unit/` importing from `src/` anything but its own source, at the same path (`.ts`, `.tsx` or `.json`, such as `messages.json`), a platform variant of it, and `xConfig.ts` or `xTypes.ts` files. A test that drives several files is not a unit test: split it, or move the setup it shares into `test/support/` |
 | `not-to-dev-dep`                     | code under `src/` importing a devDependency                                                                                                                                     |
 
-Sub-features and shared features nest like the features they live in: each can hold its own `features/` and `shared/`, under a feature or a shared feature, and the same two rules apply at every level, up to 10 levels. Below the first level, the rule names carry the level of the parent feature, like `no-cross-sub-feature-level-2`.
+Sub-features and shared features nest like the features they live in: each can hold its own `features/` and `shared/`, under a feature or a shared feature, and the same rules apply at every level, up to 10 levels. Every named level counts, domains and shared features included. Below the first level, the rule names carry the level of the parent, like `no-cross-sub-feature-level-2`.
+
+Under `src/shared/`, nothing leaves its unit of the first level, a root shared feature or a shared domain `src/shared/domains/<d>/` with everything it holds: a member or a private shared feature of a shared domain imports neither a root shared feature nor a member of another shared domain. In a domain of features, a private shared feature imports what is global, the root shared features and the members of the shared domains.
 
 ### shadcn/ui
 
@@ -138,7 +168,7 @@ A package has no `src/app/`: each entry point (a bin, an export of `package.json
 
 dependency-cruiser 18 reads TypeScript through the `typescript` package only up to 6.x. With TypeScript 7, `parser: 'swc'` and `@swc/core` are required, or `.ts` files are not seen at all.
 
-dependency-cruiser rules are regular expressions with one capture per level, so each sub-feature level needs its own rule, and `feature-nesting-too-deep` rejects what no rule would check.
+dependency-cruiser rules are regular expressions with one capture per level, so each sub-feature level needs its own rule (so do `sub-feature-only-from-parent` and `domain-shared-private`, whose capture sits on the importing file), and `feature-nesting-too-deep` rejects what no rule would check.
 
 The shadcn/ui primitives import nothing from the app, so any layer can import them. `cn` merges Tailwind classes, which the app needs for its own components.
 

@@ -1,55 +1,19 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { describe, it } from 'node:test';
+import { graph, source, violationsOf } from './lib/graph.ts';
+import { fakePackage, project, violatedRules } from './lib/project.ts';
 
-const SWC = "{ parser: 'swc' }";
-const DEPCRUISE = join(import.meta.dirname, 'node_modules', '.bin', 'depcruise');
-
-function project(files: Record<string, string>, config = 'layers.cjs'): string {
-  const root = mkdtempSync(join(tmpdir(), 'layers-'));
-  const extended = JSON.stringify(join(import.meta.dirname, config));
-  const all: Record<string, string> = {
-    '.dependency-cruiser.cjs': `module.exports = { extends: ${extended}, options: ${SWC} };\n`,
-    'package.json': JSON.stringify({ name: 'fixture', devDependencies: { tooling: '1.0.0' } }),
-    'node_modules/tooling/package.json': JSON.stringify({ name: 'tooling', main: 'index.js' }),
-    'node_modules/tooling/index.js': 'module.exports = 1;\n',
-    ...files,
-  };
-  for (const [path, content] of Object.entries(all)) {
-    mkdirSync(dirname(join(root, path)), { recursive: true });
-    writeFileSync(join(root, path), content);
-  }
-  return root;
-}
-
-function violatedRules(
-  root: string,
-  folders = ['src', 'test'].filter((folder) => existsSync(join(root, folder))),
-): string[] {
-  const result = spawnSync(DEPCRUISE, [...folders, '--output-type', 'json'], {
-    cwd: root,
-    encoding: 'utf8',
-  });
-  const report: { summary: { violations: { rule: { name: string } }[] } } = JSON.parse(
-    result.stdout,
-  );
-  return [...new Set(report.summary.violations.map((violation) => violation.rule.name))].toSorted();
-}
-
-function source(exportName: string, ...imports: string[]): string {
-  const lines = imports.map((path) => `import '${path}';`);
-  return [...lines, `export const ${exportName} = 1;\n`].join('\n');
-}
-
-function fakePackage(name: string): Record<string, string> {
-  return {
-    [`node_modules/${name}/package.json`]: JSON.stringify({ name, main: 'index.js' }),
-    [`node_modules/${name}/index.js`]: 'module.exports = 1;\n',
-  };
-}
+const MEMBER = 'src/domains/todos/features/add/Add.ts';
+const OTHER_MEMBER = 'src/domains/todos/features/list/List.ts';
+const DOMAIN_SHARED = 'src/domains/todos/shared/features/todos/todos.ts';
+const OTHER_DOMAIN_SHARED = 'src/domains/todos/shared/features/stats/stats.ts';
+const ROOT_FEATURE = 'src/features/list/List.ts';
+const ROOT_SHARED = 'src/shared/features/theme/theme.ts';
+const SHARED_MEMBER = 'src/shared/domains/images/features/picker/Picker.ts';
+const OTHER_SHARED_MEMBER = 'src/shared/domains/images/features/crop/Crop.ts';
+const SHARED_DOMAIN_PRIVATE = 'src/shared/domains/images/shared/features/resize/resize.ts';
 
 describe('dependency-cruiser-config', () => {
   it('a layered project has no violation', () => {
@@ -57,17 +21,20 @@ describe('dependency-cruiser-config', () => {
       'src/app/App.ts': source('app', '../features/editor/feature.ts'),
       'src/features/editor/feature.ts': source(
         'feature',
-        '../../shared/plan/state.ts',
+        '../../shared/features/plan/state.ts',
         './features/form/sub.ts',
       ),
-      'src/features/editor/features/form/sub.ts': source('sub', '../../shared/help/helper.ts'),
-      'src/features/editor/shared/help/helper.ts': source(
-        'helper',
-        '../../../../shared/util/util.ts',
+      'src/features/editor/features/form/sub.ts': source(
+        'sub',
+        '../../shared/features/help/helper.ts',
       ),
-      'src/shared/plan/state.ts': source('state', './label.ts'),
-      'src/shared/plan/label.ts': 'export const label = 1;\n',
-      'src/shared/util/util.ts': 'export const util = 1;\n',
+      'src/features/editor/shared/features/help/helper.ts': source(
+        'helper',
+        '../../../../../shared/features/util/util.ts',
+      ),
+      'src/shared/features/plan/state.ts': source('state', './label.ts'),
+      'src/shared/features/plan/label.ts': 'export const label = 1;\n',
+      'src/shared/features/util/util.ts': 'export const util = 1;\n',
       'src/app/Home.tsx': source(
         'Home',
         '../features/editor/EditorPage.tsx',
@@ -79,22 +46,22 @@ describe('dependency-cruiser-config', () => {
       'src/features/theme/ThemeProvider.tsx': 'export const ThemeProvider = 1;\n',
       'src/features/editor/EditorLayout.tsx': source(
         'EditorLayout',
-        '../../shared/analytics/analyticsTracker.ts',
+        '../../shared/features/analytics/analyticsTracker.ts',
       ),
-      'src/shared/analytics/analyticsTracker.ts': 'export const analyticsTracker = 1;\n',
+      'src/shared/features/analytics/analyticsTracker.ts': 'export const analyticsTracker = 1;\n',
     });
     assert.deepEqual(violatedRules(root), []);
   });
 
   it('each rule reports its violation', () => {
     const root = project({
-      'src/app/App.ts': source('app', '../shared/plan/state.ts'),
-      'src/shared/plan/state.ts': source(
+      'src/app/App.ts': source('app', '../shared/features/plan/state.ts'),
+      'src/shared/features/plan/state.ts': source(
         'state',
         '../other/other.ts',
-        '../../features/editor/feature.ts',
+        '../../../features/editor/feature.ts',
       ),
-      'src/shared/other/other.ts': 'export const other = 1;\n',
+      'src/shared/features/other/other.ts': 'export const other = 1;\n',
       'src/features/editor/feature.ts': source(
         'feature',
         '../../app/App.ts',
@@ -103,13 +70,16 @@ describe('dependency-cruiser-config', () => {
       'src/features/summary/summary.ts': 'export const summary = 1;\n',
       'src/features/editor/features/form/form.ts': source('form', '../list/list.ts'),
       'src/features/editor/features/list/list.ts': 'export const list = 1;\n',
-      'src/features/editor/shared/help/helper.ts': source('helper', '../../features/list/list.ts'),
+      'src/features/editor/shared/features/help/helper.ts': source(
+        'helper',
+        '../../../features/list/list.ts',
+      ),
       'src/features/editor/components/Card.tsx': source(
         'Card',
-        '../../../shared/other/useOther.ts',
+        '../../../shared/features/other/useOther.ts',
       ),
-      'src/shared/other/useOther.ts': source('useOther', './otherStore.ts'),
-      'src/shared/other/otherStore.ts': 'export const otherStore = 1;\n',
+      'src/shared/features/other/useOther.ts': source('useOther', './otherStore.ts'),
+      'src/shared/features/other/otherStore.ts': 'export const otherStore = 1;\n',
       'src/features/editor/components/Panel.tsx': source('Panel', './EditorContainer.tsx'),
       'src/features/editor/components/EditorContainer.tsx': source(
         'EditorContainer',
@@ -119,15 +89,15 @@ describe('dependency-cruiser-config', () => {
       'src/app/Screen.tsx': source('Screen', '../features/editor/components/Card.tsx'),
       'src/features/summary/lib/cartStore.ts': 'export const cartStore = 1;\n',
       'src/features/summary/lib/useCart.ts': source('useCart', './cartStore.ts'),
-      'src/shared/cycle/a.ts': source('a', './b.ts'),
-      'src/shared/cycle/b.ts': source('b', './a.ts'),
-      'src/shared/misc/missing.ts': source('missing', './nothing.ts'),
-      'src/shared/misc/prod.ts': source(
+      'src/shared/features/cycle/a.ts': source('a', './b.ts'),
+      'src/shared/features/cycle/b.ts': source('b', './a.ts'),
+      'src/shared/features/misc/missing.ts': source('missing', './nothing.ts'),
+      'src/shared/features/misc/prod.ts': source(
         'prod',
-        '../../../test/unit/shared/misc/prod.test.ts',
+        '../../../../test/unit/shared/features/misc/prod.test.ts',
         'tooling',
       ),
-      'test/unit/shared/misc/prod.test.ts': 'export const fixture = 1;\n',
+      'test/unit/shared/features/misc/prod.test.ts': 'export const fixture = 1;\n',
     });
     assert.deepEqual(
       violatedRules(root),
@@ -154,21 +124,21 @@ describe('dependency-cruiser-config', () => {
 
   it('production never imports test/, a test imports test/support/ and test/e2e/', () => {
     const root = project({
-      'src/shared/util/util.ts': 'export const util = 1;\n',
-      'test/unit/shared/util/util.test.ts': source(
+      'src/shared/features/util/util.ts': 'export const util = 1;\n',
+      'test/unit/shared/features/util/util.test.ts': source(
         'checked',
-        '../../../../src/shared/util/util.ts',
-        '../../../support/seed.ts',
-        '../../../e2e/openApp.ts',
+        '../../../../../src/shared/features/util/util.ts',
+        '../../../../support/seed.ts',
+        '../../../../e2e/openApp.ts',
       ),
-      'test/support/seed.ts': source('seed', '../../src/shared/util/util.ts', './more.ts'),
+      'test/support/seed.ts': source('seed', '../../src/shared/features/util/util.ts', './more.ts'),
       'test/support/more.ts': 'export const more = 1;\n',
       'test/e2e/openApp.ts': 'export const openApp = 1;\n',
     });
     assert.deepEqual(violatedRules(root), []);
     writeFileSync(
-      join(root, 'src/shared/util/prod.ts'),
-      source('prod', '../../../test/support/seed.ts', '../../../test/e2e/openApp.ts'),
+      join(root, 'src/shared/features/util/prod.ts'),
+      source('prod', '../../../../test/support/seed.ts', '../../../../test/e2e/openApp.ts'),
     );
     assert.deepEqual(violatedRules(root), ['no-prod-to-tests']);
   });
@@ -176,13 +146,16 @@ describe('dependency-cruiser-config', () => {
   it('a helper of test/support/ reaches queries, workers and entry points like a test', () => {
     const server = project(
       {
-        'src/shared/todos/todosQueries.ts': 'export const createTodosQueries = 1;\n',
-        'src/shared/todos/sweepWorker.ts': 'export const createSweepWorker = 1;\n',
-        'test/unit/shared/todos/todos.test.ts': source('checked', '../../../support/seedTodos.ts'),
+        'src/shared/features/todos/todosQueries.ts': 'export const createTodosQueries = 1;\n',
+        'src/shared/features/todos/sweepWorker.ts': 'export const createSweepWorker = 1;\n',
+        'test/unit/shared/features/todos/todos.test.ts': source(
+          'checked',
+          '../../../../support/seedTodos.ts',
+        ),
         'test/support/seedTodos.ts': source(
           'seedTodos',
-          '../../src/shared/todos/todosQueries.ts',
-          '../../src/shared/todos/sweepWorker.ts',
+          '../../src/shared/features/todos/todosQueries.ts',
+          '../../src/shared/features/todos/sweepWorker.ts',
           'node:https',
         ),
       },
@@ -192,7 +165,10 @@ describe('dependency-cruiser-config', () => {
     const library = project(
       {
         'src/cli.ts': 'export const cli = 1;\n',
-        'test/unit/shared/util/util.test.ts': source('checked', '../../../support/runCli.ts'),
+        'test/unit/shared/features/util/util.test.ts': source(
+          'checked',
+          '../../../../support/runCli.ts',
+        ),
         'test/support/runCli.ts': source('runCli', '../../src/cli.ts'),
       },
       'library.cjs',
@@ -266,9 +242,9 @@ describe('dependency-cruiser-config', () => {
         dependencies: { '@tanstack/react-query': '1.0.0' },
       }),
       ...fakePackage('@tanstack/react-query'),
-      'src/shared/todos/todosClient.ts': 'export const todosClient = 1;\n',
-      'src/shared/todos/todosKeys.ts': 'export const todosKeys = 1;\n',
-      'src/shared/todos/hooks/useTodosQuery.ts': source(
+      'src/shared/features/todos/todosClient.ts': 'export const todosClient = 1;\n',
+      'src/shared/features/todos/todosKeys.ts': 'export const todosKeys = 1;\n',
+      'src/shared/features/todos/hooks/useTodosQuery.ts': source(
         'useTodosQuery',
         '@tanstack/react-query',
         '../todosClient.ts',
@@ -276,16 +252,16 @@ describe('dependency-cruiser-config', () => {
       ),
       'src/features/list/components/ListLayout.tsx': source(
         'ListLayout',
-        '../../../shared/todos/hooks/useTodosQuery.ts',
+        '../../../shared/features/todos/hooks/useTodosQuery.ts',
       ),
     });
     assert.deepEqual(violatedRules(root), []);
     writeFileSync(
       join(root, 'src/features/list/components/Item.tsx'),
-      source('Item', '../../../shared/todos/todosClient.ts'),
+      source('Item', '../../../shared/features/todos/todosClient.ts'),
     );
     writeFileSync(
-      join(root, 'src/shared/todos/todosStore.ts'),
+      join(root, 'src/shared/features/todos/todosStore.ts'),
       source('todosStore', './todosClient.ts'),
     );
     assert.deepEqual(violatedRules(root), ['presenters-are-pure', 'stores-hold-no-server-data']);
@@ -293,11 +269,11 @@ describe('dependency-cruiser-config', () => {
 
   it('a presenter calls local state hooks and reaches no store at any depth', () => {
     const root = project({
-      'src/shared/clipboard/useCopy.ts': 'export const useCopy = 1;\n',
-      'src/shared/clipboard/CommandLine.tsx': source('CommandLine', './useCopy.ts'),
-      'src/shared/todos/todosStore.ts': 'export const todosStore = 1;\n',
-      'src/shared/todos/useTodos.ts': source('useTodos', './todosStore.ts'),
-      'src/features/list/useList.ts': source('useList', '../../shared/todos/useTodos.ts'),
+      'src/shared/features/clipboard/useCopy.ts': 'export const useCopy = 1;\n',
+      'src/shared/features/clipboard/CommandLine.tsx': source('CommandLine', './useCopy.ts'),
+      'src/shared/features/todos/todosStore.ts': 'export const todosStore = 1;\n',
+      'src/shared/features/todos/useTodos.ts': source('useTodos', './todosStore.ts'),
+      'src/features/list/useList.ts': source('useList', '../../shared/features/todos/useTodos.ts'),
       'src/features/list/components/ListContainer.tsx': source(
         'ListContainer',
         '../useList.ts',
@@ -305,7 +281,7 @@ describe('dependency-cruiser-config', () => {
       ),
       'src/features/list/components/Item.tsx': source(
         'Item',
-        '../../../shared/clipboard/CommandLine.tsx',
+        '../../../shared/features/clipboard/CommandLine.tsx',
       ),
     });
     assert.deepEqual(violatedRules(root), []);
@@ -325,18 +301,18 @@ describe('dependency-cruiser-config', () => {
           '../features/list/listService.ts',
         ),
         'src/features/database/openDatabase.ts': source('openDatabase', 'node:sqlite'),
-        'src/shared/todos/todosQueries.ts': source('createTodosQueries', 'node:sqlite'),
+        'src/shared/features/todos/todosQueries.ts': source('createTodosQueries', 'node:sqlite'),
         'src/features/list/listService.ts': source(
           'createListService',
-          '../../shared/todos/todosQueries.ts',
+          '../../shared/features/todos/todosQueries.ts',
         ),
         'src/features/list/listRoutes.ts': source(
           'listRoutes',
-          '../../shared/todos/todosQueries.ts',
+          '../../shared/features/todos/todosQueries.ts',
         ),
         'src/features/list/listHelper.ts': source(
           'listHelper',
-          '../../shared/todos/todosQueries.ts',
+          '../../shared/features/todos/todosQueries.ts',
           'node:sqlite',
         ),
         'test/unit/features/list/listService.test.ts': source(
@@ -367,12 +343,16 @@ describe('dependency-cruiser-config', () => {
         ...fakePackage('undici'),
         'src/app/buildApp.ts': source('app', '../features/sweep/sweepWorker.ts'),
         'src/features/database/openDatabase.ts': source('openDatabase', 'pg'),
-        'src/shared/todos/todosQueries.ts': source('createTodosQueries', 'pg'),
+        'src/shared/features/todos/todosQueries.ts': source('createTodosQueries', 'pg'),
         'src/features/sweep/sweepWorker.ts': source(
           'createSweepWorker',
-          '../../shared/todos/todosQueries.ts',
+          '../../shared/features/todos/todosQueries.ts',
         ),
-        'src/shared/todos/syncClient.ts': source('createSyncClient', 'undici', 'node:https'),
+        'src/shared/features/todos/syncClient.ts': source(
+          'createSyncClient',
+          'undici',
+          'node:https',
+        ),
         'src/features/sweep/sweepService.ts': source('createSweepService', './sweepWorker.ts'),
         'src/features/list/listHelper.ts': source('listHelper', 'pg', 'undici'),
       },
@@ -388,7 +368,7 @@ describe('dependency-cruiser-config', () => {
   it('the server config keeps the layer rules', () => {
     const root = project(
       {
-        'src/shared/util/util.ts': source('util', '../../features/list/feature.ts'),
+        'src/shared/features/util/util.ts': source('util', '../../../features/list/feature.ts'),
         'src/features/list/feature.ts': 'export const feature = 1;\n',
       },
       'server.cjs',
@@ -406,15 +386,18 @@ describe('dependency-cruiser-config', () => {
         ...fakePackage('radix-ui'),
         ...fakePackage('class-variance-authority'),
         'third-party/shadcn/button.tsx': source('Button', 'radix-ui', 'class-variance-authority'),
-        'src/shared/ui/Panel.tsx': source('Panel', '../../../third-party/shadcn/button.tsx'),
+        'src/shared/features/ui/Panel.tsx': source(
+          'Panel',
+          '../../../../third-party/shadcn/button.tsx',
+        ),
       },
       'shadcn.cjs',
     );
     assert.deepEqual(violatedRules(root, ['src', 'third-party']), []);
-    writeFileSync(join(root, 'src/shared/ui/lib.ts'), source('lib', 'radix-ui'));
+    writeFileSync(join(root, 'src/shared/features/ui/lib.ts'), source('lib', 'radix-ui'));
     writeFileSync(
       join(root, 'third-party/shadcn/card.tsx'),
-      source('Card', '../../src/shared/ui/Panel.tsx'),
+      source('Card', '../../src/shared/features/ui/Panel.tsx'),
     );
     assert.deepEqual(violatedRules(root, ['src', 'third-party']), [
       'third-party-not-to-src',
@@ -426,10 +409,10 @@ describe('dependency-cruiser-config', () => {
     const root = project({
       'package.json': JSON.stringify({ name: 'fixture', dependencies: { 'posthog-js': '1.0.0' } }),
       ...fakePackage('posthog-js'),
-      'src/shared/analytics/analyticsTracker.ts': source('analyticsTracker', 'posthog-js'),
+      'src/shared/features/analytics/analyticsTracker.ts': source('analyticsTracker', 'posthog-js'),
       'src/features/list/listLayout.ts': source(
         'listLayout',
-        '../../shared/analytics/analyticsTracker.ts',
+        '../../shared/features/analytics/analyticsTracker.ts',
       ),
     });
     assert.deepEqual(violatedRules(root), []);
@@ -457,8 +440,8 @@ describe('dependency-cruiser-config', () => {
       {
         'src/cli.ts': source('cli', './features/list/feature.ts'),
         'test/unit/cli.test.ts': source('checked', '../../src/cli.ts'),
-        'src/features/list/feature.ts': source('feature', '../../shared/util/util.ts'),
-        'src/shared/util/util.ts': 'export const util = 1;\n',
+        'src/features/list/feature.ts': source('feature', '../../shared/features/util/util.ts'),
+        'src/shared/features/util/util.ts': 'export const util = 1;\n',
       },
       'library.cjs',
     );
@@ -491,9 +474,9 @@ describe('dependency-cruiser-config', () => {
     const root = project({
       'src/features/editor/features/form/features/fields/fields.ts': source(
         'fields',
-        '../../shared/help/help.ts',
+        '../../shared/features/help/help.ts',
       ),
-      'src/features/editor/features/form/shared/help/help.ts': 'export const help = 1;\n',
+      'src/features/editor/features/form/shared/features/help/help.ts': 'export const help = 1;\n',
     });
     assert.deepEqual(violatedRules(root), []);
     writeFileSync(
@@ -505,10 +488,10 @@ describe('dependency-cruiser-config', () => {
       join(root, 'src/features/editor/features/form/features/submit/submit.ts'),
       'export const submit = 1;\n',
     );
-    mkdirSync(join(root, 'src/features/editor/features/form/shared/check'));
+    mkdirSync(join(root, 'src/features/editor/features/form/shared/features/check'));
     writeFileSync(
-      join(root, 'src/features/editor/features/form/shared/check/check.ts'),
-      source('check', '../../features/submit/submit.ts'),
+      join(root, 'src/features/editor/features/form/shared/features/check/check.ts'),
+      source('check', '../../../features/submit/submit.ts'),
     );
     assert.deepEqual(violatedRules(root), [
       'no-cross-sub-feature-level-2',
@@ -518,22 +501,28 @@ describe('dependency-cruiser-config', () => {
 
   it('applies the same rules inside a shared feature and keeps nested shared apart', () => {
     const root = project({
-      'src/features/editor/features/form/form.ts': source('form', '../../shared/draft/draft.ts'),
-      'src/features/editor/shared/draft/draft.ts': 'export const draft = 1;\n',
-      'src/shared/plan/features/steps/steps.ts': source('steps', '../../shared/lock/lock.ts'),
-      'src/shared/plan/shared/lock/lock.ts': 'export const lock = 1;\n',
-      'src/shared/plan/plan.ts': source('plan', './features/steps/steps.ts'),
+      'src/features/editor/features/form/form.ts': source(
+        'form',
+        '../../shared/features/draft/draft.ts',
+      ),
+      'src/features/editor/shared/features/draft/draft.ts': 'export const draft = 1;\n',
+      'src/shared/features/plan/features/steps/steps.ts': source(
+        'steps',
+        '../../shared/features/lock/lock.ts',
+      ),
+      'src/shared/features/plan/shared/features/lock/lock.ts': 'export const lock = 1;\n',
+      'src/shared/features/plan/plan.ts': source('plan', './features/steps/steps.ts'),
     });
     assert.deepEqual(violatedRules(root), []);
     const imports: Record<string, string> = {
-      'src/shared/plan/features/budget/budget.ts': source('budget', '../steps/steps.ts'),
-      'src/shared/plan/features/steps/total.ts': source('total', '../../plan.ts'),
-      'src/features/editor/shared/history/history.ts': source(
+      'src/shared/features/plan/features/budget/budget.ts': source('budget', '../steps/steps.ts'),
+      'src/shared/features/plan/features/steps/total.ts': source('total', '../../plan.ts'),
+      'src/features/editor/shared/features/history/history.ts': source(
         'history',
         '../draft/draft.ts',
-        '../../features/form/form.ts',
+        '../../../features/form/form.ts',
       ),
-      'src/shared/plan/shared/check/check.ts': source('check', '../lock/lock.ts'),
+      'src/shared/features/plan/shared/features/check/check.ts': source('check', '../lock/lock.ts'),
     };
     for (const [path, content] of Object.entries(imports)) {
       mkdirSync(dirname(join(root, path)), { recursive: true });
@@ -547,14 +536,14 @@ describe('dependency-cruiser-config', () => {
     const nested = `src/features/f1${levels.join('')}`;
     const tenLevels = nested.slice(0, nested.lastIndexOf('/features/'));
     const root = project({
-      'src/shared/util/util.ts': 'export const util = 1;\n',
-      [`${tenLevels}/leaf.ts`]: source('leaf', `${'../'.repeat(20)}shared/util/util.ts`),
+      'src/shared/features/util/util.ts': 'export const util = 1;\n',
+      [`${tenLevels}/leaf.ts`]: source('leaf', `${'../'.repeat(20)}shared/features/util/util.ts`),
     });
     assert.deepEqual(violatedRules(root), []);
     mkdirSync(join(root, nested), { recursive: true });
     writeFileSync(
       join(root, nested, 'deep.ts'),
-      source('deep', `${'../'.repeat(22)}shared/util/util.ts`),
+      source('deep', `${'../'.repeat(22)}shared/features/util/util.ts`),
     );
     const mirror = join(root, 'test/unit', nested.slice('src/'.length));
     mkdirSync(mirror, { recursive: true });
@@ -584,5 +573,342 @@ describe('dependency-cruiser-config', () => {
       source('ListItem', '../listStore.ts'),
     );
     assert.deepEqual(violatedRules(root), ['presenters-are-pure']);
+  });
+
+  describe('domains', () => {
+    it('a project with a domain has no violation', () => {
+      assert.deepEqual(
+        violationsOf({
+          'src/app/App.ts': [MEMBER],
+          [MEMBER]: [
+            DOMAIN_SHARED,
+            'src/domains/todos/features/add/features/chip/Chip.ts',
+            ROOT_SHARED,
+            SHARED_MEMBER,
+          ],
+        }),
+        [],
+      );
+    });
+
+    it('a sub-feature imported from app/ is reported, a member of a domain is not', () => {
+      assert.deepEqual(
+        violationsOf({
+          'src/app/App.ts': [
+            'src/features/list/features/editor/Editor.ts',
+            'src/domains/todos/features/stats/Stats.ts',
+          ],
+        }),
+        ['sub-feature-only-from-parent'],
+      );
+    });
+
+    it('a feature importing a sub-feature of a shared feature is reported', () => {
+      assert.deepEqual(
+        violationsOf({
+          [ROOT_FEATURE]: ['src/shared/features/theme/features/dark/Dark.ts'],
+        }),
+        ['sub-feature-only-from-parent'],
+      );
+    });
+
+    it('a parent importing its grandchild is reported', () => {
+      assert.deepEqual(
+        violationsOf({
+          'src/features/a/A.ts': ['src/features/a/features/s/features/q/Q.ts'],
+        }),
+        ['sub-feature-only-from-parent-level-2'],
+      );
+    });
+
+    it('a parent imports its sub-feature and a sub-feature its own sub-feature', () => {
+      assert.deepEqual(
+        violationsOf({
+          'src/features/a/A.ts': ['src/features/a/features/s/S.ts'],
+          'src/features/a/features/s/S.ts': ['src/features/a/features/s/features/q/Q.ts'],
+        }),
+        [],
+      );
+    });
+
+    it('a mirror test imports its source, a test/support/ helper the inside of a domain', () => {
+      assert.deepEqual(
+        violationsOf({
+          'test/unit/features/list/features/editor/Editor.test.tsx': [
+            'src/features/list/features/editor/Editor.tsx',
+          ],
+          'test/support/seed.ts': [MEMBER, DOMAIN_SHARED],
+        }),
+        [],
+      );
+    });
+
+    it('two members of the same domain do not import each other', () => {
+      assert.deepEqual(violationsOf({ [MEMBER]: [OTHER_MEMBER] }), [
+        'no-cross-feature',
+        'no-cross-sub-feature',
+      ]);
+    });
+
+    it('a member and a root feature do not import each other', () => {
+      assert.deepEqual(violationsOf({ [MEMBER]: [ROOT_FEATURE] }), ['no-cross-feature']);
+      assert.deepEqual(violationsOf({ [ROOT_FEATURE]: [MEMBER] }), ['no-cross-feature']);
+    });
+
+    it('members of two domains do not import each other', () => {
+      assert.deepEqual(
+        violationsOf({ 'src/domains/a/features/m/M.ts': ['src/domains/b/features/n/N.ts'] }),
+        ['no-cross-feature'],
+      );
+    });
+
+    it('a member of a nested domain does not import a member of the parent domain', () => {
+      assert.deepEqual(
+        violationsOf({
+          'src/domains/a/domains/b/features/m/M.ts': ['src/domains/a/features/n/N.ts'],
+        }),
+        ['no-cross-feature'],
+      );
+    });
+
+    it('two members of the same name in two domains do not import each other', () => {
+      assert.deepEqual(
+        violationsOf({
+          'src/domains/a/features/m/M.ts': ['src/domains/b/features/m/M.ts'],
+        }),
+        ['no-cross-feature'],
+      );
+    });
+
+    it('a domain named shared is a domain', () => {
+      assert.deepEqual(
+        violationsOf({ 'src/app/App.ts': ['src/domains/shared/features/m/M.ts'] }),
+        [],
+      );
+    });
+
+    it('a feature importing the shared/ of a domain is reported', () => {
+      assert.deepEqual(violationsOf({ [ROOT_FEATURE]: [DOMAIN_SHARED] }), [
+        'domain-shared-private',
+      ]);
+    });
+
+    it('a member of a nested domain imports the shared/ of the parent domain', () => {
+      assert.deepEqual(
+        violationsOf({
+          'src/domains/a/domains/b/features/m/M.ts': ['src/domains/a/shared/features/s/S.ts'],
+        }),
+        [],
+      );
+    });
+
+    it('a member of the parent imports the shared/ of the nested domain: reported', () => {
+      assert.deepEqual(
+        violationsOf({
+          'src/domains/a/features/n/N.ts': ['src/domains/a/domains/b/shared/features/s/S.ts'],
+        }),
+        ['domain-shared-private-level-2', 'no-cross-sub-feature'],
+      );
+    });
+
+    it('a member private shared feature imports the shared/ of its domain', () => {
+      assert.deepEqual(
+        violationsOf({
+          'src/domains/todos/features/add/shared/features/p/P.ts': [DOMAIN_SHARED],
+        }),
+        [],
+      );
+    });
+
+    it('the mirror test of a domain shared feature imports its source', () => {
+      assert.deepEqual(
+        violationsOf({
+          'test/unit/domains/todos/shared/features/todos/todos.test.ts': [DOMAIN_SHARED],
+        }),
+        [],
+      );
+    });
+
+    it('a domain shared feature importing a member is reported', () => {
+      assert.deepEqual(violationsOf({ [DOMAIN_SHARED]: [MEMBER] }), [
+        'domain-shared-not-to-features',
+        'no-cross-sub-shared',
+      ]);
+    });
+
+    it('a domain shared feature importing a root feature is reported', () => {
+      assert.deepEqual(violationsOf({ [DOMAIN_SHARED]: [ROOT_FEATURE] }), [
+        'domain-shared-not-to-features',
+      ]);
+    });
+
+    it('a feature domain shared feature may import a root shared feature', () => {
+      assert.deepEqual(violationsOf({ [DOMAIN_SHARED]: [ROOT_SHARED, SHARED_MEMBER] }), []);
+    });
+
+    it('a domain shared feature importing another shared feature of its domain is reported', () => {
+      assert.deepEqual(violationsOf({ [DOMAIN_SHARED]: [OTHER_DOMAIN_SHARED] }), [
+        'no-cross-sub-shared',
+      ]);
+    });
+
+    it('two members of a shared domain do not import each other', () => {
+      assert.deepEqual(violationsOf({ [SHARED_MEMBER]: [OTHER_SHARED_MEMBER] }), [
+        'no-cross-shared',
+        'no-cross-sub-feature',
+      ]);
+    });
+
+    it('a shared domain member and a root shared feature do not import each other', () => {
+      assert.deepEqual(violationsOf({ [SHARED_MEMBER]: [ROOT_SHARED] }), ['no-cross-shared']);
+      assert.deepEqual(violationsOf({ [ROOT_SHARED]: [SHARED_MEMBER] }), ['no-cross-shared']);
+    });
+
+    it('a shared domain member importing a root shared feature is reported', () => {
+      assert.deepEqual(violationsOf({ [SHARED_MEMBER]: [ROOT_SHARED] }), ['no-cross-shared']);
+    });
+
+    it('a shared domain private shared feature importing a domain member is reported', () => {
+      assert.deepEqual(
+        violationsOf({
+          [SHARED_DOMAIN_PRIVATE]: ['src/shared/domains/icons/features/glyph/Glyph.ts'],
+        }),
+        ['no-cross-shared'],
+      );
+      assert.deepEqual(violationsOf({ [SHARED_DOMAIN_PRIVATE]: [ROOT_SHARED] }), [
+        'no-cross-shared',
+      ]);
+    });
+
+    it('a shared domain member imports the private shared feature of its domain', () => {
+      assert.deepEqual(violationsOf({ [SHARED_MEMBER]: [SHARED_DOMAIN_PRIVATE] }), []);
+    });
+
+    it('the root shared/ importing a domain is reported', () => {
+      assert.deepEqual(violationsOf({ [ROOT_SHARED]: [MEMBER] }), ['shared-not-to-features']);
+    });
+
+    it('app/ importing a member of a shared domain is reported', () => {
+      assert.deepEqual(violationsOf({ 'src/app/App.ts': [SHARED_MEMBER] }), [
+        'app-only-to-features',
+      ]);
+    });
+
+    it('app/ importing a presenter of a member is reported', () => {
+      assert.deepEqual(
+        violationsOf({
+          'src/app/App.ts': ['src/domains/todos/features/add/components/AddItem.tsx'],
+        }),
+        ['app-composes-orchestrators'],
+      );
+    });
+
+    it('a presenter of a member reaching a store is reported', () => {
+      assert.deepEqual(
+        violationsOf({
+          'src/domains/todos/features/add/components/AddItem.tsx': [
+            'src/domains/todos/features/add/addStore.ts',
+          ],
+        }),
+        ['presenters-are-pure'],
+      );
+    });
+
+    it('a store sits at the root or in stores/ of a member, not at the root of a domain', () => {
+      assert.deepEqual(
+        violationsOf({
+          'src/domains/d/features/m/useTodos.ts': [
+            'src/domains/d/features/m/todosStore.ts',
+            'src/domains/d/features/m/stores/listStore.ts',
+          ],
+          'src/domains/d/features/m/useShared.ts': ['src/domains/d/shared/features/s/sStore.ts'],
+        }),
+        [],
+      );
+      assert.deepEqual(violationsOf({ 'src/app/App.ts': ['src/domains/d/todosStore.ts'] }), [
+        'stores-in-their-folder',
+      ]);
+    });
+
+    it('ten named levels mixing domains, features and shared pass, eleven are too deep', () => {
+      const levels = ['domains/d1', 'domains/d2', 'features/f3', 'features/f4'];
+      levels.push('shared/features/f5', 'features/f6', 'shared/features/f7', 'features/f8');
+      levels.push('shared/features/f9', 'features/f10');
+      const ten = `src/${levels.join('/')}`;
+      const eleven = `${ten}/features/f11`;
+      assert.deepEqual(violationsOf({ [`${ten}/leaf.ts`]: [ROOT_SHARED] }), []);
+      const root = project(
+        graph({
+          [`${ten}/leaf.ts`]: [ROOT_SHARED],
+          [`${eleven}/deep.ts`]: [ROOT_SHARED],
+          [`test/unit/${eleven.slice('src/'.length)}/deep.test.ts`]: [`${eleven}/deep.ts`],
+        }),
+      );
+      assert.deepEqual(violatedRules(root), [
+        'feature-nesting-too-deep',
+        'feature-nesting-too-deep-imported',
+      ]);
+    });
+
+    it('the per-level rules count domains and shared levels', () => {
+      assert.deepEqual(
+        violationsOf({
+          'src/domains/d/features/m/features/a/A.ts': ['src/domains/d/features/m/features/b/B.ts'],
+          'src/domains/d/features/m/shared/features/p/P.ts': [
+            'src/domains/d/features/m/features/a/A.ts',
+          ],
+        }),
+        ['no-cross-sub-feature-level-2', 'no-cross-sub-shared-level-2'],
+      );
+    });
+
+    it('the server rules reach a shared feature of a domain through a service', () => {
+      const queries = 'src/domains/todos/shared/features/todos/todosQueries.ts';
+      assert.deepEqual(
+        violationsOf(
+          {
+            'src/app/buildApp.ts': ['src/features/database/openDatabase.ts', MEMBER],
+            'src/features/database/openDatabase.ts': ['node:sqlite'],
+            [queries]: ['node:sqlite'],
+            'src/domains/todos/features/add/addService.ts': [queries],
+          },
+          'server.cjs',
+        ),
+        [],
+      );
+      assert.deepEqual(
+        violationsOf(
+          {
+            'src/domains/todos/features/add/addRoutes.ts': [queries],
+            'src/domains/todos/features/add/addHelper.ts': ['node:sqlite'],
+          },
+          'server.cjs',
+        ),
+        ['database-in-queries', 'queries-behind-services', 'routes-not-to-queries'],
+      );
+      assert.deepEqual(
+        violationsOf(
+          { 'src/domains/todos/features/add/addHelper.ts': [queries], [queries]: [] },
+          'server.cjs',
+        ),
+        ['queries-behind-services'],
+      );
+    });
+
+    it('the library rules let an entry point import a member', () => {
+      assert.deepEqual(
+        violationsOf(
+          {
+            'src/todo.ts': [MEMBER],
+            'test/unit/domains/todos/features/add/Add.test.ts': [MEMBER],
+          },
+          'library.cjs',
+        ),
+        [],
+      );
+      assert.deepEqual(violationsOf({ [MEMBER]: ['src/todo.ts'] }, 'library.cjs'), [
+        'entries-not-imported',
+      ]);
+    });
   });
 });
