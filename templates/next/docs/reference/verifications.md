@@ -50,8 +50,9 @@ stylelint checks the stylesheets with `@brutalway/stylelint-config`, declared un
 
 dependency-cruiser checks the direction of imports. The rules come from `@brutalway/dependency-cruiser-config`, and `.dependency-cruiser.cjs` only adds the parser options:
 
-- `src/shared/` imports no feature, a shared feature never imports another shared feature, no feature imports `src/app/`
-- `src/app/` imports features only, never `src/shared/`
+- a `shared/` imports no feature, a shared feature never imports another shared feature, no feature imports `src/app/`
+- `src/app/` imports features only, never a shared feature
+- the `shared/` of a domain is private: only the members of the domain import it, and what `src/app/` or another feature needs from a domain is a shared feature of the `shared/features/` folder of `src/` instead
 - a feature never imports another feature
 - inside a feature or a shared feature, at every nesting level, a sub-feature (`features/<y>/`) imports neither its siblings nor the root of its parent, and a shared feature of its `shared/` (`shared/features/<y>/`) imports neither another shared feature, nor a sub-feature, nor the root of its parent. They nest at most ten levels deep
 - a presenter reaches no store, no `xClient.ts`, no zustand and no react-query through any chain of imports, so a hook that reads a store is refused there and a hook of local state is fine
@@ -64,7 +65,7 @@ dependency-cruiser checks the direction of imports. The rules come from `@brutal
 
 ## Tree
 
-`check-tree` (`@brutalway/check-tree`) rejects empty folders and kind folders (`components`, `hooks`, `lib`...) holding a single file. It also rejects a folder the layout does not name: `src/` holds `app/`, `features/` and `shared/` next to the files Next.js looks for at its root (`proxy.ts`, `instrumentation.ts`, `instrumentation-client.ts`), which `"rootEntries": true` in the `"check-tree"` key of `package.json` leaves there whatever their kind, `src/shared/` holds one folder per shared feature, and a feature or a shared feature holds kind folders, `features/` and `shared/`. One file of a kind stays at the root of its folder, two or more go in the kind folder. Inside `components/`, the same goes for `orchestrators/` and `presenters/`. It also keeps `test/unit/` a mirror of `src/`: a test sits at the path of its source, and `npx check-tree src --fix` moves the tests whose source moved. A file of a shared feature that a single feature uses is rejected too, and moves into that feature. So is a shared feature whose files form two groups that never import each other: it splits into two shared features. It also rejects two CSS files outside a `styles/` folder.
+`check-tree` (`@brutalway/check-tree`) rejects empty folders and kind folders (`components`, `hooks`, `lib`...) holding a single file. It also rejects a folder the layout does not name: `src/` holds `app/`, `features/`, `domains/` and `shared/features/` next to the files Next.js looks for at its root (`proxy.ts`, `instrumentation.ts`, `instrumentation-client.ts`), which `"rootEntries": true` in the `"check-tree"` key of `package.json` leaves there whatever their kind, `shared/features/` holds one folder per shared feature, a domain holds `features/` and a private `shared/features/`, and a feature or a shared feature holds kind folders, `features/` and `shared/`. One file of a kind stays at the root of its folder, two or more go in the kind folder. Inside `components/`, the same goes for `orchestrators/` and `presenters/`. It also keeps `test/unit/` a mirror of `src/`: a test sits at the path of its source, and `npx check-tree src --fix` moves the tests whose source moved. A file of a shared feature that a single feature uses is rejected too, and moves into that feature. So is a shared feature whose files form two groups that never import each other: it splits into two shared features. It also rejects two CSS files outside a `styles/` folder.
 
 ## Messages
 
@@ -112,8 +113,8 @@ knip (`knip.json`) rejects exports nobody imports, unused files, unused dependen
 
 | Kind | What it tests | Where | Command |
 |---|---|---|---|
-| Unit | a pure function, a selector | `test/unit/shared/features/todos/lib/normalizeTitle.test.ts` | `npm run test:unit` |
-| Component | a presenter alone, through its props | `test/unit/features/todo-list/components/presenters/TodoInput.test.tsx` | `npm run test:component` |
+| Unit | a pure function, a selector | `test/unit/domains/todos/shared/features/todos/lib/normalizeTitle.test.ts` | `npm run test:unit` |
+| Component | a presenter alone, through its props | `test/unit/domains/todos/features/todo-list/components/presenters/TodoInput.test.tsx` | `npm run test:component` |
 | E2e | a user flow on the built app | `test/e2e/app.spec.ts` | `npm run e2e` |
 
 The extension picks the kind: `.test.ts` runs in Node, `.test.tsx` in Chromium. Only presenters get component tests, since orchestrators read stores and e2e covers them. Find elements by role and accessible name, wait with retrying assertions, never with a timeout. `vitest.setup.ts` gives the tests the same i18next instance as the app, so a presenter renders its English text.

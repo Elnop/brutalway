@@ -94,7 +94,7 @@ Take it when every read and write goes through an API, a route handler of the pr
 
 `oxlint.config.ts` also extends `noServerFunctionsConfig` of `@brutalway/oxlint-config-next`, which rejects every `'use server'` and every `'use cache'`. A server action would be a second way to the data, outside the API, and `'use cache'` a second cache next to the one of TanStack Query.
 
-With the example, the todos come from a catch-all route handler, `app/api/[...path]/route.ts`, which keeps them in memory with one list per browser through the `todo-api` feature. A client parses each response with Zod (added as a dependency), the API filters the list and gives the counters, and the zustand store only keeps the filter of the list, so it moves into `src/features/todo-list/` and `src/shared/features/todos/lib/todosSelectors.ts` goes.
+With the example, the todos come from a catch-all route handler, `app/api/[...path]/route.ts`, which keeps them in memory with one list per browser through the `todo-api` feature. A client parses each response with Zod (added as a dependency), the API filters the list and gives the counters, and the zustand store only keeps the filter of the list, so it moves into `src/domains/todos/features/todo-list/` and `src/domains/todos/shared/features/todos/lib/todosSelectors.ts` goes.
 
 ## forms
 
@@ -116,7 +116,7 @@ The default follows `--level`: `none` for `permissive` and `rigorous`, `en` for 
 
 ## analytics
 
-Both values add `analyticsTracker.ts` to an `analytics` shared feature in `src/shared/`, the only place where events leave the app, and `@brutalway/dependency-cruiser-config` keeps analytics SDKs inside it. Every project sends `app_opened` at startup from `instrumentation-client.ts`, at the root of `src/`, and the example also calls `analyticsTracker.track('todo_added')`.
+Both values add `analyticsTracker.ts` to an `analytics` shared feature in the `shared/features/` folder of `src/`, the only place where events leave the app, and `@brutalway/dependency-cruiser-config` keeps analytics SDKs inside it. Every project sends `app_opened` at startup from `instrumentation-client.ts`, at the root of `src/`, and the example also calls `analyticsTracker.track('todo_added')`.
 
 - `module`: the client dispatches an `analytics` event on `window`, for whatever tool you plug in
 - `posthog`: it adds `posthog-js`, the client sends the events when `NEXT_PUBLIC_POSTHOG_KEY` is set and never during server rendering, and `src/proxy.ts` lets the PostHog hosts through its Content Security Policy
