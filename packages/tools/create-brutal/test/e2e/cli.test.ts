@@ -397,7 +397,7 @@ describe('create-brutal', () => {
       'src/app/locales/fr/app.json',
       'src/features/language-switch/lib/requestLanguage.ts',
       'src/features/language-switch/components/LanguageSwitch.module.css',
-      'src/shared/analytics/analyticsTracker.ts',
+      'src/shared/features/analytics/analyticsTracker.ts',
     ]) {
       assert.equal(existsSync(join(project, file)), true, file);
     }
@@ -436,7 +436,7 @@ describe('create-brutal', () => {
     assert.doesNotMatch(manifest, /i18next/u);
     assert.match(
       readFileSync(
-        join(project, 'src/features/todo-list/components/presenters/TodoInput.tsx'),
+        join(project, 'src/domains/todos/features/todo-list/components/presenters/TodoInput.tsx'),
         'utf8',
       ),
       /label="New task"/u,
