@@ -16,7 +16,7 @@ Enforced by `@brutalway/dependency-cruiser-config` (a presenter reaches no store
 
 From Flux and Redux: state lives in a store, changes go through named actions, and derived data is computed by selectors.
 
-We take the three roles, each in its own file. `src/shared/todos/todosStore.ts` only exports `todosStore` and `todosActions`, `src/shared/todos/lib/todosSelectors.ts` only exports `selectX` functions, and components read the store through `src/shared/todos/useTodos.ts`.
+We take the three roles, each in its own file. `src/shared/features/todos/todosStore.ts` only exports `todosStore` and `todosActions`, `src/shared/features/todos/lib/todosSelectors.ts` only exports `selectX` functions, and components read the store through `src/shared/features/todos/useTodos.ts`.
 
 We leave out reducers, action objects and dispatch. With zustand, an action is a plain function that sets the state, and a selector is a plain function that can be tested without React.
 
@@ -24,7 +24,7 @@ Enforced by `@brutalway/oxlint-config-zustand` and `@brutalway/dependency-cruise
 
 ## Sub-features
 
-From Feature-Sliced Design, extended. A feature or a slice can hold its own features in `features/<y>/` and its own slices in `shared/<y>/`, with the same rules one level down: sub-features never import each other or their parent, and what they share goes into a slice of the parent's `shared/`, named after its concept.
+From Feature-Sliced Design, extended. A feature or a slice can hold its own features in `features/<y>/` and its own slices in `shared/features/<y>/`, with the same rules one level down: sub-features never import each other or their parent, and what they share goes into a slice of the parent's `shared/`, named after its concept.
 
 Renaming a task is a sub-feature of the list: `src/features/todo-list/features/todo-editor/`.
 

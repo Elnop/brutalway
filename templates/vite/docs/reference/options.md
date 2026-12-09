@@ -92,7 +92,7 @@ With `shadcn`, the Button, Input, Checkbox and Card of [shadcn/ui](https://ui.sh
 
 It adds `@tanstack/react-query`, a `QueryProvider` in a `query-client` feature, which creates the `QueryClient` and is mounted in `src/main.tsx`, the cache profiles of `QueryConfig.ts` next to the client and `@brutalway/oxlint-config-tanstack-query`.
 
-With the example, the todos are read and written through the routes of template-fastify. A client parses each response with Zod (added as a dependency), the API filters the list and gives the counters, and the zustand store only keeps the filter of the list, so it moves into `src/features/todo-list/` and `src/shared/todos/lib/todosSelectors.ts` goes. `devApi.ts` and `devApiRoutes.ts` at the root answer `/api` from an in-memory list in `npm run dev` and `vite preview`, and `API_URL=http://localhost:3000` proxies it to the API instead.
+With the example, the todos are read and written through the routes of template-fastify. A client parses each response with Zod (added as a dependency), the API filters the list and gives the counters, and the zustand store only keeps the filter of the list, so it moves into `src/features/todo-list/` and `src/shared/features/todos/lib/todosSelectors.ts` goes. `devApi.ts` and `devApiRoutes.ts` at the root answer `/api` from an in-memory list in `npm run dev` and `vite preview`, and `API_URL=http://localhost:3000` proxies it to the API instead.
 
 ## forms
 

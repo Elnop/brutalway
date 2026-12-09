@@ -1,7 +1,10 @@
 import { TodoStats } from '@/features/todo-stats/components/TodoStats.tsx';
-import { selectCompletedCount, selectRemainingCount } from '@/shared/todos/lib/todosSelectors.ts';
-import { todosActions } from '@/shared/todos/todosStore.ts';
-import { useTodos } from '@/shared/todos/useTodos.ts';
+import {
+  selectCompletedCount,
+  selectRemainingCount,
+} from '@/shared/features/todos/lib/todosSelectors.ts';
+import { todosActions } from '@/shared/features/todos/todosStore.ts';
+import { useTodos } from '@/shared/features/todos/useTodos.ts';
 
 export function TodoStatsContainer() {
   const remaining = useTodos(selectRemainingCount);
