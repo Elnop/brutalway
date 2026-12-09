@@ -19,9 +19,11 @@ function unitOf(path: string, platforms: readonly string[] | undefined): string 
 function importersByUnit(
   modules: readonly ImportedModule[],
   platforms: readonly string[] | undefined,
+  root: string,
 ): Map<string, string[]> {
   const importers = new Map<string, string[]>();
   for (const { source, imports } of modules) {
+    if (!source.startsWith(`${root}/`)) continue;
     for (const target of imports) {
       const unit = unitOf(target, platforms);
       importers.set(unit, [...(importers.get(unit) ?? []), source]);
@@ -30,8 +32,12 @@ function importersByUnit(
   return importers;
 }
 
-export function consumerSlots(modules: readonly ImportedModule[], platforms?: readonly string[]) {
-  const importers = importersByUnit(modules, platforms);
+export function consumerSlots(
+  modules: readonly ImportedModule[],
+  platforms: readonly string[] | undefined,
+  root: string,
+) {
+  const importers = importersByUnit(modules, platforms, root);
   const slotsByModule = new Map<string, ReadonlySet<string>>();
   return function slots(path: string, sharedFeature: SharedFeature): ReadonlySet<string> {
     const key = `${sharedFeature.folder}:${path}`;

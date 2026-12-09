@@ -26,9 +26,9 @@ export function consumerViolations(
   platforms?: readonly string[],
 ): Violation[] {
   const { root, shown } = checkedPaths(checkedFolder);
-  const slots = consumerSlots(modules, platforms);
+  const slots = consumerSlots(modules, platforms, root);
   return modules.flatMap(({ source }) => {
-    const sharedFeature = sharedFeatureOf(source);
+    const sharedFeature = sharedFeatureOf(root, source);
     if (sharedFeature === undefined || !source.startsWith(`${root}/`)) {
       return [];
     }

@@ -302,4 +302,31 @@ describe('consumerViolations', () => {
     });
     assert.deepEqual(messagesOf(consumerViolations('src', modules)), []);
   });
+
+  it('a folder not named src, relative or absolute, is checked like src', () => {
+    const lib = graph({ 'lib/features/a/A.tsx': ['lib/shared/features/dates/d.ts'] });
+    assert.deepEqual(messagesOf(consumerViolations('lib', lib)), [
+      movedInto('lib/shared/features/dates/d.ts', 'lib/features/a'),
+    ]);
+    const root = '/abs/src';
+    const absolute = graph({ [`${root}/features/a/A.tsx`]: [`${root}/shared/features/d/d.ts`] });
+    assert.deepEqual(messagesOf(consumerViolations(root, absolute)), [
+      movedInto('src/shared/features/d/d.ts', 'src/features/a'),
+    ]);
+  });
+
+  it('a file imported only by a test has no consumer', () => {
+    const modules = graph({ 'test/unit/dates.test.ts': ['src/shared/features/dates/d.ts'] });
+    assert.deepEqual(messagesOf(consumerViolations('src', modules)), []);
+  });
+
+  it('a test importing a file does not add a consumer to it', () => {
+    const modules = graph({
+      'src/features/a/A.tsx': ['src/shared/features/dates/d.ts'],
+      'test/unit/dates.test.ts': ['src/shared/features/dates/d.ts'],
+    });
+    assert.deepEqual(messagesOf(consumerViolations('src', modules)), [
+      movedInto('src/shared/features/dates/d.ts', 'src/features/a'),
+    ]);
+  });
 });

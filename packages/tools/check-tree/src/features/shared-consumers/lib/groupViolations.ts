@@ -11,7 +11,7 @@ function sharedFeatureFolders(
 ): Map<string, string> {
   const folders = new Map<string, string>();
   for (const { source } of modules) {
-    const sharedFeature = sharedFeatureOf(source);
+    const sharedFeature = sharedFeatureOf(root, source);
     if (sharedFeature !== undefined && source.startsWith(`${root}/`)) {
       folders.set(source, sharedFeature.folder);
     }

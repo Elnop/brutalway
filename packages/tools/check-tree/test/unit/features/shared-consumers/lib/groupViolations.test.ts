@@ -110,4 +110,18 @@ describe('groupViolations', () => {
     assert.match(message, /^src\/shared\/domains\/images\/features\/crop holds 2 groups of files/u);
     assert.deepEqual(others, []);
   });
+
+  it('a folder not named src is checked like src', () => {
+    const modules = graph({
+      'lib/shared/features/t/a.ts': [],
+      'lib/shared/features/t/b.ts': [],
+    });
+    const [message] = messagesOf(groupViolations('lib', modules));
+    assert.match(message, /^lib\/shared\/features\/t holds 2 groups of files/u);
+    const absolute = graph({
+      '/abs/lib/shared/features/t/a.ts': [],
+      '/abs/lib/shared/features/t/b.ts': [],
+    });
+    assert.equal(messagesOf(groupViolations('/abs/lib', absolute)).length, 1);
+  });
 });
