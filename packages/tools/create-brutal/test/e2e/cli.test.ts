@@ -283,7 +283,7 @@ describe('create-brutal', () => {
       'src/features/database/openDatabase.ts',
       'src/features/http-server/swaggerTheme.css',
       '.github/workflows/ci.yml',
-      'src/features/todo-list/todoListRoutes.ts',
+      'src/domains/todos/features/todo-list/todoListRoutes.ts',
     ]) {
       assert.equal(existsSync(join(project, file)), true, file);
     }
@@ -314,7 +314,7 @@ describe('create-brutal', () => {
       'src/features/database/openDatabase.ts',
       'src/features/http-server/swaggerTheme.css',
       '.github/workflows/ci.yml',
-      'src/features/todo-list/todoListRoutes.ts',
+      'src/domains/todos/features/todo-list/todoListRoutes.ts',
     ]) {
       assert.equal(existsSync(join(project, file)), false, file);
     }
