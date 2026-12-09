@@ -145,7 +145,8 @@ describe('typescriptConfig levels', () => {
 
   it('exempts import and re-export lines from the width and keeps code and strings strict', () => {
     assert.deepEqual(lintFixture(WIDE_IMPORTS_DIRECTORY), [
-      'wideImports.ts:15 line-width(max-len)',
+      'wideImports.ts:9 import(no-unassigned-import)',
+      'wideImports.ts:16 line-width(max-len)',
     ]);
   });
 

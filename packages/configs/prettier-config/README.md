@@ -44,4 +44,4 @@ The Tailwind variant reads the theme from `src/app/globals.css`, relative to the
 
 ## Why 100 columns
 
-The Norminette of 42 caps a line at 80 columns. At 80, Prettier leaves long import paths, Tailwind classes and strings over the limit, since it does not cut them, and JSX takes many more lines. 100 is the closest width the templates fit today. A strict limit with no line over it is tracked in [#82](https://github.com/Elnop/brutalway/issues/82).
+The Norminette of 42 caps a line at 80 columns. At 80, Prettier leaves long import paths, Tailwind classes and strings over the limit, since it does not cut them, and JSX takes many more lines. 100 is the closest width the templates fit today. A strict limit with no line over it is tracked in [#82](https://github.com/Elnop/brutalway/issues/82). The lint exempts import and re-export lines from the limit ([#186](https://github.com/Elnop/brutalway/issues/186)), since Prettier cannot wrap them; the 100-column wrap stays.

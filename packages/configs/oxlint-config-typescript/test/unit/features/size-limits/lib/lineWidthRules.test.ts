@@ -38,6 +38,8 @@ describe('lineWidthRules', () => {
       "export { a } from '@/features/shell/components/AppProvidersContainer';",
       "export type { A } from '@/features/shell/components/AppProvidersContainer';",
       "export * as ns from '@/features/shell/components/AppProvidersContainer';",
+      "import '@/features/shell/components/orchestrators/AppProvidersContainer/styles/global.css';",
+      'import "@/features/shell/components/orchestrators/AppProvidersContainer/styles/global.css";',
       "} from '@/features/shell/components/AppProvidersContainer';",
       "  } from '@/features/shell/components/AppProvidersContainer'",
     ];
@@ -49,6 +51,7 @@ describe('lineWidthRules', () => {
 
   it('keeps code and strings strict', () => {
     const reported = [
+      "  from 'a long sentence that continues a template literal or a piece of JSX text here'",
       'const message = \'something that comes from "a/long/path/in/the/message"\';',
       'export const path = \'from "@/features/shell/components/AppProvidersContainer"\';',
       'export default describe(\'this comes from "a/long/path/in/the/message"\');',

@@ -6,6 +6,7 @@ import {
   eeeeeeeeeeeeeeeeeeeeeeeeeeeeeee,
   eeeeeeeeeeeeeeeeeeeeeeeeeeeeeef,
 } from '@/features/shell/components/orchestrators/AppProvidersContainer/deeper/still/deeper/and/deeper/again/more';
+import '@/features/shell/components/orchestrators/AppProvidersContainer/styles/globalStyles.css';
 export { fffffffffffffffffffffffffffffff } from '@/features/shell/components/orchestrators/AppProvidersContainerOut';
 export type { Ggggggggggggggggggggggggggggggg } from '@/features/shell/components/orchestrators/AppProvidersContainerType';
 
