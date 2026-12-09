@@ -41,16 +41,17 @@ There is no CSS, so stylelint has nothing to check. The colors, sizes and fonts 
 - no style object written in JSX: the style goes in the `StyleSheet.create` of the file, and a style that depends on a prop picks one of several styles of the sheet
 - no style of the sheet left unused, no array holding a single style, no raw text outside a `<Text>`, and a component made for iOS or Android only kept in a `X.ios.tsx` or `X.android.tsx` file (from `eslint-plugin-react-native`)
 
-`no-unused-styles` only sees a style read as `styles.x`: `styles[tone]` does not count, so `src/shared/features/theme/Button.tsx` picks its style through an explicit map.
+`no-unused-styles` only sees a style read as `styles.x`: `styles[tone]` does not count, so `src/domains/todos/shared/features/button/Button.tsx` picks its style through an explicit map.
 
 ## Dependencies
 
 dependency-cruiser checks the direction of imports. The rules come from `@brutalway/dependency-cruiser-config`, and `.dependency-cruiser.cjs` only adds the parser options:
 
-- `src/shared/` imports no feature, a shared feature never imports another shared feature, no feature imports `src/app/`
-- `src/app/` imports features only, never `src/shared/`
+- a `shared/` imports no feature, a shared feature never imports another shared feature, no feature imports `src/app/`
+- `src/app/` imports features only, never a shared feature
+- the `shared/` of a domain is private: only the members of the domain import it, and what `src/app/` or another feature needs from a domain is a shared feature of the `shared/features/` folder of `src/` instead
 - a feature never imports another feature
-- inside a feature or a shared feature, at every nesting level, a sub-feature (`features/<y>/`) imports neither its siblings nor the root of its parent, and a shared feature of its `shared/` (`shared/<y>/`) imports neither another shared feature, nor a sub-feature, nor the root of its parent. They nest at most ten levels deep
+- inside a feature or a shared feature, at every nesting level, a sub-feature (`features/<y>/`) imports neither its siblings nor the root of its parent, and a shared feature of its `shared/` (`shared/features/<y>/`) imports neither another shared feature, nor a sub-feature, nor the root of its parent. They nest at most ten levels deep
 - a presenter reaches no store, no `xClient.ts`, no zustand and no react-query through any chain of imports, so a hook that reads a store is refused there and a hook of local state is fine
 - a presenter imports no orchestrator
 - an orchestrator imports no `xClient.ts`: it reads server data through a query hook
@@ -61,7 +62,7 @@ dependency-cruiser checks the direction of imports. The rules come from `@brutal
 
 ## Tree
 
-`check-tree` (`@brutalway/check-tree`) rejects empty folders and kind folders (`components`, `hooks`, `lib`...) holding a single file. It also rejects a folder the layout does not name: `src/` holds `app/`, `features/` and `shared/`, `src/shared/` holds one folder per shared feature, and a feature or a shared feature holds kind folders, `features/` and `shared/`. One file of a kind stays at the root of its folder, two or more go in the kind folder. Inside `components/`, the same goes for `orchestrators/` and `presenters/`. It also keeps `test/unit/` a mirror of `src/`: a test sits at the path of its source, and `npx check-tree src --fix` moves the tests whose source moved. A platform variant such as `AvatarPhoto.web.tsx` counts as one file with `AvatarPhoto.tsx`, and has its kind. A file of a shared feature that a single feature uses is rejected too, and moves into that feature. So is a shared feature whose files form two groups that never import each other: it splits into two shared features.
+`check-tree` (`@brutalway/check-tree`) rejects empty folders and kind folders (`components`, `hooks`, `lib`...) holding a single file. It also rejects a folder the layout does not name: `src/` holds `app/`, `features/`, `domains/` and `shared/features/`, which holds one folder per shared feature, a domain holds `features/` and a private `shared/features/`, and a feature or a shared feature holds kind folders, `features/` and `shared/`. One file of a kind stays at the root of its folder, two or more go in the kind folder. Inside `components/`, the same goes for `orchestrators/` and `presenters/`. It also keeps `test/unit/` a mirror of `src/`: a test sits at the path of its source, and `npx check-tree src --fix` moves the tests whose source moved. A platform variant such as `AvatarPhoto.web.tsx` counts as one file with `AvatarPhoto.tsx`, and has its kind. A file of a shared feature that a single feature uses is rejected too, and moves into that feature. So is a shared feature whose files form two groups that never import each other: it splits into two shared features.
 
 ## Messages
 
@@ -101,7 +102,7 @@ knip (`knip.json`) rejects exports nobody imports, unused files, unused dependen
 
 | Kind | What it tests | Where |
 |---|---|---|
-| Unit | a pure function, a selector, the store | `test/unit/shared/features/todos/lib/normalizeTitle.test.ts` |
+| Unit | a pure function, a selector, the store | `test/unit/domains/todos/shared/features/todos/lib/normalizeTitle.test.ts` |
 | Component | a presenter alone, through its props | `test/unit/features/todo-list/components/presenters/TodoInput.test.tsx` |
 
 `npm test` runs both with Jest and the `jest-expo` preset, which mocks the native side of React Native: Vitest does not run React Native yet. The component tests use [React Native Testing Library](https://oss.callstack.com/react-native-testing-library/), whose `render` and `userEvent` are async. Only presenters get component tests, since orchestrators read stores. Find elements by role and accessible name. The tests import `describe`, `it`, `expect` and `jest` from `@jest/globals` instead of reading globals.
