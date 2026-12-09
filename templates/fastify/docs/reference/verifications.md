@@ -4,14 +4,14 @@ Everything below runs locally, in the pre-commit hook and in CI. `npm run check`
 
 ## TypeScript
 
-`tsconfig.json` extends `@brutalway/tsconfig/node.json`: `strict` plus `noUnusedLocals`, `noUnusedParameters`, `noImplicitReturns`, `noFallthroughCasesInSwitch`, `noImplicitOverride`, `noPropertyAccessFromIndexSignature` and `exactOptionalPropertyTypes`, with ES2024 as target and `erasableSyntaxOnly`, so Node can run every file without a build. That is also why `src/shared/todos/todosQueries.ts` reads `row['id']`.
+`tsconfig.json` extends `@brutalway/tsconfig/node.json`: `strict` plus `noUnusedLocals`, `noUnusedParameters`, `noImplicitReturns`, `noFallthroughCasesInSwitch`, `noImplicitOverride`, `noPropertyAccessFromIndexSignature` and `exactOptionalPropertyTypes`, with ES2024 as target and `erasableSyntaxOnly`, so Node can run every file without a build. That is also why `src/shared/features/todos/todosQueries.ts` reads `row['id']`.
 
 ## Lint
 
 `oxlint.config.ts` extends `typescriptConfig()` from `@brutalway/oxlint-config-typescript` (the TypeScript base and the size limits of the rigor level), `@brutalway/oxlint-config-fastify` and `@brutalway/oxlint-config-node-test`. Each package README details its rules. The main ones:
 
 - no comments (a `@ts-expect-error` says why, `@ts-ignore` and `@ts-nocheck` are refused), no `eval` or `new Function`, no relative imports (use `#src/`, and `#test-support/` in `test/support/`), no `index.ts`, no `export *`
-- `process.env` is read only in a file whose name ends with `Env.ts`: here `src/shared/env/readEnv.ts`
+- `process.env` is read only in a file whose name ends with `Env.ts`: here `src/shared/features/env/readEnv.ts`
 - no `app.decorate`: dependencies are factory parameters
 - an `async` handler returns its value and never calls `reply.send()`
 - an exported type lives in an `XTypes.ts`, an exported constant in an `XConfig.ts`, Zod schemas in an `XSchemas.ts` that exports nothing else
@@ -72,10 +72,10 @@ check-repo checks that every dependency is pinned to an exact version. check-doc
 
 | Kind | What it tests | Example |
 |---|---|---|
-| Queries | the SQL, on a `:memory:` database | `test/unit/shared/todos/todosQueries.test.ts` |
+| Queries | the SQL, on a `:memory:` database | `test/unit/shared/features/todos/todosQueries.test.ts` |
 | Routes | one feature mounted alone on `createTestServer()`, its service on a `:memory:` database from `memoryTodos()`, both in `test/support/`, called with `inject()` | `test/unit/features/todo-list/todoListRoutes.test.ts` |
 | App | the full wiring and the OpenAPI document | `test/unit/app/buildApp.test.ts` |
-| Env | defaults, conversion, refusal of invalid values | `test/unit/shared/env/readEnv.test.ts` |
+| Env | defaults, conversion, refusal of invalid values | `test/unit/shared/features/env/readEnv.test.ts` |
 
 A test sits in `test/unit/` at the path of its source, and imports from `src/` that source alone, plus `xConfig.ts` and `xTypes.ts` files: what else it needs, like a service for a route, comes from `test/support/`. `inject()` sends fake requests to Fastify without opening a port.
 

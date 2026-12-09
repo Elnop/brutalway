@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { DatabaseSync } from 'node:sqlite';
-import { createTodosQueries } from '#src/shared/todos/todosQueries.ts';
+import { createTodosQueries } from '#src/shared/features/todos/todosQueries.ts';
 
 function emptyQueries() {
   return createTodosQueries(new DatabaseSync(':memory:'));

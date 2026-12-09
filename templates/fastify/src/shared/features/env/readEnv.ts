@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { Env } from '#src/shared/env/EnvTypes.ts';
+import type { Env } from '#src/shared/features/env/EnvTypes.ts';
 
 const ENV_SCHEMA = z.object({
   HOST: z.string().default('127.0.0.1'),
