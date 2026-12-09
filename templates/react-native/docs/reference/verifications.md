@@ -103,7 +103,7 @@ knip (`knip.json`) rejects exports nobody imports, unused files, unused dependen
 | Kind | What it tests | Where |
 |---|---|---|
 | Unit | a pure function, a selector, the store | `test/unit/domains/todos/shared/features/todos/lib/normalizeTitle.test.ts` |
-| Component | a presenter alone, through its props | `test/unit/features/todo-list/components/presenters/TodoInput.test.tsx` |
+| Component | a presenter alone, through its props | `test/unit/domains/todos/features/todo-list/components/presenters/TodoInput.test.tsx` |
 
 `npm test` runs both with Jest and the `jest-expo` preset, which mocks the native side of React Native: Vitest does not run React Native yet. The component tests use [React Native Testing Library](https://oss.callstack.com/react-native-testing-library/), whose `render` and `userEvent` are async. Only presenters get component tests, since orchestrators read stores. Find elements by role and accessible name. The tests import `describe`, `it`, `expect` and `jest` from `@jest/globals` instead of reading globals.
 
