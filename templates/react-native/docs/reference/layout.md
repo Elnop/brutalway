@@ -18,9 +18,9 @@ Each layer only imports the layers below it. A feature and a shared feature neve
 
 A feature or a shared feature that grows holds sub-features in `features/<y>/` and the shared features they have in common in `shared/<y>/`, next to its kind folders. Each of them can do the same, down to ten levels. check-tree rejects any other folder name there.
 
-In the example, `src/shared/todos/` holds the tasks and the current filter, used by both `src/features/todo-list/` (add, check, rename, delete, filter) and `src/features/todo-stats/` (counters, clear done). Renaming a task is a sub-feature: `src/features/todo-list/features/todo-editor/`.
+In the example, `src/shared/features/todos/` holds the tasks and the current filter, used by both `src/features/todo-list/` (add, check, rename, delete, filter) and `src/features/todo-stats/` (counters, clear done). Renaming a task is a sub-feature: `src/features/todo-list/features/todo-editor/`.
 
-`src/shared/theme/` holds the theme (`ThemeConfig.ts`) and the `Button` every feature uses.
+`src/shared/features/theme/` holds the theme (`ThemeConfig.ts`) and the `Button` every feature uses.
 
 Components are orchestrators (`XContainer`, `XLayout`, `XPage`), which read stores, or presenters (everything else), which only get props.
 

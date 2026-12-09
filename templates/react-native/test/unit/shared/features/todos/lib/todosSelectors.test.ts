@@ -1,10 +1,10 @@
 import { describe, expect, it } from '@jest/globals';
-import { STARTER_TODOS } from '@/shared/todos/TodosConfig.ts';
+import { STARTER_TODOS } from '@/shared/features/todos/TodosConfig.ts';
 import {
   selectCompletedCount,
   selectRemainingCount,
   selectVisibleTodos,
-} from '@/shared/todos/lib/todosSelectors.ts';
+} from '@/shared/features/todos/lib/todosSelectors.ts';
 
 describe('todos selectors', () => {
   it('filters the visible todos', () => {

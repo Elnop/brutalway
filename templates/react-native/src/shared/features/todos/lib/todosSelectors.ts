@@ -1,4 +1,4 @@
-import type { Todo, TodosState } from '@/shared/todos/TodosTypes.ts';
+import type { Todo, TodosState } from '@/shared/features/todos/TodosTypes.ts';
 
 export function selectVisibleTodos(state: TodosState): Todo[] {
   if (state.filter === 'active') return state.todos.filter((todo) => !todo.completed);

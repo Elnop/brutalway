@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { normalizeTitle } from '@/shared/todos/lib/normalizeTitle.ts';
+import { normalizeTitle } from '@/shared/features/todos/lib/normalizeTitle.ts';
 
 describe('normalizeTitle', () => {
   it('trims and collapses inner spaces', () => {

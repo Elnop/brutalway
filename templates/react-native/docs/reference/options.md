@@ -49,7 +49,7 @@ npm create brutal my-app -- --preset react-native.json --yes
 
 A combination from the last column stops the CLI before anything is written, with a message naming both flags.
 
-`example`, `claude-hook` and `ci`, along with `git` and `install`, work the same on every stack and are described in the [create-brutal reference](https://github.com/Elnop/brutalway/tree/main/packages/tools/create-brutal#every-stack). Here, without the example, `src/app/index.tsx` only shows the project name, the theme moves next to the page frame in `src/features/page-layout/`, or stays in `src/shared/theme/` with the `Button` going into the language switch when `i18n` is `en-fr`, and `expo-crypto` is removed, along with `@react-native-async-storage/async-storage` unless `i18n` is `en-fr`.
+`example`, `claude-hook` and `ci`, along with `git` and `install`, work the same on every stack and are described in the [create-brutal reference](https://github.com/Elnop/brutalway/tree/main/packages/tools/create-brutal#every-stack). Here, without the example, `src/app/index.tsx` only shows the project name, the theme moves next to the page frame in `src/features/page-layout/`, or stays in `src/shared/features/theme/` with the `Button` going into the language switch when `i18n` is `en-fr`, and `expo-crypto` is removed, along with `@react-native-async-storage/async-storage` unless `i18n` is `en-fr`.
 
 Tailwind, CSS Modules, shadcn/ui and the security headers are not offered: React Native has no CSS, the styles come from the theme object, and an app sends no HTTP headers of its own. There are no e2e tests either, since they need a simulator.
 
@@ -69,13 +69,13 @@ Without it, the `zustand` dependency is removed. The example needs the store, so
 
 ## dark-theme
 
-`src/shared/theme/ThemeConfig.ts` holds a light and a dark set of colors and picks one through `Appearance` when the app starts. `app.json` follows the system, with `expo-system-ui` added.
+`src/shared/features/theme/ThemeConfig.ts` holds a light and a dark set of colors and picks one through `Appearance` when the app starts. `app.json` follows the system, with `expo-system-ui` added.
 
 ## server-state
 
 It adds `@tanstack/react-query`, a `QueryProvider` in a `query-client` feature, which creates the query client and wraps the routes in `src/app/_layout.tsx`, the cache profiles of `QueryConfig.ts` next to it, and `@brutalway/oxlint-config-tanstack-query`.
 
-With the example, the todos are read and written through the routes of template-fastify, at `EXPO_PUBLIC_API_URL` or `http://localhost:3000`: there is no dev server to mock the API from, as Vite does. A client parses each response with Zod (added as a dependency), the API filters the list and gives the counters, and the zustand store only keeps the filter of the list, so it moves into `src/features/todo-list/` and `src/shared/todos/lib/todosSelectors.ts` goes. `expo-crypto` is removed, and `@react-native-async-storage/async-storage` too unless `i18n` is `en-fr`.
+With the example, the todos are read and written through the routes of template-fastify, at `EXPO_PUBLIC_API_URL` or `http://localhost:3000`: there is no dev server to mock the API from, as Vite does. A client parses each response with Zod (added as a dependency), the API filters the list and gives the counters, and the zustand store only keeps the filter of the list, so it moves into `src/features/todo-list/` and `src/shared/features/todos/lib/todosSelectors.ts` goes. `expo-crypto` is removed, and `@react-native-async-storage/async-storage` too unless `i18n` is `en-fr`.
 
 ## forms
 
@@ -108,7 +108,7 @@ Without it, `test/`, `jest.setup.ts`, Jest and its config in `package.json`, and
 
 ## component-tests
 
-Without it, the `.test.tsx` files, `test/unit/shared/theme/Button.test.tsx` included, and `@testing-library/react-native` are removed. Jest keeps the unit tests.
+Without it, the `.test.tsx` files, `test/unit/shared/features/theme/Button.test.tsx` included, and `@testing-library/react-native` are removed. Jest keeps the unit tests.
 
 ## coverage
 

@@ -1,10 +1,10 @@
 import { randomUUID } from 'expo-crypto';
 import { persist } from 'zustand/middleware';
 import { createStore } from 'zustand/vanilla';
-import { normalizeTitle } from '@/shared/todos/lib/normalizeTitle.ts';
-import { STARTER_TODOS } from '@/shared/todos/TodosConfig.ts';
-import { todosStorage } from '@/shared/todos/lib/todosStorage.ts';
-import type { TodosActions, TodosState } from '@/shared/todos/TodosTypes.ts';
+import { normalizeTitle } from '@/shared/features/todos/lib/normalizeTitle.ts';
+import { STARTER_TODOS } from '@/shared/features/todos/TodosConfig.ts';
+import { todosStorage } from '@/shared/features/todos/lib/todosStorage.ts';
+import type { TodosActions, TodosState } from '@/shared/features/todos/TodosTypes.ts';
 
 export const todosStore = createStore<TodosState>()(
   persist((): TodosState => ({ todos: STARTER_TODOS, filter: 'all' }), {

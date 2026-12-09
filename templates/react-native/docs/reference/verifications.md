@@ -33,7 +33,7 @@ Before tsc, `npm run typecheck` runs `i18next-cli types`, which writes the types
 
 ## Styles
 
-There is no CSS, so stylelint has nothing to check. The colors, sizes and fonts come from `THEME` in `src/shared/theme/ThemeConfig.ts`, and the styles of a component sit in a `StyleSheet.create` in its own file. `@brutalway/oxlint-config-react-native` turns this into lint rules:
+There is no CSS, so stylelint has nothing to check. The colors, sizes and fonts come from `THEME` in `src/shared/features/theme/ThemeConfig.ts`, and the styles of a component sit in a `StyleSheet.create` in its own file. `@brutalway/oxlint-config-react-native` turns this into lint rules:
 
 - no color literal anywhere outside `ThemeConfig.ts` (hex, `rgb(`, `hsl(`, or a color name given to a prop or a key ending in `color`), and no size, spacing, font or shadow literal in a `StyleSheet.create`: the value is a token of `THEME`, and a missing token is added there. `0`, percentages, `transparent` and `none` stay literal
 - no `fontWeight` in a `StyleSheet.create`: an Android custom font has a single weight, so the weight comes from a font of `THEME`
@@ -41,7 +41,7 @@ There is no CSS, so stylelint has nothing to check. The colors, sizes and fonts 
 - no style object written in JSX: the style goes in the `StyleSheet.create` of the file, and a style that depends on a prop picks one of several styles of the sheet
 - no style of the sheet left unused, no array holding a single style, no raw text outside a `<Text>`, and a component made for iOS or Android only kept in a `X.ios.tsx` or `X.android.tsx` file (from `eslint-plugin-react-native`)
 
-`no-unused-styles` only sees a style read as `styles.x`: `styles[tone]` does not count, so `src/shared/theme/Button.tsx` picks its style through an explicit map.
+`no-unused-styles` only sees a style read as `styles.x`: `styles[tone]` does not count, so `src/shared/features/theme/Button.tsx` picks its style through an explicit map.
 
 ## Dependencies
 
@@ -101,7 +101,7 @@ knip (`knip.json`) rejects exports nobody imports, unused files, unused dependen
 
 | Kind | What it tests | Where |
 |---|---|---|
-| Unit | a pure function, a selector, the store | `test/unit/shared/todos/lib/normalizeTitle.test.ts` |
+| Unit | a pure function, a selector, the store | `test/unit/shared/features/todos/lib/normalizeTitle.test.ts` |
 | Component | a presenter alone, through its props | `test/unit/features/todo-list/components/presenters/TodoInput.test.tsx` |
 
 `npm test` runs both with Jest and the `jest-expo` preset, which mocks the native side of React Native: Vitest does not run React Native yet. The component tests use [React Native Testing Library](https://oss.callstack.com/react-native-testing-library/), whose `render` and `userEvent` are async. Only presenters get component tests, since orchestrators read stores. Find elements by role and accessible name. The tests import `describe`, `it`, `expect` and `jest` from `@jest/globals` instead of reading globals.

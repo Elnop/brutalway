@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { normalizeTitle } from '@/shared/todos/lib/normalizeTitle.ts';
+import { normalizeTitle } from '@/shared/features/todos/lib/normalizeTitle.ts';
 
 type TitleFormOptions = {
   initialTitle: string;
