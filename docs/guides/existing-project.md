@@ -109,9 +109,9 @@ In CI, check out the whole history (`fetch-depth: 0` with `actions/checkout`) so
 
 ## 3. Tree and layers
 
-[`check-tree`](../../packages/tools/check-tree) checks the folders, [`dependency-cruiser-config`](../../packages/configs/dependency-cruiser-config) the imports between them. Turn them on together: check-tree accepts a `shared/` whose folders import each other, and only dependency-cruiser reports it.
+[`check-tree`](../../packages/tools/check-tree) checks the folders, [`dependency-cruiser-config`](../../packages/configs/dependency-cruiser-config) the imports between them. Turn them on together: check-tree accepts a `shared/features/` whose folders import each other, and only dependency-cruiser reports it.
 
-Both expect `src/` to be split into `app/`, `features/` and `shared/`, with one folder per shared feature in `shared/`.
+Both expect `src/` to be split into `app/`, `features/` and `shared/`, with one folder per shared feature in `shared/features/`, and `domains/` when features group around a private `shared/`.
 
 ```sh
 npm install --save-dev @brutalway/check-tree @brutalway/dependency-cruiser-config dependency-cruiser @swc/core
@@ -141,7 +141,7 @@ npx depcruise src --output-type err-long
 
 `--output-type err-long` prints, under each error, the comment of the rule, which says what to change.
 
-check-tree rejects empty folders, kind folders holding a single file and folders the layout of `src/` does not name. It also rejects a file of a shared feature that a single feature uses. A test never counts as a consumer there, and a file that only tests import is the job of `knip --production`. Its options, such as the names of your kind folders or the platforms of a React Native app, go in the `"check-tree"` key of `package.json`: see its [README](../../packages/tools/check-tree/README.md).
+check-tree rejects empty folders, kind folders holding a single file and folders the layout of `src/` does not name. It also rejects a file of a shared feature that a single feature or a single domain uses. A test never counts as a consumer there, and a file that only tests import is the job of `knip --production`. Its options, such as the names of your kind folders or the platforms of a React Native app, go in the `"check-tree"` key of `package.json`: see its [README](../../packages/tools/check-tree/README.md).
 
 ## 4. Repository
 

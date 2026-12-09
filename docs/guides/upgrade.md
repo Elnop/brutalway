@@ -15,6 +15,15 @@ Bump the packages one at a time when you can: a pull request that bumps one pack
 
 When a new rule rejects code you think is right, do not disable it in silence. Open an issue with the package, its version, the smallest code that shows it and the message.
 
+## check-tree 0.19.0 and dependency-cruiser-config 0.15.0: shared/features
+
+Both packages bring explicit domains and a breaking move: a shared feature lives in `shared/features/<x>/` at every level, so `src/shared/<x>/` becomes `src/shared/features/<x>/`, and so does the `shared/<x>/` of a feature. Bump the two together, then:
+
+1. Move each shared feature with the loop of [Move the shared features into shared/features](move-to-the-layout.md#move-the-shared-features-into-sharedfeatures), in `src/shared/` and in the `shared/` of every feature, and move `test/unit/` the same way.
+2. Fix the imports: with aliases, only the files that import a moved file change.
+3. Rewrite the paths of `.check-tree-known-violations.json` and the globs of `.jscpd.json` and `knip.json` that name a moved folder, and update the baseline of dependency-cruiser the same way. Check in the diff that no entry was added and no count raised.
+4. Run `npm run check`. The new rules, `sub-feature-only-from-parent`, `domain-shared-private` and `domain-shared-not-to-features`, start at 0 for check-exceptions: a project that already imports sub-features from `src/app/` fixes them, or turns the parent into a domain.
+
 ## Moving off alint
 
 `@brutalway/alint-config` and `@asamarts/alint` are gone: [`check-repo`](../../packages/tools/check-repo) checks the pinned versions and the allowed subfolders, [`check-doc-links`](../../packages/tools/check-doc-links) the links, anchors and cited paths of the docs, and check-tree the content of kind folders (`kind-folder-content`). In a project made with `npm create brutal`, `npx create-brutal@latest update` brings the new configuration, and an existing `.alint-baseline.json` still has to be replaced with steps 3 and 4. For any other project:

@@ -42,8 +42,8 @@ Its tests sit in `test/unit/`, at the same path: `test/unit/features/todo-stats/
 The percentage needs a hook. Hooks go in `hooks/`, so create `src/features/todo-stats/hooks/useTodoProgress.ts`:
 
 ```ts
-import { selectCompletedCount } from '@/shared/todos/lib/todosSelectors.ts';
-import { useTodos } from '@/shared/todos/useTodos.ts';
+import { selectCompletedCount } from '@/shared/features/todos/lib/todosSelectors.ts';
+import { useTodos } from '@/shared/features/todos/useTodos.ts';
 
 export function useTodoProgress() {
   const total = useTodos((state) => state.todos.length);
@@ -101,16 +101,17 @@ npm run deps
 
 ```
 error no-cross-feature: src/features/todo-stats/useTodoProgress.ts → src/features/todo-list/useTodoList.ts
-  A feature never imports another feature: move what they share down to
-  a shared feature in src/shared/, named after its concept.
+  A feature never imports another feature, and a member of a domain is a
+  feature: move what they share down to a shared feature in
+  src/shared/features/, or into the shared/features/ of their domain.
 ```
 
-Two features never import each other, so that deleting one never breaks the other. What they share lives one layer down, in `src/shared/todos/`, which is where the first version read the tasks. Put it back.
+Two features never import each other, so that deleting one never breaks the other. What they share lives one layer down, in `src/shared/features/todos/`, which is where the first version read the tasks. Put it back.
 
 ```mermaid
 flowchart LR
   stats["todo-stats/useTodoProgress.ts"] -. no-cross-feature .-x list["todo-list/useTodoList.ts"]
-  stats --> todos["src/shared/todos/useTodos.ts"]
+  stats --> todos["src/shared/features/todos/useTodos.ts"]
   list --> todos
 ```
 

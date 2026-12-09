@@ -2,15 +2,21 @@
 
 The rules every template shares, the tool that enforces each one and the message it prints. The rules that belong to one stack are in that template's `docs/reference/verifications.md`: [template-vite](../../templates/vite/docs/reference/verifications.md), [template-next](../../templates/next/docs/reference/verifications.md), [template-react-native](../../templates/react-native/docs/reference/verifications.md), [template-fastify](../../templates/fastify/docs/reference/verifications.md), [template-package](../../templates/package/docs/reference/verifications.md).
 
-The words feature, sub-feature, shared feature, kind folder and consumer are defined in the [glossary](glossary.md).
+The words feature, sub-feature, domain, member, shared feature, kind folder and consumer are defined in the [glossary](glossary.md).
 
 All of them run in `npm run check`, in the pre-commit hook and in CI. The messages below come from a project created with `npm create brutal`.
 
-template-react-native has no CSS, so stylelint does not run there. The colors, sizes and fonts come from the theme object of `src/shared/theme/ThemeConfig.ts`, and [`@brutalway/oxlint-config-react-native`](../../packages/configs/oxlint-config-react-native) rejects a literal in a `StyleSheet.create` and a style object written in JSX. The template extends it.
+template-react-native has no CSS, so stylelint does not run there. The colors, sizes and fonts come from the theme object of `src/shared/features/theme/ThemeConfig.ts`, and [`@brutalway/oxlint-config-react-native`](../../packages/configs/oxlint-config-react-native) rejects a literal in a `StyleSheet.create` and a style object written in JSX. The template extends it.
 
 ## Layers
 
-`src/` has three layers: `app`, `features` and `shared`. A layer imports only the layers below it, and `app` imports features only: what it needs, like a page frame or the server setup, is a feature. Two features never import each other. `src/shared/` holds one folder per shared feature, named after its concept, and two shared features never import each other. Inside a feature or a shared feature, a sub-feature (`features/<y>/`) imports neither its siblings nor the root of its parent, and a shared feature of its `shared/` (`shared/<y>/`) imports neither another shared feature, nor a sub-feature, nor the root of its parent. check-tree rejects a folder these layers do not name and a file at the root of a `shared/`. It also rejects a file of a shared feature that a single feature uses, tests not counted, which moves into that feature, and a shared feature whose files, tests aside, form two groups that never import each other, which splits in two.
+`src/` has four layers: `app`, `features`, `shared` and `domains`. A layer imports only the layers below it, and `app` imports features and members of domains only: what it needs, like a page frame or the server setup, is a feature. Two features never import each other. `src/shared/features/` holds one folder per shared feature, named after its concept, and two shared features never import each other.
+
+A domain groups features, its members, around a private `shared/`: `src/domains/user/features/auth/`, `src/domains/user/shared/features/session/`. A member is a feature for every rule: it never imports another member, a feature or a member of another domain, and `src/app/` imports it directly. The `shared/` of a domain is visible from inside the domain only, members and nested domains included, and its shared features import no member and no other domain. A domain holds no code of its own, so what a domain needs on its own is a feature.
+
+A sub-feature (`features/<y>/` inside a feature or a shared feature) imports neither its siblings nor the root of its parent, and only its parent imports it, never `src/app/` and never another feature: a feature that wants its parts imported from outside becomes a domain. A shared feature of a nested `shared/` (`shared/features/<y>/`) imports neither another shared feature, nor a sub-feature, nor the root of its parent. The same shape holds at every depth: a `shared/` holds `features/` and `domains/`, a `domains/` under `src/shared/` groups shared features, and a feature holds no `domains/`. One limit counts every named level, domain or feature, and `feature-nesting-too-deep` rejects what goes past it.
+
+check-tree rejects a folder these layers do not name, so `src/shared/<x>/` is `not-a-layer` and moves to `src/shared/features/<x>/`, and a file at the root of a domain, of a `features/`, of a `domains/` or of a `shared/`. It also rejects a file of a shared feature that a single feature or a single domain uses, tests not counted, which moves into that consumer: a root shared feature used by one domain only moves into the `shared/features/` of that domain. It rejects a shared feature whose files, tests aside, form two groups that never import each other, which splits in two. A domain without a member is allowed.
 
 The folders of template-vite, as `npm create brutal` writes them. A solid arrow is an import that passes the check, a dotted one an import that fails it.
 
@@ -21,20 +27,25 @@ flowchart TB
     direction LR
     stats["todo-stats/"] -. another feature .-x list["todo-list/"]
   end
-  subgraph shared["src/shared/"]
+  subgraph domains["src/domains/"]
+    user["user/features/auth/"] --> userShared["user/shared/features/session/"]
+  end
+  subgraph shared["src/shared/features/"]
     todos["todos/"]
   end
   app --> features
+  app --> domains
   features --> shared
+  domains --> shared
 ```
 
-One level down, inside `src/features/todo-list/`:
+A sub-feature is imported by its parent only, and a feature that wants `src/app/` to import its parts becomes a domain. One level down, inside `src/features/todo-list/`:
 
 ```mermaid
 flowchart TB
   list["src/features/todo-list/"]
   editor["features/todo-editor/"]
-  subgraph listShared["shared/"]
+  subgraph listShared["shared/features/"]
     direction LR
     form["title-form/"] -. another shared feature .-x input["title-input/"]
   end
@@ -47,11 +58,14 @@ Checked by dependency-cruiser, with [`@brutalway/dependency-cruiser-config`](../
 
 ```
 error no-cross-feature: src/features/todo-stats/useTodoProgress.ts → src/features/todo-list/useTodoList.ts
-  A feature never imports another feature: move what they share down to
-  a shared feature in src/shared/, named after its concept.
+  A feature never imports another feature, and a member of a domain is a
+  feature: move what they share down to a shared feature in
+  src/shared/features/, or into the shared/features/ of their domain.
 ```
 
 The templates run it with `--output-type err-long`, so each error comes with the comment of its rule.
+
+The rules that came with domains are `sub-feature-only-from-parent` (a sub-feature imported from outside its parent), `domain-shared-private` (the `shared/` of a domain imported from outside the domain) and `domain-shared-not-to-features` (a shared feature of a domain importing a member, a feature or another domain). Below the first level their names end with `-level-N`, as for `no-cross-sub-feature`. `domain-shared-not-to-features` covers the private `shared/` of a domain of features. For a shared domain under `src/shared/domains/` and for a domain inside a shared feature, `no-cross-sub-shared`, `no-cross-shared` and `no-cross-feature` report the same imports. The [config README](../../packages/configs/dependency-cruiser-config) lists every rule.
 
 ## Roles
 
@@ -80,7 +94,7 @@ Function declarations, `type` over `interface`, `for...of` over `forEach`, impor
 Checked by Oxlint, with [`@brutalway/oxlint-config-typescript`](../../packages/configs/oxlint-config-typescript) and the config of each stack.
 
 ```
-error eslint(no-restricted-imports): '../../shared/todos/useTodos.ts' import is restricted from being used by a pattern. help: No relative imports: use an alias (@/, @test-support/ or @test-e2e/).
+error eslint(no-restricted-imports): '../../shared/features/todos/useTodos.ts' import is restricted from being used by a pattern. help: No relative imports: use an alias (@/, @test-support/ or @test-e2e/).
 error no-comments(disallowComments): Comments are forbidden
 ```
 
@@ -111,7 +125,7 @@ Checked by [`@brutalway/eslint-plugin-file-named-after-export`](../../packages/p
 
 ```
 src/features/todo-stats/hooks holds a single child: move it up one level and delete the folder
-src/shared holds 2 lib files (normalizeTitle.ts, percent.ts): move them into lib/
+src/shared/features/todos holds 2 lib files (normalizeTitle.ts, percent.ts): move them into lib/
 ```
 
 ## Visible text

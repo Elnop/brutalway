@@ -4,19 +4,27 @@ The words the docs, the messages of the checks and `AGENTS.md` use for the parts
 
 ## Layer
 
-One of the three folders at the top of `src/`: `app/`, `features/` and `shared/`. A layer imports only the layers below it. template-package has no `app/`: the files at the root of `src/` play its part. dependency-cruiser checks the imports, check-tree rejects any other folder at that level.
+One of the four folders at the top of `src/`: `app/`, `features/`, `shared/` and `domains/`. A layer imports only the layers below it, and `domains/` sits at the level of `features/`: its members are features. template-package has no `app/`: the files at the root of `src/` play its part. dependency-cruiser checks the imports, check-tree rejects any other folder at that level.
 
 ## Feature
 
-A folder of `src/features/`, named after what it does for the user: `src/features/todo-list/`. It holds everything that thing needs, and deleting the folder deletes the thing. A feature never imports another feature.
+A folder of `src/features/` or a member of a domain, named after what it does for the user: `src/features/todo-list/`. It holds everything that thing needs, and deleting the folder deletes the thing. A feature never imports another feature.
 
 ## Sub-feature
 
-A feature inside a feature or a shared feature, in its `features/` folder: `src/features/todo-list/features/todo-editor/`. It imports neither its siblings nor the root of its parent.
+A feature inside a feature or a shared feature, in its `features/` folder: `src/features/todo-list/features/todo-editor/`. It imports neither its siblings nor the root of its parent, and only its parent feature imports it: `src/app/` and the other features never do. A feature in the `features/` folder of a domain is a member, not a sub-feature.
+
+## Domain
+
+A folder of `domains/` that groups features, or, under `src/shared/domains/`, shared features, around a private `shared/`: `src/domains/user/` with `features/auth/`, `features/profile/` and `shared/features/session/`. A domain has no code of its own: it holds `features/`, `shared/` and `domains/` only, and a domain that needs code of its own is a feature. Domains nest, and the status of a folder never depends on its content: a folder is a domain because it sits in a `domains/`. A feature holds no `domains/`.
+
+## Member
+
+A feature of a domain, in its `features/` folder: `src/domains/user/features/auth/`. A domain is transparent: a member is visible where a feature of `src/features/` is, `src/app/` imports it, and it never imports another member, another feature or a member of another domain. The members of a domain under `src/shared/domains/` are shared features, visible where a root shared feature is.
 
 ## Shared feature
 
-A folder of a `shared/`, named after its concept, that holds code several consumers use: `src/shared/todos/` for the features, `src/features/todo-list/shared/title-input/` for the sub-features of `todo-list`. It is laid out like a feature, so it can hold kind folders, sub-features and its own `shared/`. A shared feature never imports another shared feature, each of its files has two consumers at least, and its files form a single group. `shared/` itself holds only shared features, no file.
+A folder of the `features/` of a `shared/`, named after its concept, that holds code several consumers use: `src/shared/features/todos/` for the features, `src/features/todo-list/shared/features/title-input/` for the sub-features of `todo-list`, `src/domains/user/shared/features/session/` for the members of `user`. It is laid out like a feature, so it can hold kind folders, sub-features and its own `shared/`. A shared feature never imports another shared feature, each of its files has two consumers at least, and its files form a single group. `shared/` itself holds `features/` and `domains/` only, no file.
 
 Up to `@brutalway/check-tree` 0.7, `src/shared-features/` was a layer of its own next to `src/shared/`. Both merged into `shared/` in 0.8.0.
 
@@ -26,7 +34,7 @@ The kind of a file is what it is, read from its name: a hook (`useTodos.ts`), a 
 
 ## Consumer
 
-A folder that imports a file of a shared feature: a feature of `src/features/` for `src/shared/`, or a sub-feature, another shared feature or the files of the parent outside them for a nested `shared/`. A sub-feature counts as the feature it sits in. A test is never a consumer. check-tree moves a file that a single consumer uses into that consumer.
+A folder that imports a file of a shared feature: a feature of `src/features/` or a domain for `src/shared/`, or a member, a sub-feature, another shared feature or the files of the parent outside them for a nested `shared/`. A sub-feature counts as the feature it sits in, and a domain, nested or not, counts as one consumer. A test is never a consumer. check-tree moves a file that a single consumer uses into that consumer.
 
 ## Group of files
 
