@@ -1,5 +1,11 @@
 # @brutalkit/oxlint-config-typescript
 
+## 0.12.5
+
+### Patch Changes
+
+- 60bdac7: Exempt `import … from`, side-effect `import '…'` and `export … from` lines from `line-width/max-len`: the layout's paths make them long and Prettier cannot wrap a one-specifier import. Strings and code stay strict.
+
 ## 0.12.4
 
 ### Patch Changes
