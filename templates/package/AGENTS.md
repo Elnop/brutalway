@@ -9,7 +9,7 @@ Run `npm run check`: `brutal-check` runs every check that `docs/reference/verifi
 ## Conventions worth knowing first
 
 - Each entry point is a file at the root of `src/`, one per bin or export of `package.json`, also listed in `tsdown.config.ts`. Nothing but a test imports it.
-- `src/features/` holds one folder per feature, `src/shared/` one folder per shared feature, for the code several features use. Each layer only imports the layers below it, and a feature never imports another feature.
+- `features/` holds one folder per feature, `shared/features/` one folder per shared feature, for the code several features use, and `domains/` one folder per domain, each one in `src/`, a domain being features, its members, around a `shared/` that only the domain imports. The todo example is the domain `src/domains/todos/`. Each layer only imports the layers below it, and a feature never imports another feature.
 - Each entry point has a test that uses it end to end, the way a user does.
 - A change worth a release comes with a changeset (`npx changeset`).
 - `devDependencies` are pinned to exact versions, `dependencies` and `peerDependencies` keep ranges.
