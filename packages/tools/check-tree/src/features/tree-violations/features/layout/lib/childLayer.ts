@@ -10,11 +10,41 @@ import type {
 const SOURCE_LAYERS = new Map<string, Layer>([
   ['app', 'router'],
   ['features', 'features'],
-  ['shared', 'sharedFeatures'],
+  ['domains', 'domains'],
+  ['shared', 'shared'],
+]);
+const DOMAIN_LAYERS = new Map<string, Layer>([
+  ['features', 'features'],
+  ['shared', 'shared'],
+  ['domains', 'domains'],
+]);
+const SHARED_LAYERS = new Map<string, Layer>([
+  ['features', 'features'],
+  ['domains', 'domains'],
 ]);
 const FEATURE_LAYERS = new Map<string, Layer>([
   ['features', 'features'],
-  ['shared', 'sharedFeatures'],
+  ['shared', 'shared'],
+]);
+
+type NamedLayer = {
+  children: ReadonlyMap<string, Layer>;
+  message: (values: { path: string; folder: string }) => string;
+};
+
+const NAMED_LAYERS = new Map<Layer, NamedLayer>([
+  [
+    'source',
+    { children: SOURCE_LAYERS, message: (values) => fillMessage('layout.notALayer', values) },
+  ],
+  [
+    'domain',
+    { children: DOMAIN_LAYERS, message: (values) => fillMessage('layout.notInDomain', values) },
+  ],
+  [
+    'shared',
+    { children: SHARED_LAYERS, message: (values) => fillMessage('layout.notInShared', values) },
+  ],
 ]);
 
 function kindFolder(path: string, categories: ReadonlySet<string>, reason: string): ChildLayer {
@@ -31,8 +61,8 @@ function kindFolder(path: string, categories: ReadonlySet<string>, reason: strin
   };
 }
 
-function sourceChild(path: string): ChildLayer {
-  const layer = SOURCE_LAYERS.get(basename(path));
+function layerChild({ children, message }: NamedLayer, path: string): ChildLayer {
+  const layer = children.get(basename(path));
   if (layer !== undefined) return { layer, violations: [] };
   return {
     layer: 'free',
@@ -40,7 +70,7 @@ function sourceChild(path: string): ChildLayer {
       {
         rule: 'not-a-layer',
         path,
-        message: fillMessage('layout.notALayer', { path, folder: dirname(path) }),
+        message: message({ path, folder: dirname(path) }),
       },
     ],
   };
@@ -58,10 +88,10 @@ export function childLayer(
   path: string,
   categories: ReadonlySet<string>,
 ): ChildLayer {
-  if (layer === 'source') return sourceChild(path);
-  if (layer === 'features' || layer === 'sharedFeatures') {
-    return { layer: 'feature', violations: [] };
-  }
+  const named = NAMED_LAYERS.get(layer);
+  if (named !== undefined) return layerChild(named, path);
+  if (layer === 'features') return { layer: 'feature', violations: [] };
+  if (layer === 'domains') return { layer: 'domain', violations: [] };
   if (layer === 'feature') return featureChild(path, categories);
   if (layer === 'router') return { layer: 'router', violations: [] };
   if (layer === 'locales' || layer === 'language') return localesLayer(layer, path);

@@ -43,7 +43,7 @@ A platform variant (`X.web.ts`, `X.ios.tsx`) is the file that Metro and Expo pic
 
 ### Keep the tests in a mirror of the source tree
 
-The unit tests live in `test/unit/`, next to the checked folder, at the path of their source: the test of `src/shared/todos/lib/normalizeTitle.ts` is `test/unit/shared/todos/lib/normalizeTitle.test.ts`. A test keeps its `.test.ts` or `.test.tsx` suffix, and a source needs no test. `test/` holds two other folders, `e2e/` for the end-to-end tests and `support/` for the helpers the tests share, which check-tree does not look into.
+The unit tests live in `test/unit/`, next to the checked folder, at the path of their source: the test of `src/shared/features/todos/lib/normalizeTitle.ts` is `test/unit/shared/features/todos/lib/normalizeTitle.test.ts`. A test keeps its `.test.ts` or `.test.tsx` suffix, and a source needs no test. `test/` holds two other folders, `e2e/` for the end-to-end tests and `support/` for the helpers the tests share, which check-tree does not look into.
 
 Moving a source leaves its test behind, so check-tree reports a test with no source at its mirrored path. When a single folder of `src/` holds a source of that name, the message gives the `git mv` to run:
 
@@ -83,7 +83,7 @@ After a fix, `--shrink-known-violations` updates the file: it deletes the entrie
 npx check-tree src --shrink-known-violations
 ```
 
-The rules are `empty-folder`, `single-child`, `not-a-layer`, `not-a-kind-folder`, `kind-folder` (files to move into a kind folder, the path being that folder), `locales-file`, `not-a-language-folder`, `not-a-locale-file`, `shared-root-files`, `single-consumer`, `shared-feature-groups`, `test-in-source`, `orphan-test`, `orphan-test-folder`, `not-a-test`, `not-a-test-folder` and `kind-folder-content` (a file that does not belong in a `styles/` folder, which holds `*.css` except `*.module.css`, a `types/` folder, which holds `*Types.ts`, or a `configs/` folder, which holds `*Config.ts` and `*Config.test.ts`; it reads `test/` too, and a platform suffix such as `.native` is ignored). Up to 0.12, the file held the printed messages: check-tree now refuses that format, and `--write-known-violations` rewrites it.
+The rules are `empty-folder`, `single-child`, `not-a-layer`, `not-a-kind-folder`, `kind-folder` (files to move into a kind folder, the path being that folder), `locales-file`, `not-a-language-folder`, `not-a-locale-file`, `shared-root-files`, `layer-root-files` (a file at the root of a domain, of a `features/` or of a `domains/`), `single-consumer`, `shared-feature-groups`, `test-in-source`, `orphan-test`, `orphan-test-folder`, `not-a-test`, `not-a-test-folder` and `kind-folder-content` (a file that does not belong in a `styles/` folder, which holds `*.css` except `*.module.css`, a `types/` folder, which holds `*Types.ts`, or a `configs/` folder, which holds `*Config.ts` and `*Config.test.ts`; it reads `test/` too, and a platform suffix such as `.native` is ignored). Up to 0.12, the file held the printed messages: check-tree now refuses that format, and `--write-known-violations` rewrites it.
 
 ### Run the check from code
 
@@ -106,9 +106,11 @@ const violations = await sharedViolations('src');
 ### Rules
 
 - a folder has a name the layout gives it:
-  - `src/` holds `app/`, `features/` and `shared/`, next to its entry points. `app/` belongs to the router, so its folders are not checked and its files stay where they are, whatever their kind
-  - a `shared/`, at any depth, holds one folder per shared feature, named after its concept (`shared/todos/`, `shared/errors/`), and no file
-  - a feature (`features/<x>/`) or a shared feature (`shared/<x>/`), at any depth, holds kind folders, `features/` for its sub-features and `shared/` for the shared features they have in common, and `locales/` for its texts
+  - `src/` holds `app/`, `features/`, `shared/` and `domains/`, next to its entry points. `app/` belongs to the router, so its folders are not checked and its files stay where they are, whatever their kind
+  - a domain (`domains/<d>/`, or `shared/domains/<d>/`), at any depth, holds `features/` for its members, `shared/` for what its members share, and `domains/` for nested domains, and no file
+  - a `shared/`, at any depth, holds `features/` for its shared features (`shared/features/todos/`, `shared/features/errors/`) and `domains/`, and no file
+  - a `features/` or a `domains/` holds one folder per feature or per domain and no file. Their names are the project's: a domain named `shared` or `features` is a domain, not a layer
+  - a feature (`features/<x>/`) or a shared feature (`shared/features/<x>/`), at any depth, holds kind folders, `features/` for its sub-features and `shared/` for the shared features they have in common, and `locales/` for its texts. It holds no `domains/`: a feature that groups sub-features in domains is a domain
   - `locales/` holds one folder per language, named like `en` or `fr-CA`, and nothing else; a language folder holds `.json` files only. It is the one folder that keeps a single child, since a project may have a single language. `src/` and the kind folders hold none
   - a kind folder holds kind folders only, like `presenters/` inside `components/`
 - no empty folder

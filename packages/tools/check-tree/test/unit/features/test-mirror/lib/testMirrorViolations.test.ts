@@ -37,6 +37,24 @@ describe('testMirrorViolations', () => {
     assert.deepEqual(messagesOf(root), []);
   });
 
+  it('a test of a domain member follows its source, and without a source it is an orphan', () => {
+    const root = project([
+      'src/domains/todos/features/list/List.tsx',
+      'test/unit/domains/todos/features/list/List.test.tsx',
+    ]);
+    assert.deepEqual(messagesOf(root), []);
+    const orphans = testMirrorViolations(
+      project([
+        'src/domains/todos/features/list/List.tsx',
+        'test/unit/domains/todos/List.test.tsx',
+      ]),
+    );
+    assert.deepEqual(
+      orphans.map(({ rule }) => rule),
+      ['orphan-test'],
+    );
+  });
+
   it('a test under src/ is reported with the path it moves to', () => {
     const root = project(['src/a.ts', 'src/a.test.ts']);
     assert.deepEqual(testMirrorViolations(root), [

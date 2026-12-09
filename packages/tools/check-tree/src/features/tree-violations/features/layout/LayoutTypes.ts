@@ -5,12 +5,14 @@ export type Layer =
   | 'free'
   | 'router'
   | 'features'
+  | 'domains'
   | 'feature'
-  | 'sharedFeatures'
+  | 'domain'
+  | 'shared'
   | 'kind'
   | 'locales'
   | 'language';
 
 export type ChildLayer = { layer: Layer; violations: Violation[] };
 
-export type FilesCheck = 'groups' | 'sharedFeatures' | 'locales' | 'language' | 'none';
+export type FilesCheck = 'groups' | 'sharedRoot' | 'layerRoot' | 'locales' | 'language' | 'none';
