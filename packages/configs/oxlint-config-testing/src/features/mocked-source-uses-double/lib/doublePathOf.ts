@@ -1,4 +1,4 @@
-import { stripExtension } from '#src/shared/features/strip-extension/stripExtension.ts';
+import { stripExtension } from '#src/shared/features/src-path/lib/stripExtension.ts';
 
 const DOUBLE_PREFIXES = ['@test-support/mocks/', '#test-support/mocks/'];
 

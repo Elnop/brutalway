@@ -1,7 +1,7 @@
 import { definePlugin } from '@oxlint/plugins';
 import { doubleTypesItsSource } from '#src/features/double-types-its-source/doubleTypesItsSource.ts';
 import { mockedSourceUsesDouble } from '#src/features/mocked-source-uses-double/lib/mockedSourceUsesDouble.ts';
-import { noPartialMock } from '#src/features/no-partial-mock/noPartialMock.ts';
+import { noPartialMock } from '#src/features/no-partial-mock/lib/noPartialMock.ts';
 
 export default definePlugin({
   meta: { name: 'testing' },

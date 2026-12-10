@@ -17,6 +17,6 @@ const box = { vi }; box.vi.mock('@/a/b');
 import { mock } from 'node:test';
 const nm = 'module'; mock[nm]('@/a/b');
 const vm = 'mock'; vi[vm]('@/a/b');
-v2.importActual('x');
+v2.importActual('@/a/b');
 export const lift = (o2: unknown) => o2;
 export { early, x, v3, box };

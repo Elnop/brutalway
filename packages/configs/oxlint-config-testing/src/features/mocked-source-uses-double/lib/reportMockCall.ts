@@ -3,7 +3,7 @@ import { exportsSpreadDouble } from '#src/features/mocked-source-uses-double/lib
 import { returnsDouble } from '#src/features/mocked-source-uses-double/lib/returnsDouble.ts';
 import { specifierOf } from '#src/features/mocked-source-uses-double/lib/specifierOf.ts';
 import type { MockCall } from '#src/shared/features/mock-calls/mockCallTypes.ts';
-import { srcPathOf } from '#src/features/mocked-source-uses-double/lib/srcPathOf.ts';
+import { srcPathOf } from '#src/shared/features/src-path/lib/srcPathOf.ts';
 
 export function reportMockCall(
   context: Context,

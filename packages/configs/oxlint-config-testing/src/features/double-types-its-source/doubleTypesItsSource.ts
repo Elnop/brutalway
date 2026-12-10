@@ -1,8 +1,8 @@
 import { defineRule } from '@oxlint/plugins';
 import type { ESTree } from '@oxlint/plugins';
 import messages from '#src/messages.json' with { type: 'json' };
-import { packageRoot } from '#src/shared/features/package-root/packageRoot.ts';
-import { stripExtension } from '#src/shared/features/strip-extension/stripExtension.ts';
+import { packageRoot } from '#src/shared/features/src-path/lib/packageRoot.ts';
+import { stripExtension } from '#src/shared/features/src-path/lib/stripExtension.ts';
 
 const MOCKS_FOLDER = 'test/support/mocks/';
 const PACKAGES_FOLDER = 'node-packages/';

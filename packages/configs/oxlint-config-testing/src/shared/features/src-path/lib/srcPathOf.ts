@@ -1,6 +1,6 @@
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
-import { packageRoot } from '#src/shared/features/package-root/packageRoot.ts';
-import { stripExtension } from '#src/shared/features/strip-extension/stripExtension.ts';
+import { packageRoot } from '#src/shared/features/src-path/lib/packageRoot.ts';
+import { stripExtension } from '#src/shared/features/src-path/lib/stripExtension.ts';
 
 const ALIASES = ['@/', '#src/', 'src/'];
 const RELATIVE_SPECIFIER = /^\.\.?(?:\/|$)/u;

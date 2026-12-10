@@ -21,7 +21,7 @@ All three are `error`.
 
 ### `testing/mocked-source-uses-double`
 
-A mock of a module of `src/` returns the double of the same path in `test/support/mocks/`, written in one form. A `src/` path is `@/…`, `#src/…`, or a relative path that resolves into the `src/` of the nearest folder holding a `package.json`. A path outside `src/` (an npm package) is not checked, and an `importOriginal` toward a package stays allowed.
+A mock of a module of `src/` returns the double of the same path in `test/support/mocks/`, written in one form. A `src/` path is `@/…`, `#src/…`, `src/…`, or a relative or absolute path that resolves into the `src/` of the nearest folder holding a `package.json`. A path outside `src/` (an npm package) is not checked, and an `importOriginal` toward a package stays allowed.
 
 Vitest returns the double from a parameterless arrow, sync or `async`, whose whole body is `import()` of it:
 
@@ -43,7 +43,7 @@ import * as double from '#test-support/mocks/features/cart/cartTotal.ts';
 mock.module('#src/features/cart/cartTotal.ts', { exports: { ...double } });
 ```
 
-The alias of the double is `@test-support/` or `#test-support/`, the extension `.ts` or `.tsx` is optional on both sides, and the path is the same. A `src/` path is `@/…`, `#src/…`, `src/…`, or a relative or absolute path that resolves into the `src/` of the nearest folder holding a `package.json`.
+The alias of the double is `@test-support/` or `#test-support/`, the extension `.ts` or `.tsx` is optional on both sides, and the path is the same.
 
 Rejected: an automock, an inline factory, a double of another path, a relative path to the double, a factory with a parameter (an `importOriginal` toward `src/` included), a block body, anything else in `exports`. The first argument is a string literal, or `import('…')` of one, anything else (a variable, a template literal with expressions) is rejected.
 
@@ -62,7 +62,7 @@ Residual limit: a mock object that reaches a function only through a parameter o
 
 ### `testing/no-partial-mock`
 
-`jest.requireActual`, `jest.requireMock`, `jest.createMockFromModule`, `vi.importActual` and `vi.importMock` are rejected, for each of the five names, with the dot, the bracket (`jest['requireActual']`), the destructured (`const { requireActual } = jest`), the renamed (`v.importActual`), the aliased (`const j = jest`), the wrapped (`(vi as any).importActual`, `vi.importActual!`), the namespaced and the dynamically imported (`const { vi } = await import('vitest')`, itself rejected) spellings. The residual limit of the previous rule applies: `fn = (o) => o.requireActual('x')` is read where `vi` is passed to it. A partial double keeps real code, a complete one in `test/support/mocks/` follows the signature of the real module.
+`jest.requireActual`, `jest.requireMock`, `jest.createMockFromModule`, `vi.importActual` and `vi.importMock` are rejected when their argument is a `src/` path (as defined for the previous rule) or is not a string literal (a variable, a template literal with expressions, no argument). An npm package as argument is allowed (`jest.requireActual('react-native')`, `vi.importActual('lodash')`), as an `importOriginal` toward a package is. The rejection holds, for each of the five names, with the dot, the bracket (`jest['requireActual']`), the destructured (`const { requireActual } = jest`), the renamed (`v.importActual`), the aliased (`const j = jest`), the wrapped (`(vi as any).importActual`, `vi.importActual!`), the namespaced and the dynamically imported (`const { vi } = await import('vitest')`, itself rejected) spellings. Only the direct call of the dot, bracket, renamed, aliased and wrapped spellings can be read as targeting a package: a destructured or otherwise detached helper is rejected whatever it is later called with. An `importOriginal` toward `src/` is reported by `testing/mocked-source-uses-double`, not by this rule. The residual limit of the previous rule applies: `fn = (o) => o.requireActual('@/a/b')` is read where `vi` is passed to it. A partial double keeps real code, a complete one in `test/support/mocks/` follows the signature of the real module.
 
 ### `testing/double-types-its-source`
 

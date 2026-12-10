@@ -1,2 +1,2 @@
 import { jest } from '@jest/globals';
-jest.requireActual('x');
+jest.requireActual('@/a/b');

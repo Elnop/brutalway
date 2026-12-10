@@ -103,6 +103,13 @@ describe('no-partial-mock', () => {
     );
   });
 
+  it('lets a helper read an npm package and rejects a src/ path or a name it cannot read', () => {
+    assert.deepEqual(
+      reportOf('test/unit/partialTarget.test.ts'),
+      lines(PARTIAL, [10, 11, 12, 13, 14, 16, 17, 18, 19]),
+    );
+  });
+
   it('applies to the support files and to the runner setup files at the root', () => {
     assert.deepEqual(reportOf('test/support/setup.ts'), lines(PARTIAL, [2]));
     assert.deepEqual(reportOf('jest.setup.ts'), lines(PARTIAL, [2]));
