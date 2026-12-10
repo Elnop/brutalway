@@ -42,7 +42,7 @@ dependency-cruiser extends `@brutalway/dependency-cruiser-config/server`:
 - no cycles, no import of `test/`, no devDependency in production code
 - a unit test imports from `src/` its own source and `xConfig.ts` or `xTypes.ts` files, nothing else, and follows the layer rules of its source
 
-`npm run deps` cruises `src/` and, when it exists, `test/`: the script names it as the glob `'@(test)'`, which depcruise accepts without a match, so a project that adds `test/` later is checked without editing the script.
+`npm run deps` cruises `src/` and, when it exists, `test/`: the script names it as the glob `"@(test)"`, which depcruise accepts without a match, so a project that adds `test/` later is checked without editing the script.
 
 ## Tree
 

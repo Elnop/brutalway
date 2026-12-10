@@ -38,7 +38,7 @@ dependency-cruiser extends `@brutalway/dependency-cruiser-config/library`:
 
 `.dependency-cruiser.cjs` resolves packages through their `exports` field, so an import of a path a package does not export fails.
 
-`npm run deps` cruises `src/` and, when it exists, `test/`: the script names it as the glob `'@(test)'`, which depcruise accepts without a match, so a project that adds `test/` later is checked without editing the script.
+`npm run deps` cruises `src/` and, when it exists, `test/`: the script names it as the glob `"@(test)"`, which depcruise accepts without a match, so a project that adds `test/` later is checked without editing the script.
 
 ## Tree
 

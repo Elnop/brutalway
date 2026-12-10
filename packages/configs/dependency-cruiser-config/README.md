@@ -61,7 +61,7 @@ module.exports = {
 
 `tsPreCompilationDeps: false` means type-only imports do not count.
 
-Run it with `npx depcruise --output-type err-long src '@(test)'`. depcruise refuses a folder that does not exist, but not a glob that matches nothing: `'@(test)'` matches the `test` folder when there is one and nothing otherwise, so a project without tests, or one that adds them later, runs the same command. The default output only prints the name of the rule, `err-long` adds its comment, which says what to change.
+Run it with `npx depcruise --output-type err-long src "@(test)"`. depcruise refuses a folder that does not exist, but not a glob that matches nothing: `"@(test)"` matches the `test` folder when there is one and nothing otherwise, so a project without tests, or one that adds them later, runs the same command. The default output only prints the name of the rule, `err-long` adds its comment, which says what to change.
 
 Every file under `test/` counts as a test: the server and library rules let it import what a test may import. A unit test of `test/unit/` is read at the path of its source for the layer rules, so `test/unit/features/cart/...` follows the rules of `src/features/cart/...`.
 

@@ -45,7 +45,7 @@
     "build": "tsdown",
     "typecheck": "tsc -p .",
     "lint": "oxlint --type-aware src test oxlint.config.ts tsdown.config.ts",
-    "deps": "depcruise --output-type err-long src '@(test)'",
+    "deps": "depcruise --output-type err-long src \"@(test)\"",
     "tree": "check-tree src",
     "duplicates": "jscpd src",
     "docs": "check-doc-length && check-doc-sources && check-doc-links",
@@ -56,7 +56,7 @@
     "secrets": "check-secrets",
     "exceptions": "check-exceptions",
     "check": "brutal-check",
-    "test": "node --test 'test/unit/**/*.test.ts'",
+    "test": "node --test \"test/unit/**/*.test.ts\"",
     "release": "changeset publish",
     "prepack": "npm run build",
     "prepare": "git config core.hooksPath .githooks"

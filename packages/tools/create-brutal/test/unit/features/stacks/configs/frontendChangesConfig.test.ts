@@ -19,8 +19,8 @@ describe('the shadcn change', () => {
       (candidate) => candidate.file === 'package.json' && candidate.replace.includes('err-long'),
     );
     assert.ok(edit);
-    assert.equal(edit.replace, "err-long src '@(test)'");
-    assert.equal(edit.with, "err-long src '@(test)' '@(third-party)'");
+    assert.equal(edit.replace, 'err-long src \\"@(test)\\"');
+    assert.equal(edit.with, 'err-long src \\"@(test)\\" \\"@(third-party)\\"');
   });
 
   it('adds third-party/ to the doc path prefixes', () => {

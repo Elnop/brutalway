@@ -52,7 +52,7 @@ dependency-cruiser checks the direction of imports. The rules come from `@brutal
 - no cycles, no import of `test/` or of a devDependency from production code
 - a unit test imports from `src/` its own source and `xConfig.ts` or `xTypes.ts` files, nothing else, and follows the layer rules of its source: the test of a feature cannot import another feature
 
-`npm run deps` cruises `src/` and, when it exists, `test/`: the script names it as the glob `'@(test)'`, which depcruise accepts without a match, so a project that adds `test/` later is checked without editing the script.
+`npm run deps` cruises `src/` and, when it exists, `test/`: the script names it as the glob `"@(test)"`, which depcruise accepts without a match, so a project that adds `test/` later is checked without editing the script.
 
 ## Tree
 

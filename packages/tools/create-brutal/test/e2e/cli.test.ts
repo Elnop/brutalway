@@ -328,7 +328,7 @@ describe('create-brutal', () => {
     assert.equal(existsSync(join(project, 'test')), false);
     assert.equal(
       manifest(project).scripts?.['deps'],
-      "depcruise --output-type err-long src '@(test)'",
+      'depcruise --output-type err-long src "@(test)"',
     );
   });
 
