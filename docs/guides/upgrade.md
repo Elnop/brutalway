@@ -28,9 +28,9 @@ In a project made with `npm create brutal`, `npx create-brutal@latest update` do
 
 ## dependency-cruiser-config 0.16.0: feature-shared-private
 
-`feature-shared-private` reports an import of the `shared/` of a feature, of a sub-feature, of a member or of a shared feature from outside that feature or shared feature. Its sub-features and its test mirror (`test/unit/<same path>/`) may import it. Until 0.15.0 only the `shared/` of a domain was checked, so `src/app/` or another feature could reach `src/features/f/shared/features/s/`. The rule starts at 0 for check-exceptions: fix every violation, never add an exception.
+`feature-shared-private` reports an import of the `shared/` of a feature, of a sub-feature, of a member or of a shared feature from outside that feature or shared feature. Its sub-features and its test mirror (`test/unit/<same path>/`) may import it. Until 0.15.0 only the `shared/` of a domain was checked, so `src/app/` or another feature could reach `src/features/f/shared/features/s/`. The rule starts at 0 for check-exceptions: fix the violations, or record the count under `newRules` if the fix is a refactor of its own, as step 3 above says.
 
-For each reported import, either move the importer inside the feature that owns the `shared/`, or move the shared feature up to the `shared/features/` where both the importer and the feature reach it, then update the imports and `test/unit/` the same way.
+For an import from `src/app/`, import the feature itself (its orchestrator), never its `shared/`: moving the shared feature up to `src/shared/features/` would break `app-only-to-features`. For an import between features, either move the importer inside the feature that owns the `shared/`, or move the shared feature up to the `shared/features/` where both the importer and the feature reach it, then update the imports and `test/unit/` the same way.
 
 ## Moving off alint
 

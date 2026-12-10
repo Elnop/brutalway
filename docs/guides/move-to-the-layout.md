@@ -123,7 +123,7 @@ Test helpers shared by several tests go in `test/support/`, next to `test/unit/`
 | check-tree: `src/shared/x is not a layer: a shared/ holds features/ and domains/ only, move it into shared/features/ as a shared feature, or into shared/domains/ as a domain` | a shared feature sits next to `features/` instead of inside it: move it into `src/shared/features/x` |
 | check-tree: `src/shared/features/x is only used by the domain src/domains/d: move it into src/domains/d/shared/features/, its test following it under test/unit` | only one domain uses it: it goes into the private `shared/features/` of that domain |
 | dependency-cruiser `sub-feature-only-from-parent` | `src/app/` or another feature imports a sub-feature: import its parent, or turn the parent into a domain |
-| dependency-cruiser `feature-shared-private` | something outside a feature or a shared feature imports its `shared/`: move the importer inside it, or move the shared feature up to the `shared/` that both reach |
+| dependency-cruiser `feature-shared-private` | something outside a feature or a shared feature imports its `shared/`: `src/app/` imports the feature itself (its orchestrator), never its `shared/`; between two features, move the importer inside it, or move the shared feature up to the `shared/` that both reach |
 | dependency-cruiser `domain-shared-private` | something outside a domain imports its `shared/`: move the file into a shared feature of `src/shared/features/`, or into a member |
 | dependency-cruiser `app-only-to-features` | `src/app/` reaches a shared feature: wrap what it needs in a feature, such as a page layout that renders the frame of every page |
 
