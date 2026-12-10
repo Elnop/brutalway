@@ -1,5 +1,11 @@
 # @brutalkit/check-tree
 
+## 0.19.2
+
+### Patch Changes
+
+- 7aaa0f6: check-tree stops with a message when the folder it is given holds a src/ folder, such as the project root, instead of running the shared checks on paths that never match and reporting nothing.
+
 ## 0.19.1
 
 ### Patch Changes
