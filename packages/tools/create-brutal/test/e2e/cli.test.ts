@@ -411,6 +411,13 @@ describe('create-brutal', () => {
     const result = run(['app', '--stack', 'vite', '-y', ...OFFLINE, '--i18n', 'en-fr']);
     const config = readFileSync(join(result.cwd, 'app/src/app/I18nConfig.ts'), 'utf8');
     assert.match(config, /fr: \{ app: frApp/u);
+    assert.ok(config.indexOf('en: {') < config.indexOf('fr: {'));
+  });
+
+  it('puts the English resources before the French ones in react-native', () => {
+    const result = run(['app', '--stack', 'react-native', '-y', ...OFFLINE, '--i18n', 'en-fr']);
+    const config = readFileSync(join(result.cwd, 'app/src/I18nConfig.ts'), 'utf8');
+    assert.ok(config.indexOf('en: {') < config.indexOf('fr: {'));
   });
 
   it('removes I18nConfig.ts and the testing lint of frontends without i18n or unit tests', () => {

@@ -9,8 +9,8 @@ export function i18nLocaleEdits(i18nConfig: string): FileEdit[] {
     },
     {
       file: i18nConfig,
-      replace: '    en: {',
-      with: '    fr: FRENCH,\n    en: {',
+      replace: '  },\n  interpolation',
+      with: '    fr: FRENCH,\n  },\n  interpolation',
     },
     {
       file: 'i18next.config.ts',
