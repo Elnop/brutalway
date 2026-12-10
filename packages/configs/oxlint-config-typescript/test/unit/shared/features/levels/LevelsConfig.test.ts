@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { DEFAULT_LEVEL, LEVELS, LEVEL_NAMES } from '#src/shared/levels/LevelsConfig.ts';
-import type { Limits } from '#src/shared/levels/LevelsTypes.ts';
+import { DEFAULT_LEVEL, LEVELS, LEVEL_NAMES } from '#src/shared/features/levels/LevelsConfig.ts';
+import type { Limits } from '#src/shared/features/levels/LevelsTypes.ts';
 
 const LIMIT_KEYS: (keyof Limits)[] = [
   'functionLines',

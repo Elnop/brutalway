@@ -3,9 +3,9 @@ import type { OxlintConfig } from 'oxlint';
 import { basePreset } from '#src/features/base/basePreset.ts';
 import { sizeLimitsPreset } from '#src/features/size-limits/lib/sizeLimitsPreset.ts';
 import messages from '#src/messages.json' with { type: 'json' };
-import { DEFAULT_LEVEL, LEVEL_NAMES, LEVELS } from '#src/shared/levels/LevelsConfig.ts';
-import type { Level } from '#src/shared/levels/LevelsTypes.ts';
-import { ownPlugins } from '#src/shared/plugin-path/lib/ownPlugins.ts';
+import { DEFAULT_LEVEL, LEVEL_NAMES, LEVELS } from '#src/shared/features/levels/LevelsConfig.ts';
+import type { Level } from '#src/shared/features/levels/LevelsTypes.ts';
+import { ownPlugins } from '#src/shared/features/plugin-path/lib/ownPlugins.ts';
 
 export function typescriptConfig(level: Level = DEFAULT_LEVEL): OxlintConfig {
   if (!LEVEL_NAMES.includes(level)) {

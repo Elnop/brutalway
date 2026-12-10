@@ -1,5 +1,5 @@
 import { lineWidthRules } from '#src/features/size-limits/lib/lineWidthRules.ts';
-import type { Limits } from '#src/shared/levels/LevelsTypes.ts';
+import type { Limits } from '#src/shared/features/levels/LevelsTypes.ts';
 import { SIZE_RULES, SIZED_LIMITS } from '#src/features/size-limits/configs/SizeRulesConfig.ts';
 import type { OptionKind, RuleMap, RuleOption } from '#src/features/size-limits/SizeLimitsTypes.ts';
 

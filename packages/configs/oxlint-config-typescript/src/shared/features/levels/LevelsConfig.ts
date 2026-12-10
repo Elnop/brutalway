@@ -1,4 +1,4 @@
-import type { Level, Limits } from '#src/shared/levels/LevelsTypes.ts';
+import type { Level, Limits } from '#src/shared/features/levels/LevelsTypes.ts';
 
 export const LEVEL_NAMES: Level[] = ['permissive', 'rigorous', 'brutal'];
 

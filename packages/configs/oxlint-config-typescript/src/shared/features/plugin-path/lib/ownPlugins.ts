@@ -1,5 +1,5 @@
-import type { OwnPlugins } from '#src/shared/plugin-path/PluginPathTypes.ts';
-import { siblingModule } from '#src/shared/plugin-path/lib/siblingModule.ts';
+import type { OwnPlugins } from '#src/shared/features/plugin-path/PluginPathTypes.ts';
+import { siblingModule } from '#src/shared/features/plugin-path/lib/siblingModule.ts';
 
 export function ownPlugins(from: string): OwnPlugins {
   return {

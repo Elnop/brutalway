@@ -1,9 +1,9 @@
 import { defineConfig } from 'oxlint';
 import type { OxlintConfig } from 'oxlint';
-import type { Limits } from '#src/shared/levels/LevelsTypes.ts';
+import type { Limits } from '#src/shared/features/levels/LevelsTypes.ts';
 import { sizeLimitsRules } from '#src/features/size-limits/lib/sizeLimitsRules.ts';
 import { testFileOverride } from '#src/features/size-limits/lib/testFileOverride.ts';
-import type { OwnPlugin, OwnPlugins } from '#src/shared/plugin-path/PluginPathTypes.ts';
+import type { OwnPlugin, OwnPlugins } from '#src/shared/features/plugin-path/PluginPathTypes.ts';
 
 function neededPlugins(limits: Limits, own: OwnPlugins): OwnPlugin[] {
   const needsFunctionSize =
