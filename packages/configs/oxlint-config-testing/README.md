@@ -56,7 +56,7 @@ Rejected as an unrecognized spelling:
 - a reference to a mock object that is not the object of a member access, the initializer of a variable or the right side of an assignment: passing `vi` as an argument, putting it in an array or an object, assigning it to a property, exporting it (`export { x }`, `export const whole = vi`)
 - vitest, `@jest/globals` and `node:test` reached by `require()` or `import()`: import them with a static `import` declaration. A `require()` or `import()` whose specifier is not a string literal is rejected too, since it may load one of them
 - a non-literal computed key on `globalThis`, `global`, `window`, `self` or a runner namespace (`globalThis['v' + 'i']`)
-- the `mock` property of the context of a `node:test` callback (`test('x', (t) => { helper(t.mock); })`) passed, stored, returned or exported: use it as `t.mock.module(…)`. The metadata of a Jest or Vitest mock function (`fn.mock.calls`) is not concerned
+- the `mock` property of the context of a `node:test` callback (`test('x', (t) => { helper(t.mock); })`) passed, stored, returned or exported: use it as `t.mock.module(…)`. A context destructured in the callback parameter or in a declaration (`({ mock }) =>`, `const { mock: m } = t`, nested forms) gives `mock` the same status, and a rest element or a computed key there is rejected. The metadata of a Jest or Vitest mock function (`fn.mock.calls`) is not concerned
 
 Residual limit: a mock object that reaches a function only through a parameter of another function is read where it is passed (the argument above), not inside the function, and data flow through other values (a getter, a `Proxy`, an object built from the bindings by a helper) is out of reach of a linter.
 

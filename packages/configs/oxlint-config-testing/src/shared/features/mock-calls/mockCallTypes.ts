@@ -1,8 +1,10 @@
-import type { ESTree, Reference } from '@oxlint/plugins';
+import type { ESTree, Reference, Variable } from '@oxlint/plugins';
 
 export type MockObject = 'jest' | 'vi' | 'mock';
 
 export type MockKind = MockObject | 'namespace';
+
+export type PatternKind = MockKind | 'test';
 
 type MockAlias = { object: MockObject; method: string };
 
@@ -16,6 +18,7 @@ export type MockBindings = {
   kinds: Map<unknown, MockKind>;
   aliases: Map<unknown, MockAlias>;
   references: Map<number, Reference>;
+  declarations: Map<number, Variable>;
 };
 
 export type MockCollection = {
@@ -25,6 +28,7 @@ export type MockCollection = {
   identifiers: Map<number, ESTree.IdentifierReference>;
   declarators: ESTree.VariableDeclarator[];
   assignments: ESTree.AssignmentExpression[];
+  functions: (ESTree.Function | ESTree.ArrowFunctionExpression)[];
 };
 
 export type MockCallHandlers = {

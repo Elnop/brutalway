@@ -49,7 +49,10 @@ describe('mocked-source-uses-double', () => {
   });
 
   it('rejects a node test context passed on, a non-literal import and global keys', () => {
-    assert.deepEqual(reportOf('test/unit/escapesContext.test.ts'), lines(MOCKED, [3]));
+    assert.deepEqual(
+      reportOf('test/unit/escapesContext.test.ts'),
+      lines(MOCKED, [3, 5, 6, 7, 8, 9, 10, 10, 11]),
+    );
     assert.deepEqual(reportOf('test/unit/escapesDynamic.test.ts'), lines(MOCKED, [2, 3, 4]));
     assert.deepEqual(reportOf('test/unit/escapesGlobals.test.ts'), lines(MOCKED, [2, 5]));
   });

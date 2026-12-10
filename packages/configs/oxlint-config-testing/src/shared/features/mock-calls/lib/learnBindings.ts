@@ -1,47 +1,36 @@
 import type { ESTree, Scope } from '@oxlint/plugins';
 import { importedKind } from '#src/shared/features/mock-calls/lib/importedKind.ts';
-import { isMockObject } from '#src/shared/features/mock-calls/lib/isMockObject.ts';
 import { keyOf } from '#src/shared/features/mock-calls/lib/keyOf.ts';
+import { isTestCallback } from '#src/shared/features/mock-calls/lib/isTestCallback.ts';
+import { learnPattern } from '#src/shared/features/mock-calls/lib/learnPattern.ts';
 import { mockObject } from '#src/shared/features/mock-calls/lib/mockObject.ts';
-import { patternEntries } from '#src/shared/features/mock-calls/lib/patternEntries.ts';
-import { mockVocabularyConfig } from '#src/shared/features/mock-calls/MockVocabularyConfig.ts';
+import { patternKind } from '#src/shared/features/mock-calls/lib/patternKind.ts';
 import type {
   MockBindings,
   MockCollection,
-  MockKind,
-  PatternEntry,
 } from '#src/shared/features/mock-calls/mockCallTypes.ts';
 
 const PASSES = 4;
 
-function learnEntry(
-  { name, local, nested }: PatternEntry,
-  kind: MockKind,
-  bindings: MockBindings,
-): void {
-  const key = local === undefined ? undefined : keyOf(local, bindings);
-  if (name === undefined) return;
-  if (kind !== 'namespace') {
-    if (key !== undefined && mockVocabularyConfig.mock[kind].has(name)) {
-      bindings.aliases.set(key, { object: kind, method: name });
-    }
-    return;
-  }
-  if (!isMockObject(name)) return;
-  if (key !== undefined) bindings.kinds.set(key, name);
-  if (nested !== undefined) learnPattern(nested, name, bindings);
-}
-
-function learnPattern(pattern: ESTree.Node, kind: MockKind, bindings: MockBindings): void {
-  for (const entry of patternEntries(pattern)) learnEntry(entry, kind, bindings);
-}
-
 function learnTarget(target: ESTree.Node, source: ESTree.Node, bindings: MockBindings): void {
   const kind = mockObject(source, bindings);
-  if (kind === undefined) return;
   const key = target.type === 'Identifier' ? keyOf(target, bindings) : undefined;
-  if (key !== undefined) bindings.kinds.set(key, kind);
-  learnPattern(target, kind, bindings);
+  if (kind !== undefined && key !== undefined) bindings.kinds.set(key, kind);
+  const patternOf = patternKind(source, bindings);
+  if (patternOf !== undefined) learnPattern(target, patternOf, bindings);
+}
+
+function learnParameters(collection: MockCollection, bindings: MockBindings): void {
+  for (const fn of collection.functions) {
+    if (!isTestCallback(fn, bindings)) continue;
+    for (const parameter of fn.params) {
+      learnPattern(
+        parameter.type === 'AssignmentPattern' ? parameter.left : parameter,
+        'test',
+        bindings,
+      );
+    }
+  }
 }
 
 function learnImports(scopes: Scope[], bindings: MockBindings): void {
@@ -58,6 +47,7 @@ export function learnBindings(
 ): void {
   learnImports(scopes, bindings);
   for (let pass = 0; pass < PASSES; pass += 1) {
+    learnParameters(collection, bindings);
     for (const { id, init } of collection.declarators) {
       if (init !== null && init !== undefined) learnTarget(id, init, bindings);
     }

@@ -14,6 +14,7 @@ export function mockCalls(context: Context, handlers: MockCallHandlers): Visitor
     identifiers: new Map(),
     declarators: [],
     assignments: [],
+    functions: [],
   };
   return {
     ...collectNodes(collection),
