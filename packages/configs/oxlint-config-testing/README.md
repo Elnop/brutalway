@@ -47,11 +47,20 @@ The alias of the double is `@test-support/` or `#test-support/`, the extension `
 
 Rejected: an automock, an inline factory, a double of another path, a relative path to the double, a factory with a parameter (an `importOriginal` toward `src/` included), a block body, anything else in `exports`. The first argument is a string literal, or `import('…')` of one, anything else (a variable, a template literal with expressions) is rejected.
 
-The mock object is found by its binding: `jest` and `vi` as globals or imported (renamed or not, or through a namespace import such as `vitest.vi`, or `globalThis.vi`), a `const x = jest` alias, `mock` imported from `node:test`, and any `<expr>.mock.module` (so `t.mock.module` and `test.mock.module`). Dot, bracket (`jest['mock']`), non-null (`vi.mock!`) and cast (`(vi as any).mock`) spellings are read like the plain call, for every mock name, and so are the destructured names (`const { mock } = vi`, `({ doMock: dm } = jest)`, `const { mock: m = f } = vi`) when called directly. Any other way to reach a mock method is rejected as an unrecognized spelling: `(0, vi.mock)(…)`, `vi.mock.call(…)`, `const m = vi.mock`, an alias passed around, a computed key.
+The mock object is found by its binding, with the scope analysis of Oxlint, so a use above its alias and a parameter or local that reuses a name are told apart. The bindings are `jest` and `vi` as globals or imported (renamed or not, or through a namespace import such as `vitest.vi`, or `globalThis.vi`), a `const x = jest` or `x = vi` alias, `mock` imported from `node:test`, and any `<expr>.mock.module` (so `t.mock.module` and `test.mock.module`). Dot, bracket (`jest['mock']`), non-null (`vi.mock!`) and cast (`(vi as any).mock`) spellings are read like the plain call, for every mock name, and so are the destructured names (`const { mock } = vi`, `({ doMock: dm } = jest)`, `const { mock: m = f } = vi`) when called directly.
+
+Rejected as an unrecognized spelling:
+
+- a mock method reached any other way: `(0, vi.mock)(…)`, `vi.mock.call(…)`, `const m = vi.mock`, a method alias that is not called directly
+- a computed key that is not a literal, on any mock object (`mock[name]`, `vi[name]`), and a rest element in a destructuring
+- a reference to a mock object that is not the object of a member access, the initializer of a variable or the right side of an assignment: passing `vi` as an argument, putting it in an array or an object, assigning it to a property, exporting it (`export { x }`, `export const whole = vi`)
+- vitest, `@jest/globals` and `node:test` reached by `require()` or `import()`: import them with a static `import` declaration
+
+Residual limit: a mock object that reaches a function only through a parameter of another function is read where it is passed (the argument above), not inside the function, and data flow through other values (a getter, a `Proxy`, an object built from the bindings by a helper) is out of reach of a linter.
 
 ### `testing/no-partial-mock`
 
-`jest.requireActual`, `jest.requireMock`, `jest.createMockFromModule`, `vi.importActual` and `vi.importMock` are rejected, for each of the five names, with the dot, the bracket (`jest['requireActual']`), the destructured (`const { requireActual } = jest`), the renamed (`v.importActual`), the aliased (`const j = jest`), the wrapped (`(vi as any).importActual`, `vi.importActual!`) and the namespaced spellings. A partial double keeps real code, a complete one in `test/support/mocks/` follows the signature of the real module.
+`jest.requireActual`, `jest.requireMock`, `jest.createMockFromModule`, `vi.importActual` and `vi.importMock` are rejected, for each of the five names, with the dot, the bracket (`jest['requireActual']`), the destructured (`const { requireActual } = jest`), the renamed (`v.importActual`), the aliased (`const j = jest`), the wrapped (`(vi as any).importActual`, `vi.importActual!`), the namespaced and the dynamically imported (`const { vi } = await import('vitest')`, itself rejected) spellings. The residual limit of the previous rule applies: `fn = (o) => o.requireActual('x')` is read where `vi` is passed to it. A partial double keeps real code, a complete one in `test/support/mocks/` follows the signature of the real module.
 
 ### `testing/double-types-its-source`
 

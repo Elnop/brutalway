@@ -11,5 +11,6 @@ export function stripWrappers(node: ESTree.Node): ESTree.Node {
   ) {
     return stripWrappers(node.expression);
   }
+  if (node.type === 'AwaitExpression') return stripWrappers(node.argument);
   return node;
 }

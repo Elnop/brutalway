@@ -33,8 +33,27 @@ describe('mocked-source-uses-double', () => {
   it('rejects renamed, namespaced, wrapped and indirect spellings of a mock', () => {
     assert.deepEqual(
       reportOf('test/unit/escapes.test.ts'),
-      lines(MOCKED, [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 21, 23]),
+      lines(MOCKED, [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 17, 18, 21, 23]),
     );
+  });
+
+  it('rejects dynamic loads of a runner, containers, hoisted aliases and non-literal keys', () => {
+    assert.deepEqual(
+      reportOf('test/unit/escapesBinding.test.ts'),
+      [
+        ...lines(MOCKED, [2, 3, 4, 4, 5, 5, 6, 7, 8, 9, 9, 10, 13, 14, 15, 16, 18, 19]),
+        ...lines(PARTIAL, [20]),
+        ...lines(MOCKED, [22, 22]),
+      ].toSorted((left, right) => Number.parseInt(left) - Number.parseInt(right)),
+    );
+  });
+
+  it('rejects a mock object or a mock method exported from a support file', () => {
+    assert.deepEqual(reportOf('test/support/exports.ts'), lines(MOCKED, [2, 3]));
+  });
+
+  it('accepts a parameter or a local that reuses the name of an alias', () => {
+    assert.deepEqual(reportOf('test/unit/shadow.test.ts'), []);
   });
 
   it('rejects every mock name through brackets and destructuring', () => {

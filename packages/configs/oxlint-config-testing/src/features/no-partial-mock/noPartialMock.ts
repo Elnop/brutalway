@@ -12,7 +12,7 @@ export const noPartialMock = defineRule({
     schema: [],
   },
   create(context) {
-    return mockCalls({
+    return mockCalls(context, {
       onPartial(node, name) {
         context.report({ node, messageId: 'partialMock', data: { name } });
       },
