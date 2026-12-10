@@ -55,14 +55,23 @@ The `.json` files of `src/` are importable by the value kinds and by `test/suppo
 
 ### Put a double in place
 
-Create the double, then wire it in the test. The test imports the double and asserts on it: the runner hands the same instance to the code under test.
+Create the double, then wire it in the test. The double is a function declaration that owns its state, and `satisfies` ties it to the real signature. oxlint rejects an exported constant that is a call (`export const cartTotal = vi.fn(...)`), and `func-style` rejects an arrow function assigned to an exported constant.
 
 ```ts
-import { vi } from 'vitest';
 import type * as Real from '@/features/cart/cartTotal';
 
-export const cartTotal = vi.fn<typeof Real.cartTotal>(() => 0);
+const prices = new Map([['apple', 2]]);
+
+export function cartTotal(items: string[]): number {
+  return items.reduce((sum, item) => sum + (prices.get(item) ?? 0), 0);
+}
+
+cartTotal satisfies typeof Real.cartTotal;
 ```
+
+`satisfies` makes `tsc` fail when the type of a parameter of the real function changes. It does not catch an added parameter or a wider return type, since a function with fewer parameters or a narrower result is still assignable. A hook double (`useX.ts`) exports only the hook, so its state stays private to the file.
+
+Doubles are reached only through a string in `jest.mock`, `vi.mock` or `mock.module`, so knip sees them as unused: add `test/support/mocks/**/*.{ts,tsx}` to the `entry` of `knip.json`.
 
 The wiring, with the factory spelled exactly like this (`testing/mocked-source-uses-double`):
 
