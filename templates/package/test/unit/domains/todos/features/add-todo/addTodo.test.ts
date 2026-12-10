@@ -1,32 +1,30 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { describe, it } from 'node:test';
-import { addTodo } from '#src/domains/todos/features/add-todo/addTodo.ts';
+import { describe, it, mock } from 'node:test';
+import * as todosFileDouble from '#test-support/mocks/domains/todos/shared/features/todos/todosFile.ts';
 
-function todosFile(): string {
-  return join(mkdtempSync(join(tmpdir(), 'add-todo-')), 'todos.json');
-}
+mock.module('#src/domains/todos/shared/features/todos/todosFile.ts', {
+  exports: { ...todosFileDouble },
+});
+const { addTodo } = await import('#src/domains/todos/features/add-todo/addTodo.ts');
 
 describe('addTodo', () => {
-  it('creates the file, trims the text and gives each todo the next id', () => {
-    const file = todosFile();
+  it('gives each todo the next id and stores it through the doubled file', () => {
+    const file = '/missing/add-todo.json';
     assert.deepEqual(addTodo(file, '  Buy milk '), { id: 1, text: 'Buy milk', done: false });
     assert.deepEqual(addTodo(file, 'Write the README'), {
       id: 2,
       text: 'Write the README',
       done: false,
     });
-    assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')), [
+    assert.deepEqual(todosFileDouble.readTodos(file), [
       { id: 1, text: 'Buy milk', done: false },
       { id: 2, text: 'Write the README', done: false },
     ]);
   });
 
-  it('refuses a blank text and leaves the file alone', () => {
-    const file = todosFile();
+  it('refuses a blank text and stores nothing', () => {
+    const file = '/missing/blank-todo.json';
     assert.throws(() => addTodo(file, '   '), { message: 'The text of a todo cannot be blank.' });
-    assert.throws(() => readFileSync(file), { code: 'ENOENT' });
+    assert.deepEqual(todosFileDouble.readTodos(file), []);
   });
 });

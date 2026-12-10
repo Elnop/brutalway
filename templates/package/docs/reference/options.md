@@ -65,7 +65,7 @@ Without it, all of these are removed, and `.github/` too when `ci` is off.
 
 ## unit-tests
 
-Without it, `test/`, the `test` script and `@brutalway/oxlint-config-node-test` are removed, along with the test step of the CI and release workflows. check-tree still checks `test/unit/`, so a test added later goes at the path of its source.
+Without it, `test/`, the `test` script and `@brutalway/oxlint-config-node-test` are removed, along with the test step of the CI and release workflows. check-tree still checks `test/unit/` and `test/integration/`, so a test added later goes at the path of its source.
 
 ## package-manager
 

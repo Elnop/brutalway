@@ -1,5 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": ["test/support/mocks/**/*.ts"],
   "project": ["src/**/*.ts!", "{,test/**/}*.ts"],
   "ignoreDependencies": [
     "@swc/core",
