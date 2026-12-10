@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { graphScreenOfSearch } from '@/shared/graph-route/lib/graphScreenOfSearch.ts';
+import { graphScreenOfSearch } from '@/shared/features/graph-route/lib/graphScreenOfSearch.ts';
 
 describe('graphScreenOfSearch', () => {
   it('is the form without parameters or with an empty repository', () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { repoOfSearch } from '@/shared/graph-route/lib/repoOfSearch.ts';
+import { repoOfSearch } from '@/shared/features/graph-route/lib/repoOfSearch.ts';
 
 describe('repoOfSearch', () => {
   it('reads the encoded repo parameter', () => {

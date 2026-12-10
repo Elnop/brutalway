@@ -1,5 +1,5 @@
 import { SITE_NAME, LANDING_DESCRIPTION } from '@/features/seo/SeoConfig.ts';
-import { REPOSITORY_URL, SITE_URL } from '@/shared/links/LinksConfig.ts';
+import { REPOSITORY_URL, SITE_URL } from '@/shared/features/links/LinksConfig.ts';
 
 const SCHEMA_CONTEXT = 'https://schema.org';
 

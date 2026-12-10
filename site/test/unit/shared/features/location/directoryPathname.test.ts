@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { directoryPathname } from '@/shared/location/directoryPathname.ts';
+import { directoryPathname } from '@/shared/features/location/directoryPathname.ts';
 
 describe('directoryPathname', () => {
   it('turns a trailing index.html into its directory', () => {

@@ -1,10 +1,10 @@
-import boundedDetail from '@/features/landing/shared/axioms/bounded.md?raw';
-import reproducibleDetail from '@/features/landing/shared/axioms/reproducible.md?raw';
-import unifiedDetail from '@/features/landing/shared/axioms/unified.md?raw';
-import teachingDetail from '@/features/landing/shared/axioms/teaching.md?raw';
-import atomicDetail from '@/features/landing/shared/axioms/atomic.md?raw';
-import legibleDetail from '@/features/landing/shared/axioms/legible.md?raw';
-import type { Axiom } from '@/features/landing/shared/axioms/AxiomsTypes.ts';
+import boundedDetail from '@/features/landing/shared/features/axioms/bounded.md?raw';
+import reproducibleDetail from '@/features/landing/shared/features/axioms/reproducible.md?raw';
+import unifiedDetail from '@/features/landing/shared/features/axioms/unified.md?raw';
+import teachingDetail from '@/features/landing/shared/features/axioms/teaching.md?raw';
+import atomicDetail from '@/features/landing/shared/features/axioms/atomic.md?raw';
+import legibleDetail from '@/features/landing/shared/features/axioms/legible.md?raw';
+import type { Axiom } from '@/features/landing/shared/features/axioms/AxiomsTypes.ts';
 
 export const AXIOMS: Axiom[] = [
   {

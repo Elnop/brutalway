@@ -1,6 +1,6 @@
 import { pagesBySection } from '@/features/seo/lib/pagesBySection.ts';
 import type { LlmsPage } from '@/features/seo/types/LlmsTypes.ts';
-import { SITE_URL } from '@/shared/links/LinksConfig.ts';
+import { SITE_URL } from '@/shared/features/links/LinksConfig.ts';
 
 function section(page: LlmsPage): string {
   return `# ${page.title}\n\nSource: ${SITE_URL}${page.urlPath}\n\n${page.markdown}`;

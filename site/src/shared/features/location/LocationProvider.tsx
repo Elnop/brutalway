@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ServerPathnameContext } from '@/shared/location/ServerPathnameConfig.ts';
+import { ServerPathnameContext } from '@/shared/features/location/ServerPathnameConfig.ts';
 
 type LocationProviderProps = {
   serverPathname: string;

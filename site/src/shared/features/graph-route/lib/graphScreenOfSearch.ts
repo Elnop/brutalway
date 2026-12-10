@@ -1,5 +1,5 @@
-import type { GraphScreen } from '@/shared/graph-route/GraphRouteTypes.ts';
-import { repoOfSearch } from '@/shared/graph-route/lib/repoOfSearch.ts';
+import type { GraphScreen } from '@/shared/features/graph-route/GraphRouteTypes.ts';
+import { repoOfSearch } from '@/shared/features/graph-route/lib/repoOfSearch.ts';
 
 export function graphScreenOfSearch(search: string): GraphScreen {
   if (repoOfSearch(search) !== '') return 'repository';

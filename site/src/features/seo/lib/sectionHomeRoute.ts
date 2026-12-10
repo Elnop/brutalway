@@ -1,4 +1,4 @@
-import { SECTION_HOME_ROUTES } from '@/shared/links/LinksConfig.ts';
+import { SECTION_HOME_ROUTES } from '@/shared/features/links/LinksConfig.ts';
 
 export function sectionHomeRoute(sectionRoute: string, builtUrls: Set<string>): string {
   const home = SECTION_HOME_ROUTES[sectionRoute];

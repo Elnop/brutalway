@@ -1,6 +1,6 @@
 import { useContext, useMemo, useSyncExternalStore } from 'react';
-import { directoryPathname } from '@/shared/location/directoryPathname.ts';
-import { ServerPathnameContext } from '@/shared/location/ServerPathnameConfig.ts';
+import { directoryPathname } from '@/shared/features/location/directoryPathname.ts';
+import { ServerPathnameContext } from '@/shared/features/location/ServerPathnameConfig.ts';
 
 type LocationParts = { pathname: string; search: string; hash: string };
 

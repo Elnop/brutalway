@@ -1,7 +1,7 @@
-import { SITE_URL } from '@/shared/links/LinksConfig.ts';
-import type { CopyStatus } from '@/shared/command-line/ClipboardTypes.ts';
-import { useCopyToClipboard } from '@/shared/command-line/useCopyToClipboard.ts';
-import { useLocation } from '@/shared/location/useLocation.ts';
+import { SITE_URL } from '@/shared/features/links/LinksConfig.ts';
+import type { CopyStatus } from '@/shared/features/command-line/ClipboardTypes.ts';
+import { useCopyToClipboard } from '@/shared/features/command-line/useCopyToClipboard.ts';
+import { useLocation } from '@/shared/features/location/useLocation.ts';
 
 const STATUS_LABELS: Record<CopyStatus, string> = {
   idle: 'Copy link',

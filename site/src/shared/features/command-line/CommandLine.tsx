@@ -1,5 +1,5 @@
-import type { CopyStatus } from '@/shared/command-line/ClipboardTypes.ts';
-import { useCopyToClipboard } from '@/shared/command-line/useCopyToClipboard.ts';
+import type { CopyStatus } from '@/shared/features/command-line/ClipboardTypes.ts';
+import { useCopyToClipboard } from '@/shared/features/command-line/useCopyToClipboard.ts';
 
 const DEFAULT_COMMAND = 'npm create brutal my-app';
 

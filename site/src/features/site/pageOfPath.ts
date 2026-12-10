@@ -1,6 +1,6 @@
 import type { SitePage } from '@/features/site/SiteTypes.ts';
-import { graphScreenOfSearch } from '@/shared/graph-route/lib/graphScreenOfSearch.ts';
-import { GRAPH_ROUTE, PAGE_ROUTES } from '@/shared/links/LinksConfig.ts';
+import { graphScreenOfSearch } from '@/shared/features/graph-route/lib/graphScreenOfSearch.ts';
+import { GRAPH_ROUTE, PAGE_ROUTES } from '@/shared/features/links/LinksConfig.ts';
 
 function isUnder(pathname: string, route: string): boolean {
   return pathname === route || pathname.startsWith(`${route}/`);

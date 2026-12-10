@@ -1,4 +1,4 @@
-import type { GraphScreen } from '@/shared/graph-route/GraphRouteTypes.ts';
+import type { GraphScreen } from '@/shared/features/graph-route/GraphRouteTypes.ts';
 
 type FileLostContext = {
   screen: GraphScreen;

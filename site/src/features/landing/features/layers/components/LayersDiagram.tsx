@@ -1,4 +1,4 @@
-import { DOCS_ROUTE } from '@/shared/links/LinksConfig.ts';
+import { DOCS_ROUTE } from '@/shared/features/links/LinksConfig.ts';
 import { LayersArrows } from '@/features/landing/features/layers/components/LayersArrows.tsx';
 import '@/features/landing/features/layers/layers.css';
 

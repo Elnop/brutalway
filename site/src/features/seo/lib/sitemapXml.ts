@@ -1,5 +1,5 @@
 import type { SitemapEntry } from '@/features/seo/types/LlmsTypes.ts';
-import { SITE_URL } from '@/shared/links/LinksConfig.ts';
+import { SITE_URL } from '@/shared/features/links/LinksConfig.ts';
 
 const XML_ESCAPES: Record<string, string> = {
   '&': '&amp;',

@@ -2,7 +2,7 @@ import { GraphScreenPending } from '@/features/graph/components/presenters/Graph
 import { GraphViewer } from '@/features/graph/components/presenters/GraphViewer.tsx';
 import type { AnalysisState } from '@/features/graph/GraphTypes.ts';
 import { sourceLabel } from '@/features/graph/lib/sourceLabel.ts';
-import type { GraphScreen as Screen } from '@/shared/graph-route/GraphRouteTypes.ts';
+import type { GraphScreen as Screen } from '@/shared/features/graph-route/GraphRouteTypes.ts';
 
 type GraphScreenBodyProps = {
   screen: Screen;

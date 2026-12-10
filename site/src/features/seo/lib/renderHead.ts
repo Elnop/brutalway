@@ -1,7 +1,7 @@
 import { escapeHtml } from '@/features/seo/lib/escapeHtml.ts';
 import { OG_IMAGE_PATH, SITE_NAME } from '@/features/seo/SeoConfig.ts';
 import type { PageMeta } from '@/features/seo/types/PageMetaTypes.ts';
-import { SITE_URL } from '@/shared/links/LinksConfig.ts';
+import { SITE_URL } from '@/shared/features/links/LinksConfig.ts';
 
 function jsonLdScript(entry: object): string {
   const json = JSON.stringify(entry).replaceAll('<', '\\u003c');

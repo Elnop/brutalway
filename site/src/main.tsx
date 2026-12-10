@@ -8,8 +8,8 @@ import '@fontsource/jetbrains-mono/700.css';
 import '@/app/globals.css';
 import { App } from '@/app/App.tsx';
 import { parsePageData } from '@/features/docs/lib/parsePageData.ts';
-import { directoryPathname } from '@/shared/location/directoryPathname.ts';
-import { LocationProvider } from '@/shared/location/LocationProvider.tsx';
+import { directoryPathname } from '@/shared/features/location/directoryPathname.ts';
+import { LocationProvider } from '@/shared/features/location/LocationProvider.tsx';
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 const docs = parsePageData(document.getElementById('page-data')?.textContent ?? null);
