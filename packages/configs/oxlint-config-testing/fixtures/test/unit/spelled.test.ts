@@ -1,0 +1,16 @@
+import { jest } from '@jest/globals';
+import { vi } from 'vitest';
+import { mock } from 'node:test';
+jest['doMock']('@/a/b');
+jest['setMock']('@/a/b', {});
+jest['unstable_mockModule']('@/a/b');
+vi['mock']('@/a/b');
+vi['doMock']('@/a/b');
+mock['module']('@/a/b');
+const { setMock, unstable_mockModule: unstable } = jest;
+const { doMock } = vi;
+const { module } = mock;
+setMock('@/a/b', {});
+unstable('@/a/b');
+doMock('@/a/b');
+module('@/a/b');

@@ -26,7 +26,21 @@ describe('mocked-source-uses-double', () => {
   it('rejects what is not the pinned factory, a non-literal name and each access spelling', () => {
     assert.deepEqual(
       reportOf('test/unit/bad.test.ts'),
-      lines(MOCKED, [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 15, 16, 17, 18, 19, 20, 22]),
+      lines(MOCKED, [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 15, 16, 17, 18, 19, 20, 22, 23, 24, 25]),
+    );
+  });
+
+  it('rejects renamed, namespaced, wrapped and indirect spellings of a mock', () => {
+    assert.deepEqual(
+      reportOf('test/unit/escapes.test.ts'),
+      lines(MOCKED, [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 21, 23]),
+    );
+  });
+
+  it('rejects every mock name through brackets and destructuring', () => {
+    assert.deepEqual(
+      reportOf('test/unit/spelled.test.ts'),
+      lines(MOCKED, [4, 5, 6, 7, 8, 9, 13, 14, 15, 16]),
     );
   });
 
@@ -50,6 +64,13 @@ describe('no-partial-mock', () => {
     );
   });
 
+  it('rejects renamed, wrapped, bracket and destructured spellings of the helpers', () => {
+    assert.deepEqual(
+      reportOf('test/unit/escapesPartial.test.ts'),
+      lines(PARTIAL, [4, 5, 6, 7, 8, 9, 10, 11, 12, 12, 13, 13]),
+    );
+  });
+
   it('applies to the support files and to the runner setup files at the root', () => {
     assert.deepEqual(reportOf('test/support/setup.ts'), lines(PARTIAL, [2]));
     assert.deepEqual(reportOf('jest.setup.ts'), lines(PARTIAL, [2]));
@@ -69,7 +90,7 @@ describe('double-types-its-source', () => {
   });
 
   it('rejects a missing type import, another path and a value import', () => {
-    for (const file of ['a/missing.ts', 'a/wrong.ts', 'a/valueimport.ts']) {
+    for (const file of ['a/missing.ts', 'a/wrong.ts', 'a/valueimport.ts', 'a/g.ios.ts']) {
       assert.deepEqual(reportOf(`test/support/mocks/${file}`), lines(TYPED, [1]), file);
     }
   });

@@ -20,3 +20,6 @@ vi.mock('@/a/b', () => { return import('@test-support/mocks/a/b'); });
 vi.mock('@/a/b', (importOriginal) => importOriginal());
 const { doMock: later } = jest;
 later('@/a/b');
+jest.setMock('@/a/b', () => require('@test-support/mocks/a/b'));
+vi.mock('@/a/b', { spy: true });
+vi.mock('src/a/b');

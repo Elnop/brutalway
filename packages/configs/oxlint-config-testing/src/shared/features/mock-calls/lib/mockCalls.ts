@@ -1,79 +1,75 @@
 import type { ESTree } from '@oxlint/plugins';
+import { createMockScope } from '#src/shared/features/mock-calls/lib/createMockScope.ts';
+import { isBindingOrKey } from '#src/shared/features/mock-calls/lib/isBindingOrKey.ts';
+import { isDirectCallee } from '#src/shared/features/mock-calls/lib/isDirectCallee.ts';
 import { memberName } from '#src/shared/features/mock-calls/lib/memberName.ts';
 import { mockObject } from '#src/shared/features/mock-calls/lib/mockObject.ts';
-import type {
-  MockAlias,
-  MockCallHandlers,
-  MockObject,
-} from '#src/shared/features/mock-calls/mockCallTypes.ts';
-import { propertyKeyName } from '#src/shared/features/mock-calls/lib/propertyKeyName.ts';
+import { readBinding } from '#src/shared/features/mock-calls/lib/readBinding.ts';
+import { readImport } from '#src/shared/features/mock-calls/lib/readImport.ts';
+import { readPattern } from '#src/shared/features/mock-calls/lib/readPattern.ts';
+import { stripWrappers } from '#src/shared/features/mock-calls/lib/stripWrappers.ts';
+import { mockVocabularyConfig } from '#src/shared/features/mock-calls/MockVocabularyConfig.ts';
+import type { MockCallHandlers, MockScope } from '#src/shared/features/mock-calls/mockCallTypes.ts';
 
-const MOCK_METHODS: Record<MockObject, Set<string>> = {
-  jest: new Set(['mock', 'doMock', 'setMock', 'unstable_mockModule']),
-  vi: new Set(['mock', 'doMock']),
-  mock: new Set(['module']),
-};
-
-const PARTIAL_METHODS: Partial<Record<MockObject, Set<string>>> = {
-  jest: new Set(['requireActual', 'requireMock', 'createMockFromModule']),
-  vi: new Set(['importActual', 'importMock']),
-};
-
-function readDestructuring(
-  declarator: ESTree.VariableDeclarator,
-  aliases: Map<string, MockAlias>,
-  handlers: MockCallHandlers,
-): void {
-  if (declarator.id.type !== 'ObjectPattern' || declarator.init?.type !== 'Identifier') return;
-  const object = mockObject(declarator.init);
+function readAccess(member: ESTree.MemberExpression, scope: MockScope, handlers: MockCallHandlers) {
+  const object = mockObject(member.object, scope);
   if (object === undefined) return;
-  for (const property of declarator.id.properties) {
-    if (property.type !== 'Property') continue;
-    const name = propertyKeyName(property);
-    if (name === undefined) continue;
-    if (PARTIAL_METHODS[object]?.has(name)) handlers.onPartial?.(property, name);
-    if (MOCK_METHODS[object].has(name) && property.value.type === 'Identifier') {
-      aliases.set(property.value.name, { object, method: name });
-    }
+  const name = memberName(member);
+  if (name === undefined) {
+    if (member.computed && object !== 'mock') handlers.onIndirectMock?.(member, '[computed]');
+  } else if (mockVocabularyConfig.partial[object]?.has(name)) {
+    handlers.onPartial?.(member, name);
+  } else if (mockVocabularyConfig.mock[object].has(name) && !isDirectCallee(member)) {
+    handlers.onIndirectMock?.(member, name);
   }
 }
 
-function readPartialAccess(member: ESTree.MemberExpression, handlers: MockCallHandlers): void {
-  const object = mockObject(member.object);
-  const name = memberName(member);
-  if (object === undefined || name === undefined) return;
-  if (PARTIAL_METHODS[object]?.has(name)) handlers.onPartial?.(member, name);
-}
-
-function readCall(
-  call: ESTree.CallExpression,
-  aliases: Map<string, MockAlias>,
-  handlers: MockCallHandlers,
-): void {
-  const { callee } = call;
+function readCall(call: ESTree.CallExpression, scope: MockScope, handlers: MockCallHandlers) {
+  const callee = stripWrappers(call.callee);
   if (callee.type === 'Identifier') {
-    const alias = aliases.get(callee.name);
+    const alias = scope.aliases.get(callee.name);
     if (alias !== undefined) handlers.onMock?.({ call, ...alias });
     return;
   }
   if (callee.type !== 'MemberExpression') return;
-  const object = mockObject(callee.object);
+  const object = mockObject(callee.object, scope);
   const method = memberName(callee);
-  if (object === undefined || method === undefined || !MOCK_METHODS[object].has(method)) return;
-  handlers.onMock?.({ call, object, method });
+  if (object === undefined || method === undefined) return;
+  if (mockVocabularyConfig.mock[object].has(method)) handlers.onMock?.({ call, object, method });
+}
+
+function readAlias(
+  identifier: ESTree.IdentifierReference,
+  scope: MockScope,
+  handlers: MockCallHandlers,
+) {
+  if (!scope.aliases.has(identifier.name)) return;
+  if (isBindingOrKey(identifier) || isDirectCallee(identifier)) return;
+  handlers.onIndirectMock?.(identifier, identifier.name);
 }
 
 export function mockCalls(handlers: MockCallHandlers) {
-  const aliases = new Map<string, MockAlias>();
+  const scope = createMockScope();
   return {
+    ImportDeclaration(declaration: ESTree.ImportDeclaration) {
+      readImport(declaration, scope);
+    },
     VariableDeclarator(declarator: ESTree.VariableDeclarator) {
-      readDestructuring(declarator, aliases, handlers);
+      readBinding(declarator.id, declarator.init, scope);
+      if (declarator.init) readPattern(declarator.id, declarator.init, scope, handlers);
+    },
+    AssignmentExpression(assignment: ESTree.AssignmentExpression) {
+      readBinding(assignment.left, assignment.right, scope);
+      readPattern(assignment.left, assignment.right, scope, handlers);
     },
     MemberExpression(member: ESTree.MemberExpression) {
-      readPartialAccess(member, handlers);
+      readAccess(member, scope, handlers);
     },
     CallExpression(call: ESTree.CallExpression) {
-      readCall(call, aliases, handlers);
+      readCall(call, scope, handlers);
+    },
+    Identifier(identifier: ESTree.IdentifierReference) {
+      readAlias(identifier, scope, handlers);
     },
   };
 }

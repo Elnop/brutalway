@@ -12,6 +12,7 @@ export const mockedSourceUsesDouble = defineRule({
       notDouble: messages.notDouble,
       nodeExports: messages.nodeExports,
       nonLiteralSpecifier: messages.nonLiteralSpecifier,
+      unrecognizedSpelling: messages.unrecognizedSpelling,
     },
     schema: [],
   },
@@ -24,6 +25,9 @@ export const mockedSourceUsesDouble = defineRule({
       ...mockCalls({
         onMock(mockCall) {
           reportMockCall(context, imports, mockCall);
+        },
+        onIndirectMock(node, name) {
+          context.report({ node, messageId: 'unrecognizedSpelling', data: { name } });
         },
       }),
     };

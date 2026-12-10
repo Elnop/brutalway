@@ -29,7 +29,7 @@ Vitest returns the double from a parameterless arrow, sync or `async`, whose who
 vi.mock('@/features/cart/cartTotal', () => import('@test-support/mocks/features/cart/cartTotal'));
 ```
 
-Jest does the same with `require`, for `jest.mock`, `jest.doMock`, `jest.unstable_mockModule` and `jest.setMock` (which also takes the `require` as its second argument):
+Jest does the same with `require`, for `jest.mock`, `jest.doMock` and `jest.unstable_mockModule`. `jest.setMock` takes the exports, so its second argument is the `require` itself, `jest.setMock('@/…', require('@test-support/mocks/…'))`, and an arrow is rejected:
 
 ```ts
 jest.mock('@/features/cart/cartTotal', () => require('@test-support/mocks/features/cart/cartTotal'));
@@ -43,11 +43,15 @@ import * as double from '#test-support/mocks/features/cart/cartTotal.ts';
 mock.module('#src/features/cart/cartTotal.ts', { exports: { ...double } });
 ```
 
-The alias of the double is `@test-support/` or `#test-support/`, the extension `.ts` or `.tsx` is optional on both sides, and the path is the same. Rejected: an automock, an inline factory, a double of another path, a relative path to the double, a factory with a parameter (an `importOriginal` toward `src/` included), a block body, anything else in `exports`. The first argument is a string literal, or `import('…')` of one, anything else (a variable, a template literal with expressions) is rejected. `jest['mock']('…')` and `const { mock } = vi` followed by `mock('…')` are read like `jest.mock`, for every mock name.
+The alias of the double is `@test-support/` or `#test-support/`, the extension `.ts` or `.tsx` is optional on both sides, and the path is the same. A `src/` path is `@/…`, `#src/…`, `src/…`, or a relative or absolute path that resolves into the `src/` of the nearest folder holding a `package.json`.
+
+Rejected: an automock, an inline factory, a double of another path, a relative path to the double, a factory with a parameter (an `importOriginal` toward `src/` included), a block body, anything else in `exports`. The first argument is a string literal, or `import('…')` of one, anything else (a variable, a template literal with expressions) is rejected.
+
+The mock object is found by its binding: `jest` and `vi` as globals or imported (renamed or not, or through a namespace import such as `vitest.vi`, or `globalThis.vi`), a `const x = jest` alias, `mock` imported from `node:test`, and any `<expr>.mock.module` (so `t.mock.module` and `test.mock.module`). Dot, bracket (`jest['mock']`), non-null (`vi.mock!`) and cast (`(vi as any).mock`) spellings are read like the plain call, for every mock name, and so are the destructured names (`const { mock } = vi`, `({ doMock: dm } = jest)`, `const { mock: m = f } = vi`) when called directly. Any other way to reach a mock method is rejected as an unrecognized spelling: `(0, vi.mock)(…)`, `vi.mock.call(…)`, `const m = vi.mock`, an alias passed around, a computed key.
 
 ### `testing/no-partial-mock`
 
-`jest.requireActual`, `jest.requireMock`, `jest.createMockFromModule`, `vi.importActual` and `vi.importMock` are rejected, with the dot, the bracket (`jest['requireActual']`) and the destructured (`const { requireActual } = jest`) spellings. A partial double keeps real code, a complete one in `test/support/mocks/` follows the signature of the real module.
+`jest.requireActual`, `jest.requireMock`, `jest.createMockFromModule`, `vi.importActual` and `vi.importMock` are rejected, for each of the five names, with the dot, the bracket (`jest['requireActual']`), the destructured (`const { requireActual } = jest`), the renamed (`v.importActual`), the aliased (`const j = jest`), the wrapped (`(vi as any).importActual`, `vi.importActual!`) and the namespaced spellings. A partial double keeps real code, a complete one in `test/support/mocks/` follows the signature of the real module.
 
 ### `testing/double-types-its-source`
 

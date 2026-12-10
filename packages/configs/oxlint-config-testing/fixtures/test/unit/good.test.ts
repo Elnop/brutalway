@@ -6,7 +6,6 @@ vi.doMock('#src/a/b', () => import('#test-support/mocks/a/b'));
 vi.mock(import('@/a/b'), () => import('@test-support/mocks/a/b'));
 jest.mock('@/a/b', () => require('@test-support/mocks/a/b'));
 jest.doMock('@/a/b.tsx', () => require('@test-support/mocks/a/b.tsx'));
-jest.setMock('@/a/b', () => require('@test-support/mocks/a/b'));
 jest.setMock('@/a/b', require('@test-support/mocks/a/b'));
 jest.unstable_mockModule('@/a/b', async () => import('@test-support/mocks/a/b'));
 vi.mock('../../src/a/b', () => import('@test-support/mocks/a/b'));

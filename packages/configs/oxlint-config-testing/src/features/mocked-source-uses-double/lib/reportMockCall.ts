@@ -1,7 +1,6 @@
 import type { Context } from '@oxlint/plugins';
 import { exportsSpreadDouble } from '#src/features/mocked-source-uses-double/lib/exportsSpreadDouble.ts';
-import { factoryReturnsDouble } from '#src/features/mocked-source-uses-double/lib/factoryReturnsDouble.ts';
-import { loadedDoublePath } from '#src/features/mocked-source-uses-double/lib/loadedDoublePath.ts';
+import { returnsDouble } from '#src/features/mocked-source-uses-double/lib/returnsDouble.ts';
 import { specifierOf } from '#src/features/mocked-source-uses-double/lib/specifierOf.ts';
 import type { MockCall } from '#src/shared/features/mock-calls/mockCallTypes.ts';
 import { srcPathOf } from '#src/features/mocked-source-uses-double/lib/srcPathOf.ts';
@@ -25,8 +24,7 @@ export function reportMockCall(
     }
     return;
   }
-  const directDouble = method === 'setMock' && loadedDoublePath(second) === path;
-  if (!directDouble && !factoryReturnsDouble(second, path)) {
+  if (!returnsDouble(method, second, path)) {
     context.report({ node: call, messageId: 'notDouble', data: { path } });
   }
 }
