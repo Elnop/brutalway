@@ -20,6 +20,7 @@ import * as bound from '#src/features/integration-bound/lib/integrationBoundViol
 import { TEST_FOLDER } from '#src/shared/features/source-names/SourceNamesConfig.ts';
 import { MIRRORED_FOLDERS } from '#src/features/test-mirror/TestMirrorConfig.ts';
 import { testMirrorViolations } from '#src/features/test-mirror/lib/testMirrorViolations.ts';
+import { readPackageNames } from '#src/features/test-mirror/lib/readPackageNames.ts';
 import { applyMoves } from '#src/features/test-mirror/lib/applyMoves.ts';
 import type { Violation } from '#src/shared/features/violations/ViolationTypes.ts';
 
@@ -53,6 +54,7 @@ try {
   const categories = listFlag(values.categories) ?? settings.categories;
   const platforms = listFlag(values.platforms) ?? settings.platforms;
   const integrationRoot = join(dirname(folder), TEST_FOLDER, INTEGRATION_FOLDER);
+  const packageNames = readPackageNames(join(dirname(resolve(folder)), 'package.json'));
   const extraRoots = existsSync(integrationRoot) ? [integrationRoot] : [];
   async function currentViolations(): Promise<Violation[]> {
     const modules = await cruiseImports(folder, extraRoots);
@@ -63,7 +65,7 @@ try {
       }),
       ...sharedChecks(folder, modules, platforms),
       ...bound.integrationBoundViolations(folder, modules, platforms),
-      ...testMirrorViolations(resolve(folder), platforms),
+      ...testMirrorViolations(resolve(folder), platforms, packageNames),
       ...kindContent.kindFolderContentViolations(resolve(folder), platforms),
     ];
   }
