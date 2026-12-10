@@ -120,7 +120,7 @@ A module that holds state the environment needs, a backend URL or an auth sessio
 - **fastify.** `src/app/AppConfig.ts` becomes `src/app/appFeatures.ts`, which exports the function `appFeatures()`, and `test/support/memoryTodos.ts` becomes `test/support/fakeTodoServices.ts`. The service tests move to `test/integration/`, and `buildApp.test.ts` replaces `openDatabase` with a double. Without SQLite, the service tests run on the in-memory store and there is no double.
 - **package.** The `imports` of `package.json` gain `#test-support/*`, and the test script passes `--experimental-test-module-mocks`.
 
-A project made with the options turned off keeps them off: without unit tests, none of the above is added, and without the example the doubles and integration tests of the todo list are not created. Update reports a conflict on any file you changed, such as an `oxlint.config.ts` or a `knip.json` with your own entries: keep your lines and add the new ones by hand.
+A project made with the options turned off keeps them off: without unit tests, none of the above is added, and without the example the doubles and integration tests of the todo list are not created. With `--server-state` and the example, the store double and the integration test that loaded it are not created either, and `--no-component-tests` drops them too. Update reports a conflict on any file you changed, such as an `oxlint.config.ts` or a `knip.json` with your own entries: keep your lines and add the new ones by hand.
 
 ## Moving off alint
 

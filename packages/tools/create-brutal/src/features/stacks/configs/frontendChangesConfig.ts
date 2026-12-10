@@ -1,4 +1,4 @@
-import type { StackChange, StackOption } from '#src/shared/features/stack/StackTypes.ts';
+import type { FileEdit, StackChange, StackOption } from '#src/shared/features/stack/StackTypes.ts';
 import { SHADCN_DEPENDENCIES, SHADCN_VERSION } from '#src/features/stacks/configs/shadcnConfig.ts';
 import { FRONTEND_MOCKS_ENTRY } from '#src/features/stacks/configs/noUnitTestsConfig.ts';
 import { frontendI18nLocales } from '#src/features/stacks/lib/frontendI18nLocales.ts';
@@ -409,28 +409,38 @@ const MOCKS_ENTRY_SENTENCE =
 
 const MOCKS_ENTRY_ADVICE = readText('frontend/mocks-entry-advice.txt');
 
-function withoutDoubles(when: StackChange['when'], pointer: string): StackChange[] {
+const DOUBLE_ROWS: FileEdit[] = [
+  { file: 'docs/reference/verifications.md', dropLines: '| Component with a double |' },
+  { file: 'docs/reference/verifications.md', dropLines: '| Integration |' },
+];
+
+function withoutDoubles(
+  when: StackChange['when'],
+  pointer: string,
+  dropsMocks = false,
+): StackChange[] {
+  const dropped = dropsMocks
+    ? { discard: ['test/support/mocks'], removeKnipEntries: [FRONTEND_MOCKS_ENTRY] }
+    : {};
+  const advice = {
+    file: 'docs/reference/verifications.md',
+    replace: MOCKS_ENTRY_SENTENCE,
+    with: MOCKS_ENTRY_ADVICE,
+  };
   return [
     {
       when,
-      edits: [
-        { file: 'AGENTS.md', replace: pointer, with: '' },
-        {
-          file: 'docs/reference/verifications.md',
-          replace: MOCKS_ENTRY_SENTENCE,
-          with: MOCKS_ENTRY_ADVICE,
-        },
-      ],
+      ...dropped,
+      edits: [{ file: 'AGENTS.md', replace: pointer, with: '' }, advice],
     },
-    {
-      when: { ...when, 'component-tests': true },
-      edits: [
-        { file: 'docs/reference/verifications.md', dropLines: '| Component with a double |' },
-        { file: 'docs/reference/verifications.md', dropLines: '| Integration |' },
-      ],
-    },
+    { when: { ...when, 'component-tests': true }, edits: DOUBLE_ROWS },
   ];
 }
+
+export const WEB_STATS_CONTAINER_TESTS = [
+  'test/unit/domains/todos/features/todo-stats/components/TodoStatsContainer.test.tsx',
+  'test/integration/domains/todos/features/todo-stats/components/TodoStatsContainer.test.tsx',
+];
 
 const WEB_DOUBLE_POINTER = ' (see `TodoStatsContainer.test.tsx`)';
 
@@ -438,13 +448,17 @@ const NATIVE_DOUBLE_POINTER = ' (see `useTodoList.test.ts`)';
 
 const WITHOUT_DOUBLES = [{ example: false }, { 'server-state': true, example: true }];
 
-export const WEB_NO_DOUBLES: StackChange[] = WITHOUT_DOUBLES.flatMap((when) =>
-  withoutDoubles(when, WEB_DOUBLE_POINTER),
-);
+const WITHOUT_COMPONENT_TESTS = { 'component-tests': false, 'server-state': false, example: true };
 
-export const NATIVE_NO_DOUBLES: StackChange[] = WITHOUT_DOUBLES.flatMap((when) =>
-  withoutDoubles(when, NATIVE_DOUBLE_POINTER),
-);
+export const WEB_NO_DOUBLES: StackChange[] = [
+  ...WITHOUT_DOUBLES.flatMap((when) => withoutDoubles(when, WEB_DOUBLE_POINTER)),
+  ...withoutDoubles(WITHOUT_COMPONENT_TESTS, WEB_DOUBLE_POINTER, true),
+];
+
+export const NATIVE_NO_DOUBLES: StackChange[] = [
+  ...WITHOUT_DOUBLES.flatMap((when) => withoutDoubles(when, NATIVE_DOUBLE_POINTER)),
+  ...withoutDoubles(WITHOUT_COMPONENT_TESTS, NATIVE_DOUBLE_POINTER, true),
+];
 
 export const FRONTEND_TAILWIND: StackChange[] = [
   {

@@ -32,6 +32,7 @@ import {
   FRONTEND_SERVER_STATE_AGENTS,
   WEB_I18N_CONFIG,
   WEB_NO_DOUBLES,
+  WEB_STATS_CONTAINER_TESTS,
 } from '#src/features/stacks/configs/frontendChangesConfig.ts';
 import {
   FRONTEND_NO_I18N,
@@ -178,11 +179,7 @@ export const viteStack: Stack = {
           'src/domains/todos/shared/features/todos/todosStore.ts',
           'src/domains/todos/shared/features/todos/lib/todosSelectors.ts',
         ],
-        discard: [
-          'test/support',
-          'test/unit/domains/todos/features/todo-stats/components/TodoStatsContainer.test.tsx',
-          'test/integration/domains/todos/features/todo-stats/components/TodoStatsContainer.test.tsx',
-        ],
+        discard: ['test/support', ...WEB_STATS_CONTAINER_TESTS],
         removeKnipEntries: [FRONTEND_MOCKS_ENTRY],
         edits: [
           {

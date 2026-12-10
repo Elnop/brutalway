@@ -429,6 +429,25 @@ describe('create-brutal', () => {
       );
       assert.doesNotMatch(readFileSync(join(bareProject, 'knip.json'), 'utf8'), /mocks/u);
       assert.equal(existsSync(join(bareProject, 'test/integration')), false, stack);
+      assert.equal(
+        manifest(bareProject).devDependencies?.['@brutalway/oxlint-config-testing'],
+        undefined,
+        stack,
+      );
+    }
+  });
+
+  it('drops the store double with the component tests of the example', () => {
+    for (const stack of ['vite', 'next', 'react-native']) {
+      const result = run(['app', '--stack', stack, '-y', ...OFFLINE, '--no-component-tests']);
+      const project = join(result.cwd, 'app');
+      assert.equal(existsSync(join(project, 'test/support/mocks')), false, stack);
+      assert.equal(existsSync(join(project, 'test/integration')), false, stack);
+      assert.doesNotMatch(readFileSync(join(project, 'knip.json'), 'utf8'), /mocks/u);
+      assert.doesNotMatch(
+        readFileSync(join(project, 'AGENTS.md'), 'utf8'),
+        /TodoStatsContainer\.test|useTodoList\.test/u,
+      );
     }
   });
 
