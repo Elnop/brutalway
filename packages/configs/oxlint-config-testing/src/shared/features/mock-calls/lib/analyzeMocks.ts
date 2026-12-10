@@ -3,6 +3,7 @@ import { learnBindings } from '#src/shared/features/mock-calls/lib/learnBindings
 import { loadsRunner } from '#src/shared/features/mock-calls/lib/loadsRunner.ts';
 import { readAccess } from '#src/shared/features/mock-calls/lib/readAccess.ts';
 import { readCall } from '#src/shared/features/mock-calls/lib/readCall.ts';
+import { readContextMock } from '#src/shared/features/mock-calls/lib/readContextMock.ts';
 import { readPattern } from '#src/shared/features/mock-calls/lib/readPattern.ts';
 import { readReference } from '#src/shared/features/mock-calls/lib/readReference.ts';
 import { referenceMap } from '#src/shared/features/mock-calls/lib/referenceMap.ts';
@@ -23,7 +24,10 @@ function readUsages(
   bindings: MockBindings,
   handlers: MockCallHandlers,
 ): void {
-  for (const member of collection.members) readAccess(member, bindings, handlers);
+  for (const member of collection.members) {
+    readAccess(member, bindings, handlers);
+    readContextMock(member, bindings, handlers);
+  }
   for (const call of collection.calls) readCall(call, bindings, handlers);
   for (const identifier of collection.identifiers.values()) {
     readReference(identifier, bindings, handlers);

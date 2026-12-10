@@ -14,8 +14,12 @@ export function readAccess(
   handlers: MockCallHandlers,
 ): void {
   const object = mockObject(member.object, bindings);
-  if (object === undefined || object === 'namespace') return;
+  if (object === undefined) return;
   const name = memberName(member);
+  if (object === 'namespace') {
+    if (name === undefined && member.computed) handlers.onIndirectMock?.(member, '[computed]');
+    return;
+  }
   if (name === undefined) {
     if (member.computed) handlers.onIndirectMock?.(member, '[computed]');
   } else if (mockVocabularyConfig.partial[object]?.has(name)) {

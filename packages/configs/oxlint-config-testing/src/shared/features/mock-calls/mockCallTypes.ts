@@ -33,3 +33,10 @@ export type MockCallHandlers = {
   onIndirectMock?: (node: ESTree.Node, name: string) => void;
   onRunnerReach?: (node: ESTree.Node) => void;
 };
+
+export type PatternEntry = {
+  property: ESTree.Node;
+  name: string | undefined;
+  local: ESTree.Node | undefined;
+  nested: ESTree.Node | undefined;
+};

@@ -48,6 +48,16 @@ describe('mocked-source-uses-double', () => {
     );
   });
 
+  it('rejects a node test context passed on, a non-literal import and global keys', () => {
+    assert.deepEqual(reportOf('test/unit/escapesContext.test.ts'), lines(MOCKED, [3]));
+    assert.deepEqual(reportOf('test/unit/escapesDynamic.test.ts'), lines(MOCKED, [2, 3, 4]));
+    assert.deepEqual(reportOf('test/unit/escapesGlobals.test.ts'), lines(MOCKED, [2, 5]));
+  });
+
+  it('accepts the metadata of a mock function', () => {
+    assert.deepEqual(reportOf('test/unit/okMockFunction.test.ts'), []);
+  });
+
   it('rejects a mock object or a mock method exported from a support file', () => {
     assert.deepEqual(reportOf('test/support/exports.ts'), lines(MOCKED, [2, 3]));
   });

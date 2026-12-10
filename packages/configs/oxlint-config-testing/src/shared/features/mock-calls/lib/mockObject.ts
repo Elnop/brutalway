@@ -1,4 +1,5 @@
 import type { ESTree } from '@oxlint/plugins';
+import { isMockObject } from '#src/shared/features/mock-calls/lib/isMockObject.ts';
 import { keyOf } from '#src/shared/features/mock-calls/lib/keyOf.ts';
 import { loadsRunner } from '#src/shared/features/mock-calls/lib/loadsRunner.ts';
 import { memberName } from '#src/shared/features/mock-calls/lib/memberName.ts';
@@ -7,10 +8,6 @@ import { mockVocabularyConfig } from '#src/shared/features/mock-calls/MockVocabu
 import type { MockBindings, MockKind } from '#src/shared/features/mock-calls/mockCallTypes.ts';
 
 const { globalObjects, objectNames } = mockVocabularyConfig;
-
-function isMockObject(name: string): name is 'jest' | 'vi' | 'mock' {
-  return name === 'jest' || name === 'vi' || name === 'mock';
-}
 
 function kindOfIdentifier(identifier: ESTree.Node, bindings: MockBindings): MockKind | undefined {
   const key = keyOf(identifier, bindings);
