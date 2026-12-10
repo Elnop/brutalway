@@ -39,7 +39,7 @@ npm create brutal my-api -- --preset fastify.json --yes
 
 Every combination works.
 
-`example`, `claude-hook` and `ci`, along with `git` and `install`, work the same on every stack and are described in the [create-brutal reference](https://github.com/Elnop/brutalway/tree/main/packages/tools/create-brutal#every-stack). Here, without the example, `FEATURES` in `src/app/AppConfig.ts` is empty, so `src/app/buildApp.ts` only creates the server, and the two features of the example, `test/support/` and `docs/reference/endpoints.md` are removed. The Swagger UI, if kept, is titled with the project name.
+`example`, `claude-hook` and `ci`, along with `git` and `install`, work the same on every stack and are described in the [create-brutal reference](https://github.com/Elnop/brutalway/tree/main/packages/tools/create-brutal#every-stack). Here, without the example, the list `appFeatures()` returns, in `src/app/appFeatures.ts`, is empty, so `src/app/buildApp.ts` only creates the server, and the two features of the example, `test/support/` and `docs/reference/endpoints.md` are removed. The Swagger UI, if kept, is titled with the project name.
 
 ## level
 
@@ -61,7 +61,7 @@ Without it, `src/features/database/` and the `DATABASE_PATH` variable are remove
 
 ## unit-tests
 
-Without it, `test/`, the `test` script and `@brutalway/oxlint-config-node-test` are removed, along with the test step of the CI workflow. check-tree still checks `test/unit/`, so a test added later goes at the path of its source.
+Without it, `test/`, the `test` script and `@brutalway/oxlint-config-node-test` are removed, along with the test step of the CI workflow. check-tree still checks `test/unit/` and `test/integration/`, so a test added later goes at the path of its source.
 
 ## package-manager
 

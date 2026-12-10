@@ -9,6 +9,7 @@ src/
   shared/features/  one folder per shared feature, the code several features use
 test/
   unit/             the tests, at the path of their source
+  integration/      the tests of a source with its direct imports, at its path
   support/          the helpers several tests share
 ```
 
@@ -18,9 +19,9 @@ The `shared/features/` folder of `src/` holds one folder per shared feature, nam
 
 A feature or a shared feature that grows holds sub-features in `features/<y>/` and the shared features they have in common in `shared/features/<y>/`, next to its kind folders. Each of them can do the same, down to ten levels. check-tree rejects any other folder name there.
 
-Inside a feature, a request goes `xRoutes.ts` → `xService.ts` → `xQueries.ts`: a route never runs a query. Services get their dependencies as parameters (`createTodoListService(database)`) and build their queries from them, and `src/app/buildApp.ts` is the one place that opens the database and passes it. `src/app/buildApp.ts` registers the features listed in `FEATURES`, in `src/app/AppConfig.ts`, one entry each and in that order. Imports go through the `#src/` alias declared in the `imports` field of `package.json`.
+Inside a feature, a request goes `xRoutes.ts` → `xService.ts` → `xQueries.ts`: a route never runs a query. Services get their dependencies as parameters (`createTodoListService(database)`) and build their queries from them, and `src/app/buildApp.ts` is the one place that opens the database and passes it. `src/app/buildApp.ts` registers the features listed by `appFeatures()`, in `src/app/appFeatures.ts`, one entry each and in that order. Imports go through the `#src/` alias declared in the `imports` field of `package.json`.
 
-`test/unit/` mirrors `src/`: a test sits at the path of its source, `x.ts` being tested by `x.test.ts`. A source needs no test, but a test needs its source at that path, so moving a source means moving its test: `npx check-tree src --fix` does it.
+`test/unit/` and `test/integration/` mirror `src/`: a test sits at the path of its source, `x.ts` being tested by `x.test.ts`. A source needs no test, but a test needs its source at that path, so moving a source means moving its test: `npx check-tree src --fix` does it.
 
 ## Words
 
