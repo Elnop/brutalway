@@ -1,7 +1,7 @@
 import { globSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { withoutGitIgnored } from '#src/shared/docs/lib/withoutGitIgnored.ts';
-import type { DocLengthSettings, WrittenFile } from '#src/shared/docs/DocLengthTypes.ts';
+import { withoutGitIgnored } from '#src/shared/features/docs/lib/withoutGitIgnored.ts';
+import type { DocLengthSettings, WrittenFile } from '#src/shared/features/docs/DocLengthTypes.ts';
 
 export function markdownFiles(cwd: string, settings: DocLengthSettings): WrittenFile[] {
   const paths = new Set(

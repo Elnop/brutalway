@@ -3,8 +3,8 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { DEFAULT_SETTINGS } from '#src/shared/docs/DocLengthConfig.ts';
-import { markdownFiles } from '#src/shared/docs/lib/markdownFiles.ts';
+import { DEFAULT_SETTINGS } from '#src/shared/features/docs/DocLengthConfig.ts';
+import { markdownFiles } from '#src/shared/features/docs/lib/markdownFiles.ts';
 
 describe('markdownFiles', () => {
   it('reads the Markdown files of the project, sorted, outside the ignored folders', () => {
