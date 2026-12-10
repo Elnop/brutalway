@@ -1,4 +1,4 @@
-import type { TailwindClass } from '#src/shared/tailwind-classes/TailwindClassesTypes.ts';
+import type { TailwindClass } from '#src/shared/features/tailwind-classes/TailwindClassesTypes.ts';
 
 export function tailwindClass(name: string): TailwindClass {
   const parts: string[] = [];
