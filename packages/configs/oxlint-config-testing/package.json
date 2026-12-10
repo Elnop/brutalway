@@ -1,6 +1,6 @@
 {
   "name": "@brutalway/oxlint-config-testing",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Oxlint config for test doubles: a mock of a src module returns its double from test/support/mocks, no partial mock, a double types itself against its source. Reads the syntax of vitest, jest and node:test.",
   "keywords": [
     "oxlint",
