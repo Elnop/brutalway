@@ -687,6 +687,88 @@ describe('dependency-cruiser-config', () => {
       );
     });
 
+    it('app imports the shared/ of a feature of a feature: reported', () => {
+      assert.deepEqual(
+        violationsOf({ 'src/app/App.ts': ['src/features/f/shared/features/s/S.ts'] }),
+        ['feature-shared-private'],
+      );
+    });
+
+    it('main imports the shared/ of a feature of a feature: reported', () => {
+      assert.deepEqual(violationsOf({ 'src/main.ts': ['src/features/f/shared/features/s/S.ts'] }), [
+        'feature-shared-private',
+      ]);
+    });
+
+    it('a feature imports the shared/ of a shared feature: reported', () => {
+      assert.deepEqual(
+        violationsOf({
+          'src/features/g/G.ts': ['src/shared/features/t/shared/features/x/X.ts'],
+        }),
+        ['feature-shared-private'],
+      );
+    });
+
+    it('app imports a member of a domain in the shared/ of a feature: reported', () => {
+      assert.deepEqual(
+        violationsOf({
+          'src/app/App.ts': ['src/features/f/shared/domains/d/features/m/M.ts'],
+        }),
+        ['feature-shared-private'],
+      );
+    });
+
+    it('a feature imports its own shared/', () => {
+      assert.deepEqual(
+        violationsOf({ 'src/features/f/F.ts': ['src/features/f/shared/features/s/S.ts'] }),
+        [],
+      );
+    });
+
+    it('a sub-feature imports the shared/ of its parent', () => {
+      assert.deepEqual(
+        violationsOf({
+          'src/features/f/features/g/G.ts': ['src/features/f/shared/features/s/S.ts'],
+        }),
+        [],
+      );
+    });
+
+    it('the mirror test of a feature imports its shared/', () => {
+      assert.deepEqual(
+        violationsOf({
+          'test/unit/features/f/shared/features/s/S.test.ts': [
+            'src/features/f/shared/features/s/S.ts',
+          ],
+        }),
+        [],
+      );
+    });
+
+    it('a shared feature imports its own shared/', () => {
+      assert.deepEqual(
+        violationsOf({
+          'src/shared/features/t/T.ts': ['src/shared/features/t/shared/features/x/X.ts'],
+        }),
+        [],
+      );
+    });
+
+    it('the shared/ of a member is private to the member', () => {
+      assert.deepEqual(
+        violationsOf({
+          'src/domains/d/features/m/M.ts': ['src/domains/d/features/m/shared/features/s/S.ts'],
+        }),
+        [],
+      );
+      assert.deepEqual(
+        violationsOf({
+          'src/app/App.ts': ['src/domains/d/features/m/shared/features/s/S.ts'],
+        }),
+        ['feature-shared-private-level-2'],
+      );
+    });
+
     it('a feature importing the shared/ of a domain is reported', () => {
       assert.deepEqual(violationsOf({ [ROOT_FEATURE]: [DOMAIN_SHARED] }), [
         'domain-shared-private',

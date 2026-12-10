@@ -38,4 +38,21 @@ function domainSharedPrivateRules() {
   }));
 }
 
-module.exports = { domainSharedPrivateRules, subFeatureOnlyFromParentRules };
+function featureSharedPrivateRules() {
+  return atEveryDepth((scope, level) => ({
+    name: ruleName('feature-shared-private', level),
+    severity: 'error',
+    comment: MESSAGES.layers['feature-shared-private'],
+    from: { path: fromInsideOrShallowerThan(scope, level) },
+    to: {
+      path: `^src/${featureScopeAtDepth(level)}/shared/`,
+      pathNot: '^src/$1/',
+    },
+  }));
+}
+
+module.exports = {
+  domainSharedPrivateRules,
+  featureSharedPrivateRules,
+  subFeatureOnlyFromParentRules,
+};

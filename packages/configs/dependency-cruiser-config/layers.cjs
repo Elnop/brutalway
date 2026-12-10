@@ -1,6 +1,7 @@
 const MESSAGES = require('./messages.json');
 const {
   domainSharedPrivateRules,
+  featureSharedPrivateRules,
   subFeatureOnlyFromParentRules,
 } = require('./lib/domainRules.cjs');
 const {
@@ -210,6 +211,7 @@ module.exports = {
     },
     ...subFeatureOnlyFromParentRules(),
     ...domainSharedPrivateRules(),
+    ...featureSharedPrivateRules(),
     ...subFeatureRules(),
     ...subSharedRules(),
     ...tooDeepRules(),
