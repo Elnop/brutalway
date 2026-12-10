@@ -71,15 +71,25 @@ describe('integrationBoundViolations', () => {
     assert.deepEqual(messagesOf(asType), []);
   });
 
-  it('a platform variant of the entry and a json the entry imports are allowed', () => {
+  it('a platform variant of the entry is allowed', () => {
     const modules = graph({
       'test/integration/features/cart/Cart.test.tsx': {
-        runtime: ['src/features/cart/Cart.native.tsx', 'src/features/cart/labels.json'],
+        runtime: ['src/features/cart/Cart.native.tsx', 'src/features/cart/Cart.tsx'],
       },
-      'src/features/cart/Cart.tsx': { runtime: ['src/features/cart/labels.json'] },
+      'src/features/cart/Cart.tsx': { runtime: [] },
       'src/features/cart/Cart.native.tsx': { runtime: [] },
     });
     assert.deepEqual(messagesOf(modules, ['native', 'web']), []);
+  });
+
+  it('a same-named file in a subfolder or in another folder is not the entry', () => {
+    const modules = graph({
+      [TEST]: { runtime: [ENTRY, TAX] },
+      [ENTRY]: { runtime: [] },
+      'src/features/cart/lib/sub/checkout.ts': { runtime: [TAX] },
+      'src/features/other/lib/checkout.ts': { runtime: [TAX] },
+    });
+    assert.equal(messagesOf(modules).length, 1);
   });
 
   it('a value file of src and a double of test/support are allowed', () => {

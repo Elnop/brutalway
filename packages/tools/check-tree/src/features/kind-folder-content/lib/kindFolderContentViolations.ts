@@ -2,10 +2,9 @@ import { basename, dirname, join } from 'node:path';
 import { KIND_FOLDER_CONTENT } from '#src/features/kind-folder-content/KindFolderContentConfig.ts';
 import { filesUnder } from '#src/features/kind-folder-content/lib/filesUnder.ts';
 import { fillMessage } from '#src/shared/features/messages/fillMessage.ts';
+import { TEST_FOLDER } from '#src/shared/features/source-names/SourceNamesConfig.ts';
 import { platformBase } from '#src/shared/features/source-names/lib/platformBase.ts';
 import type { Violation } from '#src/shared/features/violations/ViolationTypes.ts';
-
-const TEST_FOLDER = 'test';
 
 function folderMessage(folder: keyof typeof KIND_FOLDER_CONTENT): string {
   const messages = {
