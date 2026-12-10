@@ -39,7 +39,7 @@ npm create brutal my-api -- --preset fastify.json --yes
 
 Every combination works.
 
-`example`, `claude-hook` and `ci`, along with `git` and `install`, work the same on every stack and are described in the [create-brutal reference](https://github.com/Elnop/brutalway/tree/main/packages/tools/create-brutal#every-stack). Here, without the example, the list `appFeatures()` returns, in `src/app/appFeatures.ts`, is empty, so `src/app/buildApp.ts` only creates the server, and the two features of the example, `test/support/` and `docs/reference/endpoints.md` are removed. The Swagger UI, if kept, is titled with the project name.
+`example`, `claude-hook` and `ci`, along with `git` and `install`, work the same on every stack and are described in the [create-brutal reference](https://github.com/Elnop/brutalway/tree/main/packages/tools/create-brutal#every-stack). Here, without the example, the list `appFeatures()` returns, in `src/app/appFeatures.ts`, is empty, so `src/app/buildApp.ts` only creates the server, and the two features of the example, `createTestServer.ts` and `fakeTodoServices.ts` of `test/support/`, and `docs/reference/endpoints.md` are removed. The double of `openDatabase` stays, with its `buildApp.test.ts`. The Swagger UI, if kept, is titled with the project name.
 
 ## level
 
@@ -57,11 +57,11 @@ Without it, there is no Swagger UI on `/docs`: `src/features/http-server/swagger
 
 ## database
 
-Without it, `src/features/database/` and the `DATABASE_PATH` variable are removed, and nothing uses `node:sqlite`. The example keeps its todos in a `Map` at the top of `src/domains/todos/shared/features/todos/todosQueries.ts`, which has the same functions: both services call `createTodosQueries()` and see the same todos, and the routes do not change.
+Without it, `src/features/database/` and the `DATABASE_PATH` variable are removed, and nothing uses `node:sqlite`. The example keeps its todos in a `Map` at the top of `src/domains/todos/shared/features/todos/todosQueries.ts`, which has the same functions: both services call `createTodosQueries()` and see the same todos, and the routes do not change. The service tests of `test/integration/` start from an emptied store, `buildApp.test.ts` has no double and `test/support/mocks/` goes with its entry in `knip.json`, since nothing opens a database to replace.
 
 ## unit-tests
 
-Without it, `test/`, the `test` script and `@brutalway/oxlint-config-node-test` are removed, along with the test step of the CI workflow. check-tree still checks `test/unit/` and `test/integration/`, so a test added later goes at the path of its source.
+Without it, `test/` (the unit and integration tests, `test/support/` and its doubles), the `test` script, `@brutalway/oxlint-config-node-test` and `@brutalway/oxlint-config-testing` are removed, along with the test step of the CI workflow. `oxlint.config.ts` no longer extends `testingConfig`, `package.json` loses the `#test-support/*` entry of `imports`, and `knip.json` loses the entry that reads `test/support/mocks/`. check-tree still checks `test/unit/` and `test/integration/`, so a test added later goes at the path of its source.
 
 ## package-manager
 

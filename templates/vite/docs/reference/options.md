@@ -121,11 +121,11 @@ Both values add `analyticsTracker.ts` to an `analytics` shared feature in the `s
 
 ## unit-tests
 
-Without it, `test/unit/`, `test/support/`, `vitest.config.ts`, `vitest.setup.ts`, Vitest and the `test`, `test:unit` and `test:watch` scripts are removed, along with the test step of the CI workflow. `--component-tests` and `--coverage` need it, and the e2e tests stay with `--e2e`. check-tree still checks `test/unit/`, so a test added later goes at the path of its source.
+Without it, `test/unit/`, `test/integration/`, `test/support/` (the doubles), `vitest.config.ts`, `vitest.setup.ts`, Vitest, `@brutalway/oxlint-config-testing` (and `testingConfig` in `oxlint.config.ts`) and the `test`, `test:unit` and `test:watch` scripts are removed, along with the entry of `knip.json` that reads `test/support/mocks/` and the test step of the CI workflow. `--component-tests` and `--coverage` need it, and the e2e tests stay with `--e2e`. check-tree still checks `test/unit/`, so a test added later goes at the path of its source.
 
 ## component-tests
 
-Without it, the `.test.tsx` files, the `component` project of `vitest.config.ts`, the `test:component` script, `@vitest/browser-playwright` and `vitest-browser-react` are removed. The unit tests, the `.test.ts` files of `test/unit/`, stay.
+Without it, the `.test.tsx` files of `test/unit/` and `test/integration/`, the `component` project of `vitest.config.ts`, the `test:component` script, `@vitest/browser-playwright` and `vitest-browser-react` are removed. The unit tests, the `.test.ts` files of `test/unit/`, stay.
 
 ## coverage
 

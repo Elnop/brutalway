@@ -39,7 +39,7 @@ npm create brutal my-lib -- --preset lib.json --yes
 
 Every combination works.
 
-`example`, `claude-hook` and `ci`, along with `git` and `install`, work the same on every stack and are described in the [create-brutal reference](https://github.com/Elnop/brutalway/tree/main/packages/tools/create-brutal#every-stack). Here, without the example, `src/domains/` and the `todo` files go, and the `"."` export is a `greet.ts` in `src/`: a single `greet` function to replace, since the lint rules refuse an empty module.
+`example`, `claude-hook` and `ci`, along with `git` and `install`, work the same on every stack and are described in the [create-brutal reference](https://github.com/Elnop/brutalway/tree/main/packages/tools/create-brutal#every-stack). Here, without the example, `src/domains/` and the `todo` files go, and the `"."` export is a `greet.ts` in `src/`: a single `greet` function to replace, since the lint rules refuse an empty module. `test/integration/` and `test/support/mocks/` go with the todo files, and the entry of `knip.json` that reads the mocks with them.
 
 ## level
 
@@ -65,7 +65,7 @@ Without it, all of these are removed, and `.github/` too when `ci` is off.
 
 ## unit-tests
 
-Without it, `test/`, the `test` script and `@brutalway/oxlint-config-node-test` are removed, along with the test step of the CI and release workflows. check-tree still checks `test/unit/` and `test/integration/`, so a test added later goes at the path of its source.
+Without it, `test/` (the unit and integration tests, `test/support/` and its doubles), the `test` script, `@brutalway/oxlint-config-node-test` and `@brutalway/oxlint-config-testing` are removed, along with the test step of the CI and release workflows. `oxlint.config.ts` no longer extends `testingConfig`, `package.json` loses the `#test-support/*` entry of `imports`, and `knip.json` loses the entry that reads `test/support/mocks/`. check-tree still checks `test/unit/` and `test/integration/`, so a test added later goes at the path of its source.
 
 ## package-manager
 

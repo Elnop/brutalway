@@ -104,11 +104,11 @@ Both values add `analyticsTracker.ts` to an `analytics` shared feature in the `s
 
 ## unit-tests
 
-Without it, `test/`, `jest.setup.ts`, Jest and its config in `package.json`, and the `test` and `test:watch` scripts are removed, along with the test step of the CI workflow. `--component-tests` and `--coverage` need it. check-tree still checks `test/unit/`, so a test added later goes at the path of its source.
+Without it, `test/` (the unit and integration tests, `test/support/` and its doubles), `jest.setup.ts`, Jest and its config in `package.json`, `@brutalway/oxlint-config-testing` (and `testingConfig` in `oxlint.config.ts`) and the `test` and `test:watch` scripts are removed, along with the entry of `knip.json` that reads `test/support/mocks/` and the test step of the CI workflow. `--component-tests` and `--coverage` need it. check-tree still checks `test/unit/`, so a test added later goes at the path of its source.
 
 ## component-tests
 
-Without it, the `.test.tsx` files, `test/unit/domains/todos/shared/features/button/Button.test.tsx` included, and `@testing-library/react-native` are removed. Jest keeps the unit tests.
+Without it, the `.test.tsx` files, `test/unit/domains/todos/shared/features/button/Button.test.tsx` included, the integration test of `test/integration/` and `@testing-library/react-native` are removed. Jest keeps the unit tests.
 
 ## coverage
 
