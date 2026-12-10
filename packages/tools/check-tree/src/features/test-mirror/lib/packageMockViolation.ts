@@ -15,6 +15,12 @@ function packageNameOf(parts: readonly string[]): string | undefined {
   return second === undefined ? first : undefined;
 }
 
+function scopeFileViolation(path: string, scope: string): Violation {
+  const folder = pathIn(MOCKS_FOLDER, PACKAGE_MOCKS_FOLDER);
+  const message = fillMessage('testMirror.scopeWrittenAsFile', { path, folder, scope });
+  return { rule: 'orphan-package-mock', path, message };
+}
+
 export function packageMockViolation(
   parts: readonly string[],
   packageNames: readonly string[],
@@ -26,6 +32,7 @@ export function packageMockViolation(
     const message = fillMessage('testMirror.nestedPackageMock', { path, folder });
     return [{ rule: 'nested-package-mock', path, message }];
   }
+  if (name.startsWith(SCOPE) && !name.includes('/')) return [scopeFileViolation(path, name)];
   if (packageNames.includes(name)) return [];
   const message = fillMessage('testMirror.orphanPackageMock', { path, package: name });
   return [{ rule: 'orphan-package-mock', path, message }];

@@ -100,7 +100,8 @@ describe('mockViolations', () => {
     const [violation, ...others] = check(['node-packages/@scope.ts'], [], ['react']);
     assert.equal(others.length, 0);
     assert.equal(violation?.rule, 'orphan-package-mock');
-    assert.match(violation?.message ?? '', /@scope/u);
+    assert.match(violation?.message ?? '', /scope folder written as a file/u);
+    assert.doesNotMatch(violation?.message ?? '', /install/u);
   });
 
   it('a file that is not .ts or .tsx is not a double, whatever its place', () => {

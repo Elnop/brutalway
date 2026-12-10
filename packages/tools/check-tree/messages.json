@@ -31,6 +31,7 @@
     "notADouble": "{path} is not a double: {mocks} holds .ts and .tsx files only",
     "orphanMock": "{path} has no source at {counterpart}: a double lives under {mocks} at the path of its source, move it there or delete it",
     "orphanPackageMock": "{path} doubles {package}, which package.json does not list: install {package}, or delete the double",
+    "scopeWrittenAsFile": "{path} is a scope folder written as a file: a scoped package is {folder}/{scope}/<name>.ts, so put the double in a {scope}/ folder or delete the file",
     "nestedPackageMock": "{path} is nested too deep: {folder}/ holds one file per package, {folder}/<name>.ts or {folder}/@scope/<name>.ts for a scoped one",
     "emptyScopeFolder": "{path} holds no double: put {folder}/@scope/<name>.ts in it or delete it"
   },
