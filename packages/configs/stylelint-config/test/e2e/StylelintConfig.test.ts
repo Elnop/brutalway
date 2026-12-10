@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import texts from '#src/messages.json' with { type: 'json' };
-import { fillMessage } from '#src/shared/messages/fillMessage.ts';
+import { fillMessage } from '#src/shared/features/messages/fillMessage.ts';
 
 const FIXTURES = fileURLToPath(new URL('../../fixtures', import.meta.url));
 const STYLELINT_BIN = join(
