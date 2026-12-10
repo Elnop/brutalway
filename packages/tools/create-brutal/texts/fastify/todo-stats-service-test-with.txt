@@ -1,0 +1,3 @@
+    const todos = createTodosQueries();
+    for (const todo of todos.list()) todos.remove(todo.id);
+    const service = createTodoStatsService();

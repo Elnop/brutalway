@@ -9,6 +9,7 @@ const PERMISSIVE_CONFIGS = [
   'shadcnConfig',
   'tailwindConfig',
   'i18nextConfig',
+  'testingConfig',
 ];
 
 const CHANGES = serverStateExtends({
@@ -16,12 +17,13 @@ const CHANGES = serverStateExtends({
   serverState: ['tanstackQueryConfig'],
 });
 
-function changeFor(level: string, serverState: boolean): StackChange | undefined {
+function changeFor(level: string, serverState: boolean, unitTests = true): StackChange | undefined {
   return CHANGES.find(
     (change) =>
       change.when['level'] === level &&
       change.when['server-state'] === serverState &&
       change.when['forms'] === false &&
+      change.when['unit-tests'] === unitTests &&
       change.when['styling'] === 'tailwind' &&
       change.when['ui'] === 'shadcn' &&
       change.when['i18n'] !== 'none',
@@ -41,6 +43,7 @@ describe('serverStateExtends', () => {
           '    shadcnConfig,',
           '    tailwindConfig,',
           '    i18nextConfig,',
+          '    testingConfig,',
           '  ],',
         ].join('\n'),
       },
@@ -54,6 +57,6 @@ describe('serverStateExtends', () => {
   });
 
   it('leaves a line that fits as it is', () => {
-    assert.strictEqual(changeFor('brutal', false), undefined);
+    assert.strictEqual(changeFor('brutal', false, false), undefined);
   });
 });

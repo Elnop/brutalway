@@ -1,16 +1,28 @@
 import type { StackChange } from '#src/shared/features/stack/StackTypes.ts';
 import { readText } from '#src/features/stacks/lib/readText.ts';
 
-const I18N_SETUP = 'src/{,app/}{createI18n.ts,I18nProvider.tsx}';
+const I18N_SETUP = 'src/{,app/}{I18nConfig.ts,createI18n.ts,I18nProvider.tsx}';
+const I18N_ENTRY = 'i18next.config.ts';
 
 export const FRONTEND_NO_I18N_LINT: StackChange[] = [
   {
     when: { i18n: 'none' },
     edits: [
       { file: 'oxlint.config.ts', dropLines: '@brutalway/oxlint-config-i18next' },
-      { file: 'oxlint.config.ts', replace: ', i18nextConfig]', with: ']' },
+      { file: 'oxlint.config.ts', replace: ', i18nextConfig', with: '' },
     ],
     removeDependencies: ['@brutalway/oxlint-config-i18next'],
+  },
+];
+
+export const FRONTEND_NO_TESTING_LINT: StackChange[] = [
+  {
+    when: { 'unit-tests': false },
+    edits: [
+      { file: 'oxlint.config.ts', dropLines: '@brutalway/oxlint-config-testing' },
+      { file: 'oxlint.config.ts', replace: ', testingConfig', with: '' },
+    ],
+    removeDependencies: ['@brutalway/oxlint-config-testing'],
   },
 ];
 
@@ -95,20 +107,14 @@ export const WEB_NO_I18N: StackChange[] = [
     edits: [{ file: 'package.json', replace: ' && i18next-cli types --quiet"', with: '"' }],
   },
   {
-    when: { i18n: 'none', ui: 'none' },
-    edits: [{ file: 'knip.json', replace: '  "entry": ["i18next.config.ts"],\n', with: '' }],
-  },
-  {
-    when: { i18n: 'none', ui: 'shadcn' },
-    edits: [{ file: 'knip.json', replace: '"i18next.config.ts", ', with: '' }],
-  },
-  {
     when: { i18n: 'none' },
     remove: ['vitest.setup.ts'],
+    removeKnipEntries: [I18N_ENTRY],
     edits: [
       { file: 'package.json', replace: ' vitest.setup.ts', with: '', all: true },
       { file: 'vitest.config.ts', dropLines: "setupFiles: ['vitest.setup.ts']" },
       { file: 'tsconfig.test.json', dropLines: '"vitest.setup.ts"' },
+      { file: 'AGENTS.md', dropLines: '- `vitest.setup.ts` follows the rules of `test/support/`' },
       {
         file: 'docs/reference/verifications.md',
         replace: readText('frontend/verifications-md-replace-3.txt'),

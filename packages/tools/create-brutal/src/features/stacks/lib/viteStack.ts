@@ -1,7 +1,10 @@
 import { LEVEL_CHANGES } from '#src/features/stacks/configs/levelChangesConfig.ts';
 import { LEVEL_OPTION } from '#src/features/stacks/configs/LevelConfig.ts';
 import { PACKAGE_MANAGER_OPTION } from '#src/shared/features/stack/configs/PackageManagerConfig.ts';
-import { FRONTEND_NO_UNIT_TESTS } from '#src/features/stacks/configs/noUnitTestsConfig.ts';
+import {
+  FRONTEND_MOCKS_ENTRY,
+  FRONTEND_NO_UNIT_TESTS,
+} from '#src/features/stacks/configs/noUnitTestsConfig.ts';
 import type { FileEdit, Stack, StackChange } from '#src/shared/features/stack/StackTypes.ts';
 import { normalizeTitleChanges } from '#src/features/stacks/lib/normalizeTitleChanges.ts';
 import { fillAnchors } from '#src/features/stacks/lib/fillAnchors.ts';
@@ -27,12 +30,14 @@ import {
   FRONTEND_FORMS_SERVER_STATE,
   FRONTEND_SERVER_STATE,
   FRONTEND_SERVER_STATE_AGENTS,
-  WEB_CREATE_I18N,
+  WEB_I18N_CONFIG,
+  WEB_NO_DOUBLES,
 } from '#src/features/stacks/configs/frontendChangesConfig.ts';
 import {
   FRONTEND_NO_I18N,
   FRONTEND_NO_I18N_FORMS,
   FRONTEND_NO_I18N_LINT,
+  FRONTEND_NO_TESTING_LINT,
   FRONTEND_NO_I18N_LOOKS,
   WEB_NO_I18N,
 } from '#src/features/stacks/configs/frontendNoI18nConfig.ts';
@@ -122,6 +127,7 @@ export const viteStack: Stack = {
       ...LEVEL_CHANGES,
       ...FRONTEND_BASE,
       ...FRONTEND_NO_I18N_LINT,
+      ...FRONTEND_NO_TESTING_LINT,
       ...FRONTEND_SKELETON,
       {
         when: { example: false },
@@ -172,6 +178,12 @@ export const viteStack: Stack = {
           'src/domains/todos/shared/features/todos/todosStore.ts',
           'src/domains/todos/shared/features/todos/lib/todosSelectors.ts',
         ],
+        discard: [
+          'test/support',
+          'test/unit/domains/todos/features/todo-stats/components/TodoStatsContainer.test.tsx',
+          'test/integration/domains/todos/features/todo-stats/components/TodoStatsContainer.test.tsx',
+        ],
+        removeKnipEntries: [FRONTEND_MOCKS_ENTRY],
         edits: [
           {
             file: 'vite.config.ts',
@@ -212,7 +224,7 @@ export const viteStack: Stack = {
         when: { i18n: 'en-fr' },
         overlay: 'i18n',
         edits: [
-          ...i18nLocaleEdits(WEB_CREATE_I18N),
+          ...i18nLocaleEdits(WEB_I18N_CONFIG),
           {
             file: 'src/main.tsx',
             after: "import { createI18n } from '@/app/createI18n.ts';\n",
@@ -344,6 +356,7 @@ export const viteStack: Stack = {
           },
         ],
       },
+      ...WEB_NO_DOUBLES,
       ...FRONTEND_NO_UNIT_TESTS,
     ],
     ANCHORS,

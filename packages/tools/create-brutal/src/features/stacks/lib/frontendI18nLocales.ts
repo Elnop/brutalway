@@ -6,18 +6,18 @@ const FRENCH_IMPORTS = [
   "import frTodoStats from '@/domains/todos/features/todo-stats/locales/fr/todoStats.json';",
 ];
 
-function exampleLocales(createI18n: string): StackChange {
+function exampleLocales(i18nConfig: string): StackChange {
   return {
     when: { i18n: 'en-fr', example: true },
     overlay: 'i18n-example',
     edits: [
       {
-        file: createI18n,
+        file: i18nConfig,
         after: TODO_STATS_IMPORT,
         insert: `${FRENCH_IMPORTS.join('\n')}\n`,
       },
       {
-        file: createI18n,
+        file: i18nConfig,
         replace: 'fr: FRENCH,',
         with: 'fr: { app: frApp, todoList: frTodoList, todoStats: frTodoStats },',
       },
@@ -25,17 +25,17 @@ function exampleLocales(createI18n: string): StackChange {
   };
 }
 
-function skeletonLocales(createI18n: string): StackChange {
+function skeletonLocales(i18nConfig: string): StackChange {
   return {
     when: { i18n: 'en-fr', example: false },
     overlay: 'i18n-skeleton',
     edits: [
       {
-        file: createI18n,
+        file: i18nConfig,
         after: "import app from '@/app/locales/en/app.json';\n",
         insert: "import frApp from '@/app/locales/fr/app.json';\n",
       },
-      { file: createI18n, replace: 'fr: FRENCH,', with: 'fr: { app: frApp },' },
+      { file: i18nConfig, replace: 'fr: FRENCH,', with: 'fr: { app: frApp },' },
     ],
   };
 }
@@ -43,6 +43,6 @@ function skeletonLocales(createI18n: string): StackChange {
 const TODO_STATS_IMPORT =
   "import todoStats from '@/domains/todos/features/todo-stats/locales/en/todoStats.json';\n";
 
-export function frontendI18nLocales(createI18n: string): StackChange[] {
-  return [exampleLocales(createI18n), skeletonLocales(createI18n)];
+export function frontendI18nLocales(i18nConfig: string): StackChange[] {
+  return [exampleLocales(i18nConfig), skeletonLocales(i18nConfig)];
 }

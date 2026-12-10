@@ -2,6 +2,7 @@ import { LEVEL_CHANGES } from '#src/features/stacks/configs/levelChangesConfig.t
 import { LEVEL_OPTION } from '#src/features/stacks/configs/LevelConfig.ts';
 import { PACKAGE_MANAGER_OPTION } from '#src/shared/features/stack/configs/PackageManagerConfig.ts';
 import {
+  FRONTEND_MOCKS_ENTRY,
   FRONTEND_NO_UNIT_TESTS,
   NEXT_NO_UNIT_TESTS,
 } from '#src/features/stacks/configs/noUnitTestsConfig.ts';
@@ -33,12 +34,14 @@ import {
   FRONTEND_TAILWIND,
   FRONTEND_TEST_SWITCHES,
   FRONTEND_UI_AND_STYLING,
-  WEB_CREATE_I18N,
+  WEB_I18N_CONFIG,
+  WEB_NO_DOUBLES,
 } from '#src/features/stacks/configs/frontendChangesConfig.ts';
 import {
   FRONTEND_NO_I18N,
   FRONTEND_NO_I18N_FORMS,
   FRONTEND_NO_I18N_LINT,
+  FRONTEND_NO_TESTING_LINT,
   FRONTEND_NO_I18N_LOOKS,
   WEB_NO_I18N,
 } from '#src/features/stacks/configs/frontendNoI18nConfig.ts';
@@ -103,6 +106,7 @@ export const nextStack: Stack = {
       ...LEVEL_CHANGES,
       ...FRONTEND_BASE,
       ...FRONTEND_NO_I18N_LINT,
+      ...FRONTEND_NO_TESTING_LINT,
       ...FRONTEND_SKELETON,
       {
         when: { example: false },
@@ -201,6 +205,12 @@ export const nextStack: Stack = {
           'src/domains/todos/shared/features/todos/todosStore.ts',
           'src/domains/todos/shared/features/todos/lib/todosSelectors.ts',
         ],
+        discard: [
+          'test/support',
+          'test/unit/domains/todos/features/todo-stats/components/TodoStatsContainer.test.tsx',
+          'test/integration/domains/todos/features/todo-stats/components/TodoStatsContainer.test.tsx',
+        ],
+        removeKnipEntries: [FRONTEND_MOCKS_ENTRY],
         edits: [
           { file: 'README.md', before: '## Documentation', insert: SERVER_STATE_README },
           {
@@ -239,7 +249,7 @@ export const nextStack: Stack = {
         when: { i18n: 'en-fr' },
         overlay: 'i18n',
         edits: [
-          ...i18nLocaleEdits(WEB_CREATE_I18N),
+          ...i18nLocaleEdits(WEB_I18N_CONFIG),
           {
             file: 'src/app/layout.tsx',
             replace: "import { connection } from 'next/server';\n",
@@ -407,6 +417,7 @@ export const nextStack: Stack = {
           },
         ],
       },
+      ...WEB_NO_DOUBLES,
       ...FRONTEND_NO_UNIT_TESTS,
       ...NEXT_NO_UNIT_TESTS,
     ],

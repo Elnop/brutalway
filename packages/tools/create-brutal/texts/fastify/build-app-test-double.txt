@@ -1,0 +1,5 @@
+import * as openDatabaseDouble from '#test-support/mocks/features/database/openDatabase.ts';
+
+mock.module('#src/features/database/openDatabase.ts', { exports: { ...openDatabaseDouble } });
+const { buildApp } = await import('#src/app/buildApp.ts');
+

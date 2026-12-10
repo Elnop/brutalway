@@ -1,0 +1,1 @@
+: `test/support/mocks/features/database/openDatabase.ts` is the double of `src/features/database/openDatabase.ts`. It is a function declaration with

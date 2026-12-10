@@ -1,11 +1,15 @@
 import { LEVEL_CHANGES } from '#src/features/stacks/configs/levelChangesConfig.ts';
 import { LEVEL_OPTION } from '#src/features/stacks/configs/LevelConfig.ts';
 import { PACKAGE_MANAGER_OPTION } from '#src/shared/features/stack/configs/PackageManagerConfig.ts';
-import { NATIVE_NO_UNIT_TESTS } from '#src/features/stacks/configs/noUnitTestsConfig.ts';
+import {
+  FRONTEND_MOCKS_ENTRY,
+  NATIVE_NO_UNIT_TESTS,
+} from '#src/features/stacks/configs/noUnitTestsConfig.ts';
 import {
   FRONTEND_NO_I18N,
   FRONTEND_NO_I18N_FORMS,
   FRONTEND_NO_I18N_LINT,
+  FRONTEND_NO_TESTING_LINT,
   FRONTEND_NO_I18N_LOOKS,
 } from '#src/features/stacks/configs/frontendNoI18nConfig.ts';
 import {
@@ -39,7 +43,8 @@ import {
   FRONTEND_FORMS_EXAMPLE,
   FRONTEND_FORMS_SERVER_STATE,
   FRONTEND_I18N_FORMS,
-  NATIVE_CREATE_I18N,
+  NATIVE_I18N_CONFIG,
+  NATIVE_NO_DOUBLES,
   FRONTEND_LOOK_OPTIONS,
   FRONTEND_NO_ZUSTAND,
   FRONTEND_SERVER_STATE,
@@ -356,6 +361,7 @@ export const reactNativeStack: Stack = {
       ...LEVEL_CHANGES,
       ...FRONTEND_BASE,
       ...FRONTEND_NO_I18N_LINT,
+      ...FRONTEND_NO_TESTING_LINT,
       ...NATIVE_NO_I18N_LAYOUT,
       {
         when: {},
@@ -473,6 +479,12 @@ export const reactNativeStack: Stack = {
           'src/domains/todos/shared/features/todos/lib/todosStorage.ts',
           'src/domains/todos/shared/features/todos/lib/todosSelectors.ts',
         ],
+        discard: [
+          'test/support',
+          'test/unit/domains/todos/features/todo-stats/components/TodoStatsContainer.test.tsx',
+          'test/integration/domains/todos/features/todo-list/useTodoList.test.ts',
+        ],
+        removeKnipEntries: [FRONTEND_MOCKS_ENTRY],
         edits: [
           { file: 'docs/concepts/architecture.md', replace: PERSISTENCE_DOC, with: '' },
           { file: 'README.md', before: '## Documentation', insert: SERVER_STATE_README },
@@ -513,7 +525,7 @@ export const reactNativeStack: Stack = {
         when: { i18n: 'en-fr' },
         overlay: 'i18n',
         edits: [
-          ...i18nLocaleEdits(NATIVE_CREATE_I18N),
+          ...i18nLocaleEdits(NATIVE_I18N_CONFIG),
           {
             file: 'src/app/index.tsx',
             before: "import { PageLayout } from '@/features/page-layout/PageLayout.tsx';\n",
@@ -532,7 +544,7 @@ export const reactNativeStack: Stack = {
         ],
         addDependencies: { 'expo-localization': '58.0.5' },
       },
-      ...frontendI18nLocales(NATIVE_CREATE_I18N),
+      ...frontendI18nLocales(NATIVE_I18N_CONFIG),
       ...FRONTEND_I18N_FORMS,
       {
         when: { i18n: 'en-fr', 'component-tests': true },
@@ -547,6 +559,7 @@ export const reactNativeStack: Stack = {
       {
         when: { 'component-tests': false, example: true },
         remove: ['test/unit/**/*.test.tsx'],
+        discard: ['test/integration/**/*.test.ts'],
       },
       {
         when: { 'component-tests': false, example: false },
@@ -561,6 +574,8 @@ export const reactNativeStack: Stack = {
             with: 'Jest with the `jest-expo` preset: unit tests, in Node',
           },
           { file: 'docs/reference/verifications.md', dropLines: '| Component |' },
+          { file: 'docs/reference/verifications.md', dropLines: '| Component with a double |' },
+          { file: 'docs/reference/verifications.md', dropLines: '| Integration |' },
           PRESENTER_TEST_EXAMPLE,
           {
             file: 'docs/reference/verifications.md',
@@ -597,6 +612,7 @@ export const reactNativeStack: Stack = {
         when: { 'expo-go': true },
         overlay: 'expo-go',
         remove: ['scripts', 'eas.json'],
+        removeKnipEntries: ['scripts/*.ts'],
         edits: [
           { file: 'package.json', dropLines: '"start:go":' },
           { file: 'package.json', dropLines: '"phone":' },
@@ -616,7 +632,6 @@ export const reactNativeStack: Stack = {
             with: 'oxlint --type-aware src test ',
           },
           { file: 'tsconfig.test.json', replace: '    "scripts",\n', with: '' },
-          { file: 'knip.json', replace: ', "scripts/*.ts"]', with: ']' },
           { file: 'knip.json', replace: ',\n  "ignoreBinaries": ["wslpath"]\n', with: '\n' },
           { file: 'app.json', replace: ', "expo-dev-client"]', with: ']' },
           {
@@ -740,6 +755,7 @@ export const reactNativeStack: Stack = {
           },
         ],
       },
+      ...NATIVE_NO_DOUBLES,
       ...NATIVE_NO_UNIT_TESTS,
     ],
     ANCHORS,

@@ -321,6 +321,117 @@ describe('create-brutal', () => {
     assert.equal(existsSync(join(project, 'src/features/http-server/createHttpServer.ts')), true);
   });
 
+  it('registers the fastify features in appFeatures.ts, with their doubles and tests', () => {
+    const result = run(['app', '--stack', 'fastify', '-y', ...OFFLINE]);
+    const project = join(result.cwd, 'app');
+    assert.equal(existsSync(join(project, 'src/app/appFeatures.ts')), true);
+    assert.equal(existsSync(join(project, 'src/app/AppConfig.ts')), false);
+    assert.equal(existsSync(join(project, 'test/support/fakeTodoServices.ts')), true);
+    assert.equal(existsSync(join(project, 'test/support/memoryTodos.ts')), false);
+    assert.equal(
+      existsSync(
+        join(project, 'test/integration/domains/todos/features/todo-list/todoListService.test.ts'),
+      ),
+      true,
+    );
+    assert.equal(
+      existsSync(join(project, 'test/support/mocks/features/database/openDatabase.ts')),
+      true,
+    );
+    assert.match(readFileSync(join(project, 'knip.json'), 'utf8'), /test\/support\/mocks/u);
+    assert.match(readFileSync(join(project, 'oxlint.config.ts'), 'utf8'), /testingConfig\]/u);
+  });
+
+  it('empties appFeatures.ts and drops the example tests without the fastify example', () => {
+    const result = run(['app', '--stack', 'fastify', '-y', ...OFFLINE, '--no-example']);
+    const project = join(result.cwd, 'app');
+    assert.match(readFileSync(join(project, 'src/app/appFeatures.ts'), 'utf8'), /return \[\];/u);
+    for (const file of [
+      'test/support/fakeTodoServices.ts',
+      'test/support/createTestServer.ts',
+      'test/integration',
+      'test/unit/domains',
+    ]) {
+      assert.equal(existsSync(join(project, file)), false, file);
+    }
+    assert.equal(
+      existsSync(join(project, 'test/support/mocks/features/database/openDatabase.ts')),
+      true,
+    );
+  });
+
+  it('runs the fastify service tests on the in-memory store without SQLite', () => {
+    const result = run(['app', '--stack', 'fastify', '-y', ...OFFLINE, '--no-database']);
+    const project = join(result.cwd, 'app');
+    for (const file of [
+      'test/integration/domains/todos/features/todo-list/todoListService.test.ts',
+      'test/integration/domains/todos/features/todo-stats/todoStatsService.test.ts',
+      'test/unit/domains/todos/shared/features/todos/todosQueries.test.ts',
+      'test/unit/app/buildApp.test.ts',
+    ]) {
+      const source = readFileSync(join(project, file), 'utf8');
+      assert.doesNotMatch(source, /node:sqlite|DatabaseSync/u, file);
+    }
+    assert.doesNotMatch(
+      readFileSync(join(project, 'test/unit/app/buildApp.test.ts'), 'utf8'),
+      /mock\.module|openDatabase/u,
+    );
+    assert.equal(existsSync(join(project, 'test/support/mocks')), false);
+    assert.doesNotMatch(readFileSync(join(project, 'knip.json'), 'utf8'), /test\/support\/mocks/u);
+  });
+
+  it('leaves no test folder, testing lint or mocks entry without the unit tests', () => {
+    for (const stack of ['fastify', 'package']) {
+      const result = run(['app', '--stack', stack, '-y', ...OFFLINE, '--no-unit-tests']);
+      const project = join(result.cwd, 'app');
+      for (const folder of ['test/integration', 'test/support', 'test/unit']) {
+        assert.equal(existsSync(join(project, folder)), false, `${stack} ${folder}`);
+      }
+      const config = readFileSync(join(project, 'oxlint.config.ts'), 'utf8');
+      assert.doesNotMatch(config, /testingConfig|oxlint-config-testing/u);
+      assert.equal(
+        manifest(project).devDependencies?.['@brutalway/oxlint-config-testing'],
+        undefined,
+      );
+      assert.equal(manifest(project).scripts?.['test'], undefined);
+      assert.doesNotMatch(readFileSync(join(project, 'knip.json'), 'utf8'), /mocks/u);
+      assert.doesNotMatch(readFileSync(join(project, 'package.json'), 'utf8'), /test-support/u);
+    }
+  });
+
+  it('drops the package doubles and their integration tests without the example', () => {
+    const result = run(['app', '--stack', 'package', '-y', ...OFFLINE, '--no-example']);
+    const project = join(result.cwd, 'app');
+    assert.equal(existsSync(join(project, 'test/integration')), false);
+    assert.equal(existsSync(join(project, 'test/support')), false);
+    assert.doesNotMatch(readFileSync(join(project, 'knip.json'), 'utf8'), /mocks/u);
+  });
+
+  it('moves the i18next options of a vite project with French to I18nConfig.ts', () => {
+    const result = run(['app', '--stack', 'vite', '-y', ...OFFLINE, '--i18n', 'en-fr']);
+    const config = readFileSync(join(result.cwd, 'app/src/app/I18nConfig.ts'), 'utf8');
+    assert.match(config, /fr: \{ app: frApp/u);
+  });
+
+  it('removes I18nConfig.ts and the testing lint of frontends without i18n or unit tests', () => {
+    for (const stack of ['vite', 'next', 'react-native']) {
+      const result = run(['app', '--stack', stack, '-y', ...OFFLINE, '--i18n', 'none']);
+      const project = join(result.cwd, 'app');
+      for (const file of ['src/app/I18nConfig.ts', 'src/I18nConfig.ts']) {
+        assert.equal(existsSync(join(project, file)), false, `${stack} ${file}`);
+      }
+      assert.doesNotMatch(readFileSync(join(project, 'knip.json'), 'utf8'), /i18next/u);
+      const bare = run(['app', '--stack', stack, '-y', ...OFFLINE, '--no-unit-tests']);
+      const bareProject = join(bare.cwd, 'app');
+      assert.doesNotMatch(
+        readFileSync(join(bareProject, 'oxlint.config.ts'), 'utf8'),
+        /testingConfig/u,
+      );
+      assert.doesNotMatch(readFileSync(join(bareProject, 'knip.json'), 'utf8'), /mocks/u);
+      assert.equal(existsSync(join(bareProject, 'test/integration')), false, stack);
+    }
+  });
+
   it('keeps the test folder of deps optional when a next project has none', () => {
     const result = run(['app', '--stack', 'next', '-y', ...OFFLINE, '--no-example', '--no-e2e']);
     assert.equal(result.status, 0, result.stdout);

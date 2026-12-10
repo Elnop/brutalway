@@ -1,0 +1,1 @@
+A route test hands the routes a fake service, and an integration test builds the service and nothing else.

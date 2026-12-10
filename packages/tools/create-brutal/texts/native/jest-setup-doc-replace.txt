@@ -1,0 +1,1 @@
+gives the tests an i18next instance built from npm with the `I18N_OPTIONS` of `src/I18nConfig.ts`, so a presenter renders its English text, and swaps

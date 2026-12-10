@@ -1,0 +1,1 @@
+With the first double, add `test/support/mocks/**/*.ts` to the `entry` of `knip.json`: only tests import it.

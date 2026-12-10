@@ -1,0 +1,1 @@
+: `test/support/mocks/domains/todos/shared/features/todos/todosFile.ts` is the double of `src/domains/todos/shared/features/todos/todosFile.ts`. It is made of function declarations with private state and

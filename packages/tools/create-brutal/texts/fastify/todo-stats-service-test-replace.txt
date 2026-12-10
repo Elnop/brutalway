@@ -1,0 +1,2 @@
+    const database = new DatabaseSync(':memory:');
+    const service = createTodoStatsService(database);
