@@ -7,7 +7,7 @@ import { runGitleaks } from '#src/features/findings/lib/runGitleaks.ts';
 const cwd = process.cwd();
 
 try {
-  const findings = runGitleaks(await gitleaksBinary(cwd), cwd);
+  const findings = runGitleaks(await gitleaksBinary(), cwd);
   const reported = reportedFindings(findings, committableFiles(cwd));
   for (const line of reported) process.stderr.write(`${line}\n`);
   process.exitCode = reported.length === 0 ? 0 : 1;
