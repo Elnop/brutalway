@@ -1,4 +1,4 @@
-import { contrastText } from '@/shared/palette/contrastText.ts';
+import { contrastText } from '@/shared/features/palette/contrastText.ts';
 
 describe('contrastText', () => {
   it('picks black on a light color', () => {

@@ -9,7 +9,10 @@ export default defineConfig({
   extends: [
     typescriptConfig(),
     reactNativeConfig,
-    designSystemPrimitives({ components: ['Pressable', 'Text', 'TextInput'], files: ['src/shared/theme/**'] }),
-    colorFiles(['src/shared/palette/**']),
+    designSystemPrimitives({
+      components: ['Pressable', 'Text', 'TextInput'],
+      files: ['src/shared/features/theme/**'],
+    }),
+    colorFiles(['src/shared/features/palette/**']),
   ],
 });
