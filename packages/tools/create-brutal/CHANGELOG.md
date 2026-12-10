@@ -1,5 +1,11 @@
 # create-brutal
 
+## 0.25.0
+
+### Minor Changes
+
+- 1cad21d: create-brutal generates projects from the templates that follow the test folders. `--no-unit-tests` now also removes `test/integration/`, the doubles of `test/support/mocks/` and their entry in `knip.json`, `@brutalway/oxlint-config-testing` with `testingConfig`, and the `#test-support/*` alias of the fastify and package stacks. `--no-example` drops the doubles and integration tests of the todo list with it, and a test removed or moved with its source takes its `test/integration/` twin along. Without i18next, `src/app/I18nConfig.ts` (`src/I18nConfig.ts` on react-native) goes with `createI18n.ts`, and the French resources of `--i18n en-fr` are written into it. The fastify stack registers its features in `src/app/appFeatures.ts` and keeps `test/support/fakeTodoServices.ts`; with `--no-database`, the service tests run on the in-memory store and the `openDatabase` double is removed. A change can now list `removeKnipEntries`, which removes entries of `knip.json` whatever the formatting.
+
 ## 0.24.2
 
 ### Patch Changes
