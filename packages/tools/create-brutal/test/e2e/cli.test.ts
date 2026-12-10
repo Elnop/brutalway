@@ -523,7 +523,7 @@ describe('create-brutal', () => {
       'src/todo.ts',
       'src/todos.ts',
       'src/cli.ts',
-      'src/shared/jsonFile.ts',
+      'src/domains/todos/shared/features/todos/todosFile.ts',
       '.changeset',
       '.github',
       '.claude',
