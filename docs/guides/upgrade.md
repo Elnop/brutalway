@@ -26,6 +26,12 @@ Both packages bring explicit domains and a breaking move: a shared feature lives
 
 In a project made with `npm create brutal`, `npx create-brutal@latest update` does the moves. If it warns that `devDependencies.@brutalway/check-tree` or `devDependencies.@brutalway/dependency-cruiser-config` kept the project's value, because you changed the pins by hand, set them to 0.19.0 and 0.15.0 or later before `npm install`.
 
+## dependency-cruiser-config 0.16.0: feature-shared-private
+
+`feature-shared-private` reports an import of the `shared/` of a feature, of a sub-feature, of a member or of a shared feature from outside that feature or shared feature. Its sub-features and its test mirror (`test/unit/<same path>/`) may import it. Until 0.15.0 only the `shared/` of a domain was checked, so `src/app/` or another feature could reach `src/features/f/shared/features/s/`. The rule starts at 0 for check-exceptions: fix the violations, or record the count under `newRules` if the fix is a refactor of its own, as step 3 above says.
+
+For an import from `src/app/`, import the feature itself (its orchestrator), never its `shared/`: moving the shared feature up to `src/shared/features/` would break `app-only-to-features`. For an import between features, either move the importer inside the feature that owns the `shared/`, or move the shared feature up to the `shared/features/` where both the importer and the feature reach it, then update the imports and `test/unit/` the same way.
+
 ## Moving off alint
 
 `@brutalway/alint-config` and `@asamarts/alint` are gone: [`check-repo`](../../packages/tools/check-repo) checks the pinned versions and the allowed subfolders, [`check-doc-links`](../../packages/tools/check-doc-links) the links, anchors and cited paths of the docs, and check-tree the content of kind folders (`kind-folder-content`). In a project made with `npm create brutal`, `npx create-brutal@latest update` brings the new configuration, and an existing `.alint-baseline.json` still has to be replaced with steps 3 and 4. For any other project:

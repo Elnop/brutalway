@@ -1,7 +1,7 @@
 import { OXLINT_SUPPRESSIONS_FILE } from '#src/features/counts/CountsConfig.ts';
 import { field } from '#src/features/counts/lib/field.ts';
 import { parseJson } from '#src/features/counts/lib/parseJson.ts';
-import type { Snapshot } from '#src/shared/snapshot/SnapshotTypes.ts';
+import type { Snapshot } from '#src/shared/features/snapshot/SnapshotTypes.ts';
 
 function objectValues(value: unknown): [string, unknown][] {
   return typeof value === 'object' && value !== null && !Array.isArray(value)

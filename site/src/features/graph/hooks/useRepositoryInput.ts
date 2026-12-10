@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import { useGithubAnalysis } from '@/features/graph/hooks/useGithubAnalysis.ts';
 import { graphInput } from '@/features/graph/lib/graphInput.ts';
-import { repoOfSearch } from '@/shared/graph-route/lib/repoOfSearch.ts';
-import { useLocation } from '@/shared/location/useLocation.ts';
+import { repoOfSearch } from '@/shared/features/graph-route/lib/repoOfSearch.ts';
+import { useLocation } from '@/shared/features/location/useLocation.ts';
 
 export function useRepositoryInput() {
   const repository = repoOfSearch(useLocation().search);

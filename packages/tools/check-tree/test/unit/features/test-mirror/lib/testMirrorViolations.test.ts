@@ -25,10 +25,10 @@ const TEST_FOLDER_HINT = /unit\/ mirrors src\/ with its unit tests, e2e\/ holds 
 describe('testMirrorViolations', () => {
   it('a test at the mirrored path of its source passes, and a source needs no test', () => {
     const root = project([
-      'src/shared/todos/lib/normalizeTitle.ts',
-      'src/shared/todos/lib/todosSelectors.ts',
+      'src/shared/features/todos/lib/normalizeTitle.ts',
+      'src/shared/features/todos/lib/todosSelectors.ts',
       'src/features/list/TodoList.tsx',
-      'test/unit/shared/todos/lib/normalizeTitle.test.ts',
+      'test/unit/shared/features/todos/lib/normalizeTitle.test.ts',
       'test/unit/features/list/TodoList.test.tsx',
       'test/unit/features/list/__snapshots__/TodoList.test.tsx.snap',
       'test/e2e/todos.spec.ts',

@@ -2,7 +2,7 @@ import { PACKAGE_FILE } from '#src/features/counts/CountsConfig.ts';
 import { field } from '#src/features/counts/lib/field.ts';
 import { parseJson } from '#src/features/counts/lib/parseJson.ts';
 import { sizeOf } from '#src/features/counts/lib/sizeOf.ts';
-import type { Snapshot } from '#src/shared/snapshot/SnapshotTypes.ts';
+import type { Snapshot } from '#src/shared/features/snapshot/SnapshotTypes.ts';
 
 export function packageSettingCounts(snapshot: Snapshot): [string, number][] {
   const manifest = parseJson(snapshot.read(PACKAGE_FILE), PACKAGE_FILE);

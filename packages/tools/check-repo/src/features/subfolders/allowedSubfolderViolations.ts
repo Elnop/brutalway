@@ -1,4 +1,4 @@
-import type { Violation } from '#src/shared/violations/ViolationTypes.ts';
+import type { Violation } from '#src/shared/features/violations/ViolationTypes.ts';
 
 function looseFileViolation(folder: string, name: string, holds: string): Violation {
   const path = `${folder}/${name}`;

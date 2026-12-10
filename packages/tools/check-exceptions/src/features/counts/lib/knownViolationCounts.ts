@@ -1,6 +1,6 @@
 import { field } from '#src/features/counts/lib/field.ts';
 import { parseJson } from '#src/features/counts/lib/parseJson.ts';
-import type { Snapshot } from '#src/shared/snapshot/SnapshotTypes.ts';
+import type { Snapshot } from '#src/shared/features/snapshot/SnapshotTypes.ts';
 
 export function knownViolationCounts(
   snapshot: Snapshot,

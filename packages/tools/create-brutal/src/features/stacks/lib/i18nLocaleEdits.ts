@@ -1,4 +1,4 @@
-import type { FileEdit } from '#src/shared/stack/StackTypes.ts';
+import type { FileEdit } from '#src/shared/features/stack/StackTypes.ts';
 
 export function i18nLocaleEdits(createI18n: string): FileEdit[] {
   return [

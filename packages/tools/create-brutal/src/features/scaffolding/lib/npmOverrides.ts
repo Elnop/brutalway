@@ -1,4 +1,4 @@
-import { isRecord } from '#src/shared/is-record/isRecord.ts';
+import { isRecord } from '#src/shared/features/is-record/isRecord.ts';
 
 export function npmOverrides(overrides: unknown, parent = ''): [string, string][] {
   if (!isRecord(overrides)) return [];

@@ -1,5 +1,5 @@
-import type { MarkdownFile } from '#src/shared/markdown/MarkdownTypes.ts';
-import type { DocLinksSettings } from '#src/shared/settings/SettingsTypes.ts';
+import type { MarkdownFile } from '#src/shared/features/markdown/MarkdownTypes.ts';
+import type { DocLinksSettings } from '#src/shared/features/settings/SettingsTypes.ts';
 import { relativeLinkFindings } from '#src/features/local-checks/lib/relativeLinkFindings.ts';
 import { fragmentFindings } from '#src/features/local-checks/lib/fragmentFindings.ts';
 import { codePathFindings } from '#src/features/local-checks/lib/codePathFindings.ts';

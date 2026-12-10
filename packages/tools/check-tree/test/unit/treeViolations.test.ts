@@ -18,7 +18,8 @@ function tree(files: string[], folders: string[] = []): string {
 const FEATURE_KIND_REASON = [
   /a feature or a shared feature holds kind folders, features\/ for its sub-features and /u,
   /shared\/ for the shared features they have in common, move it into features\/ as a /u,
-  /sub-feature, into shared\/ as a shared feature, or spread its files into kind folders; /u,
+  /sub-feature, into shared\/features\/ as a shared feature, or spread its files into /u,
+  /kind folders; /u,
   /a feature that groups sub-features in domains is a domain$/u,
 ];
 const LAYER_REASON = [

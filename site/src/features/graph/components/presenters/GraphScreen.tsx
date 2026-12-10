@@ -2,7 +2,7 @@ import { GraphScreenBody } from '@/features/graph/components/presenters/GraphScr
 import type { AnalysisState } from '@/features/graph/GraphTypes.ts';
 import { GraphWarning } from '@/features/graph/components/presenters/GraphWarning.tsx';
 import { useFocusOnMount } from '@/features/graph/hooks/useFocusOnMount.ts';
-import type { GraphScreen as Screen } from '@/shared/graph-route/GraphRouteTypes.ts';
+import type { GraphScreen as Screen } from '@/shared/features/graph-route/GraphRouteTypes.ts';
 
 type GraphScreenProps = {
   screen: Screen;

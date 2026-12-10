@@ -1,8 +1,8 @@
 import type { useJsonGraph } from '@/features/graph/hooks/useJsonGraph.ts';
 import type { useRepositoryInput } from '@/features/graph/hooks/useRepositoryInput.ts';
 import { repositoryTarget } from '@/features/graph/lib/repositoryTarget.ts';
-import { GRAPH_FILE_ROUTE } from '@/shared/links/LinksConfig.ts';
-import { useLocation } from '@/shared/location/useLocation.ts';
+import { GRAPH_FILE_ROUTE } from '@/shared/features/links/LinksConfig.ts';
+import { useLocation } from '@/shared/features/location/useLocation.ts';
 import { navigate } from '@/features/graph/lib/navigate.ts';
 
 export function useGraphActions(

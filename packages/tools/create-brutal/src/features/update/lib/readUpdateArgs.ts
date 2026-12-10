@@ -1,6 +1,6 @@
 import { parseArgs } from 'node:util';
 import type { UpdateArgs } from '#src/features/update/UpdateTypes.ts';
-import type { AnswerValue } from '#src/shared/stack/StackTypes.ts';
+import type { AnswerValue } from '#src/shared/features/stack/StackTypes.ts';
 
 function answerOf(pair: string): [string, AnswerValue] {
   const [id = '', value = ''] = pair.split('=');

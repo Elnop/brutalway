@@ -1,4 +1,4 @@
-import type { StackChange } from '#src/shared/stack/StackTypes.ts';
+import type { StackChange } from '#src/shared/features/stack/StackTypes.ts';
 
 const FRENCH_IMPORTS = [
   "import frApp from '@/app/locales/fr/app.json';",

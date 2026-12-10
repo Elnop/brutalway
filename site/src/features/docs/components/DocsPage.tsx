@@ -13,8 +13,8 @@ import { useSectionTracking } from '@/features/docs/hooks/useSectionTracking.ts'
 import { docHeadings } from '@/features/docs/lib/docHeadings.ts';
 import { docNavGroups } from '@/features/docs/lib/docNavGroups.ts';
 import { parseDocsRoute } from '@/features/docs/lib/parseDocsRoute.ts';
-import { DOCS_HOME_ROUTE } from '@/shared/links/LinksConfig.ts';
-import { useLocation } from '@/shared/location/useLocation.ts';
+import { DOCS_HOME_ROUTE } from '@/shared/features/links/LinksConfig.ts';
+import { useLocation } from '@/shared/features/location/useLocation.ts';
 import '@/features/docs/docs.css';
 
 type DocsPageProps = {

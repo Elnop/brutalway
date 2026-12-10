@@ -74,11 +74,13 @@ for d in src/shared/*/; do
 done
 ```
 
-Run the same loop in the `shared/` of each feature and move `test/unit/` the same way, since it mirrors `src/`. Then fix the imports: every `@/shared/x` becomes `@/shared/features/x`, for instance with:
+Run the same loop in the `shared/` of each feature and move `test/unit/` the same way, since it mirrors `src/`. Then fix the imports: every `@/shared/x` becomes `@/shared/features/x`, and the `shared/x` of a feature becomes `shared/features/x` too, whether written `@/features/f/shared/x` or relative as `../shared/x`. For instance with:
 
 ```sh
-grep -rlE "@/shared/" src test | xargs perl -pi -e 's#\@/shared/(?!features/|domains/)([^/]+)/#\@/shared/features/$1/#g'
+grep -rlE "shared/" src test | xargs perl -pi -e 's#(\@/shared/|\@/features/[^/]+/shared/|\.\./shared/)(?!features/|domains/)([^/]+)/#$1features/$2/#g'
 ```
+
+The globs of the config files follow the same move: an oxlint glob such as `src/shared/theme/**` becomes `src/shared/features/theme/**`, like the globs of `.jscpd.json` and `knip.json`.
 
 Rewrite the paths of `.check-tree-known-violations.json` that held a `shared/<x>` before anything else, then run `npx check-tree src --shrink-known-violations`: shrinking first deletes the entries of the moved folders, and their violations come back as new errors.
 
@@ -101,7 +103,7 @@ Keep each pull request to one step or one feature: a reviewer can check a move o
 
 A move often ends with a second round on the folders it filled. A kind folder left with one file, or a file landing next to a kind folder that already exists, gets its own check-tree message: fix them in the same pull request. Tests move too: a test sits in `test/unit/` at the path of its source, so check-tree reports the test of a moved file, and `npx check-tree src --fix` moves it. A helper that only tests use is deleted, or moves into `test/support/`.
 
-A move changes the exception lists: the path of a moved folder in `.check-tree-known-violations.json`, a glob of `.jscpd.json` or `knip.json`, the count of a folder that lost files. Update them in the same commit. `npx oxlint --type-aware --prune-suppressions`, `npx check-tree src --shrink-known-violations`, `npx depcruise src --baseline --baseline-mode shrink-only`, `npx check-repo --shrink-known-violations` and `npx check-doc-links --shrink-known-violations` delete the entries that no longer happen and lower the counts. A moved folder that still breaks a rule is reported under its new path: change the path of its entry by hand. The globs of jscpd and knip are edited by hand too. check-exceptions counts per rule over the whole project, not per path, so a list whose paths changed but whose size did not still passes.
+A move changes the exception lists: the path of a moved folder in `.check-tree-known-violations.json`, a glob of `.jscpd.json`, `knip.json` or an oxlint config, the count of a folder that lost files. Update them in the same commit. `npx oxlint --type-aware --prune-suppressions`, `npx check-tree src --shrink-known-violations`, `npx depcruise src --baseline --baseline-mode shrink-only`, `npx check-repo --shrink-known-violations` and `npx check-doc-links --shrink-known-violations` delete the entries that no longer happen and lower the counts. A moved folder that still breaks a rule is reported under its new path: change the path of its entry by hand. The globs of jscpd and knip are edited by hand too. check-exceptions counts per rule over the whole project, not per path, so a list whose paths changed but whose size did not still passes.
 
 Test helpers shared by several tests go in `test/support/`, next to `test/unit/`, behind an alias such as `@test-support/` declared in the tsconfig and in the config of the test runner. dependency-cruiser rejects an import of `test/` from production code.
 
@@ -109,7 +111,7 @@ Test helpers shared by several tests go in `test/support/`, next to `test/unit/`
 
 | Message | What it means |
 | --- | --- |
-| check-tree: `X is only used by src/features/a: move it into src/features/a, with the tests that import it` | the file went down too early, move it up into that feature, and its tests with it |
+| check-tree: `src/shared/features/x/y.ts is only used by src/features/a: move it into src/features/a, its test following it under test/unit` | the file went down too early, move it up into that feature, and its test follows it |
 | check-tree: `src/shared/features/x holds 2 groups of files that never import each other` | the folder holds two concepts, often because it is named after a kind: split it |
 | check-tree: `src/features/a holds 2 hooks files (...): move them into hooks/` | two files of one kind: they go into the kind folder |
 | check-tree: `src/features/a/hooks holds a single child: move it up one level and delete the folder` | a kind folder with one file: the file goes back to the root of its folder |
@@ -121,6 +123,7 @@ Test helpers shared by several tests go in `test/support/`, next to `test/unit/`
 | check-tree: `src/shared/x is not a layer: a shared/ holds features/ and domains/ only, move it into shared/features/ as a shared feature, or into shared/domains/ as a domain` | a shared feature sits next to `features/` instead of inside it: move it into `src/shared/features/x` |
 | check-tree: `src/shared/features/x is only used by the domain src/domains/d: move it into src/domains/d/shared/features/, its test following it under test/unit` | only one domain uses it: it goes into the private `shared/features/` of that domain |
 | dependency-cruiser `sub-feature-only-from-parent` | `src/app/` or another feature imports a sub-feature: import its parent, or turn the parent into a domain |
+| dependency-cruiser `feature-shared-private` | something outside a feature or a shared feature imports its `shared/`: `src/app/` imports the feature itself (its orchestrator), never its `shared/`; between two features, move the importer inside it, or move the shared feature up to the `shared/` that both reach |
 | dependency-cruiser `domain-shared-private` | something outside a domain imports its `shared/`: move the file into a shared feature of `src/shared/features/`, or into a member |
 | dependency-cruiser `app-only-to-features` | `src/app/` reaches a shared feature: wrap what it needs in a feature, such as a page layout that renders the frame of every page |
 

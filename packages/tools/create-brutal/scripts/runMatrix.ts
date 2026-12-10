@@ -2,7 +2,7 @@ import { appendFileSync, mkdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
-import { errorMessage } from '#src/shared/error-message/errorMessage.ts';
+import { errorMessage } from '#src/shared/features/error-message/errorMessage.ts';
 import { formatDuration } from '#src/features/matrix/lib/formatDuration.ts';
 import { matrixLabel } from '#src/features/matrix/lib/matrixLabel.ts';
 import { commandsOf } from '#src/features/matrix/lib/commandsOf.ts';
@@ -14,10 +14,10 @@ import { matrixCombinations } from '#src/features/matrix/lib/matrixCombinations.
 import { scaffoldProject } from '#src/features/scaffolding/lib/scaffoldProject.ts';
 import { LOCAL_ROOT } from '#src/features/scaffolding/ScaffoldConfig.ts';
 import { SHADCN_ADDED_AFTER_SCAFFOLD } from '#src/features/stacks/configs/shadcnConfig.ts';
-import type { Answers, Stack } from '#src/shared/stack/StackTypes.ts';
+import type { Answers, Stack } from '#src/shared/features/stack/StackTypes.ts';
 import { stacks } from '#src/features/stacks/configs/stacksConfig.ts';
 import { withLocalManifest } from '#src/features/matrix/lib/withLocalManifest.ts';
-import { packageManagerOf } from '#src/shared/stack/lib/packageManagerOf.ts';
+import { packageManagerOf } from '#src/shared/features/stack/lib/packageManagerOf.ts';
 
 const { values } = parseArgs({
   options: {

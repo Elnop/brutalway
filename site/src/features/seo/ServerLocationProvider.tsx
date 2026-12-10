@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { LocationProvider } from '@/shared/location/LocationProvider.tsx';
+import { LocationProvider } from '@/shared/features/location/LocationProvider.tsx';
 
 type ServerLocationProviderProps = {
   pathname: string;

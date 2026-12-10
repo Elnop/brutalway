@@ -5,7 +5,7 @@ import {
   SKIPPED_FILES,
   UNCONVERTED_FOLDERS,
 } from '#src/features/scaffolding/ScaffoldConfig.ts';
-import { pnpmCommands } from '#src/shared/stack/lib/pnpmCommands.ts';
+import { pnpmCommands } from '#src/shared/features/stack/lib/pnpmCommands.ts';
 
 function convertedFiles(dir: string): string[] {
   return readdirSync(dir, { recursive: true, withFileTypes: true })

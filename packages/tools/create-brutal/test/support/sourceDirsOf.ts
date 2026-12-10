@@ -1,6 +1,6 @@
 import { globSync } from 'node:fs';
 import { join } from 'node:path';
-import type { Stack } from '#src/shared/stack/StackTypes.ts';
+import type { Stack } from '#src/shared/features/stack/StackTypes.ts';
 
 function overlayDirs(stack: Stack, repositoryRoot: string): string[] {
   const overlaysRoot = join(repositoryRoot, 'packages/tools/create-brutal/overlays', stack.id);

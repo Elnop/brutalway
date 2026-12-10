@@ -1,8 +1,8 @@
 import { IGNORED_FOLDER } from '#src/features/exact-versions/ExactVersionsConfig.ts';
 import { offendingDependencies } from '#src/features/exact-versions/lib/offendingDependencies.ts';
 import { parseManifest } from '#src/features/exact-versions/lib/parseManifest.ts';
-import type { RepoSettings } from '#src/shared/repo-settings/RepoSettingsTypes.ts';
-import type { Violation } from '#src/shared/violations/ViolationTypes.ts';
+import type { RepoSettings } from '#src/shared/features/repo-settings/RepoSettingsTypes.ts';
+import type { Violation } from '#src/shared/features/violations/ViolationTypes.ts';
 
 type Manifest = { path: string; content: string };
 

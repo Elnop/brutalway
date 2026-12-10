@@ -1,5 +1,5 @@
-import { repoOfSearch } from '@/shared/graph-route/lib/repoOfSearch.ts';
-import { GRAPH_ROUTE } from '@/shared/links/LinksConfig.ts';
+import { repoOfSearch } from '@/shared/features/graph-route/lib/repoOfSearch.ts';
+import { GRAPH_ROUTE } from '@/shared/features/links/LinksConfig.ts';
 
 type RepositoryTarget = {
   href: string;

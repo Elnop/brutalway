@@ -1,4 +1,4 @@
-import { BRUTAL_GRAPH_CLI_DOC_ROUTE } from '@/shared/links/LinksConfig.ts';
+import { BRUTAL_GRAPH_CLI_DOC_ROUTE } from '@/shared/features/links/LinksConfig.ts';
 import { GraphInputForm } from '@/features/graph/components/presenters/GraphInputForm.tsx';
 
 type GraphFormPageProps = {

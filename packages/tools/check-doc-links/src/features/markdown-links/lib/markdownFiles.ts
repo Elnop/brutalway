@@ -1,8 +1,8 @@
 import { globSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { withoutGitIgnored } from '#src/features/markdown-links/lib/withoutGitIgnored.ts';
-import type { MarkdownFile } from '#src/shared/markdown/MarkdownTypes.ts';
-import type { DocLinksSettings } from '#src/shared/settings/SettingsTypes.ts';
+import type { MarkdownFile } from '#src/shared/features/markdown/MarkdownTypes.ts';
+import type { DocLinksSettings } from '#src/shared/features/settings/SettingsTypes.ts';
 
 export function markdownFiles(cwd: string, settings: DocLinksSettings): MarkdownFile[] {
   const paths = new Set(

@@ -1,4 +1,4 @@
-import { DOCS_HOME_ROUTE } from '@/shared/links/LinksConfig.ts';
+import { DOCS_HOME_ROUTE } from '@/shared/features/links/LinksConfig.ts';
 
 export function NotFoundPage() {
   return (

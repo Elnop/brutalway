@@ -1,4 +1,4 @@
-import { packageManagerOf } from '#src/shared/stack/lib/packageManagerOf.ts';
+import { packageManagerOf } from '#src/shared/features/stack/lib/packageManagerOf.ts';
 import { usePnpm } from '#src/features/scaffolding/lib/usePnpm.ts';
 import { existsSync, globSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -8,8 +8,8 @@ import { formatJson } from '#src/features/scaffolding/lib/formatJson.ts';
 import { updatePackageJson } from '#src/features/scaffolding/lib/updatePackageJson.ts';
 import type { ScaffoldPlan } from '#src/features/scaffolding/ScaffoldTypes.ts';
 import { ownVersion } from '#src/features/scaffolding/lib/ownVersion.ts';
-import { STATE_SCHEMA_VERSION } from '#src/shared/stack/configs/StateConfig.ts';
-import { writeState } from '#src/shared/stack/lib/writeState.ts';
+import { STATE_SCHEMA_VERSION } from '#src/shared/features/stack/configs/StateConfig.ts';
+import { writeState } from '#src/shared/features/stack/lib/writeState.ts';
 
 export function finishProject(
   target: Pick<ScaffoldPlan, 'dir' | 'stack' | 'answers' | 'projectName'>,

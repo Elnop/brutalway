@@ -7,8 +7,8 @@ import { reportUpdate } from '#src/features/update/lib/reportUpdate.ts';
 import { startState } from '#src/features/update/lib/startState.ts';
 import { updateProject } from '#src/features/update/lib/updateProject.ts';
 import type { Renderer, UpdateTools } from '#src/features/update/UpdateTypes.ts';
-import { runCommand } from '#src/shared/command/runCommand.ts';
-import type { BrutalwayState } from '#src/shared/stack/StackTypes.ts';
+import { runCommand } from '#src/shared/features/command/runCommand.ts';
+import type { BrutalwayState } from '#src/shared/features/stack/StackTypes.ts';
 
 type CommandPlan = { from: BrutalwayState; to: BrutalwayState; attach: boolean; render: Renderer };
 

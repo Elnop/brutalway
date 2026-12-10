@@ -8,9 +8,9 @@ import {
   PACKAGES_HOME_ROUTE,
   REPOSITORY_URL,
   TEMPLATES_HOME_ROUTE,
-} from '@/shared/links/LinksConfig.ts';
+} from '@/shared/features/links/LinksConfig.ts';
 import '@/features/site/features/header/header.css';
-import { SiteLink } from '@/shared/site-link/SiteLink.tsx';
+import { SiteLink } from '@/shared/features/site-link/SiteLink.tsx';
 
 type SiteHeaderProps = {
   actions: ReactNode;

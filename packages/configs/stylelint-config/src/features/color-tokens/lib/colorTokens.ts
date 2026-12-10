@@ -2,7 +2,7 @@ import { isAbsolute, join, resolve } from 'node:path';
 import stylelint from 'stylelint';
 import type { Rule } from 'stylelint';
 import texts from '#src/messages.json' with { type: 'json' };
-import { fillMessage } from '#src/shared/messages/fillMessage.ts';
+import { fillMessage } from '#src/shared/features/messages/fillMessage.ts';
 import { colorLiterals } from '#src/features/color-tokens/lib/colorLiterals.ts';
 import { oklab, oklabDistance } from '@brutalway/lint-utils/oklab';
 import { readColorTokens } from '#src/features/color-tokens/lib/readColorTokens.ts';

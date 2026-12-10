@@ -1,5 +1,5 @@
-import { isChoice } from '#src/shared/stack/lib/optionValues.ts';
-import type { ChoiceOption, Stack, StackOption } from '#src/shared/stack/StackTypes.ts';
+import { isChoice } from '#src/shared/features/stack/lib/optionValues.ts';
+import type { ChoiceOption, Stack, StackOption } from '#src/shared/features/stack/StackTypes.ts';
 
 function otherDefaults(option: ChoiceOption): string {
   const by = option.defaultBy;

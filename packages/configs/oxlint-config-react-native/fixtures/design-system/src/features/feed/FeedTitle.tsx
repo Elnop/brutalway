@@ -1,5 +1,5 @@
 import { Text, View } from 'react-native';
-import { Label } from '@/shared/theme/Label.tsx';
+import { Label } from '@/shared/features/theme/Label.tsx';
 
 export function FeedTitle() {
   return (

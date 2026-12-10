@@ -1,4 +1,4 @@
-import type { FileEdit } from '#src/shared/stack/StackTypes.ts';
+import type { FileEdit } from '#src/shared/features/stack/StackTypes.ts';
 import { readText } from '#src/features/stacks/lib/readText.ts';
 
 export const PERSISTENCE_DOC = readText('react-native/persistence-doc.txt');

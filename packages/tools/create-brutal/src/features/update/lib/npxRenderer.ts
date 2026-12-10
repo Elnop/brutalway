@@ -2,7 +2,7 @@ import { execFile } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { promisify } from 'node:util';
-import type { BrutalwayState } from '#src/shared/stack/StackTypes.ts';
+import type { BrutalwayState } from '#src/shared/features/stack/StackTypes.ts';
 
 const run = promisify(execFile);
 

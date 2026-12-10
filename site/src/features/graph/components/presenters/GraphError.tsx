@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { CommandLine } from '@/shared/command-line/CommandLine.tsx';
+import { CommandLine } from '@/shared/features/command-line/CommandLine.tsx';
 
 type GraphErrorProps = {
   message: string;

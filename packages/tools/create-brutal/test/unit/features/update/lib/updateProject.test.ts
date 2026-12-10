@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { updateProject } from '#src/features/update/lib/updateProject.ts';
 import type { Renderer } from '#src/features/update/UpdateTypes.ts';
-import type { BrutalwayState } from '#src/shared/stack/StackTypes.ts';
+import type { BrutalwayState } from '#src/shared/features/stack/StackTypes.ts';
 
 type Tree = Record<string, string>;
 

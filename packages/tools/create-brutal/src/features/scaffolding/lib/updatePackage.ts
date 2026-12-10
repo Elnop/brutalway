@@ -1,5 +1,5 @@
 import { updatePackageJson } from '#src/features/scaffolding/lib/updatePackageJson.ts';
-import type { StackChange } from '#src/shared/stack/StackTypes.ts';
+import type { StackChange } from '#src/shared/features/stack/StackTypes.ts';
 import type { PackageJson } from '#src/features/scaffolding/ScaffoldTypes.ts';
 
 function sortedRecord(record: Record<string, string>): Record<string, string> {

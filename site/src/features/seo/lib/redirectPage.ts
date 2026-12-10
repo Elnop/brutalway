@@ -1,6 +1,6 @@
 import { escapeHtml } from '@/features/seo/lib/escapeHtml.ts';
 import { SITE_NAME } from '@/features/seo/SeoConfig.ts';
-import { SITE_URL } from '@/shared/links/LinksConfig.ts';
+import { SITE_URL } from '@/shared/features/links/LinksConfig.ts';
 
 export function redirectPage(targetPath: string): string {
   const target = escapeHtml(targetPath);

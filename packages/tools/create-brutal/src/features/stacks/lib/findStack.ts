@@ -1,5 +1,5 @@
 import { stacks } from '#src/features/stacks/configs/stacksConfig.ts';
-import type { Stack } from '#src/shared/stack/StackTypes.ts';
+import type { Stack } from '#src/shared/features/stack/StackTypes.ts';
 
 export function findStack(id: string): Stack {
   const stack = stacks.find((candidate) => candidate.id === id);

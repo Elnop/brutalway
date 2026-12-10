@@ -73,9 +73,9 @@ describe('kindFolderContentViolations', () => {
   });
 
   it('checks a kind folder at any depth and ignores a folder named style', () => {
-    const root = tree(['src/shared/x/lib/styles/a.ts', 'src/features/a/style/a.ts']);
+    const root = tree(['src/shared/features/x/lib/styles/a.ts', 'src/features/a/style/a.ts']);
     assert.deepEqual(kindContent.kindFolderContentViolations(root), [
-      violation('src/shared/x/lib/styles/a.ts', STYLES),
+      violation('src/shared/features/x/lib/styles/a.ts', STYLES),
     ]);
   });
 

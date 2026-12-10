@@ -1,7 +1,7 @@
 import type {
   IgnoredDependency,
   RepoSettings,
-} from '#src/shared/repo-settings/RepoSettingsTypes.ts';
+} from '#src/shared/features/repo-settings/RepoSettingsTypes.ts';
 import { isStringList } from '#src/features/repo-settings/lib/isStringList.ts';
 import { isSubfolderMap } from '#src/features/repo-settings/lib/isSubfolderMap.ts';
 import { isRecord } from '#src/features/repo-settings/lib/isRecord.ts';

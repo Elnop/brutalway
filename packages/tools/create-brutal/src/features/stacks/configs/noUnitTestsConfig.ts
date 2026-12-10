@@ -1,4 +1,4 @@
-import type { FileEdit, StackChange } from '#src/shared/stack/StackTypes.ts';
+import type { FileEdit, StackChange } from '#src/shared/features/stack/StackTypes.ts';
 import { readText } from '#src/features/stacks/lib/readText.ts';
 
 const UNIT_TESTS_OFF = { 'unit-tests': false };

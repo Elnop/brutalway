@@ -1,12 +1,12 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import type { MarkdownFile } from '#src/shared/markdown/MarkdownTypes.ts';
-import { parseMarkdown } from '#src/shared/markdown-parsing/parseMarkdown.ts';
-import { urlNodes } from '#src/shared/markdown-urls/urlNodes.ts';
+import type { MarkdownFile } from '#src/shared/features/markdown/MarkdownTypes.ts';
+import { parseMarkdown } from '#src/shared/features/markdown-parsing/parseMarkdown.ts';
+import { urlNodes } from '#src/shared/features/markdown-urls/urlNodes.ts';
 import { anchorsOf } from '#src/features/local-checks/lib/anchorsOf.ts';
 import { localTarget } from '#src/features/local-checks/lib/localTarget.ts';
 import type { LocalFinding } from '#src/features/local-checks/LocalChecksTypes.ts';
-import { fillMessage } from '#src/shared/messages/fillMessage.ts';
+import { fillMessage } from '#src/shared/features/messages/fillMessage.ts';
 
 function decodedFragment(fragment: string): string {
   try {

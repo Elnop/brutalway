@@ -8,7 +8,7 @@ import {
   unknownViolations,
   writeKnownViolations,
 } from '#src/features/known-violations/lib/knownViolations.ts';
-import type { Violation } from '#src/shared/violations/ViolationTypes.ts';
+import type { Violation } from '#src/shared/features/violations/ViolationTypes.ts';
 
 function violation(count: number): Violation {
   return { rule: 'exact-version', path: 'package.json', count, message: `${count} broken` };

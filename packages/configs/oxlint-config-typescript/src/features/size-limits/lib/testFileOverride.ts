@@ -1,4 +1,4 @@
-import type { Limits } from '#src/shared/levels/LevelsTypes.ts';
+import type { Limits } from '#src/shared/features/levels/LevelsTypes.ts';
 import {
   SIZE_RULES,
   TEST_EXEMPT_LIMITS,

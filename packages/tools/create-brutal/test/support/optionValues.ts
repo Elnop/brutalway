@@ -1,1 +1,1 @@
-export { candidateValues, isChoice } from '#src/shared/stack/lib/optionValues.ts';
+export { candidateValues, isChoice } from '#src/shared/features/stack/lib/optionValues.ts';

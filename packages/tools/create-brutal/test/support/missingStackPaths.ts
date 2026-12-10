@@ -1,7 +1,7 @@
 import { existsSync, globSync } from 'node:fs';
 import { join } from 'node:path';
 import { sourceDirsOf } from '#test-support/sourceDirsOf.ts';
-import type { Stack } from '#src/shared/stack/StackTypes.ts';
+import type { Stack } from '#src/shared/features/stack/StackTypes.ts';
 
 function pathsOf(stack: Stack, kind: 'remove' | 'move' | 'moveTarget' | 'edits'): string[] {
   return stack.changes.flatMap((change) => {

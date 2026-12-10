@@ -1,4 +1,4 @@
-import type { Snapshot } from '#src/shared/snapshot/SnapshotTypes.ts';
+import type { Snapshot } from '#src/shared/features/snapshot/SnapshotTypes.ts';
 import { directiveLines } from '#src/features/snapshots/lib/directiveLines.ts';
 import { git } from '#src/features/snapshots/lib/git.ts';
 

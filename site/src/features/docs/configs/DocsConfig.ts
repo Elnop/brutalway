@@ -1,5 +1,9 @@
 import type { DocSource, RoadmapStatus } from '@/features/docs/DocsTypes.ts';
-import { DOCS_ROUTE, PACKAGES_ROUTE, TEMPLATES_ROUTE } from '@/shared/links/LinksConfig.ts';
+import {
+  DOCS_ROUTE,
+  PACKAGES_ROUTE,
+  TEMPLATES_ROUTE,
+} from '@/shared/features/links/LinksConfig.ts';
 
 export const DOCS_BRANCH = 'main';
 

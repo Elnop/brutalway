@@ -9,7 +9,7 @@ import { git } from '#src/features/update/lib/git.ts';
 import { mergePackageJson } from '#src/features/update/lib/mergePackageJson.ts';
 import { renderTree } from '#src/features/update/lib/renderTree.ts';
 import type { FileComparison, UpdatePlan, UpdateResult } from '#src/features/update/UpdateTypes.ts';
-import { writeState } from '#src/shared/stack/lib/writeState.ts';
+import { writeState } from '#src/shared/features/stack/lib/writeState.ts';
 
 function checkRelated(oldDir: string, projectDir: string): FileComparison {
   const comparison = compareFiles(oldDir, projectDir);

@@ -1,6 +1,6 @@
 import { basename, extname, relative } from 'node:path';
-import { fillMessage } from '#src/shared/messages/fillMessage.ts';
-import { vendoredFolder } from '#src/shared/vendored/vendoredFolder.ts';
+import { fillMessage } from '#src/shared/features/messages/fillMessage.ts';
+import { vendoredFolder } from '#src/shared/features/vendored/vendoredFolder.ts';
 
 export function vendoredEditMessage(
   root: string,

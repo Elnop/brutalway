@@ -1,6 +1,6 @@
 import type { OxlintOverride } from 'oxlint';
 import messages from '#src/messages.json' with { type: 'json' };
-import { ROUTER_FILES } from '#src/shared/router-files/RouterFilesConfig.ts';
+import { ROUTER_FILES } from '#src/shared/features/router-files/RouterFilesConfig.ts';
 
 const USE_CLIENT = 'ExpressionStatement[directive="use client"]';
 

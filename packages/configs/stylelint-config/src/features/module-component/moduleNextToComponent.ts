@@ -1,8 +1,11 @@
 import stylelint from 'stylelint';
 import type { Rule } from 'stylelint';
 import texts from '#src/messages.json' with { type: 'json' };
-import { fillMessage } from '#src/shared/messages/fillMessage.ts';
-import { cssModuleComponent, moduleName } from '#src/shared/css-modules/cssModuleComponent.ts';
+import { fillMessage } from '#src/shared/features/messages/fillMessage.ts';
+import {
+  cssModuleComponent,
+  moduleName,
+} from '#src/shared/features/css-modules/cssModuleComponent.ts';
 
 const { utils } = stylelint;
 const ruleName = 'brutalway/module-next-to-component';

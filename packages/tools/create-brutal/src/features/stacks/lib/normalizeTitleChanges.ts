@@ -1,4 +1,4 @@
-import type { StackChange } from '#src/shared/stack/StackTypes.ts';
+import type { StackChange } from '#src/shared/features/stack/StackTypes.ts';
 
 const TODOS = 'src/domains/todos/shared/features/todos';
 const TODOS_LIB = `${TODOS}/lib`;

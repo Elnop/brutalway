@@ -1,5 +1,5 @@
 import { PLAIN_LAYOUT } from '#src/features/stacks/configs/reactNativeChangesConfig.ts';
-import type { StackChange } from '#src/shared/stack/StackTypes.ts';
+import type { StackChange } from '#src/shared/features/stack/StackTypes.ts';
 import { readText } from '#src/features/stacks/lib/readText.ts';
 
 const LAYOUT = 'src/app/_layout.tsx';

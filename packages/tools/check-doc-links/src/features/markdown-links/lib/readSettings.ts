@@ -1,8 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DEFAULT_SETTINGS } from '#src/features/markdown-links/MarkdownLinksConfig.ts';
-import { fillMessage } from '#src/shared/messages/fillMessage.ts';
-import type { DocLinksSettings } from '#src/shared/settings/SettingsTypes.ts';
+import { fillMessage } from '#src/shared/features/messages/fillMessage.ts';
+import type { DocLinksSettings } from '#src/shared/features/settings/SettingsTypes.ts';
 
 function fromPackage(cwd: string): Partial<DocLinksSettings> {
   const path = join(cwd, 'package.json');

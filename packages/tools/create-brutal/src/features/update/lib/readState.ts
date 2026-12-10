@@ -1,8 +1,15 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { isRecord } from '#src/shared/is-record/isRecord.ts';
-import { STATE_FILE, STATE_SCHEMA_VERSION } from '#src/shared/stack/configs/StateConfig.ts';
-import type { BrutalwayState, AnswerValue, Answers } from '#src/shared/stack/StackTypes.ts';
+import { isRecord } from '#src/shared/features/is-record/isRecord.ts';
+import {
+  STATE_FILE,
+  STATE_SCHEMA_VERSION,
+} from '#src/shared/features/stack/configs/StateConfig.ts';
+import type {
+  BrutalwayState,
+  AnswerValue,
+  Answers,
+} from '#src/shared/features/stack/StackTypes.ts';
 
 function answers(value: unknown): Answers | undefined {
   if (!isRecord(value)) return undefined;
