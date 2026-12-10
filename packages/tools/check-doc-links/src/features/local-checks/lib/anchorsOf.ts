@@ -1,7 +1,7 @@
 import GithubSlugger from 'github-slugger';
 import type { Nodes } from 'mdast';
 import { toString } from 'mdast-util-to-string';
-import { parseMarkdown } from '#src/shared/markdown-parsing/parseMarkdown.ts';
+import { parseMarkdown } from '#src/shared/features/markdown-parsing/parseMarkdown.ts';
 
 const HTML_ANCHOR = /<a\s[^>]*?\b(?:id|name)\s*=\s*["']([^"']+)["']/giu;
 

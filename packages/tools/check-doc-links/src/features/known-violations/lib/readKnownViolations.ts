@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
-import { fillMessage } from '#src/shared/messages/fillMessage.ts';
-import type { KnownViolation } from '#src/shared/violations/ViolationTypes.ts';
+import { fillMessage } from '#src/shared/features/messages/fillMessage.ts';
+import type { KnownViolation } from '#src/shared/features/violations/ViolationTypes.ts';
 
 function isKnownViolation(value: unknown): value is KnownViolation {
   if (typeof value !== 'object' || value === null) return false;

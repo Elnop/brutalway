@@ -1,7 +1,7 @@
-import type { MarkdownFile } from '#src/shared/markdown/MarkdownTypes.ts';
-import { parseMarkdown } from '#src/shared/markdown-parsing/parseMarkdown.ts';
-import { urlNodes } from '#src/shared/markdown-urls/urlNodes.ts';
-import type { ExternalLink } from '#src/shared/links/LinksTypes.ts';
+import type { MarkdownFile } from '#src/shared/features/markdown/MarkdownTypes.ts';
+import { parseMarkdown } from '#src/shared/features/markdown-parsing/parseMarkdown.ts';
+import { urlNodes } from '#src/shared/features/markdown-urls/urlNodes.ts';
+import type { ExternalLink } from '#src/shared/features/links/LinksTypes.ts';
 
 export function externalLinks(doc: MarkdownFile): ExternalLink[] {
   return urlNodes(parseMarkdown(doc.content)).flatMap((node) =>

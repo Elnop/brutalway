@@ -14,8 +14,8 @@ import { linksToCheck } from '#src/features/markdown-links/lib/linksToCheck.ts';
 import { markdownFiles } from '#src/features/markdown-links/lib/markdownFiles.ts';
 import { readSettings } from '#src/features/markdown-links/lib/readSettings.ts';
 import { checkRemoteLinks } from '#src/features/remote-links/lib/checkRemoteLinks.ts';
-import { fillMessage } from '#src/shared/messages/fillMessage.ts';
-import type { ExternalLink, LinkResult } from '#src/shared/links/LinksTypes.ts';
+import { fillMessage } from '#src/shared/features/messages/fillMessage.ts';
+import type { ExternalLink, LinkResult } from '#src/shared/features/links/LinksTypes.ts';
 
 function report(link: ExternalLink, result: LinkResult): string {
   const values = { doc: link.doc, line: link.line, url: link.url, reason: result.reason };

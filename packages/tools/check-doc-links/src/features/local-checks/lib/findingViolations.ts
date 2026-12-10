@@ -1,5 +1,5 @@
 import type { LocalFinding } from '#src/features/local-checks/LocalChecksTypes.ts';
-import type { Violation } from '#src/shared/violations/ViolationTypes.ts';
+import type { Violation } from '#src/shared/features/violations/ViolationTypes.ts';
 
 export function findingViolations(findings: readonly LocalFinding[]): Violation[] {
   const groups = Map.groupBy(findings, ({ rule, doc }) => JSON.stringify([rule, doc]));

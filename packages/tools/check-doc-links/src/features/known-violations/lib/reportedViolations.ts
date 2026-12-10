@@ -1,4 +1,4 @@
-import type { Violation } from '#src/shared/violations/ViolationTypes.ts';
+import type { Violation } from '#src/shared/features/violations/ViolationTypes.ts';
 import { coversViolation } from '#src/features/known-violations/lib/coversViolation.ts';
 import { readKnownViolations } from '#src/features/known-violations/lib/readKnownViolations.ts';
 

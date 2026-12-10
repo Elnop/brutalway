@@ -1,11 +1,11 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Nodes } from 'mdast';
-import type { MarkdownFile } from '#src/shared/markdown/MarkdownTypes.ts';
-import { parseMarkdown } from '#src/shared/markdown-parsing/parseMarkdown.ts';
+import type { MarkdownFile } from '#src/shared/features/markdown/MarkdownTypes.ts';
+import { parseMarkdown } from '#src/shared/features/markdown-parsing/parseMarkdown.ts';
 import { PATTERN_CHARACTERS } from '#src/features/local-checks/LocalChecksConfig.ts';
 import type { LocalFinding } from '#src/features/local-checks/LocalChecksTypes.ts';
-import { fillMessage } from '#src/shared/messages/fillMessage.ts';
+import { fillMessage } from '#src/shared/features/messages/fillMessage.ts';
 
 type InlineCode = Extract<Nodes, { type: 'inlineCode' }>;
 
