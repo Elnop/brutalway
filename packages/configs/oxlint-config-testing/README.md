@@ -1,6 +1,6 @@
 # @brutalway/oxlint-config-testing
 
-Oxlint config for test doubles. It reads the syntax of vitest, jest and `node:test` and applies to `test/**` and to the runner setup files `jest.setup.ts` and `vitest.setup.ts` at the root. It does not extend another config.
+Oxlint config for test doubles. It reads the syntax of vitest, jest and `node:test` and applies to `test/**` and to the runner setup files `jest.setup.ts` and `vitest.setup.ts` at the root. It does not extend another config. Its globs (`test/**`, `jest.setup.ts`, `vitest.setup.ts`) resolve relative to the oxlint config file, so the config that extends `testingConfig` sits at the project root.
 
 ## Install
 
