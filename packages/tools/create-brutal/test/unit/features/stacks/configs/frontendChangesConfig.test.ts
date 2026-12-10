@@ -14,6 +14,15 @@ describe('the shadcn change', () => {
     );
   });
 
+  it('names third-party as an optional glob in the deps script', () => {
+    const edit = shadcnEdits.find(
+      (candidate) => candidate.file === 'package.json' && candidate.replace.includes('err-long'),
+    );
+    assert.ok(edit);
+    assert.equal(edit.replace, "err-long src '@(test)'");
+    assert.equal(edit.with, "err-long src '@(test)' '@(third-party)'");
+  });
+
   it('adds third-party/ to the doc path prefixes', () => {
     const edit = shadcnEdits.find(
       (candidate) => candidate.file === 'package.json' && candidate.with.includes('third-party/'),
