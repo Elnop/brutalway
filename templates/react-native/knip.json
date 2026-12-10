@@ -1,6 +1,11 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["i18next.config.ts", "src/app/**/*.{ts,tsx}!", "scripts/*.ts"],
+  "entry": [
+    "i18next.config.ts",
+    "src/app/**/*.{ts,tsx}!",
+    "scripts/*.ts",
+    "test/support/mocks/**/*.{ts,tsx}"
+  ],
   "project": ["src/**/*.{ts,tsx}!", "{,scripts/**/,test/**/}*.{ts,tsx}"],
   "ignoreDependencies": [
     "@swc/core",
