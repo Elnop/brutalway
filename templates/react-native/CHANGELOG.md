@@ -1,5 +1,11 @@
 # template-react-native
 
+## 0.13.1
+
+### Patch Changes
+
+- 6b9527a: Pins @brutalway/dependency-cruiser-config 0.16.0, whose rule feature-shared-private keeps the shared/ of a feature private to it, and @brutalway/check-tree 0.19.1.
+
 ## 0.13.0
 
 ### Minor Changes

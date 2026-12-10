@@ -1,5 +1,11 @@
 # create-brutal
 
+## 0.24.1
+
+### Patch Changes
+
+- 6b9527a: Generated projects get the pins @brutalway/dependency-cruiser-config 0.16.0 (rule feature-shared-private) and @brutalway/check-tree 0.19.1.
+
 ## 0.24.0
 
 ### Minor Changes
