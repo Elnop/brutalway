@@ -1,7 +1,7 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { buildSteps, checkSteps } from './checkSteps.ts';
+import { buildSteps, checkSteps, installSteps } from './checkSteps.ts';
 import { releasePlan } from './releasePlan.ts';
 import { runSteps } from './runSteps.ts';
 
@@ -38,7 +38,11 @@ async function release(): Promise<number> {
     return 0;
   }
   process.stdout.write(`Releasing ${plan.names.join(', ')}\n\n`);
-  const status = await runSteps([...buildSteps(plan.build), ...checkSteps(plan.check)]);
+  const status = await runSteps([
+    ...installSteps(plan.install),
+    ...buildSteps(plan.build),
+    ...checkSteps(plan.check),
+  ]);
   if (status !== 0) return status;
   if (plan.publishesPackages) run('npm', ['run', 'release', '--prefix', 'packages']);
   if (plan.tagsTemplates) run('npm', ['run', 'tag', '--prefix', 'templates']);

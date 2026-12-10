@@ -32,6 +32,10 @@ export function buildSteps(folders: readonly string[]): Step[] {
   return inEachFolder(folders, 'build', ['run', 'build', '--if-present']);
 }
 
+export function installSteps(folders: readonly string[]): Step[] {
+  return inEachFolder(folders, 'install', ['ci', '--ignore-scripts']);
+}
+
 export function checkSteps(folders: readonly string[]): Step[] {
   return [
     ...CODE_STEPS,
