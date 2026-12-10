@@ -38,7 +38,7 @@ Every import of `src/` from `test/` now has a named status, and a checker enforc
 
 The five statuses, with the usual way to reach each one:
 
-1. **The unit itself.** `test/unit/<p>.test.ts` imports `src/<p>` at runtime, a platform variant of it, and its own `.json` (`messages.json` for `messages.ts`), and nothing else (`unit-test-own-source`). A test that drives several files moves to status 5 or gets a double for the others.
+1. **The unit itself.** `test/unit/<p>.test.ts` imports `src/<p>` at runtime, a platform variant of it, and its own `.json` (`messages.json` for `messages.ts`), plus value kinds and types (`unit-test-own-source`). A test that drives several files moves to status 5 or gets a double for the others.
 2. **A value kind.** `xConfig.ts`, `xTypes.ts`, `xKeys.ts` and `xError.ts` files are importable by any test: configuration values, types, query key factories, error classes (`instanceof` needs the real class). Such a file imports from `src/` only types, other value kinds and `.json` files (`value-kinds-are-leaves`). See the two points below before bumping.
 3. **A test double.** A fake of a `src/` module is a file of `test/support/mocks/` at the path of its source: the double of `src/features/cart/cartTotal.ts` is `test/support/mocks/features/cart/cartTotal.ts`. It starts with `import type * as Real from '@/features/cart/cartTotal'` and types its fakes against it, so a changed signature breaks `tsc` (`testing/double-types-its-source`). It imports from `src/` only types, value kinds and `.json` files (`test-support-no-src-runtime`), and check-tree reports one whose source does not exist (`orphan-mock`).
 4. **A type.** `import type` of anything of `src/` is allowed anywhere in `test/`.
@@ -48,7 +48,7 @@ A collaborator the code receives as a parameter, a service handed to fastify rou
 
 ### Two things that change meaning
 
-- **`*Config.ts` holds values only.** A file that assembles the application, importing routes and services at runtime, is not a config: rename it with a name that is not a value kind, for example a `*Config.ts` that assembles the app becomes `createApp.ts`, and fix its imports. Before, a unit test could import it, and the whole app with it.
+- **`*Config.ts` holds values only.** A file that assembles the application, importing routes and services at runtime, is not a config: rename it with a name that is not a value kind, for example a `*Config.ts` that assembles the app becomes `createApp.ts`, which exports a function (an exported constant would be pushed back to an `xConfig.ts` by oxlint-config-typescript), and fix its imports. Before, a unit test could import it, and the whole app with it.
 - **`*Keys.ts` and `*Error.ts` also match runtime files.** There is no boundary in the suffix, so `useHotKeys.ts`, `loadConfig.ts` and `reportError.ts` count as value kinds: a unit test may now import them, and they must be leaves. If the file is not a value, rename it so that it has no such suffix: `useHotKeys.ts` becomes `useHotkeys.ts`, `logError.ts` becomes `reportFailure.ts`, `reportError.ts` becomes `notifyFailure.ts`, `loadConfig.ts` becomes `readSettings.ts`. If it is one, write it with imports of types, other value kinds and `.json` files only.
 
 The `.json` files of `src/` are importable by the value kinds and by `test/support/`. The setup files of the runners at the root (`jest.setup.ts`, `vitest.setup.ts`) follow the rule of `test/support/`: they import from `src/` only types, value kinds and `.json` files, so a setup that calls `createI18n` or any other runtime code of `src/` is reworked, with i18next from npm plus the JSON and the config, or with a double. A file of `test/` imports local files only from `src/` and `test/` (`test-imports-src-and-test-only`).
@@ -58,6 +58,7 @@ The `.json` files of `src/` are importable by the value kinds and by `test/suppo
 Create the double, then wire it in the test. The test imports the double and asserts on it: the runner hands the same instance to the code under test.
 
 ```ts
+import { vi } from 'vitest';
 import type * as Real from '@/features/cart/cartTotal';
 
 export const cartTotal = vi.fn<typeof Real.cartTotal>(() => 0);
@@ -71,11 +72,11 @@ The wiring, with the factory spelled exactly like this (`testing/mocked-source-u
 | vitest | `vi.mock('@/features/cart/cartTotal', () => import('@test-support/mocks/features/cart/cartTotal'))` |
 | `node:test` | `import * as double from '#test-support/mocks/features/cart/cartTotal.ts'`, then `mock.module('#src/features/cart/cartTotal.ts', { exports: { ...double } })`, then the unit imported with `await import(...)`: a static import of the unit is evaluated before the mock and gets the real module |
 
-`node:test` needs Node 26 and `--experimental-test-module-mocks` in the test script. The alias `@test-support/` (or `#test-support/` for `node:test`) is declared in the tsconfig and in the config of the runner.
+`node:test` needs Node 26 and `--experimental-test-module-mocks` in the test script. The alias `@test-support/` is declared in the tsconfig and in the config of the runner (vitest `alias`, jest `moduleNameMapper`); for `node:test`, `#test-support/*` goes in the `imports` of `package.json`.
 
 A double of an npm package that several tests share lives in `test/support/mocks/node-packages/<package>.ts`, or `node-packages/@scope/name.ts` for a scoped one, and the package must be in the `package.json` next to the checked folder (`orphan-package-mock`). The folder is `node-packages/` because `test/support/mocks/packages/x.ts` is the double of `src/packages/x.ts`. A one-off mock of a package may stay inline in its test. `test/support/mocks/` holds `.ts` and `.tsx` files only (`not-a-double`).
 
-What is no longer written, toward `src/`: an automock (`jest.mock('@/x')`), an inline factory, and a partial double (`jest.requireActual`, `jest.requireMock`, `jest.createMockFromModule`, `vi.importActual`, `vi.importMock`, `importOriginal`). Toward an npm package, an `importOriginal` stays allowed.
+What is no longer written, toward `src/`: an automock (`jest.mock('@/x')`), an inline factory, and a partial double: `importOriginal` (`testing/mocked-source-uses-double`), and `jest.requireActual`, `jest.requireMock`, `jest.createMockFromModule`, `vi.importActual` and `vi.importMock` (`testing/no-partial-mock`) when their argument is a `src/` path or is not a string literal. Toward an npm package, `importOriginal` and these helpers stay allowed (`jest.requireActual('react-native')`, `vi.importActual('lodash')`).
 
 The globs of `testingConfig` (`test/**`, `jest.setup.ts`, `vitest.setup.ts`) resolve relative to the oxlint config file, so that file must sit at the project root:
 
@@ -99,7 +100,7 @@ A module that holds state the environment needs, a backend URL or an auth sessio
 1. Bump the three packages, add `testingConfig`, run `npm run check`.
 2. Rename the `*Config.ts` that assemble the app and the runtime files with a `Keys`, `Error` or `Config` suffix.
 3. Replace each mocked module with a double, and each test that drives real collaborators with an integration test.
-4. `unit-test-own-source`, `value-kinds-are-leaves`, `test-support-no-src-runtime`, `test-imports-src-and-test-only` and the check-tree rules `orphan-mock`, `orphan-package-mock`, `nested-package-mock`, `empty-scope-folder`, `not-a-double` and `integration-bound` start at 0 for check-exceptions: fix them, or record the count under `newRules` if the fix is a refactor of its own, as step 3 above says.
+4. `unit-test-own-source`, `value-kinds-are-leaves`, `test-support-no-src-runtime`, `test-imports-src-and-test-only`, the check-tree rules `orphan-mock`, `orphan-package-mock`, `nested-package-mock`, `empty-scope-folder`, `not-a-double` and `integration-bound`, and the oxlint rules `testing/mocked-source-uses-double`, `testing/no-partial-mock` and `testing/double-types-its-source` start at 0 for check-exceptions. Fix them, or record the count under `newRules` if the fix is a refactor of its own, as step 3 of [After bumping a package](#after-bumping-a-package) says. For the oxlint rules of an existing project, run `npx oxlint --type-aware --suppress-all` to write the current errors to `oxlint-suppressions.json`, then write under `newRules` the count check-exceptions prints for each, with the key it prints (`oxlint-suppressions testing/no-partial-mock`), and delete the entries once the pull request is merged into the main branch.
 
 ## Moving off alint
 
