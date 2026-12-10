@@ -4,7 +4,7 @@ import { exactVersionViolations } from '#src/features/exact-versions/lib/exactVe
 import type {
   IgnoredDependency,
   RepoSettings,
-} from '#src/shared/repo-settings/RepoSettingsTypes.ts';
+} from '#src/shared/features/repo-settings/RepoSettingsTypes.ts';
 
 const DEFAULT_REPO_SETTINGS: RepoSettings = {
   dependencyTypes: ['dependencies', 'devDependencies'],

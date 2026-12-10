@@ -2,8 +2,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { DEFAULT_REPO_SETTINGS } from '#src/features/repo-settings/RepoSettingsConfig.ts';
 import { isPartialRepoSettings } from '#src/features/repo-settings/lib/isPartialRepoSettings.ts';
 import { isRecord } from '#src/features/repo-settings/lib/isRecord.ts';
-import type { RepoSettings } from '#src/shared/repo-settings/RepoSettingsTypes.ts';
-import { fillMessage } from '#src/shared/messages/fillMessage.ts';
+import type { RepoSettings } from '#src/shared/features/repo-settings/RepoSettingsTypes.ts';
+import { fillMessage } from '#src/shared/features/messages/fillMessage.ts';
 
 function parseJson(content: string, file: string): unknown {
   try {

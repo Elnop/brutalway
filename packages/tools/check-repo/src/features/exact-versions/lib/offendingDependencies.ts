@@ -1,5 +1,5 @@
 import { EXACT_VERSION } from '#src/features/exact-versions/ExactVersionsConfig.ts';
-import type { RepoSettings } from '#src/shared/repo-settings/RepoSettingsTypes.ts';
+import type { RepoSettings } from '#src/shared/features/repo-settings/RepoSettingsTypes.ts';
 
 function dependencyEntries(
   manifest: Record<string, unknown>,

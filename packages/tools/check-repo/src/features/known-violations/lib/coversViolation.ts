@@ -1,4 +1,4 @@
-import type { KnownViolation, Violation } from '#src/shared/violations/ViolationTypes.ts';
+import type { KnownViolation, Violation } from '#src/shared/features/violations/ViolationTypes.ts';
 
 export function coversViolation(entry: KnownViolation, violation: Violation): boolean {
   return (
