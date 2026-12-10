@@ -38,6 +38,8 @@ dependency-cruiser extends `@brutalway/dependency-cruiser-config/library`:
 
 `.dependency-cruiser.cjs` resolves packages through their `exports` field, so an import of a path a package does not export fails.
 
+`npm run deps` cruises `src/` and, when it exists, `test/`: the script names it as the glob `'@(test)'`, which depcruise accepts without a match, so a project that adds `test/` later is checked without editing the script.
+
 ## Tree
 
 `check-tree` (`@brutalway/check-tree`) rejects empty folders and kind folders holding a single file. It also rejects a folder the layout does not name: `src/` holds `features/`, `domains/` and `shared/` next to the entry points, the `shared/` folder of `src/` holds `features/` and `domains/`, a domain holds `features/` and `shared/`, and a feature or a shared feature holds kind folders, `features/` and `shared/`. It also rejects a file of a shared feature that a single feature or a single domain uses, which moves into that consumer. One file of a kind stays at the root of its folder, two or more go in the kind's folder: `types/`, `configs/`, `clients/` or `lib/`, among others. `"rootEntries": true`, in the `"check-tree"` key of `package.json`, leaves the files at the root of `src/` where they are, whatever their kind, since each one is an entry point.

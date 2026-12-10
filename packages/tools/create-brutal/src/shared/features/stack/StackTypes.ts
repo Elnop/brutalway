@@ -2,7 +2,7 @@ export type AnswerValue = boolean | string;
 
 export type Answers = Record<string, AnswerValue>;
 
-export type ChangeCondition = Record<string, AnswerValue | AnswerValue[]>;
+type ChangeCondition = Record<string, AnswerValue | AnswerValue[]>;
 
 export type Blocker = { id: string; value: AnswerValue };
 

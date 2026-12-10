@@ -42,6 +42,8 @@ dependency-cruiser extends `@brutalway/dependency-cruiser-config/server`:
 - no cycles, no import of `test/`, no devDependency in production code
 - a unit test imports from `src/` its own source and `xConfig.ts` or `xTypes.ts` files, nothing else, and follows the layer rules of its source
 
+`npm run deps` cruises `src/` and, when it exists, `test/`: the script names it as the glob `'@(test)'`, which depcruise accepts without a match, so a project that adds `test/` later is checked without editing the script.
+
 ## Tree
 
 `check-tree` (`@brutalway/check-tree`) rejects empty folders and kind folders holding a single file. It also rejects a folder the layout does not name: `src/` holds `app/`, `features/`, `domains/` and `shared/`, the `shared/` folder of `src/` holds `features/` and `domains/`, a domain holds `features/` and `shared/`, and a feature or a shared feature holds kind folders, `features/` and `shared/`. One file of a kind stays at the root of its folder, two or more go in the kind's folder: `routes/`, `services/`, `queries/`, `schemas/`, `clients/`, `workers/`, `types/`, `configs/` or `lib/`. A file of a shared feature that a single feature or a single domain uses is rejected too, and moves into that consumer. It also keeps `test/unit/` a mirror of `src/`: a test sits at the path of its source, and `npx check-tree src --fix` moves the tests whose source moved. So is a shared feature whose files form two groups that never import each other: it splits into two shared features. That is why the server factory lives in `src/features/http-server/`.

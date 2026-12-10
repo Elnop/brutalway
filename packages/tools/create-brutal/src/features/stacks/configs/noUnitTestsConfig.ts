@@ -8,12 +8,6 @@ const TEST_DOCS: FileEdit[] = [
   { file: 'docs/reference/commands.md', dropLines: '| `npm test` |' },
 ];
 
-const DEPS_WITHOUT_TEST_FOLDER: FileEdit = {
-  file: 'package.json',
-  replace: 'err-long src test',
-  with: 'err-long src',
-};
-
 const CI_STEP_WITHOUT_TESTS: FileEdit = {
   file: '.github/workflows/ci.yml',
   dropLines: '      - run: npm test',
@@ -86,7 +80,6 @@ export const FRONTEND_NO_UNIT_TESTS: StackChange[] = [
     edits: [
       AGENTS_WITHOUT_NPM_TEST,
       { file: 'docs/reference/verifications.md', dropSection: '## Tests' },
-      DEPS_WITHOUT_TEST_FOLDER,
     ],
   },
   CI_WITHOUT_TESTS,
@@ -100,7 +93,6 @@ export const NATIVE_NO_UNIT_TESTS: StackChange[] = [
     edits: [
       ...TEST_DOCS,
       AGENTS_WITHOUT_NPM_TEST,
-      DEPS_WITHOUT_TEST_FOLDER,
       { file: 'package.json', replace: ' jest.setup.ts', with: '' },
       {
         file: 'tsconfig.test.json',
@@ -123,7 +115,6 @@ export const SERVER_NO_UNIT_TESTS: StackChange[] = [
     edits: [
       ...TEST_DOCS,
       AGENTS_WITHOUT_NPM_TEST,
-      DEPS_WITHOUT_TEST_FOLDER,
       {
         file: 'oxlint.config.ts',
         replace: "import { nodeTestConfig } from '@brutalway/oxlint-config-node-test';\n",

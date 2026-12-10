@@ -321,12 +321,15 @@ describe('create-brutal', () => {
     assert.equal(existsSync(join(project, 'src/features/http-server/createHttpServer.ts')), true);
   });
 
-  it('points deps only at src when a next project has no test folder', () => {
+  it('keeps the test folder of deps optional when a next project has none', () => {
     const result = run(['app', '--stack', 'next', '-y', ...OFFLINE, '--no-example', '--no-e2e']);
     assert.equal(result.status, 0, result.stdout);
     const project = join(result.cwd, 'app');
     assert.equal(existsSync(join(project, 'test')), false);
-    assert.equal(manifest(project).scripts?.['deps'], 'depcruise --output-type err-long src');
+    assert.equal(
+      manifest(project).scripts?.['deps'],
+      "depcruise --output-type err-long src '@(test)'",
+    );
   });
 
   it('reads the stack, the options, git and install from a preset', () => {
