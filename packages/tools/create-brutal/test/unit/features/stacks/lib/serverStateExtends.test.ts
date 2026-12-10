@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { serverStateExtends } from '#src/features/stacks/lib/serverStateExtends.ts';
-import type { StackChange } from '#src/shared/stack/StackTypes.ts';
+import type { StackChange } from '#src/shared/features/stack/StackTypes.ts';
 
 const PERMISSIVE_CONFIGS = [
   "typescriptConfig('permissive')",

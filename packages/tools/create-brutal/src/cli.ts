@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-import { packageManagerOf } from '#src/shared/stack/lib/packageManagerOf.ts';
-import { pnpmCommands } from '#src/shared/stack/lib/pnpmCommands.ts';
+import { packageManagerOf } from '#src/shared/features/stack/lib/packageManagerOf.ts';
+import { pnpmCommands } from '#src/shared/features/stack/lib/pnpmCommands.ts';
 import { existsSync, readdirSync, rmSync } from 'node:fs';
 import { basename, resolve } from 'node:path';
 import { intro, log, note, outro, spinner } from '@clack/prompts';
@@ -20,7 +20,7 @@ import { findStack } from '#src/features/stacks/lib/findStack.ts';
 import { runUpdateCommand } from '#src/features/update/lib/runUpdateCommand.ts';
 import type { UpdateTools } from '#src/features/update/UpdateTypes.ts';
 import { ownVersion } from '#src/features/scaffolding/lib/ownVersion.ts';
-import { errorMessage } from '#src/shared/error-message/errorMessage.ts';
+import { errorMessage } from '#src/shared/features/error-message/errorMessage.ts';
 
 async function createProject(dir: string, plan: () => ScaffoldPlan): Promise<void> {
   const existed = existsSync(dir);

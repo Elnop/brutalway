@@ -1,7 +1,11 @@
 import { flag } from '#src/features/answers/lib/flag.ts';
-import { blockerOf } from '#src/shared/stack/lib/optionRules.ts';
-import { candidateValues, isChoice, withDefaultFrom } from '#src/shared/stack/lib/optionValues.ts';
-import type { AnswerValue, Answers, StackOption } from '#src/shared/stack/StackTypes.ts';
+import { blockerOf } from '#src/shared/features/stack/lib/optionRules.ts';
+import {
+  candidateValues,
+  isChoice,
+  withDefaultFrom,
+} from '#src/shared/features/stack/lib/optionValues.ts';
+import type { AnswerValue, Answers, StackOption } from '#src/shared/features/stack/StackTypes.ts';
 
 type AskOption = (option: StackOption, allowed: AnswerValue[]) => Promise<AnswerValue>;
 

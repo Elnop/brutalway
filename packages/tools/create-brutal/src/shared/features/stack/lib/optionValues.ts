@@ -3,7 +3,7 @@ import type {
   Answers,
   ChoiceOption,
   StackOption,
-} from '#src/shared/stack/StackTypes.ts';
+} from '#src/shared/features/stack/StackTypes.ts';
 
 export function isChoice(option: StackOption): option is ChoiceOption {
   return 'values' in option;

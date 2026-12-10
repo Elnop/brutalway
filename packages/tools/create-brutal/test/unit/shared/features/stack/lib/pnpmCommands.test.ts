@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { pnpmCommands } from '#src/shared/stack/lib/pnpmCommands.ts';
+import { pnpmCommands } from '#src/shared/features/stack/lib/pnpmCommands.ts';
 
 describe('pnpmCommands', () => {
   it('rewrites the npm commands and leaves the word npm alone elsewhere', () => {

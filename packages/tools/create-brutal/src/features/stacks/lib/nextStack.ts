@@ -1,11 +1,11 @@
 import { LEVEL_CHANGES } from '#src/features/stacks/configs/levelChangesConfig.ts';
 import { LEVEL_OPTION } from '#src/features/stacks/configs/LevelConfig.ts';
-import { PACKAGE_MANAGER_OPTION } from '#src/shared/stack/configs/PackageManagerConfig.ts';
+import { PACKAGE_MANAGER_OPTION } from '#src/shared/features/stack/configs/PackageManagerConfig.ts';
 import {
   FRONTEND_NO_UNIT_TESTS,
   NEXT_NO_UNIT_TESTS,
 } from '#src/features/stacks/configs/noUnitTestsConfig.ts';
-import type { Stack } from '#src/shared/stack/StackTypes.ts';
+import type { Stack } from '#src/shared/features/stack/StackTypes.ts';
 import { fillAnchors } from '#src/features/stacks/lib/fillAnchors.ts';
 import { i18nLocaleEdits } from '#src/features/stacks/lib/i18nLocaleEdits.ts';
 import { serverStateExtends } from '#src/features/stacks/lib/serverStateExtends.ts';

@@ -1,1 +1,1 @@
-export { satisfiesRules } from '#src/shared/stack/lib/optionRules.ts';
+export { satisfiesRules } from '#src/shared/features/stack/lib/optionRules.ts';

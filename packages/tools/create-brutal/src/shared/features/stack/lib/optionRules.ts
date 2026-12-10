@@ -4,8 +4,8 @@ import type {
   Blocker,
   OptionRules,
   StackOption,
-} from '#src/shared/stack/StackTypes.ts';
-import { isChoice } from '#src/shared/stack/lib/optionValues.ts';
+} from '#src/shared/features/stack/StackTypes.ts';
+import { isChoice } from '#src/shared/features/stack/lib/optionValues.ts';
 
 function rulesFor(option: StackOption, value: AnswerValue | undefined): OptionRules {
   if (isChoice(option)) return option.values.find((candidate) => candidate.id === value) ?? {};

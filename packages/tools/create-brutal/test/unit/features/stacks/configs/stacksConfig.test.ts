@@ -6,7 +6,7 @@ import { stacks } from '#src/features/stacks/configs/stacksConfig.ts';
 import { missingStackPaths } from '#test-support/missingStackPaths.ts';
 import { satisfiesRules } from '#test-support/satisfiesRules.ts';
 import { candidateValues, isChoice } from '#test-support/optionValues.ts';
-import type { AnswerValue, StackOption } from '#src/shared/stack/StackTypes.ts';
+import type { AnswerValue, StackOption } from '#src/shared/features/stack/StackTypes.ts';
 
 const OPTIONS_DOC = 'docs/reference/options.md';
 const REPOSITORY_ROOT = join(import.meta.dirname, ...Array<string>(8).fill('..'));

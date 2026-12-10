@@ -1,4 +1,4 @@
-import { STATE_FILE } from '#src/shared/stack/configs/StateConfig.ts';
+import { STATE_FILE } from '#src/shared/features/stack/configs/StateConfig.ts';
 
 export const MERGED_SEPARATELY = [
   STATE_FILE,

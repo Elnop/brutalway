@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { stacks } from '#src/features/stacks/configs/stacksConfig.ts';
-import type { Answers, ChangeCondition, Stack } from '#src/shared/stack/StackTypes.ts';
+import type { Answers, ChangeCondition, Stack } from '#src/shared/features/stack/StackTypes.ts';
 
 const TEMPLATE_DEPS = '"deps": "depcruise --output-type err-long src test"';
 

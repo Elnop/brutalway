@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { runCommand } from '#src/shared/command/runCommand.ts';
+import { runCommand } from '#src/shared/features/command/runCommand.ts';
 
 export function git(cwd: string, args: string[]): string {
   return runCommand('git', args, cwd, true);

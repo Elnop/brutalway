@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { LEVEL_CHANGES } from '#src/features/stacks/configs/levelChangesConfig.ts';
 import { stacks } from '#src/features/stacks/configs/stacksConfig.ts';
-import type { FileEdit } from '#src/shared/stack/StackTypes.ts';
+import type { FileEdit } from '#src/shared/features/stack/StackTypes.ts';
 
 const REPOSITORY_ROOT = join(import.meta.dirname, ...Array<string>(8).fill('..'));
 

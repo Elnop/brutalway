@@ -5,7 +5,7 @@ import {
   NPX,
   PNPM_ACTION,
   SETUP_NODE,
-} from '#src/shared/stack/configs/PackageManagerConfig.ts';
+} from '#src/shared/features/stack/configs/PackageManagerConfig.ts';
 
 function runsOnce(spec: string): boolean {
   return spec.indexOf('@', 1) !== -1 || DLX_PACKAGES.includes(spec);

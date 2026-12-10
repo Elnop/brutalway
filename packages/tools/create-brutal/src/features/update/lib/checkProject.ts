@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { rendersDiffer } from '#src/features/update/lib/compareFiles.ts';
 import { renderTree } from '#src/features/update/lib/renderTree.ts';
 import type { Renderer } from '#src/features/update/UpdateTypes.ts';
-import type { BrutalwayState } from '#src/shared/stack/StackTypes.ts';
+import type { BrutalwayState } from '#src/shared/features/stack/StackTypes.ts';
 
 async function rendersChange(
   from: BrutalwayState,

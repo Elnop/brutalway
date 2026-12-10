@@ -1,4 +1,4 @@
-import type { Answers, BrutalwayState } from '#src/shared/stack/StackTypes.ts';
+import type { Answers, BrutalwayState } from '#src/shared/features/stack/StackTypes.ts';
 
 export type Renderer = (state: BrutalwayState, dir: string) => Promise<void>;
 

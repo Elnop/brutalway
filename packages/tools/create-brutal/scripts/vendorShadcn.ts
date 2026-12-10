@@ -9,7 +9,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { runCommand } from '#src/shared/command/runCommand.ts';
+import { runCommand } from '#src/shared/features/command/runCommand.ts';
 import { OVERLAYS_ROOT } from '#src/features/scaffolding/ScaffoldConfig.ts';
 import { SHADCN_PRIMITIVES, SHADCN_VERSION } from '#src/features/stacks/configs/shadcnConfig.ts';
 

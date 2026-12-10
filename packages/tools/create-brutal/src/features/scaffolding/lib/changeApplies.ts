@@ -1,4 +1,4 @@
-import type { AnswerValue, Answers, StackChange } from '#src/shared/stack/StackTypes.ts';
+import type { AnswerValue, Answers, StackChange } from '#src/shared/features/stack/StackTypes.ts';
 
 function matches(answer: AnswerValue | undefined, expected: AnswerValue | AnswerValue[]): boolean {
   if (answer === undefined) return false;

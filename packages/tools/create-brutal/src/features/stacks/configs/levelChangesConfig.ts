@@ -1,5 +1,5 @@
 import { readText } from '#src/features/stacks/lib/readText.ts';
-import type { StackChange } from '#src/shared/stack/StackTypes.ts';
+import type { StackChange } from '#src/shared/features/stack/StackTypes.ts';
 
 const BRUTAL_LIMITS = readText('levels/limits-brutal.txt');
 const RIGOROUS_LIMITS = readText('levels/limits-rigorous.txt');

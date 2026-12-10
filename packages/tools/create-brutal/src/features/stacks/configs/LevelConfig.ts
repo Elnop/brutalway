@@ -1,4 +1,4 @@
-import type { StackOption } from '#src/shared/stack/StackTypes.ts';
+import type { StackOption } from '#src/shared/features/stack/StackTypes.ts';
 
 export const LEVEL_OPTION: StackOption = {
   id: 'level',

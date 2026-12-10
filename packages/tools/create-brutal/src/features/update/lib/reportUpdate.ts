@@ -1,7 +1,7 @@
 import { log } from '@clack/prompts';
 import type { UpdateResult } from '#src/features/update/UpdateTypes.ts';
-import { packageManagerOf } from '#src/shared/stack/lib/packageManagerOf.ts';
-import type { BrutalwayState } from '#src/shared/stack/StackTypes.ts';
+import { packageManagerOf } from '#src/shared/features/stack/lib/packageManagerOf.ts';
+import type { BrutalwayState } from '#src/shared/features/stack/StackTypes.ts';
 
 export function reportUpdate(result: UpdateResult, from: BrutalwayState, to: BrutalwayState): void {
   if (result.attached !== undefined) {

@@ -1,4 +1,4 @@
-import { isRecord } from '#src/shared/is-record/isRecord.ts';
+import { isRecord } from '#src/shared/features/is-record/isRecord.ts';
 import type { JsonMerge } from '#src/features/update/UpdateTypes.ts';
 
 function same(left: unknown, right: unknown): boolean {

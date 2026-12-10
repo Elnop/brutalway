@@ -10,7 +10,7 @@ import { npmOverrides } from '#src/features/scaffolding/lib/npmOverrides.ts';
 import { pnpmWorkspace } from '#src/features/scaffolding/lib/pnpmWorkspace.ts';
 import { rewriteCommands } from '#src/features/scaffolding/lib/rewriteCommands.ts';
 import { updatePackageJson } from '#src/features/scaffolding/lib/updatePackageJson.ts';
-import { isRecord } from '#src/shared/is-record/isRecord.ts';
+import { isRecord } from '#src/shared/features/is-record/isRecord.ts';
 
 function allowedBuilds(allowScripts: unknown): Record<string, boolean> {
   if (!isRecord(allowScripts)) return {};
