@@ -13,5 +13,6 @@ export function userCacheFolder(
   }
   if (platform === 'darwin') return posix.join(home, 'Library', 'Caches', ...suffix);
   const xdg = env['XDG_CACHE_HOME'];
-  return posix.join(xdg === undefined || xdg === '' ? join(home, '.cache') : xdg, ...suffix);
+  const absoluteXdg = xdg !== undefined && posix.isAbsolute(xdg);
+  return posix.join(absoluteXdg ? xdg : join(home, '.cache'), ...suffix);
 }

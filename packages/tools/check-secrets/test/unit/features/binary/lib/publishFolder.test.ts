@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
@@ -41,5 +41,14 @@ describe('publishFolder', () => {
     publishFolder(work, target, 'gitleaks');
     assert.equal(existsSync(join(target, 'gitleaks')), true);
     assert.equal(existsSync(join(target, 'partial')), false);
+  });
+
+  it('leaves no stale folder behind after replacing an incomplete target', () => {
+    const target = folderWith(join(root, 'd'), 'partial');
+    publishFolder(folderWith(join(root, 'd-work'), 'gitleaks'), target, 'gitleaks');
+    assert.deepEqual(
+      readdirSync(root).filter((entry) => entry.startsWith('d-')),
+      [],
+    );
   });
 });

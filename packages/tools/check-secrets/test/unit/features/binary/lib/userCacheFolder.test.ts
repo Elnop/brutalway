@@ -15,6 +15,13 @@ describe('userCacheFolder', () => {
     );
   });
 
+  it('ignores a relative XDG_CACHE_HOME', () => {
+    assert.equal(
+      userCacheFolder('linux', { XDG_CACHE_HOME: 'relative/cache' }, '/home/a'),
+      '/home/a/.cache/brutalway/check-secrets',
+    );
+  });
+
   it('uses ~/Library/Caches on macOS', () => {
     assert.equal(
       userCacheFolder('darwin', { XDG_CACHE_HOME: '/xdg' }, '/Users/a'),
