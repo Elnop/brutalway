@@ -1,9 +1,13 @@
 import { basename, dirname, join } from 'node:path';
-import { TEST_FOLDER, UNIT_FOLDER } from '#src/features/test-mirror/TestMirrorConfig.ts';
+import {
+  MIRRORED_FOLDERS,
+  TEST_FOLDER,
+  UNIT_FOLDER,
+} from '#src/features/test-mirror/TestMirrorConfig.ts';
 import { testFolderViolations } from '#src/features/test-mirror/lib/testFolderViolations.ts';
 import { testInSourceViolations } from '#src/features/test-mirror/lib/testInSourceViolations.ts';
 import { treeEntries } from '#src/features/test-mirror/lib/treeEntries.ts';
-import { unitTestViolations } from '#src/features/test-mirror/lib/unitTestViolations.ts';
+import { mirrorViolations } from '#src/features/test-mirror/lib/mirrorViolations.ts';
 import type { Violation } from '#src/shared/features/violations/ViolationTypes.ts';
 
 export function testMirrorViolations(
@@ -12,15 +16,17 @@ export function testMirrorViolations(
 ): Violation[] {
   const base = dirname(sourceRoot);
   const unit = `${TEST_FOLDER}/${UNIT_FOLDER}`;
-  const scan = {
-    source: basename(sourceRoot),
-    unit,
-    sources: treeEntries(sourceRoot),
-    platforms,
-  };
+  const source = basename(sourceRoot);
+  const sources = treeEntries(sourceRoot);
   return [
-    ...testInSourceViolations(scan.source, unit, scan.sources.files),
-    ...testFolderViolations(base, scan.source),
-    ...unitTestViolations(scan, treeEntries(join(base, unit))),
+    ...testInSourceViolations(source, unit, sources.files),
+    ...testFolderViolations(base, source),
+    ...MIRRORED_FOLDERS.flatMap((folder) => {
+      const mirror = `${TEST_FOLDER}/${folder}`;
+      return mirrorViolations(
+        { source, mirror, sources, platforms },
+        treeEntries(join(base, mirror)),
+      );
+    }),
   ];
 }

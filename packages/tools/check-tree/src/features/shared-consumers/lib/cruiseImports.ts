@@ -12,7 +12,10 @@ const CONFIG_FILES = [
   '.dependency-cruiser.json',
 ];
 
-export async function cruiseImports(root: string): Promise<ImportedModule[]> {
+export async function cruiseImports(
+  root: string,
+  extraRoots: readonly string[] = [],
+): Promise<ImportedModule[]> {
   const configFile = CONFIG_FILES.find((file) => existsSync(file));
   if (configFile === undefined) {
     throw new Error(fillMessage('cruiseImports.noConfig', { files: CONFIG_FILES.join(', ') }));
@@ -20,7 +23,7 @@ export async function cruiseImports(root: string): Promise<ImportedModule[]> {
   const options = await extractDepcruiseOptions(`./${configFile}`);
   const tsConfigFile = options.tsConfig?.fileName;
   const result = await cruise(
-    [root],
+    [root, ...extraRoots],
     { ...options, validate: false, tsPreCompilationDeps: true },
     {},
     { tsConfig: tsConfigFile === undefined ? undefined : extractTSConfig(tsConfigFile) },
@@ -29,5 +32,8 @@ export async function cruiseImports(root: string): Promise<ImportedModule[]> {
   return result.output.modules.map(({ source, dependencies }) => ({
     source,
     imports: dependencies.map(({ resolved }) => resolved),
+    runtimeImports: dependencies
+      .filter(({ dependencyTypes }) => !dependencyTypes.includes('type-only'))
+      .map(({ resolved }) => resolved),
   }));
 }

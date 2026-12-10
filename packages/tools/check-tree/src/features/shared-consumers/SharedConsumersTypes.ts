@@ -1,4 +1,8 @@
-export type ImportedModule = { source: string; imports: readonly string[] };
+export type ImportedModule = {
+  source: string;
+  imports: readonly string[];
+  runtimeImports: readonly string[];
+};
 
 export type SharedFeature = { owner: string; folder: string };
 

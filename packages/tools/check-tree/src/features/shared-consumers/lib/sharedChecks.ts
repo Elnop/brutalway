@@ -8,8 +8,9 @@ export function sharedChecks(
   modules: readonly ImportedModule[],
   platforms?: readonly string[],
 ): Violation[] {
+  const sourceModules = modules.filter(({ source }) => !source.startsWith('test/'));
   return [
-    ...consumerViolations(checkedFolder, modules, platforms),
-    ...groupViolations(checkedFolder, modules, platforms),
+    ...consumerViolations(checkedFolder, sourceModules, platforms),
+    ...groupViolations(checkedFolder, sourceModules, platforms),
   ];
 }

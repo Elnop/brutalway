@@ -12,7 +12,7 @@ const GROUPS_HEAD = /groups of files that never import each other /u;
 const GROUPS_TAIL = /: split it into one shared feature per group$/u;
 const SINGLE_CHILD = 'holds a single child: move it up one level and delete the folder';
 const KNOWN_FILE = /^\.check-tree-known-violations\.json /u;
-const NO_SOURCE_HINT = /a unit test sits at the path of its source, under test\/unit, move it /u;
+const NO_SOURCE_HINT = /a test sits at the path of its source, under test\/unit, move it /u;
 
 function project(
   files: string[],
@@ -262,6 +262,18 @@ moved test/unit/features/old/format.test.ts to test/unit/features/b/lib/format.t
     ]);
     assert.equal(existsSync(join(root, 'test/unit/features/old')), false);
     assert.equal(existsSync(join(root, 'test/unit/features/b/lib/format.test.ts')), true);
+  });
+
+  it('with --fix, keeps test/integration like test/unit when its last test moves out', () => {
+    const root = project([
+      'src/features/a/a.ts',
+      'test/integration/features/old/a.test.ts',
+      'test/unit/features/old/u.test.ts',
+    ]);
+    run(root, ['src', '--fix']);
+    assert.equal(existsSync(join(root, 'test/integration')), true);
+    assert.equal(existsSync(join(root, 'test/unit')), true);
+    assert.equal(existsSync(join(root, 'test/integration/features/a/a.test.ts')), true);
   });
 
   it('with --fix, leaves the known violations where they are', () => {

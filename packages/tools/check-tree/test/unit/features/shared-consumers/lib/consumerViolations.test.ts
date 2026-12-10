@@ -19,7 +19,11 @@ function domainOnly(f: string, d: string): string {
 
 function graph(edges: Record<string, string[]>) {
   const sources = new Set([...Object.keys(edges), ...Object.values(edges).flat()]);
-  return [...sources].map((source) => ({ source, imports: edges[source] ?? [] }));
+  return [...sources].map((source) => ({
+    source,
+    imports: edges[source] ?? [],
+    runtimeImports: edges[source] ?? [],
+  }));
 }
 
 describe('consumerViolations', () => {

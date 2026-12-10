@@ -15,7 +15,7 @@ import {
 } from '#src/features/known-violations/lib/knownViolations.ts';
 import * as kindContent from '#src/features/kind-folder-content/lib/kindFolderContentViolations.ts';
 import { readTreeSettings } from '#src/features/tree-settings/readTreeSettings.ts';
-import { TEST_FOLDER, UNIT_FOLDER } from '#src/features/test-mirror/TestMirrorConfig.ts';
+import { MIRRORED_FOLDERS, TEST_FOLDER } from '#src/features/test-mirror/TestMirrorConfig.ts';
 import { testMirrorViolations } from '#src/features/test-mirror/lib/testMirrorViolations.ts';
 import { applyMoves } from '#src/features/test-mirror/lib/applyMoves.ts';
 import type { Violation } from '#src/shared/features/violations/ViolationTypes.ts';
@@ -66,7 +66,10 @@ try {
       ({ move }) => move ?? [],
     );
     const base = dirname(resolve(folder));
-    const keep = [resolve(folder).slice(base.length + 1), `${TEST_FOLDER}/${UNIT_FOLDER}`];
+    const keep = [
+      resolve(folder).slice(base.length + 1),
+      ...MIRRORED_FOLDERS.map((mirror) => `${TEST_FOLDER}/${mirror}`),
+    ];
     for (const { from, to } of applyMoves(base, moves, keep)) {
       process.stdout.write(`moved ${from} to ${to}\n`);
     }
