@@ -1,0 +1,7 @@
+{
+  "notDouble": "A mock of src/{{path}} returns the double of test/support/mocks/{{path}}: write () => import('@test-support/mocks/{{path}}'), or require(...) with Jest, so the double typed against the real module follows its signature instead of an inline or partial one drifting.",
+  "nodeExports": "A mock.module of src/{{path}} takes { exports: { ...double } } with double imported as import * as double from '#test-support/mocks/{{path}}', so the double typed against the real module follows its signature.",
+  "nonLiteralSpecifier": "The module name of a mock is a string literal, or import() of one, so the check can tell whether it points into src/.",
+  "partialMock": "{{name}} builds a partial double that keeps real code: write a complete double in test/support/mocks/<same path as the source>, typed with import type * as Real, so it follows the signature of the real module.",
+  "missingTypeImport": "A double types itself against its source: add import type * as Real from '{{source}}', so a change of the real signature breaks the double at the type check."
+}

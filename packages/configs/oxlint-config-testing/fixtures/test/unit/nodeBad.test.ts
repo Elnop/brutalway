@@ -1,0 +1,12 @@
+import { mock } from 'node:test';
+import * as double from '#test-support/mocks/a/b.ts';
+import * as other from '#test-support/mocks/a/c.ts';
+mock.module('#src/a/b.ts');
+mock.module('#src/a/b.ts', { exports: { run: () => 1 } });
+mock.module('#src/a/b.ts', { exports: { ...double, run: () => 1 } });
+mock.module('#src/a/b.ts', { exports: { ...other } });
+mock.module('#src/a/b.ts', { exports: { ...notImported } });
+mock.module('#src/a/b.ts', { exports: double });
+mock.module(specifier, { exports: { ...double } });
+mock.module('#src/a/b.ts', { exports: { ...double }, cache: true });
+mock['module']('#src/a/b.ts');

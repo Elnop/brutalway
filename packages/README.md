@@ -68,6 +68,7 @@ The rules these plugins hold run in both Oxlint and ESLint.
 | [`@brutalway/oxlint-config-typescript`](configs/oxlint-config-typescript) | TypeScript base, in three rigor levels (permissive, rigorous, brutal): no comments, no `index.ts`, file named after its single export, exported types in `XTypes.ts` and exported constants in `XConfig.ts`, function declarations, `type` over `interface` | [npm](https://www.npmjs.com/package/@brutalway/oxlint-config-typescript) |
 | [`@brutalway/oxlint-config-node`](configs/oxlint-config-node) | Node code in TypeScript, listed after `typescriptConfig()`: the `#src/` alias instead of relative imports, `fetch` only in an `xClient.ts` | [npm](https://www.npmjs.com/package/@brutalway/oxlint-config-node) |
 | [`@brutalway/oxlint-config-node-test`](configs/oxlint-config-node-test) | `node:test` suites: `it()` inside `describe()`, `node:assert/strict` | [npm](https://www.npmjs.com/package/@brutalway/oxlint-config-node-test) |
+| [`@brutalway/oxlint-config-testing`](configs/oxlint-config-testing) | test doubles, read from the syntax of vitest, jest and `node:test`: a mock of a `src/` module returns the double of `test/support/mocks/`, no partial mock, a double types itself against its source | [npm](https://www.npmjs.com/package/@brutalway/oxlint-config-testing) |
 
 #### Front-end
 

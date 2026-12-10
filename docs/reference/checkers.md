@@ -74,6 +74,7 @@ The options of the front-end stacks add the configs of the last table. Every tem
 | fastify | [`@brutalway/oxlint-config-fastify`](../../packages/configs/oxlint-config-fastify) | `process.env` read only in an `xEnv.ts`, no `app.decorate`, an `async` handler returns its value, Zod schemas in an `xSchemas.ts`, no route in a `shared/` |
 | package | [`@brutalway/oxlint-config-node`](../../packages/configs/oxlint-config-node) | the alias `#src/`, `console.error` only, `fetch` only in an `xClient.ts` |
 | fastify, package | [`@brutalway/oxlint-config-node-test`](../../packages/configs/oxlint-config-node-test) | `describe` and `it` from `node:test`, `node:assert/strict` |
+| none yet | [`@brutalway/oxlint-config-testing`](../../packages/configs/oxlint-config-testing) | a mock of a `src/` module that does not return the double of `test/support/mocks/<same path>`, a partial mock (`requireActual`, `importActual`, `createMockFromModule`), a double that does not `import type * as Real` from its source |
 
 ## Only on the front-end stacks
 
