@@ -22,7 +22,7 @@ import type {
   FilesCheck,
   Layer,
 } from '#src/features/tree-violations/features/layout/LayoutTypes.ts';
-import { platformBase } from '#src/shared/features/platform-variants/platformBase.ts';
+import { platformBase } from '#src/shared/features/source-names/lib/platformBase.ts';
 import type { Violation } from '#src/shared/features/violations/ViolationTypes.ts';
 
 function groupViolations(

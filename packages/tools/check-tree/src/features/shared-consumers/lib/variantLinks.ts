@@ -1,5 +1,5 @@
 import { basename, dirname } from 'node:path';
-import { platformBase } from '#src/shared/features/platform-variants/platformBase.ts';
+import { platformBase } from '#src/shared/features/source-names/lib/platformBase.ts';
 
 export function variantLinks(
   files: Iterable<string>,

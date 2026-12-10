@@ -1,6 +1,7 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { TEST_FOLDER, TEST_FOLDERS } from '#src/features/test-mirror/TestMirrorConfig.ts';
+import { TEST_FOLDER } from '#src/shared/features/source-names/SourceNamesConfig.ts';
+import { TEST_FOLDERS } from '#src/features/test-mirror/TestMirrorConfig.ts';
 import { fillMessage } from '#src/shared/features/messages/fillMessage.ts';
 import type { Violation } from '#src/shared/features/violations/ViolationTypes.ts';
 

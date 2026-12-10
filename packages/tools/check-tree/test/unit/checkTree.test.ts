@@ -7,7 +7,9 @@ import { fileURLToPath } from 'node:url';
 import { describe, it } from 'node:test';
 
 const CLI = fileURLToPath(import.meta.resolve('#src/checkTree.ts'));
-const ONLY_USED_TAIL = /, its test following it under test\/unit$/u;
+const ONLY_USED_TAIL = /, its test following it under test\/unit or test\/integration$/u;
+const INTEGRATION_HEAD = /^test\/integration\/features\/cart\/lib\/checkout\.test\.ts imports /u;
+const TAX_TAIL = /src\/features\/cart\/lib\/tax\.ts, which /u;
 const GROUPS_HEAD = /groups of files that never import each other /u;
 const GROUPS_TAIL = /: split it into one shared feature per group$/u;
 const SINGLE_CHILD = 'holds a single child: move it up one level and delete the folder';
@@ -69,6 +71,29 @@ function textGroups(count: number): string {
 }
 
 describe('check-tree', () => {
+  it('reports an integration test that imports more of src than its entry does', () => {
+    const root = project(
+      [
+        'src/features/cart/lib/checkout.ts',
+        'src/features/cart/lib/price.ts',
+        'src/features/cart/lib/tax.ts',
+        'test/integration/features/cart/lib/checkout.test.ts',
+      ],
+      [],
+      {
+        'src/features/cart/lib/checkout.ts': "import './price.ts';",
+        'test/integration/features/cart/lib/checkout.test.ts': ['checkout', 'price', 'tax']
+          .map((name) => `import '../../../../../src/features/cart/lib/${name}.ts';`)
+          .join('\n'),
+      },
+    );
+    try {
+      assertRun(run(root, ['src']), 1, [[INTEGRATION_HEAD, TAX_TAIL]]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
   it('prints nothing and exits with 0 on a conforming tree', () => {
     const root = project([
       'src/app/App.tsx',
@@ -221,7 +246,7 @@ describe('check-tree', () => {
       [
         /^src\/shared\/features\/slugs\/SlugTypes\.ts is only used by src\/features\/a: /u,
         /move it into /u,
-        /src\/features\/a, its test following it under test\/unit$/u,
+        /src\/features\/a, its test following it under test\/unit or test\/integration$/u,
       ],
       [
         /^src\/shared\/features\/text\/Types\.ts is only used by src\/features\/a: move it into /u,

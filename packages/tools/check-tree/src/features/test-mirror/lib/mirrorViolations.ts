@@ -1,9 +1,9 @@
 import { dirname } from 'node:path';
-import { TEST_FILE } from '#src/features/test-mirror/TestMirrorConfig.ts';
+import { TEST_FILE } from '#src/shared/features/source-names/SourceNamesConfig.ts';
 import type { MirrorScan, TreeEntries } from '#src/features/test-mirror/TestMirrorTypes.ts';
 import { orphanTestViolation } from '#src/features/test-mirror/lib/orphanTestViolation.ts';
 import { pathIn } from '#src/features/test-mirror/lib/pathIn.ts';
-import { isSource, unitName } from '#src/features/test-mirror/lib/unitName.ts';
+import { isSource, unitName } from '#src/shared/features/source-names/lib/unitName.ts';
 import { fillMessage } from '#src/shared/features/messages/fillMessage.ts';
 import type { Violation } from '#src/shared/features/violations/ViolationTypes.ts';
 

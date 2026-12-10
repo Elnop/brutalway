@@ -1,9 +1,6 @@
 import { basename, dirname, join } from 'node:path';
-import {
-  MIRRORED_FOLDERS,
-  TEST_FOLDER,
-  UNIT_FOLDER,
-} from '#src/features/test-mirror/TestMirrorConfig.ts';
+import { TEST_FOLDER } from '#src/shared/features/source-names/SourceNamesConfig.ts';
+import { MIRRORED_FOLDERS, UNIT_FOLDER } from '#src/features/test-mirror/TestMirrorConfig.ts';
 import { testFolderViolations } from '#src/features/test-mirror/lib/testFolderViolations.ts';
 import { testInSourceViolations } from '#src/features/test-mirror/lib/testInSourceViolations.ts';
 import { treeEntries } from '#src/features/test-mirror/lib/treeEntries.ts';

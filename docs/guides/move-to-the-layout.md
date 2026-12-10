@@ -111,7 +111,7 @@ Test helpers shared by several tests go in `test/support/`, next to `test/unit/`
 
 | Message | What it means |
 | --- | --- |
-| check-tree: `src/shared/features/x/y.ts is only used by src/features/a: move it into src/features/a, its test following it under test/unit` | the file went down too early, move it up into that feature, and its test follows it |
+| check-tree: `src/shared/features/x/y.ts is only used by src/features/a: move it into src/features/a, its test following it under test/unit or test/integration` | the file went down too early, move it up into that feature, and its test follows it |
 | check-tree: `src/shared/features/x holds 2 groups of files that never import each other` | the folder holds two concepts, often because it is named after a kind: split it |
 | check-tree: `src/features/a holds 2 hooks files (...): move them into hooks/` | two files of one kind: they go into the kind folder |
 | check-tree: `src/features/a/hooks holds a single child: move it up one level and delete the folder` | a kind folder with one file: the file goes back to the root of its folder |
@@ -121,7 +121,7 @@ Test helpers shared by several tests go in `test/support/`, next to `test/unit/`
 | dependency-cruiser `no-cross-shared` | a file of one shared feature needs another one: it combines two concepts, move it up into the feature that uses it, or merge the two shared features when they are one concept |
 | dependency-cruiser `no-cross-feature` | two features share code: move the part they share down, named after its concept, or connect them in `src/app/` |
 | check-tree: `src/shared/x is not a layer: a shared/ holds features/ and domains/ only, move it into shared/features/ as a shared feature, or into shared/domains/ as a domain` | a shared feature sits next to `features/` instead of inside it: move it into `src/shared/features/x` |
-| check-tree: `src/shared/features/x is only used by the domain src/domains/d: move it into src/domains/d/shared/features/, its test following it under test/unit` | only one domain uses it: it goes into the private `shared/features/` of that domain |
+| check-tree: `src/shared/features/x is only used by the domain src/domains/d: move it into src/domains/d/shared/features/, its test following it under test/unit or test/integration` | only one domain uses it: it goes into the private `shared/features/` of that domain |
 | dependency-cruiser `sub-feature-only-from-parent` | `src/app/` or another feature imports a sub-feature: import its parent, or turn the parent into a domain |
 | dependency-cruiser `feature-shared-private` | something outside a feature or a shared feature imports its `shared/`: `src/app/` imports the feature itself (its orchestrator), never its `shared/`; between two features, move the importer inside it, or move the shared feature up to the `shared/` that both reach |
 | dependency-cruiser `domain-shared-private` | something outside a domain imports its `shared/`: move the file into a shared feature of `src/shared/features/`, or into a member |
