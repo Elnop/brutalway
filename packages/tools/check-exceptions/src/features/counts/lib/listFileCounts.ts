@@ -12,7 +12,7 @@ import { field } from '#src/features/counts/lib/field.ts';
 import { knownViolationCounts } from '#src/features/counts/lib/knownViolationCounts.ts';
 import { parseJson } from '#src/features/counts/lib/parseJson.ts';
 import { sizeOf } from '#src/features/counts/lib/sizeOf.ts';
-import type { Snapshot } from '#src/shared/snapshot/SnapshotTypes.ts';
+import type { Snapshot } from '#src/shared/features/snapshot/SnapshotTypes.ts';
 
 function entries(snapshot: Snapshot, file: string): unknown[] {
   const parsed = parseJson(snapshot.read(file), file);

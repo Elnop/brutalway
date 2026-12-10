@@ -1,4 +1,4 @@
-import { fillMessage } from '#src/shared/messages/fillMessage.ts';
+import { fillMessage } from '#src/shared/features/messages/fillMessage.ts';
 
 function atForkPoint(before: ReadonlyMap<string, number>, key: string): number | undefined {
   const count = before.get(key);
