@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { vendoredFolder } from '#src/shared/vendored/vendoredFolder.ts';
+import { vendoredFolder } from '#src/shared/features/vendored/vendoredFolder.ts';
 
 describe('vendoredFolder', () => {
   it('gives the vendored folder that holds the path, trailing slashes removed', () => {

@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it } from 'node:test';
 import MESSAGES from '#messages' with { type: 'json' };
-import { fillMessage } from '#src/shared/messages/fillMessage.ts';
+import { fillMessage } from '#src/shared/features/messages/fillMessage.ts';
 
 const SOURCE_ROOT = dirname(fileURLToPath(import.meta.resolve('#src/agentHook.ts')));
 

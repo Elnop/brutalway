@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { readHookEdit } from '#src/shared/hook-edit/readHookEdit.ts';
+import { readHookEdit } from '#src/shared/features/hook-edit/readHookEdit.ts';
 
 describe('readHookEdit', () => {
   it('a Write call gives the file and marks it created', () => {
