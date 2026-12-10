@@ -52,6 +52,7 @@ export type StackChange = {
   removeScripts?: string[];
   removePackageFields?: string[];
   removeDependencies?: string[];
+  removeKnipEntries?: string[];
   addDependencies?: Record<string, string>;
   addDevDependencies?: Record<string, string>;
   overlay?: string;
