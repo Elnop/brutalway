@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { fillMessage } from '#src/shared/messages/fillMessage.ts';
+import { fillMessage } from '#src/shared/features/messages/fillMessage.ts';
 
 export const releaseClient = {
   async verifiedDownload(url: string, sha256: string): Promise<Buffer> {

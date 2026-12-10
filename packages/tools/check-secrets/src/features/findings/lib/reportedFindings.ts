@@ -1,5 +1,5 @@
 import type { Finding } from '#src/features/findings/FindingsTypes.ts';
-import { fillMessage } from '#src/shared/messages/fillMessage.ts';
+import { fillMessage } from '#src/shared/features/messages/fillMessage.ts';
 
 export function reportedFindings(
   findings: readonly Finding[],
