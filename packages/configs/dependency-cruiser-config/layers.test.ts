@@ -764,7 +764,7 @@ describe('dependency-cruiser-config', () => {
       assert.deepEqual(violationsOf({ [ROOT_SHARED]: [SHARED_MEMBER] }), ['no-cross-shared']);
     });
 
-    it('a shared domain private feature importing a foreign member or root feature is reported', () => {
+    it('a shared domain private feature importing a foreign member is reported', () => {
       assert.deepEqual(
         violationsOf({
           [SHARED_DOMAIN_PRIVATE]: ['src/shared/domains/icons/features/glyph/Glyph.ts'],
