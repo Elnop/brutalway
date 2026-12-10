@@ -4,7 +4,7 @@
 
 ### Patch Changes
 
-- c8bbb40: A project made without an example and without e2e tests no longer has a `test/` folder, so `npm run deps` no longer points depcruise at it and `npm run check` stops failing with "Can't open 'test'".
+- 94f4b7d: A project made without an example and without e2e tests, which has no `test/` folder, passes `npm run check` again: the `deps` script of the templates names `test` as the glob `'@(test)'`, so depcruise no longer fails with "Can't open 'test'", and a `test/` added later is cruised. The options that turn the tests off no longer edit the `deps` script.
 
 ## 0.24.1
 
