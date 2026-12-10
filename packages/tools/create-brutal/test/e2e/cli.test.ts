@@ -283,7 +283,7 @@ describe('create-brutal', () => {
       'src/features/database/openDatabase.ts',
       'src/features/http-server/swaggerTheme.css',
       '.github/workflows/ci.yml',
-      'src/features/todo-list/todoListRoutes.ts',
+      'src/domains/todos/features/todo-list/todoListRoutes.ts',
     ]) {
       assert.equal(existsSync(join(project, file)), true, file);
     }
@@ -314,7 +314,7 @@ describe('create-brutal', () => {
       'src/features/database/openDatabase.ts',
       'src/features/http-server/swaggerTheme.css',
       '.github/workflows/ci.yml',
-      'src/features/todo-list/todoListRoutes.ts',
+      'src/domains/todos/features/todo-list/todoListRoutes.ts',
     ]) {
       assert.equal(existsSync(join(project, file)), false, file);
     }
@@ -363,7 +363,7 @@ describe('create-brutal', () => {
       'devApi.ts',
       'devApiRoutes.ts',
       'src/app/locales/fr/app.json',
-      'src/shared/analytics/analyticsTracker.ts',
+      'src/shared/features/analytics/analyticsTracker.ts',
       'tsconfig.third-party.json',
     ]) {
       assert.equal(existsSync(join(project, file)), true, file);
@@ -371,7 +371,7 @@ describe('create-brutal', () => {
     for (const file of [
       'playwright.config.ts',
       'test/e2e/app.spec.ts',
-      'src/features/todo-list/todo-list.css',
+      'src/domains/todos/features/todo-list/todo-list.css',
     ]) {
       assert.equal(existsSync(join(project, file)), false, file);
     }
@@ -397,7 +397,7 @@ describe('create-brutal', () => {
       'src/app/locales/fr/app.json',
       'src/features/language-switch/lib/requestLanguage.ts',
       'src/features/language-switch/components/LanguageSwitch.module.css',
-      'src/shared/analytics/analyticsTracker.ts',
+      'src/shared/features/analytics/analyticsTracker.ts',
     ]) {
       assert.equal(existsSync(join(project, file)), true, file);
     }
@@ -436,7 +436,7 @@ describe('create-brutal', () => {
     assert.doesNotMatch(manifest, /i18next/u);
     assert.match(
       readFileSync(
-        join(project, 'src/features/todo-list/components/presenters/TodoInput.tsx'),
+        join(project, 'src/domains/todos/features/todo-list/components/presenters/TodoInput.tsx'),
         'utf8',
       ),
       /label="New task"/u,
@@ -452,8 +452,8 @@ describe('create-brutal', () => {
       'src/features/query-client/QueryProvider.tsx',
       'src/app/locales/fr/app.json',
       'src/features/language-switch/components/LanguageContainer.tsx',
-      'src/features/todo-stats/useTodoStatsQuery.ts',
-      'src/shared/analytics/analyticsTracker.ts',
+      'src/domains/todos/features/todo-stats/useTodoStatsQuery.ts',
+      'src/shared/features/analytics/analyticsTracker.ts',
     ]) {
       assert.equal(existsSync(join(project, file)), true, file);
     }
@@ -478,10 +478,10 @@ describe('create-brutal', () => {
     });
     assert.equal(pkg.scripts?.['release'], 'changeset publish');
     for (const file of [
-      'src/shared',
+      'src/domains/todos/shared/features/todos/todosFile.ts',
       'src/todo.ts',
       'src/todos.ts',
-      'src/features/add-todo/addTodo.ts',
+      'src/domains/todos/features/add-todo/addTodo.ts',
       '.changeset/config.json',
       '.github/workflows/release.yml',
       '.github/workflows/ci.yml',
@@ -516,7 +516,7 @@ describe('create-brutal', () => {
     assert.equal(pkg.scripts?.['release'], undefined);
     assert.equal(pkg.devDependencies?.['@changesets/cli'], undefined);
     assert.equal(pkg.devDependencies?.['@brutalway/agent-hook'], undefined);
-    for (const file of ['src/greet.ts', 'test/unit/greet.test.ts', 'src/features/.gitkeep']) {
+    for (const file of ['src/greet.ts', 'test/unit/greet.test.ts']) {
       assert.equal(existsSync(join(project, file)), true, file);
     }
     for (const file of [

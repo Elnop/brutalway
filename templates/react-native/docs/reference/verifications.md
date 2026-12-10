@@ -27,13 +27,13 @@ Before tsc, `npm run typecheck` runs `i18next-cli types`, which writes the types
 - a function holds 25 lines at most, blank lines not counted, with blocks and callbacks nested 3 levels deep at most. Tests have no length limit
 - a function takes 4 parameters at most, and declares 5 local variables at most, each name of a destructuring counted. Tests have no variable limit
 - a file declares 5 top-level functions at most, exported or not: the helpers move into files of their own
-- a line holds 100 columns at most, with no exception: a text too long moves out of the code, into a `.json` file for messages or a `.md` file for prose
+- a line holds 100 columns at most, import and re-export lines (side-effect imports included) excepted: a text too long moves out of the code, into a `.json` file for messages or a `.md` file for prose
 - no visible text in JSX, in `aria-label`, `accessibilityLabel`, `accessibilityHint`, `placeholder`, `title` or `alt`, nor in a template literal: it goes in the `locales/en/` folder of its feature and through `t()`. The message only says "disallow literal string"
 - in tests, `it()` inside a `describe`, `toStrictEqual` over `toEqual`, `toBe` for primitives
 
 ## Styles
 
-There is no CSS, so stylelint has nothing to check. The colors, sizes and fonts come from `THEME` in `src/shared/theme/ThemeConfig.ts`, and the styles of a component sit in a `StyleSheet.create` in its own file. `@brutalway/oxlint-config-react-native` turns this into lint rules:
+There is no CSS, so stylelint has nothing to check. The colors, sizes and fonts come from `THEME` in `src/shared/features/theme/ThemeConfig.ts`, and the styles of a component sit in a `StyleSheet.create` in its own file. `@brutalway/oxlint-config-react-native` turns this into lint rules:
 
 - no color literal anywhere outside `ThemeConfig.ts` (hex, `rgb(`, `hsl(`, or a color name given to a prop or a key ending in `color`), and no size, spacing, font or shadow literal in a `StyleSheet.create`: the value is a token of `THEME`, and a missing token is added there. `0`, percentages, `transparent` and `none` stay literal
 - no `fontWeight` in a `StyleSheet.create`: an Android custom font has a single weight, so the weight comes from a font of `THEME`
@@ -41,16 +41,17 @@ There is no CSS, so stylelint has nothing to check. The colors, sizes and fonts 
 - no style object written in JSX: the style goes in the `StyleSheet.create` of the file, and a style that depends on a prop picks one of several styles of the sheet
 - no style of the sheet left unused, no array holding a single style, no raw text outside a `<Text>`, and a component made for iOS or Android only kept in a `X.ios.tsx` or `X.android.tsx` file (from `eslint-plugin-react-native`)
 
-`no-unused-styles` only sees a style read as `styles.x`: `styles[tone]` does not count, so `src/shared/theme/Button.tsx` picks its style through an explicit map.
+`no-unused-styles` only sees a style read as `styles.x`: `styles[tone]` does not count, so `src/domains/todos/shared/features/button/Button.tsx` picks its style through an explicit map.
 
 ## Dependencies
 
 dependency-cruiser checks the direction of imports. The rules come from `@brutalway/dependency-cruiser-config`, and `.dependency-cruiser.cjs` only adds the parser options:
 
-- `src/shared/` imports no feature, a shared feature never imports another shared feature, no feature imports `src/app/`
-- `src/app/` imports features only, never `src/shared/`
+- a `shared/` imports no feature, a shared feature never imports another shared feature, no feature imports `src/app/`
+- `src/app/` imports features only, never a shared feature
+- the `shared/` of a domain is private: only the members of the domain import it, and what `src/app/` or another feature needs from a domain is a shared feature of the `shared/features/` folder of `src/` instead
 - a feature never imports another feature
-- inside a feature or a shared feature, at every nesting level, a sub-feature (`features/<y>/`) imports neither its siblings nor the root of its parent, and a shared feature of its `shared/` (`shared/<y>/`) imports neither another shared feature, nor a sub-feature, nor the root of its parent. They nest at most ten levels deep
+- inside a feature or a shared feature, at every nesting level, a sub-feature (`features/<y>/`) imports neither its siblings nor the root of its parent, and a shared feature of its `shared/` (`shared/features/<y>/`) imports neither another shared feature, nor a sub-feature, nor the root of its parent. They nest at most ten levels deep
 - a presenter reaches no store, no `xClient.ts`, no zustand and no react-query through any chain of imports, so a hook that reads a store is refused there and a hook of local state is fine
 - a presenter imports no orchestrator
 - an orchestrator imports no `xClient.ts`: it reads server data through a query hook
@@ -61,7 +62,7 @@ dependency-cruiser checks the direction of imports. The rules come from `@brutal
 
 ## Tree
 
-`check-tree` (`@brutalway/check-tree`) rejects empty folders and kind folders (`components`, `hooks`, `lib`...) holding a single file. It also rejects a folder the layout does not name: `src/` holds `app/`, `features/` and `shared/`, `src/shared/` holds one folder per shared feature, and a feature or a shared feature holds kind folders, `features/` and `shared/`. One file of a kind stays at the root of its folder, two or more go in the kind folder. Inside `components/`, the same goes for `orchestrators/` and `presenters/`. It also keeps `test/unit/` a mirror of `src/`: a test sits at the path of its source, and `npx check-tree src --fix` moves the tests whose source moved. A platform variant such as `AvatarPhoto.web.tsx` counts as one file with `AvatarPhoto.tsx`, and has its kind. A file of a shared feature that a single feature uses is rejected too, and moves into that feature. So is a shared feature whose files form two groups that never import each other: it splits into two shared features.
+`check-tree` (`@brutalway/check-tree`) rejects empty folders and kind folders (`components`, `hooks`, `lib`...) holding a single file. It also rejects a folder the layout does not name: `src/` holds `app/`, `features/`, `domains/` and `shared/features/`, which holds one folder per shared feature, a domain holds `features/` and a private `shared/features/`, and a feature or a shared feature holds kind folders, `features/` and `shared/`. One file of a kind stays at the root of its folder, two or more go in the kind folder. Inside `components/`, the same goes for `orchestrators/` and `presenters/`. It also keeps `test/unit/` a mirror of `src/`: a test sits at the path of its source, and `npx check-tree src --fix` moves the tests whose source moved. A platform variant such as `AvatarPhoto.web.tsx` counts as one file with `AvatarPhoto.tsx`, and has its kind. A file of a shared feature that a single feature uses is rejected too, and moves into that feature. So is a shared feature whose files form two groups that never import each other: it splits into two shared features.
 
 ## Messages
 
@@ -101,8 +102,8 @@ knip (`knip.json`) rejects exports nobody imports, unused files, unused dependen
 
 | Kind | What it tests | Where |
 |---|---|---|
-| Unit | a pure function, a selector, the store | `test/unit/shared/todos/lib/normalizeTitle.test.ts` |
-| Component | a presenter alone, through its props | `test/unit/features/todo-list/components/presenters/TodoInput.test.tsx` |
+| Unit | a pure function, a selector, the store | `test/unit/domains/todos/shared/features/todos/lib/normalizeTitle.test.ts` |
+| Component | a presenter alone, through its props | `test/unit/domains/todos/features/todo-list/components/presenters/TodoInput.test.tsx` |
 
 `npm test` runs both with Jest and the `jest-expo` preset, which mocks the native side of React Native: Vitest does not run React Native yet. The component tests use [React Native Testing Library](https://oss.callstack.com/react-native-testing-library/), whose `render` and `userEvent` are async. Only presenters get component tests, since orchestrators read stores. Find elements by role and accessible name. The tests import `describe`, `it`, `expect` and `jest` from `@jest/globals` instead of reading globals.
 

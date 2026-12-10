@@ -14,7 +14,6 @@ import {
   NATIVE_NO_I18N_SERVER_STATE,
 } from '#src/features/stacks/configs/nativeNoI18nConfig.ts';
 import { serverStateExtends } from '#src/features/stacks/lib/serverStateExtends.ts';
-import { sharedFolderDocs } from '#src/features/stacks/lib/sharedFolderDocs.ts';
 import { frontendI18nLocales } from '#src/features/stacks/lib/frontendI18nLocales.ts';
 import { i18nLocaleEdits } from '#src/features/stacks/lib/i18nLocaleEdits.ts';
 import type { FileEdit, Stack, StackChange, StackOption } from '#src/shared/stack/StackTypes.ts';
@@ -74,7 +73,7 @@ const JEST_WITHOUT_TESTS: FileEdit = {
 function analyticsTrackerPath(file: string): FileEdit {
   return {
     file,
-    replace: '`src/shared/analytics/analyticsTracker.ts`',
+    replace: '`src/shared/features/analytics/analyticsTracker.ts`',
     with: '`src/features/analytics/analyticsTracker.ts`',
     all: true,
   };
@@ -94,17 +93,23 @@ const APP_OPENED: FileEdit[] = [
 ];
 
 const ANALYTICS_HOME = 'src/features/analytics';
+const TODOS_HOLD_TASKS =
+  '`src/domains/todos/shared/features/todos/` holds the tasks and the current filter,';
+const KNIP_WITH_COMPILER =
+  '"ignoreDependencies": [\n    "@swc/core",\n    "babel-plugin-react-compiler",\n';
+const ANALYTICS_SHARED = 'src/shared/features/analytics';
 
 const ANALYTICS_HOME_IMPORTS: FileEdit[] = [
   {
     file: `${ANALYTICS_HOME}/useAppOpened.ts`,
-    replace: "'@/shared/analytics/analyticsTracker.ts'",
+    replace: "'@/shared/features/analytics/analyticsTracker.ts'",
     with: "'@/features/analytics/analyticsTracker.ts'",
   },
   analyticsTrackerPath('README.md'),
 ];
 
 const ANCHORS = {
+  layoutWithDomain: readText('react-native/layout-md-with-domain.txt'),
   template: 'react-native',
   preset: 'reactNativeConfig',
   presetImport: "import { reactNativeConfig } from '@brutalway/oxlint-config-react-native';",
@@ -138,13 +143,14 @@ function sharedOption(id: string): StackOption {
 const COMPONENT_TESTS_COMMAND =
   'Jest with the `jest-expo` preset: unit tests and component tests, all in Node';
 
-const THEME_CONFIG = 'src/shared/theme/ThemeConfig.ts';
+const THEME_HOME = 'src/shared/features/theme';
+const BUTTON_HOME = 'src/domains/todos/shared/features/button';
+const THEME_CONFIG = `${THEME_HOME}/ThemeConfig.ts`;
 const PAGE_LAYOUT_CONFIGS = 'src/features/page-layout/configs';
 const LANGUAGE_LIST = 'src/features/language-switch/components/LanguageList.tsx';
 const SWITCH_PRESENTERS = 'src/features/language-switch/components/presenters';
 const SWITCH_PRESENTER_TESTS = 'test/unit/features/language-switch/components/presenters';
-const THEME_SENTENCE =
-  '`src/shared/theme/` holds the theme (`ThemeConfig.ts`) and the `Button` every feature uses.';
+const THEME_SENTENCE = readText('react-native/theme-sentence.txt');
 
 function importEdit(file: string, from: string, to: string): FileEdit {
   return {
@@ -158,7 +164,57 @@ function docPathEdits(files: string[], from: string, to: string): FileEdit[] {
   return files.map((file) => ({ file, replace: `\`${from}\``, with: `\`${to}\``, all: true }));
 }
 
+const BUTTON_USERS = [
+  'src/domains/todos/features/todo-list/components/presenters/TodoFilters.tsx',
+  'src/domains/todos/features/todo-list/components/presenters/TodoInput.tsx',
+  'src/domains/todos/features/todo-list/components/presenters/TodoItemActions.tsx',
+  'src/domains/todos/features/todo-list/features/todo-editor/TodoEditor.tsx',
+  'src/domains/todos/features/todo-stats/components/TodoStats.tsx',
+];
+
 const THEME_SKELETON_CHANGES: StackChange[] = [
+  {
+    when: { example: true, i18n: 'en-fr' },
+    move: {
+      [`${BUTTON_HOME}/Button.tsx`]: `${THEME_HOME}/Button.tsx`,
+      [`${BUTTON_HOME}/ThemeTypes.ts`]: `${THEME_HOME}/ThemeTypes.ts`,
+    },
+    edits: [
+      importEdit(
+        `${THEME_HOME}/Button.tsx`,
+        `${BUTTON_HOME}/ThemeTypes.ts`,
+        `${THEME_HOME}/ThemeTypes.ts`,
+      ),
+      ...BUTTON_USERS.map((file) =>
+        importEdit(file, `${BUTTON_HOME}/Button.tsx`, `${THEME_HOME}/Button.tsx`),
+      ),
+      ...docPathEdits(
+        ['docs/concepts/architecture.md', 'docs/reference/verifications.md'],
+        `${BUTTON_HOME}/Button.tsx`,
+        `${THEME_HOME}/Button.tsx`,
+      ),
+      {
+        file: 'docs/reference/layout.md',
+        replace: THEME_SENTENCE,
+        with: readText('react-native/theme-and-button-sentence.txt'),
+      },
+      {
+        file: 'docs/guides/start-your-own-app.md',
+        replace: readText('react-native/start-your-own-app-keep-button.txt'),
+        with: readText('react-native/start-your-own-app-keep-theme.txt'),
+      },
+    ],
+  },
+  {
+    when: { example: true, i18n: 'en-fr', 'component-tests': true },
+    edits: [
+      importEdit(
+        'test/unit/shared/features/theme/Button.test.tsx',
+        `${BUTTON_HOME}/Button.tsx`,
+        `${THEME_HOME}/Button.tsx`,
+      ),
+    ],
+  },
   {
     when: { example: false, i18n: ['none', 'en'] },
     move: {
@@ -203,8 +259,8 @@ const THEME_SKELETON_CHANGES: StackChange[] = [
   {
     when: { example: false, i18n: 'en-fr' },
     move: {
-      'src/shared/theme/Button.tsx': `${SWITCH_PRESENTERS}/Button.tsx`,
-      'src/shared/theme/ThemeTypes.ts': 'src/features/language-switch/ThemeTypes.ts',
+      [`${BUTTON_HOME}/Button.tsx`]: `${SWITCH_PRESENTERS}/Button.tsx`,
+      [`${BUTTON_HOME}/ThemeTypes.ts`]: 'src/features/language-switch/ThemeTypes.ts',
       [LANGUAGE_LIST]: `${SWITCH_PRESENTERS}/LanguageList.tsx`,
     },
     edits: [
@@ -215,17 +271,17 @@ const THEME_SKELETON_CHANGES: StackChange[] = [
       ),
       importEdit(
         `${SWITCH_PRESENTERS}/LanguageList.tsx`,
-        'src/shared/theme/Button.tsx',
+        `${THEME_HOME}/Button.tsx`,
         `${SWITCH_PRESENTERS}/Button.tsx`,
       ),
       importEdit(
         `${SWITCH_PRESENTERS}/Button.tsx`,
-        'src/shared/theme/ThemeTypes.ts',
+        `${BUTTON_HOME}/ThemeTypes.ts`,
         'src/features/language-switch/ThemeTypes.ts',
       ),
       ...docPathEdits(
         ['docs/concepts/architecture.md', 'docs/reference/verifications.md'],
-        'src/shared/theme/Button.tsx',
+        `${BUTTON_HOME}/Button.tsx`,
         `${SWITCH_PRESENTERS}/Button.tsx`,
       ),
       {
@@ -242,7 +298,7 @@ const THEME_SKELETON_CHANGES: StackChange[] = [
     edits: [
       importEdit(
         `${SWITCH_PRESENTER_TESTS}/Button.test.tsx`,
-        'src/shared/theme/Button.tsx',
+        `${BUTTON_HOME}/Button.tsx`,
         `${SWITCH_PRESENTERS}/Button.tsx`,
       ),
       importEdit(
@@ -331,7 +387,7 @@ export const reactNativeStack: Stack = {
       },
       {
         when: { example: false, i18n: ['none', 'en'], 'component-tests': true },
-        remove: ['test/unit/shared/theme/Button.test.tsx'],
+        remove: ['test/unit/domains/todos/shared/features/button/Button.test.tsx'],
       },
       {
         when: { example: false, i18n: 'en', 'component-tests': true },
@@ -339,7 +395,7 @@ export const reactNativeStack: Stack = {
       },
       {
         when: { example: false, i18n: ['none', 'en'] },
-        remove: ['src/shared/theme/Button.tsx', 'src/shared/theme/ThemeTypes.ts'],
+        remove: [`${BUTTON_HOME}/Button.tsx`, `${BUTTON_HOME}/ThemeTypes.ts`],
         edits: [
           {
             file: 'docs/concepts/architecture.md',
@@ -366,12 +422,12 @@ export const reactNativeStack: Stack = {
         when: { 'dark-theme': true },
         edits: [
           {
-            file: 'src/shared/theme/ThemeConfig.ts',
+            file: 'src/shared/features/theme/ThemeConfig.ts',
             replace: 'const COLORS = {',
             with: "import { Appearance } from 'react-native';\n\nconst LIGHT = {",
           },
           {
-            file: 'src/shared/theme/ThemeConfig.ts',
+            file: 'src/shared/features/theme/ThemeConfig.ts',
             replace: '} as const;\n\nexport const THEME',
             with: `} as const;\n\n${DARK_COLORS}export const THEME`,
           },
@@ -407,17 +463,17 @@ export const reactNativeStack: Stack = {
         when: { 'server-state': true, example: true },
         overlay: 'server-state-example',
         remove: [
-          'src/shared/todos/useTodos.ts',
-          'src/shared/todos/todosStore.ts',
-          'src/shared/todos/lib/todosStorage.ts',
-          'src/shared/todos/lib/todosSelectors.ts',
+          'src/domains/todos/shared/features/todos/useTodos.ts',
+          'src/domains/todos/shared/features/todos/todosStore.ts',
+          'src/domains/todos/shared/features/todos/lib/todosStorage.ts',
+          'src/domains/todos/shared/features/todos/lib/todosSelectors.ts',
         ],
         edits: [
           { file: 'docs/concepts/architecture.md', replace: PERSISTENCE_DOC, with: '' },
           { file: 'README.md', before: '## Documentation', insert: SERVER_STATE_README },
           {
             file: 'docs/reference/layout.md',
-            replace: '`src/shared/todos/` holds the tasks and the current filter,',
+            replace: TODOS_HOLD_TASKS,
             with: readText('next/layout-md-with.txt'),
           },
           {
@@ -606,7 +662,7 @@ export const reactNativeStack: Stack = {
           {
             file: 'knip.json',
             replace: '"ignoreDependencies": [\n    "@swc/core",\n',
-            with: '"ignoreDependencies": [\n    "@swc/core",\n    "babel-plugin-react-compiler",\n',
+            with: KNIP_WITH_COMPILER,
           },
         ],
         addDevDependencies: { 'babel-plugin-react-compiler': '1.0.0' },
@@ -637,28 +693,31 @@ export const reactNativeStack: Stack = {
       {
         when: { analytics: 'module', example: false },
         move: {
-          'src/shared/analytics/analyticsTracker.ts': `${ANALYTICS_HOME}/analyticsTracker.ts`,
+          [`${ANALYTICS_SHARED}/analyticsTracker.ts`]: `${ANALYTICS_HOME}/analyticsTracker.ts`,
         },
         edits: ANALYTICS_HOME_IMPORTS,
       },
       {
         when: { analytics: 'posthog', example: false },
         move: {
-          'src/shared/analytics/analyticsTracker.ts': `${ANALYTICS_HOME}/analyticsTracker.ts`,
-          'src/shared/analytics/AnalyticsTypes.ts': `${ANALYTICS_HOME}/AnalyticsTypes.ts`,
+          [`${ANALYTICS_SHARED}/analyticsTracker.ts`]: `${ANALYTICS_HOME}/analyticsTracker.ts`,
+          [`${ANALYTICS_SHARED}/AnalyticsTypes.ts`]: `${ANALYTICS_HOME}/AnalyticsTypes.ts`,
         },
         edits: [
           ...ANALYTICS_HOME_IMPORTS,
           {
             file: `${ANALYTICS_HOME}/analyticsTracker.ts`,
-            replace: "'@/shared/analytics/AnalyticsTypes.ts'",
+            replace: "'@/shared/features/analytics/AnalyticsTypes.ts'",
             with: "'@/features/analytics/AnalyticsTypes.ts'",
           },
         ],
       },
       ...FRONTEND_SERVER_STATE_AGENTS,
       ...FRONTEND_AGENTS,
-      { when: { analytics: 'module', example: false }, edits: [analyticsTrackerPath('AGENTS.md')] },
+      {
+        when: { analytics: 'module', example: false },
+        edits: [analyticsTrackerPath('AGENTS.md')],
+      },
       {
         when: { analytics: 'posthog', example: false },
         edits: [analyticsTrackerPath('AGENTS.md')],
@@ -666,13 +725,16 @@ export const reactNativeStack: Stack = {
       ...THEME_SKELETON_CHANGES,
       ...FRONTEND_NO_I18N,
       ...NATIVE_NO_I18N,
-      sharedFolderDocs(
-        ['AGENTS.md', 'docs/reference/layout.md', 'docs/reference/verifications.md'],
-        {
-          example: false,
-          i18n: ['none', 'en'],
-        },
-      ),
+      {
+        when: { example: false },
+        edits: [
+          {
+            file: 'AGENTS.md',
+            replace: ' The todo example is the domain `src/domains/todos/`.',
+            with: '',
+          },
+        ],
+      },
       ...NATIVE_NO_UNIT_TESTS,
     ],
     ANCHORS,

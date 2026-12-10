@@ -24,6 +24,8 @@ Both packages bring explicit domains and a breaking move: a shared feature lives
 3. Rewrite the paths of `.check-tree-known-violations.json` and the globs of `.jscpd.json` and `knip.json` that name a moved folder, and update the baseline of dependency-cruiser the same way. Check in the diff that no entry was added and no count raised.
 4. Run `npm run check`. The new rules, `sub-feature-only-from-parent`, `domain-shared-private` and `domain-shared-not-to-features`, start at 0 for check-exceptions: a project that already imports sub-features from `src/app/` fixes them, or turns the parent into a domain.
 
+In a project made with `npm create brutal`, `npx create-brutal@latest update` does the moves. If it warns that `devDependencies.@brutalway/check-tree` or `devDependencies.@brutalway/dependency-cruiser-config` kept the project's value, because you changed the pins by hand, set them to 0.19.0 and 0.15.0 or later before `npm install`.
+
 ## Moving off alint
 
 `@brutalway/alint-config` and `@asamarts/alint` are gone: [`check-repo`](../../packages/tools/check-repo) checks the pinned versions and the allowed subfolders, [`check-doc-links`](../../packages/tools/check-doc-links) the links, anchors and cited paths of the docs, and check-tree the content of kind folders (`kind-folder-content`). In a project made with `npm create brutal`, `npx create-brutal@latest update` brings the new configuration, and an existing `.alint-baseline.json` still has to be replaced with steps 3 and 4. For any other project:

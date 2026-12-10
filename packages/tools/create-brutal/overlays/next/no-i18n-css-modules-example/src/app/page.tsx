@@ -1,5 +1,5 @@
-import { TodoListLayout } from '@/features/todo-list/components/TodoListLayout.tsx';
-import { TodoStatsContainer } from '@/features/todo-stats/components/TodoStatsContainer.tsx';
+import { TodoListLayout } from '@/domains/todos/features/todo-list/components/TodoListLayout.tsx';
+import { TodoStatsContainer } from '@/domains/todos/features/todo-stats/components/TodoStatsContainer.tsx';
 import styles from '@/app/page.module.css';
 
 export default function Home() {

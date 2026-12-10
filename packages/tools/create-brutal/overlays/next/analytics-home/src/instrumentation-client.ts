@@ -1,3 +1,3 @@
-import { analyticsTracker } from '@/shared/analytics/analyticsTracker.ts';
+import { analyticsTracker } from '@/shared/features/analytics/analyticsTracker.ts';
 
 analyticsTracker.track('app_opened');

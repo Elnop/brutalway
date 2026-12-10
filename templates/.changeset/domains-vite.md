@@ -1,0 +1,5 @@
+---
+'template-vite': minor
+---
+
+The todo example is the domain `src/domains/todos/`, with `todo-list` and `todo-stats` as members and its shared feature in `shared/features/todos/` of the domain. `i18next.config.ts` finds a namespace folder in the `features/` folder of a domain. The template pins `@brutalway/check-tree` 0.19.0 and `@brutalway/dependency-cruiser-config` 0.15.0, whose layout names `shared/features/` and `domains/`.

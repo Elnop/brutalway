@@ -1,7 +1,6 @@
 import { LEVEL_CHANGES } from '#src/features/stacks/configs/levelChangesConfig.ts';
 import { LEVEL_OPTION } from '#src/features/stacks/configs/LevelConfig.ts';
 import { PACKAGE_MANAGER_OPTION } from '#src/shared/stack/configs/PackageManagerConfig.ts';
-import { sharedFolderDocs } from '#src/features/stacks/lib/sharedFolderDocs.ts';
 import {
   FRONTEND_NO_UNIT_TESTS,
   NEXT_NO_UNIT_TESTS,
@@ -60,7 +59,17 @@ const REACT_COMPILER_DOC = readText('next/react-compiler-doc.txt');
 
 const ANALYTICS_POSTHOG_README = readText('next/analytics-posthog-readme.txt');
 
+const QUERY_PROVIDER_IN_I18N =
+  '>\n          <QueryProvider>{children}</QueryProvider>\n        </I18nProvider>';
+
+const HOME_SIGNATURE =
+  "export default function Home() {\n  const t = createI18n().getFixedT(null, 'app');";
+
+const KNIP_WITH_COMPILER =
+  '"ignoreDependencies": [\n    "@swc/core",\n    "babel-plugin-react-compiler",\n';
+
 const ANCHORS = {
+  layoutWithDomain: readText('next/layout-md-with-domain.txt'),
   template: 'next',
   preset: 'nextConfig',
   presetImport: "import { nextConfig } from '@brutalway/oxlint-config-next';",
@@ -95,11 +104,16 @@ export const nextStack: Stack = {
       ...FRONTEND_BASE,
       ...FRONTEND_NO_I18N_LINT,
       ...FRONTEND_SKELETON,
-      sharedFolderDocs([
-        'AGENTS.md',
-        'docs/reference/layout.md',
-        'docs/reference/verifications.md',
-      ]),
+      {
+        when: { example: false },
+        edits: [
+          {
+            file: 'AGENTS.md',
+            replace: ' The todo example is the domain `src/domains/todos/`.',
+            with: '',
+          },
+        ],
+      },
       {
         when: { example: false },
         edits: [
@@ -160,7 +174,7 @@ export const nextStack: Stack = {
           {
             file: 'src/app/layout.tsx',
             replace: '>{children}</I18nProvider>',
-            with: '>\n          <QueryProvider>{children}</QueryProvider>\n        </I18nProvider>',
+            with: QUERY_PROVIDER_IN_I18N,
           },
         ],
       },
@@ -183,15 +197,16 @@ export const nextStack: Stack = {
         when: { 'server-state': true, example: true },
         overlay: 'server-state-example',
         remove: [
-          'src/shared/todos/useTodos.ts',
-          'src/shared/todos/todosStore.ts',
-          'src/shared/todos/lib/todosSelectors.ts',
+          'src/domains/todos/shared/features/todos/useTodos.ts',
+          'src/domains/todos/shared/features/todos/todosStore.ts',
+          'src/domains/todos/shared/features/todos/lib/todosSelectors.ts',
         ],
         edits: [
           { file: 'README.md', before: '## Documentation', insert: SERVER_STATE_README },
           {
             file: 'docs/reference/layout.md',
-            replace: '`src/shared/todos/` holds the tasks and the current filter,',
+            replace:
+              '`src/domains/todos/shared/features/todos/` holds the tasks and the current filter,',
             with: readText('next/layout-md-with.txt'),
           },
           {
@@ -259,8 +274,7 @@ export const nextStack: Stack = {
           },
           {
             file: 'src/app/page.tsx',
-            replace:
-              "export default function Home() {\n  const t = createI18n().getFixedT(null, 'app');",
+            replace: HOME_SIGNATURE,
             with: readText('next/page-tsx-with.txt'),
           },
           {
@@ -344,7 +358,7 @@ export const nextStack: Stack = {
           {
             file: 'knip.json',
             replace: '"ignoreDependencies": [\n    "@swc/core",\n',
-            with: '"ignoreDependencies": [\n    "@swc/core",\n    "babel-plugin-react-compiler",\n',
+            with: KNIP_WITH_COMPILER,
           },
         ],
         addDevDependencies: { 'babel-plugin-react-compiler': '1.0.0' },
@@ -353,12 +367,12 @@ export const nextStack: Stack = {
         when: { 'react-compiler': true, example: true, 'server-state': false },
         edits: [
           {
-            file: 'src/features/todo-list/useTodoList.ts',
+            file: 'src/domains/todos/features/todo-list/useTodoList.ts',
             replace: "import { useMemo } from 'react';\n",
             with: '',
           },
           {
-            file: 'src/features/todo-list/useTodoList.ts',
+            file: 'src/domains/todos/features/todo-list/useTodoList.ts',
             replace: readText('frontend/use-todo-list-ts-replace-2.txt'),
             with: 'const todos = selectVisibleTodos({ todos: allTodos, filter });',
           },

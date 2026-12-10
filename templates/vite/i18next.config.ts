@@ -1,12 +1,15 @@
-import { existsSync } from 'node:fs';
+import { existsSync, globSync } from 'node:fs';
 import { defineConfig } from 'i18next-cli';
 
 function namespaceFolder(namespace: string): string {
   if (namespace === 'app') return 'src/app';
   const feature = namespace.replaceAll(/([a-z0-9])([A-Z])/gu, '$1-$2').toLowerCase();
-  const folder = `src/features/${feature}`;
-  if (!existsSync(folder)) {
-    throw new Error(`The namespace ${namespace} has no folder ${folder}: name it after a feature.`);
+  const candidates = ['src/features', ...globSync('src/domains/*/features')].map(
+    (parent) => `${parent}/${feature}`,
+  );
+  const folder = candidates.find((candidate) => existsSync(candidate));
+  if (folder === undefined) {
+    throw new Error(`The namespace ${namespace} has no feature folder named ${feature}.`);
   }
   return folder;
 }

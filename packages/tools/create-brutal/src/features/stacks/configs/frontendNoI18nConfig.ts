@@ -42,7 +42,7 @@ export const FRONTEND_NO_I18N_FORMS: StackChange[] = [
     overlay: 'no-i18n-forms-example',
     edits: [
       {
-        file: 'src/shared/todos/TodosConfig.ts',
+        file: 'src/domains/todos/shared/features/todos/TodosConfig.ts',
         replace: "['blankTitle', 'longTitle']",
         with: "['The title is blank', 'The title is 200 characters at most']",
       },
@@ -56,7 +56,6 @@ export const FRONTEND_NO_I18N: StackChange[] = [
     remove: ['i18next.config.ts', 'src/app/locales', I18N_SETUP, 'docs/guides/translations.md'],
     removeScripts: ['messages'],
     removeDependencies: ['i18next', 'react-i18next', 'i18next-cli'],
-    keep: ['src/features'],
     edits: [
       { file: 'package.json', replace: 'i18next-cli types --quiet && ', with: '', all: true },
       { file: 'package.json', replace: ' i18next.config.ts', with: '', all: true },
@@ -79,7 +78,7 @@ export const FRONTEND_NO_I18N: StackChange[] = [
   },
   {
     when: { i18n: 'none', example: true },
-    remove: ['src/features/*/locales'],
+    remove: ['src/domains/*/features/*/locales'],
     edits: [
       {
         file: 'docs/guides/start-your-own-app.md',

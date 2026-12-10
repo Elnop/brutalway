@@ -1,4 +1,4 @@
 - a function holds 50 lines at most, blank lines not counted, with blocks nested 4 levels deep and callbacks 3 levels deep at most. Tests have no length limit
 - a function takes 4 parameters at most
 - a file holds 300 lines at most, blank lines not counted. Tests have no file limit
-- a line holds 120 columns at most, with no exception: a text too long moves out of the code, into a `.json` file for messages or a `.md` file for prose
+- a line holds 120 columns at most, import and re-export lines (side-effect imports included) excepted: a text too long moves out of the code, into a `.json` file for messages or a `.md` file for prose

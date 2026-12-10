@@ -1,8 +1,8 @@
 import { Stack } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { PageLayout } from '@/features/page-layout/PageLayout.tsx';
-import { TodoListLayout } from '@/features/todo-list/components/TodoListLayout.tsx';
-import { TodoStatsContainer } from '@/features/todo-stats/components/TodoStatsContainer.tsx';
+import { TodoListLayout } from '@/domains/todos/features/todo-list/components/TodoListLayout.tsx';
+import { TodoStatsContainer } from '@/domains/todos/features/todo-stats/components/TodoStatsContainer.tsx';
 
 export default function HomePage() {
   const { t } = useTranslation('app');

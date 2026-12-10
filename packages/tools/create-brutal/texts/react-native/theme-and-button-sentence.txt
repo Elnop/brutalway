@@ -1,0 +1,1 @@
+`src/shared/features/theme/` holds the theme (`ThemeConfig.ts`) and the `Button`, which the todo members and the language switch use.

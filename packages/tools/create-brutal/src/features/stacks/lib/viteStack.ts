@@ -1,7 +1,6 @@
 import { LEVEL_CHANGES } from '#src/features/stacks/configs/levelChangesConfig.ts';
 import { LEVEL_OPTION } from '#src/features/stacks/configs/LevelConfig.ts';
 import { PACKAGE_MANAGER_OPTION } from '#src/shared/stack/configs/PackageManagerConfig.ts';
-import { sharedFolderDocs } from '#src/features/stacks/lib/sharedFolderDocs.ts';
 import { FRONTEND_NO_UNIT_TESTS } from '#src/features/stacks/configs/noUnitTestsConfig.ts';
 import type { FileEdit, Stack, StackChange } from '#src/shared/stack/StackTypes.ts';
 import { normalizeTitleChanges } from '#src/features/stacks/lib/normalizeTitleChanges.ts';
@@ -55,7 +54,7 @@ const REACT_COMPILER_DOC = readText('vite/react-compiler-doc.txt');
 const ANALYTICS_POSTHOG_README = readText('vite/analytics-posthog-readme.txt');
 
 const ANALYTICS_IMPORT =
-  "import { analyticsTracker } from '@/shared/analytics/analyticsTracker.ts';\n";
+  "import { analyticsTracker } from '@/shared/features/analytics/analyticsTracker.ts';\n";
 
 const APP_OPENED_IMPORTS: StackChange[] = [
   {
@@ -89,6 +88,7 @@ const APP_OPENED: FileEdit[] = [
 ];
 
 const ANCHORS = {
+  layoutWithDomain: readText('vite/layout-md-with-domain.txt'),
   template: 'vite',
   preset: 'reactViteConfig',
   presetImport: "import { reactViteConfig } from '@brutalway/oxlint-config-react-vite';",
@@ -123,11 +123,6 @@ export const viteStack: Stack = {
       ...FRONTEND_BASE,
       ...FRONTEND_NO_I18N_LINT,
       ...FRONTEND_SKELETON,
-      sharedFolderDocs([
-        'AGENTS.md',
-        'docs/reference/layout.md',
-        'docs/reference/verifications.md',
-      ]),
       {
         when: { example: false },
         edits: [
@@ -135,6 +130,16 @@ export const viteStack: Stack = {
             file: 'index.html',
             replace: '<title>Todos</title>',
             with: '<title>__PROJECT_NAME__</title>',
+          },
+        ],
+      },
+      {
+        when: { example: false },
+        edits: [
+          {
+            file: 'AGENTS.md',
+            replace: ' The todo example is the domain `src/domains/todos/`.',
+            with: '',
           },
         ],
       },
@@ -163,9 +168,9 @@ export const viteStack: Stack = {
         when: { 'server-state': true, example: true },
         overlay: 'server-state-example',
         remove: [
-          'src/shared/todos/useTodos.ts',
-          'src/shared/todos/todosStore.ts',
-          'src/shared/todos/lib/todosSelectors.ts',
+          'src/domains/todos/shared/features/todos/useTodos.ts',
+          'src/domains/todos/shared/features/todos/todosStore.ts',
+          'src/domains/todos/shared/features/todos/lib/todosSelectors.ts',
         ],
         edits: [
           {
@@ -181,7 +186,8 @@ export const viteStack: Stack = {
           { file: 'README.md', before: '## Documentation', insert: SERVER_STATE_README },
           {
             file: 'docs/reference/layout.md',
-            replace: '`src/shared/todos/` holds the tasks and the current filter,',
+            replace:
+              '`src/domains/todos/shared/features/todos/` holds the tasks and the current filter,',
             with: readText('next/layout-md-with.txt'),
           },
           {

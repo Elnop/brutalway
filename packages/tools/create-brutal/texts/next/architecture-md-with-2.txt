@@ -1,1 +1,1 @@
-`src/features/todo-list/todosStore.ts` only exports `todosStore` and `todosActions`, and `src/features/todo-list/useTodoList.ts` reads it. The store only holds the filter of the list: the todos and the counters come from the API (see Server state below).
+`src/domains/todos/features/todo-list/todosStore.ts` only exports `todosStore` and `todosActions`, and `src/domains/todos/features/todo-list/useTodoList.ts` reads it. The store only holds the filter of the list: the todos and the counters come from the API (see Server state below).

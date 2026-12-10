@@ -1,1 +1,1 @@
- A request goes `src/features/todo-list/todoListRoutes.ts` → `src/features/todo-list/todoListService.ts` → `src/shared/todos/todosQueries.ts`, and only queries run SQL.
+ A request goes `src/domains/todos/features/todo-list/todoListRoutes.ts` → `src/domains/todos/features/todo-list/todoListService.ts` → `src/domains/todos/shared/features/todos/todosQueries.ts`, and only queries run SQL.

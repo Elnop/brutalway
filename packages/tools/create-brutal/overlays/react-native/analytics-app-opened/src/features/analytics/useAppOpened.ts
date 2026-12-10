@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { analyticsTracker } from '@/shared/analytics/analyticsTracker.ts';
+import { analyticsTracker } from '@/shared/features/analytics/analyticsTracker.ts';
 
 export function useAppOpened(): void {
   useEffect(() => {

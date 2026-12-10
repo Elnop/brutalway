@@ -4,14 +4,14 @@ Everything below runs locally, in the pre-commit hook and in CI. `npm run check`
 
 ## TypeScript
 
-`tsconfig.json` extends `@brutalway/tsconfig/node.json`: `strict` plus `noUnusedLocals`, `noUnusedParameters`, `noImplicitReturns`, `noFallthroughCasesInSwitch`, `noImplicitOverride`, `noPropertyAccessFromIndexSignature` and `exactOptionalPropertyTypes`, with ES2024 as target and `erasableSyntaxOnly`, so Node can run every file without a build. That is also why `src/shared/todos/todosQueries.ts` reads `row['id']`.
+`tsconfig.json` extends `@brutalway/tsconfig/node.json`: `strict` plus `noUnusedLocals`, `noUnusedParameters`, `noImplicitReturns`, `noFallthroughCasesInSwitch`, `noImplicitOverride`, `noPropertyAccessFromIndexSignature` and `exactOptionalPropertyTypes`, with ES2024 as target and `erasableSyntaxOnly`, so Node can run every file without a build. That is also why `src/domains/todos/shared/features/todos/todosQueries.ts` reads `row['id']`.
 
 ## Lint
 
 `oxlint.config.ts` extends `typescriptConfig()` from `@brutalway/oxlint-config-typescript` (the TypeScript base and the size limits of the rigor level), `@brutalway/oxlint-config-fastify` and `@brutalway/oxlint-config-node-test`. Each package README details its rules. The main ones:
 
 - no comments (a `@ts-expect-error` says why, `@ts-ignore` and `@ts-nocheck` are refused), no `eval` or `new Function`, no relative imports (use `#src/`, and `#test-support/` in `test/support/`), no `index.ts`, no `export *`
-- `process.env` is read only in a file whose name ends with `Env.ts`: here `src/shared/env/readEnv.ts`
+- `process.env` is read only in a file whose name ends with `Env.ts`: here `src/shared/features/env/readEnv.ts`
 - no `app.decorate`: dependencies are factory parameters
 - an `async` handler returns its value and never calls `reply.send()`
 - an exported type lives in an `XTypes.ts`, an exported constant in an `XConfig.ts`, Zod schemas in an `XSchemas.ts` that exports nothing else
@@ -22,17 +22,19 @@ Everything below runs locally, in the pre-commit hook and in CI. `npm run check`
 - a function holds 25 lines at most, blank lines not counted, with blocks and callbacks nested 3 levels deep at most. Tests have no length limit
 - a function takes 4 parameters at most, and declares 5 local variables at most, each name of a destructuring counted. Tests have no variable limit
 - a file declares 5 top-level functions at most, exported or not: the helpers move into files of their own
-- a line holds 100 columns at most, with no exception: a text too long moves out of the code, into a `.json` file for messages or a `.md` file for prose
+- a line holds 100 columns at most, import and re-export lines (side-effect imports included) excepted: a text too long moves out of the code, into a `.json` file for messages or a `.md` file for prose
 - in tests, `describe` and `it` from `node:test` (never `test`), and `node:assert/strict`
 
 ## Dependencies
 
 dependency-cruiser extends `@brutalway/dependency-cruiser-config/server`:
 
-- `src/shared/` imports no feature, a shared feature never imports another shared feature, no feature imports `src/app/`
-- `src/app/` imports features only, never `src/shared/`
+- the `shared/` folder of `src/` imports no feature, a shared feature never imports another shared feature, no feature imports `src/app/`
+- the `shared/` of a domain is private: only its members, its shared features and its nested domains import it, so `src/app/` never imports it, and its shared features import no member
+- a member of a domain never imports another member, a feature or a member of another domain
+- `src/app/` imports features and members of domains only, never the `shared/` folder of `src/`
 - a feature never imports another feature
-- inside a feature or a shared feature, at every nesting level, a sub-feature (`features/<y>/`) imports neither its siblings nor the root of its parent, and a shared feature of its `shared/` (`shared/<y>/`) imports neither another shared feature, nor a sub-feature, nor the root of its parent. They nest at most ten levels deep
+- inside a feature or a shared feature, at every nesting level, a sub-feature (`features/<y>/`) imports neither its siblings nor the root of its parent, and a shared feature of its `shared/` (`shared/features/<y>/`) imports neither another shared feature, nor a sub-feature, nor the root of its parent. They nest at most ten levels deep
 - a route never imports queries, queries are only imported by a service, a worker, other queries or a test
 - the database driver (`node:sqlite`, `pg`…) is only imported by queries, `src/features/database/` and the tests
 - an `xWorker.ts` is only imported by `src/app/`, which starts and stops it with the server, so it lives in a feature
@@ -42,7 +44,7 @@ dependency-cruiser extends `@brutalway/dependency-cruiser-config/server`:
 
 ## Tree
 
-`check-tree` (`@brutalway/check-tree`) rejects empty folders and kind folders holding a single file. It also rejects a folder the layout does not name: `src/` holds `app/`, `features/` and `shared/`, `src/shared/` holds one folder per shared feature, and a feature or a shared feature holds kind folders, `features/` and `shared/`. One file of a kind stays at the root of its folder, two or more go in the kind's folder: `routes/`, `services/`, `queries/`, `schemas/`, `clients/`, `workers/`, `types/`, `configs/` or `lib/`. A file of a shared feature that a single feature uses is rejected too, and moves into that feature. It also keeps `test/unit/` a mirror of `src/`: a test sits at the path of its source, and `npx check-tree src --fix` moves the tests whose source moved. So is a shared feature whose files form two groups that never import each other: it splits into two shared features. That is why the server factory lives in `src/features/http-server/`.
+`check-tree` (`@brutalway/check-tree`) rejects empty folders and kind folders holding a single file. It also rejects a folder the layout does not name: `src/` holds `app/`, `features/`, `domains/` and `shared/`, the `shared/` folder of `src/` holds `features/` and `domains/`, a domain holds `features/` and `shared/`, and a feature or a shared feature holds kind folders, `features/` and `shared/`. One file of a kind stays at the root of its folder, two or more go in the kind's folder: `routes/`, `services/`, `queries/`, `schemas/`, `clients/`, `workers/`, `types/`, `configs/` or `lib/`. A file of a shared feature that a single feature or a single domain uses is rejected too, and moves into that consumer. It also keeps `test/unit/` a mirror of `src/`: a test sits at the path of its source, and `npx check-tree src --fix` moves the tests whose source moved. So is a shared feature whose files form two groups that never import each other: it splits into two shared features. That is why the server factory lives in `src/features/http-server/`.
 
 ## Duplicates
 
@@ -72,10 +74,10 @@ check-repo checks that every dependency is pinned to an exact version. check-doc
 
 | Kind | What it tests | Example |
 |---|---|---|
-| Queries | the SQL, on a `:memory:` database | `test/unit/shared/todos/todosQueries.test.ts` |
-| Routes | one feature mounted alone on `createTestServer()`, its service on a `:memory:` database from `memoryTodos()`, both in `test/support/`, called with `inject()` | `test/unit/features/todo-list/todoListRoutes.test.ts` |
+| Queries (shared feature of a domain) | the SQL, on a `:memory:` database | `test/unit/domains/todos/shared/features/todos/todosQueries.test.ts` |
+| Routes | one feature mounted alone on `createTestServer()`, its service on a `:memory:` database from `memoryTodos()`, both in `test/support/`, called with `inject()` | `test/unit/domains/todos/features/todo-list/todoListRoutes.test.ts` |
 | App | the full wiring and the OpenAPI document | `test/unit/app/buildApp.test.ts` |
-| Env | defaults, conversion, refusal of invalid values | `test/unit/shared/env/readEnv.test.ts` |
+| Env | defaults, conversion, refusal of invalid values | `test/unit/shared/features/env/readEnv.test.ts` |
 
 A test sits in `test/unit/` at the path of its source, and imports from `src/` that source alone, plus `xConfig.ts` and `xTypes.ts` files: what else it needs, like a service for a route, comes from `test/support/`. `inject()` sends fake requests to Fastify without opening a port.
 

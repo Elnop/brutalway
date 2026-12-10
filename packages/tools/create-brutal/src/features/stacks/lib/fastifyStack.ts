@@ -8,7 +8,8 @@ import { fillText } from '#src/features/stacks/lib/fillText.ts';
 import { readText } from '#src/features/stacks/lib/readText.ts';
 
 const NPM_TEST_ROW = '`node:test`: queries on an in-memory database, routes through `inject()`';
-const ROW_ID_SENTENCE = " That is also why `src/shared/todos/todosQueries.ts` reads `row['id']`.";
+const ROW_ID_SENTENCE =
+  " That is also why `src/domains/todos/shared/features/todos/todosQueries.ts` reads `row['id']`.";
 const MEMORY_TODOS = 'test/support/memoryTodos.ts';
 const TEST_SUPPORT_ALIAS: FileEdit = {
   file: 'package.json',
@@ -22,13 +23,16 @@ const TEST_SUPPORT_ALIAS_DOC: FileEdit = {
   replace: ', and `#test-support/` in `test/support/`)',
   with: ', and `#test-support/` once you add it for `test/support/`)',
 };
-const TEST_FILES_OPENING_A_DATABASE = ['test/unit/shared/todos/todosQueries.test.ts', MEMORY_TODOS];
+const TEST_FILES_OPENING_A_DATABASE = [
+  'test/unit/domains/todos/shared/features/todos/todosQueries.test.ts',
+  MEMORY_TODOS,
+];
 const HTTP_SERVER = 'src/features/http-server/createHttpServer.ts';
 const APP_CONFIG = 'src/app/AppConfig.ts';
 const APP_TYPES = 'src/app/AppTypes.ts';
 const SERVICES = [
-  'src/features/todo-list/todoListService.ts',
-  'src/features/todo-stats/todoStatsService.ts',
+  'src/domains/todos/features/todo-list/todoListService.ts',
+  'src/domains/todos/features/todo-stats/todoStatsService.ts',
 ];
 const EMPTY_MEMORY_STORE = readText('fastify/empty-memory-store.txt');
 const DATABASE_DRIVER_SENTENCES = [
@@ -92,17 +96,11 @@ export const fastifyStack: Stack = {
     },
     {
       when: { example: false },
-      remove: [
-        'src/features/todo-list',
-        'src/features/todo-stats',
-        'src/shared/todos',
-        'test/support',
-        'docs/reference/endpoints.md',
-      ],
+      remove: ['src/domains', 'test/support', 'docs/reference/endpoints.md'],
       edits: [
         TEST_SUPPORT_ALIAS,
         TEST_SUPPORT_ALIAS_DOC,
-        { file: APP_CONFIG, dropLines: '#src/features/todo-' },
+        { file: APP_CONFIG, dropLines: '#src/domains/todos/features/todo-' },
         { file: APP_CONFIG, dropLines: 'Routes(create' },
         { file: APP_CONFIG, replace: '= [\n];', with: '= [];' },
         {
@@ -125,12 +123,17 @@ export const fastifyStack: Stack = {
         },
         {
           file: 'docs/guides/start-your-own-api.md',
-          dropLines: '1. Delete `src/features/todo-list/`',
+          dropLines: '1. Delete `src/domains/todos/`',
         },
         {
           file: 'docs/guides/start-your-own-api.md',
-          replace: '2. Add a shared feature in `src/shared/`',
-          with: '1. Add a shared feature in `src/shared/`',
+          replace: '2. Add a feature with its routes',
+          with: '1. Add a feature with its routes',
+        },
+        {
+          file: 'AGENTS.md',
+          replace: ' The todo example is the domain `src/domains/todos/`.',
+          with: '',
         },
         {
           file: 'docs/guides/start-your-own-api.md',
@@ -138,7 +141,7 @@ export const fastifyStack: Stack = {
           with: '2. Run `npm run check` often',
         },
         { file: 'docs/reference/verifications.md', replace: ROW_ID_SENTENCE, with: '' },
-        { file: 'docs/reference/verifications.md', dropLines: '| Queries |' },
+        { file: 'docs/reference/verifications.md', dropLines: '| Queries (' },
         { file: 'docs/reference/verifications.md', dropLines: '| Routes |' },
         {
           file: 'docs/concepts/architecture.md',
@@ -146,7 +149,6 @@ export const fastifyStack: Stack = {
           with: ' Only queries run SQL.',
         },
       ],
-      keep: ['src/features'],
     },
     {
       when: { example: false, swagger: true },
@@ -208,14 +210,14 @@ export const fastifyStack: Stack = {
     {
       when: { example: true, database: false },
       overlay: 'memory-store',
-      remove: ['src/shared/todos/TodosSqlConfig.ts'],
+      remove: ['src/domains/todos/shared/features/todos/TodosSqlConfig.ts'],
       edits: [
         ...TEST_FILES_OPENING_A_DATABASE.map((file) => ({
           file,
           dropLines: "import { DatabaseSync } from 'node:sqlite';",
         })),
         {
-          file: 'test/unit/shared/todos/todosQueries.test.ts',
+          file: 'test/unit/domains/todos/shared/features/todos/todosQueries.test.ts',
           replace: "  return createTodosQueries(new DatabaseSync(':memory:'));\n",
           with: `${EMPTY_MEMORY_STORE}  return todos;\n`,
         },
@@ -288,12 +290,18 @@ export const fastifyStack: Stack = {
           replace: ' & { databasePath: string }',
           with: '',
         },
-        { file: 'src/shared/env/EnvTypes.ts', dropLines: 'databasePath' },
-        { file: 'src/shared/env/readEnv.ts', dropLines: 'DATABASE_PATH: z' },
-        { file: 'src/shared/env/readEnv.ts', dropLines: 'databasePath: env.DATABASE_PATH' },
-        { file: 'test/unit/shared/env/readEnv.test.ts', dropLines: "databasePath: 'todos.db'" },
+        { file: 'src/shared/features/env/EnvTypes.ts', dropLines: 'databasePath' },
+        { file: 'src/shared/features/env/readEnv.ts', dropLines: 'DATABASE_PATH: z' },
         {
-          file: 'test/unit/shared/env/readEnv.test.ts',
+          file: 'src/shared/features/env/readEnv.ts',
+          dropLines: 'databasePath: env.DATABASE_PATH',
+        },
+        {
+          file: 'test/unit/shared/features/env/readEnv.test.ts',
+          dropLines: "databasePath: 'todos.db'",
+        },
+        {
+          file: 'test/unit/shared/features/env/readEnv.test.ts',
           replace: readText('fastify/read-env-test-ts-replace.txt'),
           with: readText('fastify/read-env-test-ts-with.txt'),
         },

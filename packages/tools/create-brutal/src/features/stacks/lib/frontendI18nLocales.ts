@@ -2,8 +2,8 @@ import type { StackChange } from '#src/shared/stack/StackTypes.ts';
 
 const FRENCH_IMPORTS = [
   "import frApp from '@/app/locales/fr/app.json';",
-  "import frTodoList from '@/features/todo-list/locales/fr/todoList.json';",
-  "import frTodoStats from '@/features/todo-stats/locales/fr/todoStats.json';",
+  "import frTodoList from '@/domains/todos/features/todo-list/locales/fr/todoList.json';",
+  "import frTodoStats from '@/domains/todos/features/todo-stats/locales/fr/todoStats.json';",
 ];
 
 function exampleLocales(createI18n: string): StackChange {
@@ -13,7 +13,7 @@ function exampleLocales(createI18n: string): StackChange {
     edits: [
       {
         file: createI18n,
-        after: "import todoStats from '@/features/todo-stats/locales/en/todoStats.json';\n",
+        after: TODO_STATS_IMPORT,
         insert: `${FRENCH_IMPORTS.join('\n')}\n`,
       },
       {
@@ -39,6 +39,9 @@ function skeletonLocales(createI18n: string): StackChange {
     ],
   };
 }
+
+const TODO_STATS_IMPORT =
+  "import todoStats from '@/domains/todos/features/todo-stats/locales/en/todoStats.json';\n";
 
 export function frontendI18nLocales(createI18n: string): StackChange[] {
   return [exampleLocales(createI18n), skeletonLocales(createI18n)];

@@ -1,7 +1,7 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { render, screen, userEvent } from '@testing-library/react-native';
 import { LanguageList } from '@/features/language-switch/components/LanguageList.tsx';
-import type { Language } from '@/shared/language/LanguagesTypes.ts';
+import type { Language } from '@/shared/features/language/LanguagesTypes.ts';
 
 describe('LanguageList', () => {
   it('marks the current language and sends the one picked', async () => {

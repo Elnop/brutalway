@@ -1,8 +1,8 @@
 import type { FeatureRoutes } from '#src/app/AppTypes.ts';
-import { todoListRoutes } from '#src/features/todo-list/todoListRoutes.ts';
-import { createTodoListService } from '#src/features/todo-list/todoListService.ts';
-import { todoStatsRoutes } from '#src/features/todo-stats/todoStatsRoutes.ts';
-import { createTodoStatsService } from '#src/features/todo-stats/todoStatsService.ts';
+import { todoListRoutes } from '#src/domains/todos/features/todo-list/todoListRoutes.ts';
+import { createTodoListService } from '#src/domains/todos/features/todo-list/todoListService.ts';
+import { todoStatsRoutes } from '#src/domains/todos/features/todo-stats/todoStatsRoutes.ts';
+import { createTodoStatsService } from '#src/domains/todos/features/todo-stats/todoStatsService.ts';
 
 export const FEATURES: FeatureRoutes[] = [
   (database) => todoListRoutes(createTodoListService(database)),

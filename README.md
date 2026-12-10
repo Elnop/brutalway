@@ -13,18 +13,21 @@ npm create brutal my-app
 
 The CLI asks for a stack, then for the parts to keep. Every combination passes `npm run check`. Each lint config, plugin and check is also published on its own under [`@brutalway`](https://www.npmjs.com/org/brutalway), for a project that did not start from a template: the [packages](packages/README.md) page lists them.
 
-A lone hook put in `src/features/todo-stats/hooks/useTodoProgress.ts`:
+A lone hook put in `src/domains/todos/features/todo-stats/hooks/useTodoProgress.ts`:
 
 ```
-src/features/todo-stats/hooks holds a single child: move it up one level and delete the folder
+src/domains/todos/features/todo-stats/hooks holds a single child: move it up one level and delete the folder
 ```
 
 The same hook importing from another feature:
 
 ```
-error no-cross-feature: src/features/todo-stats/useTodoProgress.ts → src/features/todo-list/useTodoList.ts
-  A feature never imports another feature: move what they share down to
-  a shared feature in src/shared/, named after its concept.
+error no-cross-feature: src/domains/todos/features/todo-stats/useTodoProgress.ts → src/domains/todos/features/todo-list/useTodoList.ts
+  A feature never imports another feature, and a member of a domain
+  (features/<m>/ in a domain) is a feature: it imports no other member, no
+  feature and no member of another domain. Move what they share down to a
+  shared feature in src/shared/features/, or into the shared/features/ of
+  their domain, named after its concept.
 ```
 
 A text written straight in a component:

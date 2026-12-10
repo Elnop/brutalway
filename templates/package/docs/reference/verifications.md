@@ -19,7 +19,7 @@ Everything below runs locally, in the pre-commit hook and in CI. `npm run check`
 - a function holds 25 lines at most, blank lines not counted, with blocks and callbacks nested 3 levels deep at most. Tests have no length limit
 - a function takes 4 parameters at most, and declares 5 local variables at most, each name of a destructuring counted. Tests have no variable limit
 - a file declares 5 top-level functions at most, exported or not: the helpers move into files of their own
-- a line holds 100 columns at most, with no exception: a text too long moves out of the code, into a `.json` file for messages or a `.md` file for prose
+- a line holds 100 columns at most, import and re-export lines (side-effect imports included) excepted: a text too long moves out of the code, into a `.json` file for messages or a `.md` file for prose
 - in tests, `describe` and `it` from `node:test` (never `test`), and `node:assert/strict`
 
 ## Dependencies
@@ -28,9 +28,11 @@ dependency-cruiser extends `@brutalway/dependency-cruiser-config/library`:
 
 - a file at the root of `src/` is an entry point, and nothing but a test imports it
 - there is no `app` folder under `src/`: the entry points compose the features
-- `src/shared/` imports no feature, a shared feature never imports another shared feature
+- the `shared/` folder of `src/` imports no feature, a shared feature never imports another shared feature
+- the `shared/` of a domain is private: only its members, its shared features and its nested domains import it, so an entry point never imports it, and its shared features import no member
+- a member of a domain never imports another member, a feature or a member of another domain
 - a feature never imports another feature
-- inside a feature or a shared feature, at every nesting level, a sub-feature (`features/<y>/`) imports neither its siblings nor the root of its parent, and a shared feature of its `shared/` (`shared/<y>/`) imports neither another shared feature, nor a sub-feature, nor the root of its parent. They nest at most ten levels deep
+- inside a feature or a shared feature, at every nesting level, a sub-feature (`features/<y>/`) imports neither its siblings nor the root of its parent, and a shared feature of its `shared/` (`shared/features/<y>/`) imports neither another shared feature, nor a sub-feature, nor the root of its parent. They nest at most ten levels deep
 - no cycles, no import of `test/`, no devDependency in the code of `src/` unless it is also a peerDependency
 - a unit test imports from `src/` its own source and `xConfig.ts` or `xTypes.ts` files, nothing else, and follows the layer rules of its source
 
@@ -38,7 +40,7 @@ dependency-cruiser extends `@brutalway/dependency-cruiser-config/library`:
 
 ## Tree
 
-`check-tree` (`@brutalway/check-tree`) rejects empty folders and kind folders holding a single file. It also rejects a folder the layout does not name: `src/` holds `features/` and `shared/` next to the entry points, `src/shared/` holds one folder per shared feature, and a feature or a shared feature holds kind folders, `features/` and `shared/`. One file of a kind stays at the root of its folder, two or more go in the kind's folder: `types/`, `configs/`, `clients/` or `lib/`, among others. `"rootEntries": true`, in the `"check-tree"` key of `package.json`, leaves the files at the root of `src/` where they are, whatever their kind, since each one is an entry point.
+`check-tree` (`@brutalway/check-tree`) rejects empty folders and kind folders holding a single file. It also rejects a folder the layout does not name: `src/` holds `features/`, `domains/` and `shared/` next to the entry points, the `shared/` folder of `src/` holds `features/` and `domains/`, a domain holds `features/` and `shared/`, and a feature or a shared feature holds kind folders, `features/` and `shared/`. It also rejects a file of a shared feature that a single feature or a single domain uses, which moves into that consumer. One file of a kind stays at the root of its folder, two or more go in the kind's folder: `types/`, `configs/`, `clients/` or `lib/`, among others. `"rootEntries": true`, in the `"check-tree"` key of `package.json`, leaves the files at the root of `src/` where they are, whatever their kind, since each one is an entry point.
 
 ## Duplicates
 
@@ -68,8 +70,8 @@ check-repo checks that every devDependency is pinned to an exact version (`check
 
 | Kind | What it tests | Example |
 |---|---|---|
-| Feature | one function on a JSON file in a temporary folder | `test/unit/features/add-todo/addTodo.test.ts` |
-| Shared feature | reading and writing the file, refusal of a file that is not a list of todos | `test/unit/shared/todos/todosFile.test.ts` |
+| Feature | one function on a JSON file in a temporary folder | `test/unit/domains/todos/features/add-todo/addTodo.test.ts` |
+| Shared feature of a domain | reading and writing the file, refusal of a file that is not a list of todos | `test/unit/domains/todos/shared/features/todos/todosFile.test.ts` |
 | Bin | `node src/todo.ts` in a temporary folder: exact output, exit code | `test/unit/todo.test.ts` |
 | Export | the names the export offers, called together on one file | `test/unit/todos.test.ts` |
 

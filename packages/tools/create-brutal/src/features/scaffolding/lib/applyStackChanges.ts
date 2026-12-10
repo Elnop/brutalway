@@ -51,14 +51,6 @@ function copyOverlay(from: string, to: string, projectName: string): void {
   }
 }
 
-function keepFolders(dir: string, folders: string[]): void {
-  for (const folder of folders) {
-    const path = join(dir, folder);
-    mkdirSync(path, { recursive: true });
-    if (readdirSync(path).length === 0) writeFileSync(join(path, '.gitkeep'), '');
-  }
-}
-
 type StackTarget = Pick<ScaffoldPlan, 'dir' | 'stack' | 'answers' | 'projectName'>;
 
 export function applyStackChanges(target: StackTarget, overlaysRoot: string): void {
@@ -76,7 +68,6 @@ export function applyStackChanges(target: StackTarget, overlaysRoot: string): vo
         target.projectName,
       );
     }
-    keepFolders(target.dir, change.keep ?? []);
   }
   finishProject(target);
 }
