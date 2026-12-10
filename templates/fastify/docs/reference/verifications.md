@@ -8,7 +8,7 @@ Everything below runs locally, in the pre-commit hook and in CI. `npm run check`
 
 ## Lint
 
-`oxlint.config.ts` extends `typescriptConfig()` from `@brutalway/oxlint-config-typescript` (the TypeScript base and the size limits of the rigor level), `@brutalway/oxlint-config-fastify` and `@brutalway/oxlint-config-node-test`. Each package README details its rules. The main ones:
+`oxlint.config.ts` extends `typescriptConfig()` from `@brutalway/oxlint-config-typescript` (the TypeScript base and the size limits of the rigor level), `@brutalway/oxlint-config-fastify`, `@brutalway/oxlint-config-node-test` and `@brutalway/oxlint-config-testing`. Each package README details its rules. The main ones:
 
 - no comments (a `@ts-expect-error` says why, `@ts-ignore` and `@ts-nocheck` are refused), no `eval` or `new Function`, no relative imports (use `#src/`, and `#test-support/` in `test/support/`), no `index.ts`, no `export *`
 - `process.env` is read only in a file whose name ends with `Env.ts`: here `src/shared/features/env/readEnv.ts`
@@ -40,13 +40,13 @@ dependency-cruiser extends `@brutalway/dependency-cruiser-config/server`:
 - an `xWorker.ts` is only imported by `src/app/`, which starts and stops it with the server, so it lives in a feature
 - HTTP libraries (`undici`, `node:https`…) are only imported by an `xClient.ts`
 - no cycles, no import of `test/`, no devDependency in production code
-- a unit test imports from `src/` its own source and `xConfig.ts` or `xTypes.ts` files, nothing else, and follows the layer rules of its source
+- a unit test imports from `src/` at runtime its own source and value kinds (`xConfig.ts`, `xTypes.ts`, `xKeys.ts`, `xError.ts`, which are leaves: they import only types, other value kinds and `.json`), nothing else, and follows the layer rules of its source. An integration test (`test/integration/`) mirrors one source file and may also import the files that file imports directly. A double of a `src/` module is a file of `test/support/mocks/` at the path of its source, typed with `import type * as Real`, and `orphan-mock` rejects one whose source is gone. `test/support/` imports from `src/` only types, value kinds and `.json`. `mock.module` toward `src/` takes the double, never an automock, an inline factory or a partial double: `testing/mocked-source-uses-double` of `@brutalway/oxlint-config-testing` enforces that form
 
 `npm run deps` cruises `src/` and, when it exists, `test/`: the script names it as the glob `"@(test)"`, which depcruise accepts without a match, so a project that adds `test/` later is checked without editing the script.
 
 ## Tree
 
-`check-tree` (`@brutalway/check-tree`) rejects empty folders and kind folders holding a single file. It also rejects a folder the layout does not name: `src/` holds `app/`, `features/`, `domains/` and `shared/`, the `shared/` folder of `src/` holds `features/` and `domains/`, a domain holds `features/` and `shared/`, and a feature or a shared feature holds kind folders, `features/` and `shared/`. One file of a kind stays at the root of its folder, two or more go in the kind's folder: `routes/`, `services/`, `queries/`, `schemas/`, `clients/`, `workers/`, `types/`, `configs/` or `lib/`. A file of a shared feature that a single feature or a single domain uses is rejected too, and moves into that consumer. It also keeps `test/unit/` a mirror of `src/`: a test sits at the path of its source, and `npx check-tree src --fix` moves the tests whose source moved. So is a shared feature whose files form two groups that never import each other: it splits into two shared features. That is why the server factory lives in `src/features/http-server/`.
+`check-tree` (`@brutalway/check-tree`) rejects empty folders and kind folders holding a single file. It also rejects a folder the layout does not name: `src/` holds `app/`, `features/`, `domains/` and `shared/`, the `shared/` folder of `src/` holds `features/` and `domains/`, a domain holds `features/` and `shared/`, and a feature or a shared feature holds kind folders, `features/` and `shared/`. One file of a kind stays at the root of its folder, two or more go in the kind's folder: `routes/`, `services/`, `queries/`, `schemas/`, `clients/`, `workers/`, `types/`, `configs/` or `lib/`. A file of a shared feature that a single feature or a single domain uses is rejected too, and moves into that consumer. It also keeps `test/unit/` and `test/integration/` mirrors of `src/`: a test sits at the path of its source, an integration test imports at runtime only that entry and the files it imports directly (`integration-bound`, which reads the imports through the swc parser of the dependency-cruiser config), and `npx check-tree src --fix` moves the tests whose source moved. So is a shared feature whose files form two groups that never import each other: it splits into two shared features. That is why the server factory lives in `src/features/http-server/`.
 
 ## Duplicates
 
@@ -77,12 +77,15 @@ check-repo checks that every dependency is pinned to an exact version. check-doc
 | Kind | What it tests | Example |
 |---|---|---|
 | Queries (shared feature of a domain) | the SQL, on a `:memory:` database | `test/unit/domains/todos/shared/features/todos/todosQueries.test.ts` |
-| Routes | one feature mounted alone on `createTestServer()`, its service on a `:memory:` database from `memoryTodos()`, both in `test/support/`, called with `inject()` | `test/unit/domains/todos/features/todo-list/todoListRoutes.test.ts` |
-| App | the full wiring and the OpenAPI document | `test/unit/app/buildApp.test.ts` |
+| Routes | one feature mounted alone on `createTestServer()`, its service replaced by a fake from `fakeTodoServices.ts`, both in `test/support/`, called with `inject()` | `test/unit/domains/todos/features/todo-list/todoListRoutes.test.ts` |
+| Service | a service with its real queries, on a `:memory:` database | `test/integration/domains/todos/features/todo-list/todoListService.test.ts` |
+| App | the full wiring and the OpenAPI document, with the database opening replaced by a double | `test/unit/app/buildApp.test.ts` |
 | Env | defaults, conversion, refusal of invalid values | `test/unit/shared/features/env/readEnv.test.ts` |
 
-A test sits in `test/unit/` at the path of its source, and imports from `src/` that source alone, plus `xConfig.ts` and `xTypes.ts` files: what else it needs, like a service for a route, comes from `test/support/`. `inject()` sends fake requests to Fastify without opening a port.
+A test sits in `test/unit/` at the path of its source, and imports from `src/` that source alone, plus value kinds: what else it needs, like a service for a route, comes from `test/support/` as a fake typed with `import type`. A test that needs a service with its real queries goes in `test/integration/`. `inject()` sends fake requests to Fastify without opening a port.
 
 A helper that tests share (a fixture, a seeding function, a fake) goes in `test/support/`, never in `src/`, and the tests import it through `#test-support/`. dependency-cruiser rejects an import of `test/` from production code.
+
+A double replaces a module of `src/` that the source under test imports: `test/support/mocks/features/database/openDatabase.ts` is the double of `src/features/database/openDatabase.ts`. It is a function declaration with `x satisfies typeof Real.x`, since oxlint rejects an exported constant that is a call such as `mock.fn()`, and a changed signature breaks `tsc`. The test wires it with `mock.module('#src/<path>.ts', { exports: { ...double } })` and imports the unit under test afterwards with `await import()`, because a static import is not mocked; `npm test` passes `--experimental-test-module-mocks` for that. A thin adapter gets no double: mock what it wraps (`fetch`, `console`, or another npm module) and assert on the effect, not on the adapter. knip reads `test/support/mocks/` as entries.
 
 Before keeping a test, break the code it protects and watch it fail.

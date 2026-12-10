@@ -1,4 +1,7 @@
+import { createInstance } from 'i18next';
 import { setI18n } from 'react-i18next';
-import { createI18n } from '@/app/createI18n.ts';
+import { I18N_OPTIONS } from '@/app/I18nConfig.ts';
 
-setI18n(createI18n());
+const i18n = createInstance(I18N_OPTIONS);
+void i18n.init();
+setI18n(i18n);

@@ -1,0 +1,5 @@
+function serviceOnEmptyStore() {
+  const todos = createTodosQueries();
+  for (const todo of todos.list()) todos.remove(todo.id);
+  return createTodoListService();
+}

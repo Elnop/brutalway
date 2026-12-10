@@ -1,4 +1,0 @@
-{{emptyMemoryStore}}  return {
-    todos,
-    todoListService: createTodoListService(),
-    todoStatsService: createTodoStatsService(),

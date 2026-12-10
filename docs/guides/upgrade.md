@@ -55,14 +55,23 @@ The `.json` files of `src/` are importable by the value kinds and by `test/suppo
 
 ### Put a double in place
 
-Create the double, then wire it in the test. The test imports the double and asserts on it: the runner hands the same instance to the code under test.
+Create the double, then wire it in the test. The double is a function declaration that owns its state, and `satisfies` ties it to the real signature. oxlint rejects an exported constant that is a call (`export const cartTotal = vi.fn(...)`), and `func-style` rejects an arrow function assigned to an exported constant.
 
 ```ts
-import { vi } from 'vitest';
 import type * as Real from '@/features/cart/cartTotal';
 
-export const cartTotal = vi.fn<typeof Real.cartTotal>(() => 0);
+const prices = new Map([['apple', 2]]);
+
+export function cartTotal(items: string[]): number {
+  return items.reduce((sum, item) => sum + (prices.get(item) ?? 0), 0);
+}
+
+cartTotal satisfies typeof Real.cartTotal;
 ```
+
+`satisfies` makes `tsc` fail when the type of a parameter of the real function changes. It does not catch an added parameter or a wider return type, since a function with fewer parameters or a narrower result is still assignable. A hook double (`useX.ts`) exports only the hook, so its state stays private to the file.
+
+With jest and vitest, doubles are reached only through a string in `jest.mock` or `vi.mock`, so knip sees them as unused: add `test/support/mocks/**/*.{ts,tsx}` to the `entry` of `knip.json`. The templates add it for every runner.
 
 The wiring, with the factory spelled exactly like this (`testing/mocked-source-uses-double`):
 
@@ -101,6 +110,17 @@ A module that holds state the environment needs, a backend URL or an auth sessio
 2. Rename the `*Config.ts` that assemble the app and the runtime files with a `Keys`, `Error` or `Config` suffix.
 3. Replace each mocked module with a double, and each test that drives real collaborators with an integration test.
 4. `unit-test-own-source`, `value-kinds-are-leaves`, `test-support-no-src-runtime`, `test-imports-src-and-test-only`, the check-tree rules `orphan-mock`, `orphan-package-mock`, `nested-package-mock`, `empty-scope-folder`, `not-a-double` and `integration-bound`, and the oxlint rules `testing/mocked-source-uses-double`, `testing/no-partial-mock` and `testing/double-types-its-source` start at 0 for check-exceptions. Fix them, or record the count under `newRules` if the fix is a refactor of its own, as step 3 of [After bumping a package](#after-bumping-a-package) says. For the oxlint rules of an existing project, run `npx oxlint --type-aware --suppress-all` to write the current errors to `oxlint-suppressions.json`, then write under `newRules` the count check-exceptions prints for each, with the key it prints (`oxlint-suppressions testing/no-partial-mock`), and delete the entries once the pull request is merged into the main branch.
+
+### Projects made with create-brutal
+
+`npx create-brutal@latest update` merges the template changes into the project, as it does for any release, then `npm run check` and `npm test` read what is left. What the test folders change in each template:
+
+- **Every stack.** `test/integration/` and `test/support/mocks/` appear with an example of each, `oxlint.config.ts` extends `testingConfig` and `@brutalway/oxlint-config-testing` joins the devDependencies, and `knip.json` lists `test/support/mocks/**/*.{ts,tsx}` (`.ts` for fastify and package) as an entry. The test scripts and configs pick up `test/integration/` next to `test/unit/`.
+- **vite, next and react-native.** The options of i18next move from `createI18n.ts` to a value kind, `src/app/I18nConfig.ts` (`src/I18nConfig.ts` for react-native), that `createI18n` and the setup file of the runner (`vitest.setup.ts`, `jest.setup.ts`) both import. A project with French keeps its `fr` resources in that file after the update, and one without i18next has neither file.
+- **fastify.** `src/app/AppConfig.ts` becomes `src/app/appFeatures.ts`, which exports the function `appFeatures()`, and `test/support/memoryTodos.ts` becomes `test/support/fakeTodoServices.ts`. The service tests move to `test/integration/`, and `buildApp.test.ts` replaces `openDatabase` with a double. Without SQLite, the service tests run on the in-memory store and there is no double.
+- **package.** The `imports` of `package.json` gain `#test-support/*` with the example, and the test script passes `--experimental-test-module-mocks`.
+
+A project made with the options turned off keeps them off: without unit tests, none of the above is added, and without the example the doubles and integration tests of the todo list are not created. With `--server-state` and the example, the store double, the component test of `TodoStatsContainer` that loaded it and the integration test of the store are not created either, and `--no-component-tests` drops the double, that component test and the `.tsx` integration tests too. Update reports a conflict on any file you changed, such as an `oxlint.config.ts` or a `knip.json` with your own entries: keep your lines and add the new ones by hand.
 
 ## Moving off alint
 

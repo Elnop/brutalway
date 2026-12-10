@@ -8,9 +8,9 @@ Everything below runs locally, in the pre-commit hook and in CI. `npm run check`
 
 ## Lint
 
-`oxlint.config.ts` extends `typescriptConfig()` from `@brutalway/oxlint-config-typescript` (the TypeScript base and the size limits of the rigor level), `@brutalway/oxlint-config-node` and `@brutalway/oxlint-config-node-test`. Each package README details its rules. The main ones:
+`oxlint.config.ts` extends `typescriptConfig()` from `@brutalway/oxlint-config-typescript` (the TypeScript base and the size limits of the rigor level), `@brutalway/oxlint-config-node`, `@brutalway/oxlint-config-node-test` and `@brutalway/oxlint-config-testing`. Each package README details its rules. The main ones:
 
-- no comments (a `@ts-expect-error` says why, `@ts-ignore` and `@ts-nocheck` are refused), no `eval` or `new Function`, no relative imports (use `#src/`, and `#test-support/` once you add it for `test/support/`), no `index.ts`, no `export *`
+- no comments (a `@ts-expect-error` says why, `@ts-ignore` and `@ts-nocheck` are refused), no `eval` or `new Function`, no relative imports (use `#src/`, and `#test-support/` in `test/support/`), no `index.ts`, no `export *`
 - a file with a single export is named after it, an exported type lives in an `XTypes.ts`, an exported constant in an `XConfig.ts`
 - no `export default`, except in the files a tool loads by their default export (`*.config.ts`, `plugin.ts`, `xPlugin.ts`, `.d.ts`): each module is imported under the name it exports
 - `console` only for `console.error`, except in a `logger.ts` or `xLogger.ts`: a command writes to `process.stdout` and `process.stderr`
@@ -34,7 +34,7 @@ dependency-cruiser extends `@brutalway/dependency-cruiser-config/library`:
 - a feature never imports another feature
 - inside a feature or a shared feature, at every nesting level, a sub-feature (`features/<y>/`) imports neither its siblings nor the root of its parent, and a shared feature of its `shared/` (`shared/features/<y>/`) imports neither another shared feature, nor a sub-feature, nor the root of its parent. They nest at most ten levels deep
 - no cycles, no import of `test/`, no devDependency in the code of `src/` unless it is also a peerDependency
-- a unit test imports from `src/` its own source and `xConfig.ts` or `xTypes.ts` files, nothing else, and follows the layer rules of its source
+- a unit test imports from `src/` at runtime its own source and value kinds (`xConfig.ts`, `xTypes.ts`, `xKeys.ts`, `xError.ts`, which are leaves: they import only types, other value kinds and `.json`), nothing else, and follows the layer rules of its source. An integration test (`test/integration/`) mirrors one source file and may also import the files that file imports directly. A double of a `src/` module is a file of `test/support/mocks/` at the path of its source, typed with `import type * as Real`, and `orphan-mock` rejects one whose source is gone. `test/support/` imports from `src/` only types, value kinds and `.json`. `mock.module` toward `src/` takes the double, never an automock, an inline factory or a partial double: `testing/mocked-source-uses-double` of `@brutalway/oxlint-config-testing` enforces that form
 
 `.dependency-cruiser.cjs` resolves packages through their `exports` field, so an import of a path a package does not export fails.
 
@@ -72,13 +72,16 @@ check-repo checks that every devDependency is pinned to an exact version (`check
 
 | Kind | What it tests | Example |
 |---|---|---|
-| Feature | one function on a JSON file in a temporary folder | `test/unit/domains/todos/features/add-todo/addTodo.test.ts` |
+| Feature | one function, the file it writes replaced by a double | `test/unit/domains/todos/features/add-todo/addTodo.test.ts` |
+| Feature, integrated | one function on a JSON file in a temporary folder | `test/integration/domains/todos/features/add-todo/addTodo.test.ts` |
 | Shared feature of a domain | reading and writing the file, refusal of a file that is not a list of todos | `test/unit/domains/todos/shared/features/todos/todosFile.test.ts` |
 | Bin | `node src/todo.ts` in a temporary folder: exact output, exit code | `test/unit/todo.test.ts` |
 | Export | the names the export offers, called together on one file | `test/unit/todos.test.ts` |
 
-A test sits in `test/unit/` at the path of its source, and check-tree keeps it there: `npx check-tree src --fix` moves the tests whose source moved.
+A test sits in `test/unit/` or `test/integration/` at the path of its source, and check-tree keeps it there (`integration-bound` also checks that an integration test imports at runtime only that entry and the files it imports directly): `npx check-tree src --fix` moves the tests whose source moved. A unit test imports from `src/` that source alone, plus value kinds. A test that needs the real collaborators of its source goes in `test/integration/`.
 
-A helper that tests share (a fixture, a seeding function, a fake) goes in `test/support/`, never in `src/`, and the tests import it through `#test-support/`, an entry you add to `imports` in `package.json` with the first helper (`"#test-support/*": "./test/support/*"`): knip rejects the entry while nothing imports through it. dependency-cruiser rejects an import of `test/` from production code.
+A helper that tests share (a fixture, a seeding function, a fake) goes in `test/support/`, never in `src/`, and the tests import it through `#test-support/`. dependency-cruiser rejects an import of `test/` from production code.
+
+A double replaces a module of `src/` that the source under test imports: `test/support/mocks/domains/todos/shared/features/todos/todosFile.ts` is the double of `src/domains/todos/shared/features/todos/todosFile.ts`. It is made of function declarations with private state and `x satisfies typeof Real.x`, since oxlint rejects an exported constant that is a call such as `mock.fn()`, and a changed signature breaks `tsc`. The test wires it with `mock.module('#src/<path>.ts', { exports: { ...double } })` and imports the unit under test afterwards with `await import()`, because a static import is not mocked; `npm test` passes `--experimental-test-module-mocks` for that. A thin adapter gets no double: mock what it wraps (`fetch`, `console`, or another npm module) and assert on the effect, not on the adapter. knip reads `test/support/mocks/` as entries.
 
 Before keeping a test, break the code it protects and watch it fail.

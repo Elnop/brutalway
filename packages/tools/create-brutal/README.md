@@ -92,7 +92,7 @@ A combination that cannot work stops the CLI before anything is written, with a 
 
 Without `example`, the todo list goes and the layers stay, with the least code the checks accept. The options page of each template says what remains.
 
-Without `claude-hook`, `.claude/`, `docs/guides/work-with-an-agent.md` and `@brutalway/agent-hook` are removed. Without `ci`, the CI workflow is removed, and the commands and verifications docs stop mentioning it. Without `unit-tests`, `test/unit/`, `test/support/`, the test runner and its scripts are removed, and the e2e tests of vite and next stay with `e2e`.
+Without `claude-hook`, `.claude/`, `docs/guides/work-with-an-agent.md` and `@brutalway/agent-hook` are removed. Without `ci`, the CI workflow is removed, and the commands and verifications docs stop mentioning it. Without `unit-tests`, `test/unit/`, `test/integration/`, `test/support/` (the doubles), the test runner and its scripts, `@brutalway/oxlint-config-testing` with `testingConfig` and the `knip.json` entry that reads the doubles are removed, and the e2e tests of vite and next stay with `e2e`. Without `example`, the doubles and integration tests of the todo list go with it. With `i18n none`, the i18next options file `I18nConfig.ts` goes with `createI18n.ts`. With the fastify `database` off, the service tests run on the in-memory store and the double of `openDatabase` is removed.
 
 `--level` writes the level in the `typescriptConfig()` call of `oxlint.config.ts` and the limits in `docs/reference/verifications.md`. The frontend stacks also take it as the default of `--i18n`: `none` for `permissive` and `rigorous`, `en` for `brutal`.
 

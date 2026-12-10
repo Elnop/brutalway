@@ -1,5 +1,6 @@
-import type { StackChange, StackOption } from '#src/shared/features/stack/StackTypes.ts';
+import type { FileEdit, StackChange, StackOption } from '#src/shared/features/stack/StackTypes.ts';
 import { SHADCN_DEPENDENCIES, SHADCN_VERSION } from '#src/features/stacks/configs/shadcnConfig.ts';
+import { FRONTEND_MOCKS_ENTRY } from '#src/features/stacks/configs/noUnitTestsConfig.ts';
 import { frontendI18nLocales } from '#src/features/stacks/lib/frontendI18nLocales.ts';
 import { TEMPLATE_ONLY_DOCS } from '#src/features/stacks/configs/templateDocsConfig.ts';
 import { fillText } from '#src/features/stacks/lib/fillText.ts';
@@ -22,7 +23,11 @@ ${CHROMIUM_LINE}      - run: npm run e2e
 
 const UNIT_PROJECT = `        {
           extends: true,
-          test: { name: 'unit', environment: 'node', include: ['test/unit/**/*.test.ts'] },
+          test: {
+            name: 'unit',
+            environment: 'node',
+            include: ['test/{unit,integration}/**/*.test.ts'],
+          },
         },
 `;
 
@@ -30,7 +35,7 @@ const COMPONENT_PROJECT = `        {
           extends: true,
           test: {
             name: 'component',
-            include: ['test/unit/**/*.test.tsx'],
+            include: ['test/{unit,integration}/**/*.test.tsx'],
             browser: {
               enabled: true,
               provider: playwright(),
@@ -223,9 +228,9 @@ const SERVER_STATE_ARCHITECTURE = readText('frontend/server-state-architecture.t
 const SRC_ALIAS =
   "{ find: /^@\\//u, replacement: fileURLToPath(new URL('./src/', import.meta.url)) }";
 
-export const WEB_CREATE_I18N = 'src/app/createI18n.ts';
+export const WEB_I18N_CONFIG = 'src/app/I18nConfig.ts';
 
-export const NATIVE_CREATE_I18N = 'src/createI18n.ts';
+export const NATIVE_I18N_CONFIG = 'src/I18nConfig.ts';
 
 export const FRONTEND_LOOK_OPTIONS: StackOption[] = [
   {
@@ -332,6 +337,8 @@ export const FRONTEND_SKELETON: StackChange[] = [
       'src/domains/todos/features/todo-stats',
       'src/domains/todos/shared/features/todos',
     ],
+    discard: ['test/support'],
+    removeKnipEntries: [FRONTEND_MOCKS_ENTRY],
     edits: [
       {
         file: 'README.md',
@@ -395,6 +402,62 @@ export const FRONTEND_SKELETON: StackChange[] = [
     ],
     overlay: 'skeleton',
   },
+];
+
+const MOCKS_ENTRY_SENTENCE =
+  'knip reads `test/support/mocks/` as entries, because the tests load a double by a string.';
+
+const MOCKS_ENTRY_ADVICE = readText('frontend/mocks-entry-advice.txt');
+
+const DOUBLE_ROWS: FileEdit[] = [
+  { file: 'docs/reference/verifications.md', dropLines: '| Component with a double |' },
+  { file: 'docs/reference/verifications.md', dropLines: '| Integration |' },
+];
+
+function withoutDoubles(
+  when: StackChange['when'],
+  pointer: string,
+  dropsMocks = false,
+): StackChange[] {
+  const dropped = dropsMocks
+    ? { discard: ['test/support/mocks'], removeKnipEntries: [FRONTEND_MOCKS_ENTRY] }
+    : {};
+  const advice = {
+    file: 'docs/reference/verifications.md',
+    replace: MOCKS_ENTRY_SENTENCE,
+    with: MOCKS_ENTRY_ADVICE,
+  };
+  return [
+    {
+      when,
+      ...dropped,
+      edits: [{ file: 'AGENTS.md', replace: pointer, with: '' }, advice],
+    },
+    { when: { ...when, 'component-tests': true }, edits: DOUBLE_ROWS },
+  ];
+}
+
+export const WEB_STATS_CONTAINER_TESTS = [
+  'test/unit/domains/todos/features/todo-stats/components/TodoStatsContainer.test.tsx',
+  'test/integration/domains/todos/features/todo-stats/components/TodoStatsContainer.test.tsx',
+];
+
+const WEB_DOUBLE_POINTER = ' (see `TodoStatsContainer.test.tsx`)';
+
+const NATIVE_DOUBLE_POINTER = ' (see `useTodoList.test.ts`)';
+
+const WITHOUT_DOUBLES = [{ example: false }, { 'server-state': true, example: true }];
+
+const WITHOUT_COMPONENT_TESTS = { 'component-tests': false, 'server-state': false, example: true };
+
+export const WEB_NO_DOUBLES: StackChange[] = [
+  ...WITHOUT_DOUBLES.flatMap((when) => withoutDoubles(when, WEB_DOUBLE_POINTER)),
+  ...withoutDoubles(WITHOUT_COMPONENT_TESTS, WEB_DOUBLE_POINTER, true),
+];
+
+export const NATIVE_NO_DOUBLES: StackChange[] = [
+  ...WITHOUT_DOUBLES.flatMap((when) => withoutDoubles(when, NATIVE_DOUBLE_POINTER)),
+  ...withoutDoubles(WITHOUT_COMPONENT_TESTS, NATIVE_DOUBLE_POINTER, true),
 ];
 
 export const FRONTEND_TAILWIND: StackChange[] = [
@@ -495,8 +558,8 @@ export const FRONTEND_UI_AND_STYLING: StackChange[] = [
       { file: '.prettierignore', after: 'test-results\n', insert: 'third-party\n' },
       {
         file: 'knip.json',
-        replace: '"entry": ["i18next.config.ts"]',
-        with: '"entry": ["i18next.config.ts", "third-party/**/*.{ts,tsx}!"]',
+        replace: '"entry": ["i18next.config.ts", ',
+        with: '"entry": ["i18next.config.ts", "third-party/**/*.{ts,tsx}!", ',
       },
       {
         file: 'knip.json',
@@ -849,7 +912,7 @@ const FRONTEND_SKELETON_COMPONENT_TESTS: StackChange[] = [
 ];
 
 export const FRONTEND_I18N_AND_TESTS: StackChange[] = [
-  ...frontendI18nLocales(WEB_CREATE_I18N),
+  ...frontendI18nLocales(WEB_I18N_CONFIG),
   ...FRONTEND_I18N_STYLING,
   ...FRONTEND_I18N_FORMS,
   ...FRONTEND_I18N_E2E_AND_COVERAGE,
@@ -871,6 +934,7 @@ export const FRONTEND_TEST_SWITCHES: StackChange[] = [
   {
     when: { 'component-tests': false, example: true },
     remove: ['test/unit/**/*.test.tsx'],
+    discard: ['test/integration/**/*.test.tsx'],
   },
   {
     when: { 'component-tests': false },
@@ -892,6 +956,8 @@ export const FRONTEND_TEST_SWITCHES: StackChange[] = [
         with: 'Vitest unit tests, in Node',
       },
       { file: 'docs/reference/verifications.md', dropLines: '| Component |' },
+      { file: 'docs/reference/verifications.md', dropLines: '| Component with a double |' },
+      { file: 'docs/reference/verifications.md', dropLines: '| Integration |' },
       PRESENTER_TEST_EXAMPLE,
       {
         file: 'docs/reference/verifications.md',
@@ -993,8 +1059,8 @@ export const FRONTEND_E2E_AND_REPOSITORY: StackChange[] = [
       },
       {
         file: 'docs/reference/verifications.md',
-        replace: ', since orchestrators read stores and e2e covers them.',
-        with: ', since orchestrators read stores.',
+        replace: ', and e2e covers the flow.',
+        with: '.',
       },
     ],
   },

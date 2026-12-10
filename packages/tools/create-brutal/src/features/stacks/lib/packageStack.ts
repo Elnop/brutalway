@@ -1,7 +1,12 @@
 import { LEVEL_CHANGES } from '#src/features/stacks/configs/levelChangesConfig.ts';
 import { LEVEL_OPTION } from '#src/features/stacks/configs/LevelConfig.ts';
 import { PACKAGE_MANAGER_OPTION } from '#src/shared/features/stack/configs/PackageManagerConfig.ts';
-import { SERVER_NO_UNIT_TESTS } from '#src/features/stacks/configs/noUnitTestsConfig.ts';
+import {
+  SERVER_MOCKS_ADVICE,
+  SERVER_MOCKS_ENTRY,
+  SERVER_NO_UNIT_TESTS,
+  WITHOUT_TEST_SUPPORT_ALIAS,
+} from '#src/features/stacks/configs/noUnitTestsConfig.ts';
 import type { Stack } from '#src/shared/features/stack/StackTypes.ts';
 import { TEMPLATE_ONLY_DOCS } from '#src/features/stacks/configs/templateDocsConfig.ts';
 import { readText } from '#src/features/stacks/lib/readText.ts';
@@ -99,7 +104,7 @@ export const packageStack: Stack = {
     },
     {
       when: { example: false },
-      remove: ['src/domains', 'src/shared', 'src/todo.ts', 'src/todos.ts'],
+      remove: ['src/domains', 'src/shared', 'src/todo.ts', 'src/todos.ts', 'test/support'],
       edits: [
         { file: 'package.json', dropLines: '"description": "A todo list' },
         {
@@ -114,8 +119,8 @@ export const packageStack: Stack = {
         { file: 'README.md', dropSection: '## The example' },
         {
           file: 'docs/reference/commands.md',
-          replace: '`node:test`: each feature, then each entry point end to end',
-          with: '`node:test`: each entry point end to end',
+          replace: readText('package/commands-md-replace.txt'),
+          with: '`node:test` on `test/unit/` and `test/integration/`: each entry point end to end',
         },
         {
           file: 'docs/reference/layout.md',
@@ -152,7 +157,24 @@ export const packageStack: Stack = {
           replace: EXPORT_SENTENCE,
           with: ' `test/unit/greet.test.ts` checks the names the export offers and calls them.',
         },
+        {
+          file: 'AGENTS.md',
+          replace: '(see `addTodo.test.ts`; `npm test` passes',
+          with: '(`npm test` passes',
+        },
+        { file: 'AGENTS.md', replace: ' (see the other `addTodo.test.ts`)', with: '' },
+        {
+          file: 'docs/reference/verifications.md',
+          replace: readText('package/verifications-md-double-replace.txt'),
+          with: '. It is made of function declarations and',
+        },
+        {
+          file: 'docs/reference/verifications.md',
+          replace: 'knip reads `test/support/mocks/` as entries.',
+          with: SERVER_MOCKS_ADVICE,
+        },
         { file: 'docs/reference/verifications.md', dropLines: '| Feature |' },
+        { file: 'docs/reference/verifications.md', dropLines: '| Feature, integrated |' },
         { file: 'docs/reference/verifications.md', dropLines: '| Shared feature of a domain |' },
         {
           file: 'docs/reference/verifications.md',
@@ -162,7 +184,9 @@ export const packageStack: Stack = {
         },
       ],
       overlay: 'skeleton',
+      removeKnipEntries: [SERVER_MOCKS_ENTRY],
     },
+    { when: { example: false, 'unit-tests': true }, edits: WITHOUT_TEST_SUPPORT_ALIAS },
     {
       when: { example: false, bin: true },
       overlay: 'skeleton-bin',

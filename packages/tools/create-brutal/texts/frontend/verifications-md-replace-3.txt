@@ -1,1 +1,1 @@
- `vitest.setup.ts` gives the tests the same i18next instance as the app, so a presenter renders its English text.
+ `vitest.setup.ts` gives the tests an i18next instance built from npm with the `I18N_OPTIONS` of `src/app/I18nConfig.ts`, so a presenter renders its English text. It cannot import `createI18n`, which is runtime code of `src/`.

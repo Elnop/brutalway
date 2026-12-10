@@ -1,1 +1,1 @@
-`npm test` runs them with Jest and the `jest-expo` preset, which mocks the native side of React Native: Vitest does not run React Native yet. 
+`npm test` runs `test/unit/` and `test/integration/` with Jest and the `jest-expo` preset, which mocks the native side of React Native: Vitest does not run React Native yet. 

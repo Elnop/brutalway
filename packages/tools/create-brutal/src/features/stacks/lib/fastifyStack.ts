@@ -1,34 +1,45 @@
 import { LEVEL_CHANGES } from '#src/features/stacks/configs/levelChangesConfig.ts';
 import { LEVEL_OPTION } from '#src/features/stacks/configs/LevelConfig.ts';
 import { PACKAGE_MANAGER_OPTION } from '#src/shared/features/stack/configs/PackageManagerConfig.ts';
-import { SERVER_NO_UNIT_TESTS } from '#src/features/stacks/configs/noUnitTestsConfig.ts';
+import {
+  SERVER_MOCKS_ADVICE,
+  SERVER_MOCKS_ENTRY,
+  SERVER_NO_UNIT_TESTS,
+  WITHOUT_TEST_SUPPORT_ALIAS,
+} from '#src/features/stacks/configs/noUnitTestsConfig.ts';
 import type { FileEdit, Stack } from '#src/shared/features/stack/StackTypes.ts';
 import { TEMPLATE_ONLY_DOCS } from '#src/features/stacks/configs/templateDocsConfig.ts';
-import { fillText } from '#src/features/stacks/lib/fillText.ts';
 import { readText } from '#src/features/stacks/lib/readText.ts';
 
-const NPM_TEST_ROW = '`node:test`: queries on an in-memory database, routes through `inject()`';
+const NPM_TEST_ROW = readText('fastify/npm-test-row.txt');
 const ROW_ID_SENTENCE =
   " That is also why `src/domains/todos/shared/features/todos/todosQueries.ts` reads `row['id']`.";
-const MEMORY_TODOS = 'test/support/memoryTodos.ts';
-const TEST_SUPPORT_ALIAS: FileEdit = {
-  file: 'package.json',
-  replace: '"#src/*": "./src/*",\n    "#test-support/*": "./test/support/*"',
-  with: '"#src/*": "./src/*"',
-};
-const ADD_WITH_FIRST_HELPER = readText('fastify/add-with-first-helper.txt');
+const IN_MEMORY_TEST_ROW = readText('fastify/npm-test-row-memory.txt');
 const VERIFICATIONS = 'docs/reference/verifications.md';
-const TEST_SUPPORT_ALIAS_DOC: FileEdit = {
-  file: VERIFICATIONS,
-  replace: ', and `#test-support/` in `test/support/`)',
-  with: ', and `#test-support/` once you add it for `test/support/`)',
-};
-const TEST_FILES_OPENING_A_DATABASE = [
-  'test/unit/domains/todos/shared/features/todos/todosQueries.test.ts',
-  MEMORY_TODOS,
+const BUILD_APP_TEST = 'test/unit/app/buildApp.test.ts';
+const TODO_LIST_SERVICE_TEST =
+  'test/integration/domains/todos/features/todo-list/todoListService.test.ts';
+const TODO_STATS_SERVICE_TEST =
+  'test/integration/domains/todos/features/todo-stats/todoStatsService.test.ts';
+const TODOS_QUERIES_TEST = 'test/unit/domains/todos/shared/features/todos/todosQueries.test.ts';
+const LIST_SERVICE_IMPORT = readText('fastify/todo-list-service-import.txt');
+const QUERIES_IMPORT = readText('fastify/todos-queries-import.txt');
+const BUILD_APP_TEST_WITHOUT_DATABASE: FileEdit[] = [
+  {
+    file: BUILD_APP_TEST,
+    replace: "import { describe, it, mock } from 'node:test';",
+    with: "import { describe, it } from 'node:test';",
+  },
+  {
+    file: BUILD_APP_TEST,
+    replace: readText('fastify/build-app-test-double.txt'),
+    with: "import { buildApp } from '#src/app/buildApp.ts';\n\n",
+  },
+  { file: BUILD_APP_TEST, replace: "databasePath: '/missing/todos.db', ", with: '', all: true },
 ];
+const DATABASE_SYNC_IMPORT = "import { DatabaseSync } from 'node:sqlite';";
 const HTTP_SERVER = 'src/features/http-server/createHttpServer.ts';
-const APP_CONFIG = 'src/app/AppConfig.ts';
+const APP_FEATURES = 'src/app/appFeatures.ts';
 const APP_TYPES = 'src/app/AppTypes.ts';
 const SERVICES = [
   'src/domains/todos/features/todo-list/todoListService.ts',
@@ -76,33 +87,17 @@ export const fastifyStack: Stack = {
     },
     TEMPLATE_ONLY_DOCS,
     {
-      when: { example: true, 'unit-tests': false },
-      edits: [TEST_SUPPORT_ALIAS, TEST_SUPPORT_ALIAS_DOC],
-    },
-    {
-      when: { example: false, 'unit-tests': true },
-      edits: [
-        {
-          file: 'AGENTS.md',
-          replace: 'is imported through `#test-support/`:',
-          with: `is imported through a \`#test-support/*\` ${ADD_WITH_FIRST_HELPER}:`,
-        },
-        {
-          file: VERIFICATIONS,
-          replace: 'import it through `#test-support/`.',
-          with: `import it through \`#test-support/\`, ${ADD_WITH_FIRST_HELPER}.`,
-        },
-      ],
-    },
-    {
       when: { example: false },
-      remove: ['src/domains', 'test/support', 'docs/reference/endpoints.md'],
+      remove: [
+        'src/domains',
+        'test/support/createTestServer.ts',
+        'test/support/fakeTodoServices.ts',
+        'docs/reference/endpoints.md',
+      ],
       edits: [
-        TEST_SUPPORT_ALIAS,
-        TEST_SUPPORT_ALIAS_DOC,
-        { file: APP_CONFIG, dropLines: '#src/domains/todos/features/todo-' },
-        { file: APP_CONFIG, dropLines: 'Routes(create' },
-        { file: APP_CONFIG, replace: '= [\n];', with: '= [];' },
+        { file: APP_FEATURES, dropLines: '#src/domains/todos/features/todo-' },
+        { file: APP_FEATURES, dropLines: 'Routes(create' },
+        { file: APP_FEATURES, replace: 'return [\n  ];', with: 'return [];' },
         {
           file: HTTP_SERVER,
           replace: "'Todos API'",
@@ -119,7 +114,7 @@ export const fastifyStack: Stack = {
         {
           file: 'docs/reference/commands.md',
           replace: NPM_TEST_ROW,
-          with: '`node:test`, routes through `inject()`',
+          with: '`node:test` on `test/unit/` and `test/integration/`: the app through `inject()`',
         },
         {
           file: 'docs/guides/start-your-own-api.md',
@@ -136,13 +131,20 @@ export const fastifyStack: Stack = {
           with: '',
         },
         {
+          file: 'AGENTS.md',
+          replace: 'is replaced by a fake from `test/support/fakeTodoServices.ts`, typed',
+          with: 'is replaced by a fake kept in `test/support/`, typed',
+        },
+        { file: 'AGENTS.md', replace: ' (see `todoListService.test.ts`)', with: '' },
+        {
           file: 'docs/guides/start-your-own-api.md',
           replace: '3. Run `npm run check` often',
           with: '2. Run `npm run check` often',
         },
-        { file: 'docs/reference/verifications.md', replace: ROW_ID_SENTENCE, with: '' },
-        { file: 'docs/reference/verifications.md', dropLines: '| Queries (' },
-        { file: 'docs/reference/verifications.md', dropLines: '| Routes |' },
+        { file: VERIFICATIONS, replace: ROW_ID_SENTENCE, with: '' },
+        { file: VERIFICATIONS, dropLines: '| Queries (' },
+        { file: VERIFICATIONS, dropLines: '| Routes |' },
+        { file: VERIFICATIONS, dropLines: '| Service |' },
         {
           file: 'docs/concepts/architecture.md',
           replace: readText('fastify/architecture-md-replace.txt'),
@@ -212,21 +214,40 @@ export const fastifyStack: Stack = {
       overlay: 'memory-store',
       remove: ['src/domains/todos/shared/features/todos/TodosSqlConfig.ts'],
       edits: [
-        ...TEST_FILES_OPENING_A_DATABASE.map((file) => ({
+        ...[TODOS_QUERIES_TEST, TODO_LIST_SERVICE_TEST, TODO_STATS_SERVICE_TEST].map((file) => ({
           file,
-          dropLines: "import { DatabaseSync } from 'node:sqlite';",
+          dropLines: DATABASE_SYNC_IMPORT,
         })),
         {
-          file: 'test/unit/domains/todos/shared/features/todos/todosQueries.test.ts',
+          file: TODOS_QUERIES_TEST,
           replace: "  return createTodosQueries(new DatabaseSync(':memory:'));\n",
           with: `${EMPTY_MEMORY_STORE}  return todos;\n`,
         },
         {
-          file: MEMORY_TODOS,
-          replace: readText('fastify/replace-189.txt'),
-          with: fillText('fastify/memory-services-return.txt', {
-            emptyMemoryStore: EMPTY_MEMORY_STORE,
-          }),
+          file: TODO_LIST_SERVICE_TEST,
+          replace: LIST_SERVICE_IMPORT,
+          with: `${LIST_SERVICE_IMPORT}${QUERIES_IMPORT}`,
+        },
+        {
+          file: TODO_LIST_SERVICE_TEST,
+          replace: readText('fastify/todo-list-service-test-replace.txt'),
+          with: readText('fastify/todo-list-service-test-with.txt'),
+        },
+        {
+          file: TODO_LIST_SERVICE_TEST,
+          replace: 'serviceOnEmptyDatabase',
+          with: 'serviceOnEmptyStore',
+          all: true,
+        },
+        {
+          file: TODO_STATS_SERVICE_TEST,
+          replace: readText('fastify/todo-stats-service-test-replace.txt'),
+          with: readText('fastify/todo-stats-service-test-with.txt'),
+        },
+        {
+          file: TODO_STATS_SERVICE_TEST,
+          replace: '    const todos = createTodosQueries(database);\n',
+          with: '',
         },
         ...SERVICES.flatMap((file) => [
           {
@@ -236,34 +257,32 @@ export const fastifyStack: Stack = {
           },
           { file, replace: 'createTodosQueries(database)', with: 'createTodosQueries()' },
         ]),
-        { file: APP_CONFIG, replace: 'Service(database)', with: 'Service()', all: true },
-        { file: APP_CONFIG, replace: '(database) =>', with: '() =>', all: true },
+        { file: APP_FEATURES, replace: 'Service(database)', with: 'Service()', all: true },
+        { file: APP_FEATURES, replace: '(database) =>', with: '() =>', all: true },
         {
           file: 'docs/reference/layout.md',
           replace: 'the only file that runs SQL on the todos table',
           with: 'which keeps the todos in memory',
         },
+        { file: 'docs/reference/commands.md', replace: NPM_TEST_ROW, with: IN_MEMORY_TEST_ROW },
+        { file: VERIFICATIONS, replace: ROW_ID_SENTENCE, with: '' },
         {
-          file: 'docs/reference/commands.md',
-          replace: NPM_TEST_ROW,
-          with: '`node:test`: queries, routes through `inject()`',
-        },
-        { file: 'docs/reference/verifications.md', replace: ROW_ID_SENTENCE, with: '' },
-        {
-          file: 'docs/reference/verifications.md',
+          file: VERIFICATIONS,
           replace: 'the SQL, on a `:memory:` database',
           with: 'the in-memory store',
         },
         {
-          file: 'docs/reference/verifications.md',
-          replace: 'its service on a `:memory:` database from `memoryTodos()`',
-          with: 'its service on an emptied in-memory store from `memoryTodos()`',
+          file: VERIFICATIONS,
+          replace: 'a service with its real queries, on a `:memory:` database',
+          with: 'a service with its real queries, on an emptied in-memory store',
         },
       ],
     },
     {
       when: { database: false },
       remove: ['src/features/database'],
+      discard: ['test/support/mocks'],
+      removeKnipEntries: [SERVER_MOCKS_ENTRY],
       edits: [
         { file: 'src/app/buildApp.ts', dropLines: 'openDatabase' },
         { file: 'src/app/buildApp.ts', dropLines: 'database.close()' },
@@ -279,12 +298,7 @@ export const fastifyStack: Stack = {
           replace: '{ databasePath, logLevel }',
           with: '{ logLevel }',
         },
-        {
-          file: 'test/unit/app/buildApp.test.ts',
-          replace: "databasePath: ':memory:', ",
-          with: '',
-          all: true,
-        },
+        ...BUILD_APP_TEST_WITHOUT_DATABASE,
         {
           file: APP_TYPES,
           replace: ' & { databasePath: string }',
@@ -338,11 +352,39 @@ export const fastifyStack: Stack = {
         },
         {
           file: 'docs/concepts/architecture.md',
-          replace: 'A test builds the service on a `:memory:` database and nothing else.',
-          with: 'A test builds the service and nothing else.',
+          replace: readText('fastify/architecture-md-test-replace.txt'),
+          with: readText('fastify/architecture-md-test-with.txt'),
         },
         ...DATABASE_DRIVER_SENTENCES,
+        {
+          file: 'AGENTS.md',
+          replace: '(see `buildApp.test.ts`; `npm test` passes',
+          with: '(`npm test` passes',
+        },
+        {
+          file: VERIFICATIONS,
+          replace: ', with the database opening replaced by a double',
+          with: '',
+        },
+        {
+          file: VERIFICATIONS,
+          replace: readText('fastify/verifications-md-double-replace.txt'),
+          with: '. It is a function declaration with',
+        },
+        {
+          file: VERIFICATIONS,
+          replace: 'knip reads `test/support/mocks/` as entries.',
+          with: SERVER_MOCKS_ADVICE,
+        },
       ],
+    },
+    {
+      when: { database: false, example: false, 'unit-tests': true },
+      edits: WITHOUT_TEST_SUPPORT_ALIAS,
+    },
+    {
+      when: { database: false, example: true, swagger: true },
+      edits: [{ file: BUILD_APP_TEST, replace: ' on a doubled database', with: '' }],
     },
     {
       when: { 'claude-hook': false },

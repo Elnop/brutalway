@@ -12,5 +12,3 @@ export const CHECKSUMS: Readonly<Record<string, string>> = {
   'windows_arm64.zip': 'b95f5e4f5c425cedca7ee203d9afd29597e692c4924a12ed42f970537c72cc0f',
   'windows_x64.zip': 'd29144deff3a68aa93ced33dddf84b7fdc26070add4aa0f4513094c8332afc4e',
 };
-
-export const CACHE_FOLDER = `node_modules/.cache/check-secrets/${GITLEAKS_VERSION}`;

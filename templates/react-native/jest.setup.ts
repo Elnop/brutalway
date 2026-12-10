@@ -1,9 +1,12 @@
 import { jest } from '@jest/globals';
+import { createInstance } from 'i18next';
 import { setI18n } from 'react-i18next';
-import { createI18n } from '@/createI18n.ts';
+import { I18N_OPTIONS } from '@/I18nConfig.ts';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
-  jest.requireActual('@react-native-async-storage/async-storage/jest'),
+  require('@react-native-async-storage/async-storage/jest'),
 );
 
-setI18n(createI18n());
+const i18n = createInstance(I18N_OPTIONS);
+void i18n.init();
+setI18n(i18n);

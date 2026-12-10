@@ -12,6 +12,7 @@ import { join } from 'node:path';
 import { changeApplies } from '#src/features/scaffolding/lib/changeApplies.ts';
 import { finishProject } from '#src/features/scaffolding/lib/finishProject.ts';
 import { editFiles } from '#src/features/scaffolding/lib/editFiles.ts';
+import { removeKnipEntries } from '#src/features/scaffolding/lib/removeKnipEntries.ts';
 import { movePaths } from '#src/features/scaffolding/lib/movePaths.ts';
 import { mirroredTests } from '#src/features/scaffolding/lib/mirroredTests.ts';
 import { updatePackage } from '#src/features/scaffolding/lib/updatePackage.ts';
@@ -69,5 +70,9 @@ export function applyStackChanges(target: StackTarget, overlaysRoot: string): vo
       );
     }
   }
+  removeKnipEntries(
+    target.dir,
+    changes.flatMap((change) => change.removeKnipEntries ?? []),
+  );
   finishProject(target);
 }

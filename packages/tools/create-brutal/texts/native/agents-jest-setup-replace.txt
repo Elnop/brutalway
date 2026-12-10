@@ -1,0 +1,1 @@
+It builds the i18next instance from npm with `I18N_OPTIONS` of `src/I18nConfig.ts`, a value kind that `createI18n` uses too, instead of calling `createI18n`, and mocks AsyncStorage

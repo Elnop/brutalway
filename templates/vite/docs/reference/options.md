@@ -92,7 +92,7 @@ With `shadcn`, the Button, Input, Checkbox and Card of [shadcn/ui](https://ui.sh
 
 It adds `@tanstack/react-query`, a `QueryProvider` in a `query-client` feature, which creates the `QueryClient` and is mounted in `src/main.tsx`, the cache profiles of `QueryConfig.ts` next to the client and `@brutalway/oxlint-config-tanstack-query`.
 
-With the example, the todos are read and written through the routes of template-fastify. A client parses each response with Zod (added as a dependency), the API filters the list and gives the counters, and the zustand store only keeps the filter of the list, so it moves into `src/domains/todos/features/todo-list/` and `src/domains/todos/shared/features/todos/lib/todosSelectors.ts` goes. `devApi.ts` and `devApiRoutes.ts` at the root answer `/api` from an in-memory list in `npm run dev` and `vite preview`, and `API_URL=http://localhost:3000` proxies it to the API instead.
+With the example, the todos are read and written through the routes of template-fastify. A client parses each response with Zod (added as a dependency), the API filters the list and gives the counters, and the zustand store only keeps the filter of the list, so it moves into `src/domains/todos/features/todo-list/` and `src/domains/todos/shared/features/todos/lib/todosSelectors.ts` goes. `devApi.ts` and `devApiRoutes.ts` at the root answer `/api` from an in-memory list in `npm run dev` and `vite preview`, and `API_URL=http://localhost:3000` proxies it to the API instead. The server-state example drops the store double of `test/support/mocks/`, the component test of `TodoStatsContainer` that loaded it and the integration test of the store, since no component reads the zustand store any more.
 
 ## forms
 
@@ -121,11 +121,11 @@ Both values add `analyticsTracker.ts` to an `analytics` shared feature in the `s
 
 ## unit-tests
 
-Without it, `test/unit/`, `test/support/`, `vitest.config.ts`, `vitest.setup.ts`, Vitest and the `test`, `test:unit` and `test:watch` scripts are removed, along with the test step of the CI workflow. `--component-tests` and `--coverage` need it, and the e2e tests stay with `--e2e`. check-tree still checks `test/unit/`, so a test added later goes at the path of its source.
+Without it, `test/unit/`, `test/integration/`, `test/support/` (the doubles), `vitest.config.ts`, `vitest.setup.ts`, Vitest, `@brutalway/oxlint-config-testing` (and `testingConfig` in `oxlint.config.ts`) and the `test`, `test:unit` and `test:watch` scripts are removed, along with the entry of `knip.json` that reads `test/support/mocks/` and the test step of the CI workflow. `--component-tests` and `--coverage` need it, and the e2e tests stay with `--e2e`. check-tree still checks `test/unit/`, so a test added later goes at the path of its source.
 
 ## component-tests
 
-Without it, the `.test.tsx` files, the `component` project of `vitest.config.ts`, the `test:component` script, `@vitest/browser-playwright` and `vitest-browser-react` are removed. The unit tests, the `.test.ts` files of `test/unit/`, stay.
+Without it, the `.test.tsx` files of `test/unit/` and `test/integration/`, the `component` project of `vitest.config.ts`, the `test:component` script, `@vitest/browser-playwright` and `vitest-browser-react` are removed. The store double of `test/support/mocks/` and its entry in `knip.json` go with them, since only the component test of `TodoStatsContainer` loaded it. The unit tests, the `.test.ts` files of `test/unit/`, stay.
 
 ## coverage
 

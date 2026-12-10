@@ -27,13 +27,17 @@ export default mergeConfig(
       projects: [
         {
           extends: true,
-          test: { name: 'unit', environment: 'node', include: ['test/unit/**/*.test.ts'] },
+          test: {
+            name: 'unit',
+            environment: 'node',
+            include: ['test/{unit,integration}/**/*.test.ts'],
+          },
         },
         {
           extends: true,
           test: {
             name: 'component',
-            include: ['test/unit/**/*.test.tsx'],
+            include: ['test/{unit,integration}/**/*.test.tsx'],
             browser: {
               enabled: true,
               provider: playwright(),

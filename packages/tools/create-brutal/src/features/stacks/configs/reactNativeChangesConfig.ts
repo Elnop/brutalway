@@ -4,7 +4,7 @@ import { readText } from '#src/features/stacks/lib/readText.ts';
 export const PERSISTENCE_DOC = readText('react-native/persistence-doc.txt');
 
 const ASYNC_STORAGE_MOCK = `jest.mock('@react-native-async-storage/async-storage', () =>
-  jest.requireActual('@react-native-async-storage/async-storage/jest'),
+  require('@react-native-async-storage/async-storage/jest'),
 );
 
 `;
@@ -14,7 +14,12 @@ export const WITHOUT_ASYNC_STORAGE: FileEdit[] = [
   { file: 'jest.setup.ts', replace: "import { jest } from '@jest/globals';\n", with: '' },
   {
     file: 'docs/reference/verifications.md',
-    replace: ', and swaps AsyncStorage for its in-memory mock.',
+    replace: ', and swaps AsyncStorage for the in-memory mock of the package.',
+    with: '.',
+  },
+  {
+    file: 'AGENTS.md',
+    replace: ', and mocks AsyncStorage with the module of the package.',
     with: '.',
   },
 ];

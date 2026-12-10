@@ -1,0 +1,1 @@
+With the first double, add `test/support/mocks/**/*.{ts,tsx}` to the `entry` of `knip.json`, because the tests load a double by a string.

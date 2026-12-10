@@ -27,6 +27,7 @@ type Head = { preset: string; serverState: string[]; looks?: Variant[] };
 type Choice = {
   forms: boolean;
   serverState: boolean;
+  unitTests: boolean;
   look: Variant;
   languages: Variant;
   level: Variant;
@@ -42,6 +43,7 @@ function configsOf(head: Head, choice: Choice): string[] {
     ...(choice.serverState ? head.serverState : []),
     ...look.configs,
     ...languages.configs,
+    ...(choice.unitTests ? ['testingConfig'] : []),
   ];
 }
 
@@ -58,16 +60,22 @@ function extendsChange(head: Head, choice: Choice): StackChange[] {
   ];
 }
 
+const BOOLEANS = [true, false];
+
 function choicesOf(head: Head): Choice[] {
   const looks = head.looks ?? LOOKS;
-  return [true, false].flatMap((forms) =>
-    [true, false].flatMap((serverState) =>
-      looks.flatMap((look) => crossLanguagesAndLevels({ forms, serverState }, look)),
+  const bases = BOOLEANS.flatMap((forms) =>
+    BOOLEANS.flatMap((serverState) =>
+      BOOLEANS.map((unitTests) => ({ forms, serverState, unitTests })),
     ),
   );
+  return bases.flatMap((base) => looks.flatMap((look) => crossLanguagesAndLevels(base, look)));
 }
 
-function crossLanguagesAndLevels(base: Pick<Choice, 'forms' | 'serverState'>, look: Variant) {
+function crossLanguagesAndLevels(
+  base: Pick<Choice, 'forms' | 'serverState' | 'unitTests'>,
+  look: Variant,
+) {
   return LANGUAGES.flatMap((languages) =>
     LEVELS.map((level) => ({
       ...base,
@@ -77,6 +85,7 @@ function crossLanguagesAndLevels(base: Pick<Choice, 'forms' | 'serverState'>, lo
       when: {
         'server-state': base.serverState,
         forms: base.forms,
+        'unit-tests': base.unitTests,
         ...look.when,
         ...languages.when,
         ...level.when,

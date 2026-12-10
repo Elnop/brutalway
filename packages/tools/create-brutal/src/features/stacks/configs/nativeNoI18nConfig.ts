@@ -6,7 +6,8 @@ const LAYOUT = 'src/app/_layout.tsx';
 
 const PLAIN_STACK = '  return <Stack screenOptions={STACK_SCREEN_OPTIONS} />;';
 
-const I18N_SETUP_LINE = 'gives the tests the same i18next instance as the app';
+const I18N_SETUP_LINE = 'gives the tests an i18next instance built from npm';
+const JEST_SETUP_AGENTS_LINE = '- `jest.setup.ts` follows the rules of `test/support/`';
 
 export const NATIVE_NO_I18N_LAYOUT: StackChange[] = [
   {
@@ -48,15 +49,16 @@ const WITHOUT_JEST_SETUP: StackChange = {
     { file: 'package.json', replace: ' jest.setup.ts', with: '' },
     { file: 'tsconfig.test.json', dropLines: '"jest.setup.ts"' },
     { file: 'docs/reference/verifications.md', dropLines: I18N_SETUP_LINE },
+    { file: 'AGENTS.md', dropLines: JEST_SETUP_AGENTS_LINE },
   ],
 };
 
 export const NATIVE_NO_I18N: StackChange[] = [
   {
     when: { i18n: 'none' },
+    removeKnipEntries: ['i18next.config.ts'],
     edits: [
       { file: 'package.json', replace: ' && i18next-cli types --quiet"', with: '"' },
-      { file: 'knip.json', replace: '"i18next.config.ts", ', with: '' },
       {
         file: 'docs/reference/layout.md',
         replace: '`_layout.tsx` loads the fonts and wraps every screen in the i18n provider,',
@@ -82,11 +84,26 @@ export const NATIVE_NO_I18N: StackChange[] = [
         replace: readText('native/jest-setup-ts-replace.txt'),
         with: '',
       },
-      { file: 'jest.setup.ts', replace: ');\n\nsetI18n(createI18n());\n', with: ');\n' },
+      {
+        file: 'jest.setup.ts',
+        replace:
+          '\nconst i18n = createInstance(I18N_OPTIONS);\nvoid i18n.init();\nsetI18n(i18n);\n',
+        with: '',
+      },
       {
         file: 'docs/reference/verifications.md',
-        replace: `${I18N_SETUP_LINE}, so a presenter renders its English text, and swaps`,
+        replace: readText('native/jest-setup-doc-replace.txt'),
         with: 'swaps',
+      },
+      {
+        file: 'docs/reference/verifications.md',
+        replace: ' It cannot import `createI18n`, which is runtime code of `src/`.',
+        with: '',
+      },
+      {
+        file: 'AGENTS.md',
+        replace: readText('native/agents-jest-setup-replace.txt'),
+        with: 'It mocks AsyncStorage',
       },
     ],
   },

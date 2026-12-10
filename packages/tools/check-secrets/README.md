@@ -28,7 +28,7 @@ A Firebase web key, a key of a test fixture: add the fingerprint the message giv
 
 ### Without a download
 
-The first run downloads gitleaks 8.30.1, an 8 MB archive, into `node_modules/.cache/check-secrets/`, and the next runs use that copy. Offline, in a network that blocks GitHub, or on a platform with no gitleaks build, install gitleaks yourself and give its path:
+The first run downloads gitleaks 8.30.1, an 8 MB archive, into the user cache folder, shared by all your projects, and the next runs use that copy. The folder is `$XDG_CACHE_HOME/brutalway/check-secrets/` (`~/.cache/brutalway/check-secrets/` by default) on Linux, `~/Library/Caches/brutalway/check-secrets/` on macOS and `%LOCALAPPDATA%\brutalway\check-secrets\` on Windows, with one subfolder per gitleaks version. It is kept out of `node_modules`, which other tools scan. To clear it, delete that folder: the next run downloads gitleaks again. Offline, in a network that blocks GitHub, or on a platform with no gitleaks build, install gitleaks yourself and give its path:
 
 ```sh
 GITLEAKS_BIN=/usr/local/bin/gitleaks check-secrets
