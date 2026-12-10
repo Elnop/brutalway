@@ -2,10 +2,10 @@ import {
   DOMAIN_SLOT_OF_OWNER,
   SLOT_OF_OWNER,
 } from '#src/features/shared-consumers/SharedConsumersConfig.ts';
-import { checkedPaths } from '#src/features/shared-consumers/lib/checkedPaths.ts';
+import { checkedPaths } from '#src/shared/features/checked-paths/checkedPaths.ts';
 import { consumerSlots } from '#src/features/shared-consumers/lib/consumerSlots.ts';
 import { sharedFeatureOf } from '#src/features/shared-consumers/lib/sharedFeatureOf.ts';
-import type { ImportedModule } from '#src/features/shared-consumers/SharedConsumersTypes.ts';
+import type { ImportedModule } from '#src/shared/features/imported-modules/ImportedModuleTypes.ts';
 import { fillMessage } from '#src/shared/features/messages/fillMessage.ts';
 import type { Violation } from '#src/shared/features/violations/ViolationTypes.ts';
 

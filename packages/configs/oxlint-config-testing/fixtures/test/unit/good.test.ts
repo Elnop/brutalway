@@ -1,0 +1,16 @@
+import { jest } from '@jest/globals';
+import { vi } from 'vitest';
+vi.mock('@/a/b', () => import('@test-support/mocks/a/b'));
+vi.mock('@/a/b.ts', async () => import('@test-support/mocks/a/b.ts'));
+vi.doMock('#src/a/b', () => import('#test-support/mocks/a/b'));
+vi.mock(import('@/a/b'), () => import('@test-support/mocks/a/b'));
+jest.mock('@/a/b', () => require('@test-support/mocks/a/b'));
+jest.doMock('@/a/b.tsx', () => require('@test-support/mocks/a/b.tsx'));
+jest.setMock('@/a/b', require('@test-support/mocks/a/b'));
+jest.unstable_mockModule('@/a/b', async () => import('@test-support/mocks/a/b'));
+vi.mock('../../src/a/b', () => import('@test-support/mocks/a/b'));
+vi.mock('expo-haptics', () => ({ impactAsync: vi.fn() }));
+jest.mock('react-native-toast-message', () => ({ show: jest.fn() }));
+vi.mock('lodash', async (importOriginal) => ({ ...(await importOriginal()), chunk: vi.fn() }));
+vi.mock('./helper', () => ({}));
+jest.fn();

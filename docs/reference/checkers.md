@@ -34,7 +34,7 @@ The agent hook only reads the file it was given, and only with the `claude-hook`
 
 The package stack pins only its devDependencies: `dependencies` and `peerDependencies` keep their ranges.
 
-A unit test sits in `test/unit/` at the path of its source, check-tree keeps that mirror, and a helper several tests share goes in `test/support/`. `npm run check` runs knip twice: the second run, `knip --production`, only reads `src/`, so a file or an export that only a test reaches is reported. dependency-cruiser keeps production code from importing `test/`, and a unit test from importing more of `src/` than its source, `xConfig.ts` and `xTypes.ts` files.
+A unit test sits in `test/unit/` and an integration test in `test/integration/`, each at the path of its source, check-tree keeps that mirror, and a helper several tests share goes in `test/support/`. A test double of `src/<p>` lives at `test/support/mocks/<p>`, and one of an npm package at `test/support/mocks/node-packages/<package>.ts`, the package being in `package.json`: check-tree reports a double with no source (`orphan-mock`), no installed package (`orphan-package-mock`), or a file of `test/support/mocks/` that is not `.ts` or `.tsx` (`not-a-double`). An integration test imports at runtime only its entry and the files its entry imports directly, check-tree reports the others (`integration-bound`), and that rule needs the dependency-cruiser config to set `parser: 'swc'`. `npm run check` runs knip twice: the second run, `knip --production`, only reads `src/`, so a file or an export that only a test reaches is reported. dependency-cruiser keeps production code from importing `test/`, and a unit test from importing more of `src/` than its source, its own `.json`, the value kinds (`xConfig.ts`, `xTypes.ts`, `xKeys.ts`, `xError.ts`) and types.
 
 ## Oxlint config of each stack
 
@@ -74,6 +74,7 @@ The options of the front-end stacks add the configs of the last table. Every tem
 | fastify | [`@brutalway/oxlint-config-fastify`](../../packages/configs/oxlint-config-fastify) | `process.env` read only in an `xEnv.ts`, no `app.decorate`, an `async` handler returns its value, Zod schemas in an `xSchemas.ts`, no route in a `shared/` |
 | package | [`@brutalway/oxlint-config-node`](../../packages/configs/oxlint-config-node) | the alias `#src/`, `console.error` only, `fetch` only in an `xClient.ts` |
 | fastify, package | [`@brutalway/oxlint-config-node-test`](../../packages/configs/oxlint-config-node-test) | `describe` and `it` from `node:test`, `node:assert/strict` |
+| none yet | [`@brutalway/oxlint-config-testing`](../../packages/configs/oxlint-config-testing) | a mock of a `src/` module that does not return the double of `test/support/mocks/<same path>`, a partial mock (`requireActual`, `importActual`, `createMockFromModule`), a double that does not `import type * as Real` from its source |
 
 ## Only on the front-end stacks
 

@@ -1,0 +1,14 @@
+import { jest } from '@jest/globals';
+import { vi as v, vi } from 'vitest';
+const jj = jest;
+v.importActual('@/a/b');
+jj.requireActual('@/a/b');
+(vi as any).importActual('@/a/b');
+vi.importActual!('@/a/b');
+jest['requireMock']('@/a/b');
+jest['createMockFromModule']('@/a/b');
+vi['importActual']('@/a/b');
+vi['importMock']('@/a/b');
+const { requireMock, createMockFromModule } = jest;
+const { importActual, importMock } = vi;
+export { requireMock, createMockFromModule, importActual, importMock };

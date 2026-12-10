@@ -15,16 +15,25 @@
     "invalid": "the \"check-tree\" key of {file} holds an object with categories (a list of strings), rootEntries (a boolean) and platforms (a list of strings), all optional"
   },
   "sharedConsumers": {
-    "ownerOnly": "{path} is only used by {owner} outside its sub-features: move it out of shared/ into the kind folders of {owner}, its test following it under test/unit",
-    "slotOnly": "{path} is only used by {slot}: move it into {slot}, its test following it under test/unit",
-    "domainOnly": "{path} is only used by the domain {slot}: move it into {slot}/shared/features/, its test following it under test/unit",
+    "ownerOnly": "{path} is only used by {owner} outside its sub-features: move it out of shared/ into the kind folders of {owner}, its test following it under test/unit or test/integration",
+    "slotOnly": "{path} is only used by {slot}: move it into {slot}, its test following it under test/unit or test/integration",
+    "domainOnly": "{path} is only used by the domain {slot}: move it into {slot}/shared/features/, its test following it under test/unit or test/integration",
     "groups": "{path} holds {count} groups of files that never import each other {listed}: split it into one shared feature per group"
   },
+  "integrationBound": {
+    "outOfBound": "{path} imports {imported}, which {entry} does not import at runtime: an integration test only imports its entry and what the entry imports, split the test, or move it to unit/ with a double"
+  },
   "testMirror": {
-    "notTestFolder": "{path} is not a folder of {testFolder}/, which holds {folders} only: unit/ mirrors {source}/ with its unit tests, e2e/ holds the end-to-end tests and support/ the helpers they share",
+    "notTestFolder": "{path} is not a folder of {testFolder}/, which holds {folders} only: unit/ and integration/ mirror {source}/, e2e/ holds the end-to-end tests and support/ the helpers they share",
     "orphanTestFolder": "{path} has no counterpart {counterpart}: move its tests to the mirror of their sources, or delete it",
-    "notATest": "{path} is not a test: {unit} only holds the unit tests of {source}, move it into test/support",
-    "orphanNoSource": "a unit test sits at the path of its source, under {unit}, move it there or delete it"
+    "notATest": "{path} is not a test: {mirror} only holds the tests of {source}, move it into test/support",
+    "orphanNoSource": "a test sits at the path of its source, under {mirror}, move it there or delete it",
+    "notADouble": "{path} is not a double: {mocks} holds .ts and .tsx files only",
+    "orphanMock": "{path} has no source at {counterpart}: a double lives under {mocks} at the path of its source, move it there or delete it",
+    "orphanPackageMock": "{path} doubles {package}, which package.json does not list: install {package}, or delete the double",
+    "scopeWrittenAsFile": "{path} is a scope folder written as a file: a scoped package is {folder}/{scope}/<name>.ts, so put the double in a {scope}/ folder or delete the file",
+    "nestedPackageMock": "{path} is nested too deep: {folder}/ holds one file per package, {folder}/<name>.ts or {folder}/@scope/<name>.ts for a scoped one",
+    "emptyScopeFolder": "{path} holds no double: put {folder}/@scope/<name>.ts in it or delete it"
   },
   "layout": {
     "notALayer": "{path} is not a layer: {folder}/ holds app/, features/, shared/ and domains/ next to its entry points, move it into one of them",

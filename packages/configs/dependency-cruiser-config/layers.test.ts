@@ -1,10 +1,19 @@
 import assert from 'node:assert/strict';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { dirname, join, relative } from 'node:path';
 import { describe, it } from 'node:test';
 import { graph, source, violationsOf } from './lib/graph.ts';
 import { fakePackage, project, violatedRules } from './lib/project.ts';
 
+const { VALUE_KIND } = createRequire(import.meta.url)('./lib/scopes.cjs');
+const TODOS = '../../src/shared/features/todos';
+
+function lines(...content: string[]): string {
+  return `${content.join('\n')}\n`;
+}
+
+const TYPE_AWARE = { tsPreCompilationDeps: true };
 const MEMBER = 'src/domains/todos/features/add/Add.ts';
 const OTHER_MEMBER = 'src/domains/todos/features/list/List.ts';
 const DOMAIN_SHARED = 'src/domains/todos/shared/features/todos/todos.ts';
@@ -123,18 +132,26 @@ describe('dependency-cruiser-config', () => {
   });
 
   it('production never imports test/, a test imports test/support/ and test/e2e/', () => {
-    const root = project({
-      'src/shared/features/util/util.ts': 'export const util = 1;\n',
-      'test/unit/shared/features/util/util.test.ts': source(
-        'checked',
-        '../../../../../src/shared/features/util/util.ts',
-        '../../../../support/seed.ts',
-        '../../../../e2e/openApp.ts',
-      ),
-      'test/support/seed.ts': source('seed', '../../src/shared/features/util/util.ts', './more.ts'),
-      'test/support/more.ts': 'export const more = 1;\n',
-      'test/e2e/openApp.ts': 'export const openApp = 1;\n',
-    });
+    const root = project(
+      {
+        'src/shared/features/util/util.ts': 'export const util = 1;\n',
+        'test/unit/shared/features/util/util.test.ts': source(
+          'checked',
+          '../../../../../src/shared/features/util/util.ts',
+          '../../../../support/seed.ts',
+          '../../../../e2e/openApp.ts',
+        ),
+        'test/support/seed.ts': lines(
+          "import type { util } from '../../src/shared/features/util/util.ts';",
+          "import './more.ts';",
+          'export const seed: typeof util | undefined = undefined;',
+        ),
+        'test/support/more.ts': 'export const more = 1;\n',
+        'test/e2e/openApp.ts': 'export const openApp = 1;\n',
+      },
+      'layers.cjs',
+      TYPE_AWARE,
+    );
     assert.deepEqual(violatedRules(root), []);
     writeFileSync(
       join(root, 'src/shared/features/util/prod.ts'),
@@ -143,7 +160,7 @@ describe('dependency-cruiser-config', () => {
     assert.deepEqual(violatedRules(root), ['no-prod-to-tests']);
   });
 
-  it('a helper of test/support/ reaches queries, workers and entry points like a test', () => {
+  it('a helper of test/support/ types against queries, workers and entry points', () => {
     const server = project(
       {
         'src/shared/features/todos/todosQueries.ts': 'export const createTodosQueries = 1;\n',
@@ -152,14 +169,15 @@ describe('dependency-cruiser-config', () => {
           'checked',
           '../../../../support/seedTodos.ts',
         ),
-        'test/support/seedTodos.ts': source(
-          'seedTodos',
-          '../../src/shared/features/todos/todosQueries.ts',
-          '../../src/shared/features/todos/sweepWorker.ts',
-          'node:https',
+        'test/support/seedTodos.ts': lines(
+          `import type { createTodosQueries } from '${TODOS}/todosQueries.ts';`,
+          `import type { createSweepWorker } from '${TODOS}/sweepWorker.ts';`,
+          "import 'node:https';",
+          'export const seedTodos: [typeof createTodosQueries, typeof createSweepWorker][] = [];',
         ),
       },
       'server.cjs',
+      TYPE_AWARE,
     );
     assert.deepEqual(violatedRules(server), []);
     const library = project(
@@ -169,9 +187,13 @@ describe('dependency-cruiser-config', () => {
           'checked',
           '../../../../support/runCli.ts',
         ),
-        'test/support/runCli.ts': source('runCli', '../../src/cli.ts'),
+        'test/support/runCli.ts': lines(
+          "import type { cli } from '../../src/cli.ts';",
+          'export const runCli: typeof cli | undefined = undefined;',
+        ),
       },
       'library.cjs',
+      TYPE_AWARE,
     );
     assert.deepEqual(violatedRules(library), []);
   });
@@ -215,9 +237,185 @@ describe('dependency-cruiser-config', () => {
     assert.deepEqual(violatedRules(root), []);
     writeFileSync(
       join(root, 'test/unit/x/messages.test.ts'),
-      "import '../../../src/x/messages.json';\nimport '../../../src/y/other.json';\n",
+      lines("import '../../../src/x/messages.json';", "import '../../../src/y/other.json';"),
     );
     assert.deepEqual(violatedRules(root), ['unit-test-own-source']);
+  });
+
+  it('a unit test may import a Keys or Error file of src/', () => {
+    const root = project({
+      'src/x/notes.ts': 'export const notes = 1;\n',
+      'src/x/notesKeys.ts': 'export const notesKeys = 1;\n',
+      'src/x/ApiError.ts': 'export const ApiError = 1;\n',
+      'test/unit/x/notes.test.ts': source(
+        'checked',
+        '../../../src/x/notes.ts',
+        '../../../src/x/notesKeys.ts',
+        '../../../src/x/ApiError.ts',
+      ),
+    });
+    assert.deepEqual(violatedRules(root), []);
+  });
+
+  it('a unit test may import a source only as a type through import type * as', () => {
+    const files = {
+      'src/x/notes.ts': 'export const notes = 1;\n',
+      'src/x/other.ts': 'export type A = 1;\nexport const b = 1;\n',
+      'test/unit/x/notes.test.ts': lines(
+        "import type * as Other from '../../../src/x/other.ts';",
+        "import '../../../src/x/notes.ts';",
+        'export const checked: typeof Other.b | undefined = undefined;',
+      ),
+    };
+    assert.deepEqual(violatedRules(project(files, 'layers.cjs', TYPE_AWARE)), []);
+    const mixed = {
+      ...files,
+      'test/unit/x/notes.test.ts': lines(
+        "import { type A, b } from '../../../src/x/other.ts';",
+        "import '../../../src/x/notes.ts';",
+        'export const checked: A = b;',
+      ),
+    };
+    assert.deepEqual(violatedRules(project(mixed, 'layers.cjs', TYPE_AWARE)), [
+      'unit-test-own-source',
+    ]);
+  });
+
+  it('a value kind imports only types, other value kinds and json', () => {
+    const files = {
+      'src/x/other.ts': 'export const other = 1;\n',
+      'src/x/NoteTypes.ts': 'export const NOTE_TYPES = 1;\n',
+      'src/x/NoteKeys.ts': 'export const NOTE_KEYS = 1;\n',
+      'src/x/messages.json': '{}\n',
+      'src/x/NoteConfig.ts': source('NOTE_CONFIG', './other.ts'),
+    };
+    assert.deepEqual(violatedRules(project(files, 'layers.cjs', TYPE_AWARE)), [
+      'value-kinds-are-leaves',
+    ]);
+    const leaves = {
+      ...files,
+      'src/x/NoteConfig.ts': source(
+        'NOTE_CONFIG',
+        './NoteTypes.ts',
+        './NoteKeys.ts',
+        './messages.json',
+      ),
+    };
+    assert.deepEqual(violatedRules(project(leaves, 'layers.cjs', TYPE_AWARE)), []);
+    const typeOnly = {
+      ...files,
+      'src/x/NoteConfig.ts': lines(
+        "import type { Other } from './other.ts';",
+        'export const NOTE_CONFIG: Other | undefined = undefined;',
+      ),
+      'src/x/other.ts': 'export type Other = 1;\n',
+    };
+    assert.deepEqual(violatedRules(project(typeOnly, 'layers.cjs', TYPE_AWARE)), []);
+    const error = {
+      'src/x/ApiError.ts': 'export class ApiError extends Error {}\n',
+    };
+    assert.deepEqual(violatedRules(project(error, 'layers.cjs', TYPE_AWARE)), []);
+  });
+
+  it('the value kinds are the files ending in Config, Types, Keys or Error', () => {
+    assert.equal(VALUE_KIND, '(?:Config|Types|Keys|Error)\\.ts$');
+    const suffixes = /^\(\?:(.+)\)\\\.ts\$$/u.exec(VALUE_KIND)?.[1]?.split('|');
+    assert.deepEqual(suffixes, ['Config', 'Types', 'Keys', 'Error']);
+  });
+
+  it('test/support imports from src only types, value kinds and json', () => {
+    const base = {
+      'src/x/notify.ts': 'export const notify = 1;\n',
+      'src/x/XKeys.ts': 'export const X_KEYS = 1;\n',
+      'src/x/data.json': '{}\n',
+      'src/x/createI18n.ts': 'export const createI18n = 1;\n',
+    };
+    const runtime = {
+      ...base,
+      'test/support/helper.ts': source('helper', '../../src/x/notify.ts'),
+    };
+    assert.deepEqual(violatedRules(project(runtime, 'layers.cjs', TYPE_AWARE)), [
+      'test-support-no-src-runtime',
+    ]);
+    const allowed = {
+      ...base,
+      'test/support/helper.ts': lines(
+        "import type { notify } from '../../src/x/notify.ts';",
+        "import '../../src/x/XKeys.ts';",
+        "import '../../src/x/data.json';",
+        'export const helper: typeof notify | undefined = undefined;',
+      ),
+    };
+    assert.deepEqual(violatedRules(project(allowed, 'layers.cjs', TYPE_AWARE)), []);
+    for (const setup of ['jest.setup.ts', 'vitest.setup.ts']) {
+      const root = project(
+        { ...base, [setup]: source('setup', './src/x/createI18n.ts') },
+        'layers.cjs',
+        TYPE_AWARE,
+      );
+      assert.deepEqual(violatedRules(root, ['src', setup]), ['test-support-no-src-runtime']);
+    }
+    const double = {
+      ...base,
+      'test/support/mocks/x/notify.ts': lines(
+        "import type * as Real from '../../../../src/x/notify.ts';",
+        'export const notify: typeof Real.notify | undefined = undefined;',
+      ),
+    };
+    assert.deepEqual(violatedRules(project(double, 'layers.cjs', TYPE_AWARE)), []);
+  });
+
+  it('test/integration follows the layer rules of its source', () => {
+    const root = project({
+      'src/features/a/a.ts': 'export const a = 1;\n',
+      'src/features/b/b.ts': 'export const b = 1;\n',
+      'test/integration/features/a/a.test.ts': source(
+        'checked',
+        '../../../../src/features/a/a.ts',
+        '../../../../src/features/b/b.ts',
+      ),
+    });
+    assert.deepEqual(violatedRules(root), ['no-cross-feature']);
+  });
+
+  it('a file of test/ imports local files only from src/ and test/', () => {
+    const files = {
+      'package.json': JSON.stringify({
+        name: 'fixture',
+        dependencies: { 'some-package': '1.0.0' },
+      }),
+      ...fakePackage('some-package'),
+      'src/x/x.ts': 'export const x = 1;\n',
+      'src/x/XKeys.ts': 'export const X_KEYS = 1;\n',
+      'tools/forward.ts': 'export const forward = 1;\n',
+      'test/support/seed.ts': 'export const seed = 1;\n',
+    };
+    const cases: Record<string, { allowed: string[]; forbidden: string }> = {
+      'test/support/helper.ts': {
+        allowed: ['some-package', '../../src/x/XKeys.ts', './seed.ts'],
+        forbidden: '../../tools/forward.ts',
+      },
+      'jest.setup.ts': {
+        allowed: ['some-package', './src/x/XKeys.ts', './test/support/seed.ts'],
+        forbidden: './tools/forward.ts',
+      },
+    };
+    for (const [importer, { allowed, forbidden }] of Object.entries(cases)) {
+      const folders = ['src', 'test', 'tools', importer];
+      const clean = project({ ...files, [importer]: source('importer', ...allowed) });
+      assert.deepEqual(violatedRules(clean, folders), [], importer);
+      const forwarding = project({ ...files, [importer]: source('importer', forbidden) });
+      assert.deepEqual(violatedRules(forwarding, folders), ['test-imports-src-and-test-only']);
+    }
+  });
+
+  it('no-prod-to-tests still forbids src importing test/integration and test/support', () => {
+    const root = project({
+      'src/x/x.ts': source('x', '../../test/integration/x/x.test.ts', '../../test/support/seed.ts'),
+      'test/integration/x/x.test.ts': 'export const checked = 1;\n',
+      'test/support/seed.ts': 'export const seed = 1;\n',
+    });
+    assert.deepEqual(violatedRules(root), ['no-prod-to-tests']);
   });
 
   it('a unit test follows the layer rules of its source', () => {
@@ -637,7 +835,10 @@ describe('dependency-cruiser-config', () => {
           'test/unit/features/list/features/editor/Editor.test.tsx': [
             'src/features/list/features/editor/Editor.tsx',
           ],
-          'test/support/seed.ts': [MEMBER, DOMAIN_SHARED],
+          'test/support/seed.ts': [
+            'src/domains/todos/features/add/AddKeys.ts',
+            'src/domains/todos/shared/features/todos/todosTypes.ts',
+          ],
         }),
         [],
       );

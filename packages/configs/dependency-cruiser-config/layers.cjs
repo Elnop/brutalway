@@ -11,6 +11,7 @@ const {
   MAX_FEATURE_DEPTH,
   SOME_DOMAINS,
   SOURCE_OR_MIRROR,
+  VALUE_KIND,
   belowTheDeepest,
   featureScopeAtDepth,
   ruleName,
@@ -26,6 +27,7 @@ const ANALYTICS_SDKS = [
   '@vercel/analytics',
 ];
 const TEST_CODE = '^test/';
+const SETUP_FILES = '^(?:jest|vitest)\\.setup\\.tsx?$';
 
 function presenter() {
   return {
@@ -92,7 +94,7 @@ module.exports = {
       severity: 'error',
       comment: MESSAGES.layers['no-prod-to-tests'],
       from: {
-        pathNot: TEST_CODE,
+        pathNot: [TEST_CODE, SETUP_FILES],
       },
       to: {
         path: TEST_CODE,
@@ -107,8 +109,46 @@ module.exports = {
       },
       to: {
         path: '^src/',
-        pathNot: ['^src/$1\\.(tsx?|json)$', '^src/$1\\.[^./]+\\.tsx?$', '(Config|Types)\\.ts$'],
+        pathNot: ['^src/$1\\.(tsx?|json)$', '^src/$1\\.[^./]+\\.tsx?$', VALUE_KIND],
         dependencyTypesNot: ['type-only'],
+      },
+    },
+    {
+      name: 'value-kinds-are-leaves',
+      severity: 'error',
+      comment: MESSAGES.layers['value-kinds-are-leaves'],
+      from: {
+        path: `^src/.*${VALUE_KIND}`,
+      },
+      to: {
+        path: '^src/',
+        pathNot: [VALUE_KIND, '\\.json$'],
+        dependencyTypesNot: ['type-only'],
+      },
+    },
+    {
+      name: 'test-support-no-src-runtime',
+      severity: 'error',
+      comment: MESSAGES.layers['test-support-no-src-runtime'],
+      from: {
+        path: ['^test/support/', SETUP_FILES],
+      },
+      to: {
+        path: '^src/',
+        pathNot: [VALUE_KIND, '\\.json$'],
+        dependencyTypesNot: ['type-only'],
+      },
+    },
+    {
+      name: 'test-imports-src-and-test-only',
+      severity: 'error',
+      comment: MESSAGES.layers['test-imports-src-and-test-only'],
+      from: {
+        path: ['^test/', SETUP_FILES],
+      },
+      to: {
+        dependencyTypes: ['local'],
+        pathNot: '^(?:src|test)/',
       },
     },
     {

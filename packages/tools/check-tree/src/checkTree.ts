@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { statSync } from 'node:fs';
+import { existsSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { fillMessage } from '#src/shared/features/messages/fillMessage.ts';
@@ -15,8 +15,12 @@ import {
 } from '#src/features/known-violations/lib/knownViolations.ts';
 import * as kindContent from '#src/features/kind-folder-content/lib/kindFolderContentViolations.ts';
 import { readTreeSettings } from '#src/features/tree-settings/readTreeSettings.ts';
-import { TEST_FOLDER, UNIT_FOLDER } from '#src/features/test-mirror/TestMirrorConfig.ts';
+import { INTEGRATION_FOLDER } from '#src/features/integration-bound/IntegrationBoundConfig.ts';
+import * as bound from '#src/features/integration-bound/lib/integrationBoundViolations.ts';
+import { TEST_FOLDER } from '#src/shared/features/source-names/SourceNamesConfig.ts';
+import { MIRRORED_FOLDERS } from '#src/features/test-mirror/TestMirrorConfig.ts';
 import { testMirrorViolations } from '#src/features/test-mirror/lib/testMirrorViolations.ts';
+import { readPackageNames } from '#src/features/test-mirror/lib/readPackageNames.ts';
 import { applyMoves } from '#src/features/test-mirror/lib/applyMoves.ts';
 import type { Violation } from '#src/shared/features/violations/ViolationTypes.ts';
 
@@ -49,14 +53,19 @@ try {
   const settings = readTreeSettings('package.json');
   const categories = listFlag(values.categories) ?? settings.categories;
   const platforms = listFlag(values.platforms) ?? settings.platforms;
+  const integrationRoot = join(dirname(folder), TEST_FOLDER, INTEGRATION_FOLDER);
+  const packageNames = readPackageNames(join(dirname(resolve(folder)), 'package.json'));
+  const extraRoots = existsSync(integrationRoot) ? [integrationRoot] : [];
   async function currentViolations(): Promise<Violation[]> {
+    const modules = await cruiseImports(folder, extraRoots);
     return [
       ...treeViolations(resolve(folder), categories, {
         rootEntries: values['root-entries'] === true || settings.rootEntries === true,
         platforms,
       }),
-      ...sharedChecks(folder, await cruiseImports(folder), platforms),
-      ...testMirrorViolations(resolve(folder), platforms),
+      ...sharedChecks(folder, modules, platforms),
+      ...bound.integrationBoundViolations(folder, modules, platforms),
+      ...testMirrorViolations(resolve(folder), platforms, packageNames),
       ...kindContent.kindFolderContentViolations(resolve(folder), platforms),
     ];
   }
@@ -66,7 +75,10 @@ try {
       ({ move }) => move ?? [],
     );
     const base = dirname(resolve(folder));
-    const keep = [resolve(folder).slice(base.length + 1), `${TEST_FOLDER}/${UNIT_FOLDER}`];
+    const keep = [
+      resolve(folder).slice(base.length + 1),
+      ...MIRRORED_FOLDERS.map((mirror) => `${TEST_FOLDER}/${mirror}`),
+    ];
     for (const { from, to } of applyMoves(base, moves, keep)) {
       process.stdout.write(`moved ${from} to ${to}\n`);
     }

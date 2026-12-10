@@ -1,0 +1,13 @@
+import { jest } from '@jest/globals';
+import { vi } from 'vitest';
+jest.requireActual('@/a/b');
+jest.requireMock('@/a/b');
+jest.createMockFromModule('@/a/b');
+vi.importActual('@/a/b');
+vi.importMock('@/a/b');
+jest['requireActual']('@/a/b');
+const { requireActual } = jest;
+jest.fn();
+vi.fn();
+jest.mock('lodash', () => ({ ...jest.requireActual('@/a/b') }));
+export { requireActual };

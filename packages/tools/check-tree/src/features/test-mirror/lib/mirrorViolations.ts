@@ -1,9 +1,9 @@
 import { dirname } from 'node:path';
-import { TEST_FILE } from '#src/features/test-mirror/TestMirrorConfig.ts';
+import { TEST_FILE } from '#src/shared/features/source-names/SourceNamesConfig.ts';
 import type { MirrorScan, TreeEntries } from '#src/features/test-mirror/TestMirrorTypes.ts';
 import { orphanTestViolation } from '#src/features/test-mirror/lib/orphanTestViolation.ts';
 import { pathIn } from '#src/features/test-mirror/lib/pathIn.ts';
-import { isSource, unitName } from '#src/features/test-mirror/lib/unitName.ts';
+import { isSource, unitName } from '#src/shared/features/source-names/lib/unitName.ts';
 import { fillMessage } from '#src/shared/features/messages/fillMessage.ts';
 import type { Violation } from '#src/shared/features/violations/ViolationTypes.ts';
 
@@ -25,7 +25,7 @@ function foldersByName(scan: MirrorScan): Map<string, string[]> {
 function folderViolations(scan: MirrorScan, tests: TreeEntries): Violation[] {
   const mirrored = new Set(['', ...scan.sources.folders]);
   return tests.folders.flatMap((folder) => {
-    const path = pathIn(scan.unit, folder);
+    const path = pathIn(scan.mirror, folder);
     if (!mirrored.has(folder)) {
       if (!mirrored.has(folderOf(folder))) return [];
       const counterpart = pathIn(scan.source, folder);
@@ -48,7 +48,7 @@ function folderViolations(scan: MirrorScan, tests: TreeEntries): Violation[] {
 function fileViolations(scan: MirrorScan, tests: TreeEntries): Violation[] {
   const folders = foldersByName(scan);
   return tests.files.flatMap((test) => {
-    const path = pathIn(scan.unit, test);
+    const path = pathIn(scan.mirror, test);
     if (!TEST_FILE.test(test)) {
       return [
         {
@@ -56,7 +56,7 @@ function fileViolations(scan: MirrorScan, tests: TreeEntries): Violation[] {
           path,
           message: fillMessage('testMirror.notATest', {
             path,
-            unit: scan.unit,
+            mirror: scan.mirror,
             source: scan.source,
           }),
         },
@@ -69,6 +69,6 @@ function fileViolations(scan: MirrorScan, tests: TreeEntries): Violation[] {
   });
 }
 
-export function unitTestViolations(scan: MirrorScan, tests: TreeEntries): Violation[] {
+export function mirrorViolations(scan: MirrorScan, tests: TreeEntries): Violation[] {
   return [...folderViolations(scan, tests), ...fileViolations(scan, tests)];
 }

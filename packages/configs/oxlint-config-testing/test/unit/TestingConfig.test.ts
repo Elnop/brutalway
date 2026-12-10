@@ -1,0 +1,147 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { lintFixture } from '@brutalway/lint-utils/lintFixture';
+
+const REPORT = lintFixture(fileURLToPath(new URL('../../fixtures', import.meta.url)));
+const MOCKED = 'testing(mocked-source-uses-double)';
+const PARTIAL = 'testing(no-partial-mock)';
+const TYPED = 'testing(double-types-its-source)';
+
+function reportOf(file: string): string[] {
+  return REPORT.filter((entry) => entry.startsWith(`${file}:`)).map((entry) =>
+    entry.slice(file.length + 1),
+  );
+}
+
+function lines(rule: string, numbers: number[]): string[] {
+  return numbers.map((line) => `${line} ${rule}`);
+}
+
+describe('mocked-source-uses-double', () => {
+  it('accepts the pinned factory, a mock outside src and an importOriginal toward npm', () => {
+    assert.deepEqual(reportOf('test/unit/good.test.ts'), []);
+  });
+
+  it('rejects what is not the pinned factory, a non-literal name and each access spelling', () => {
+    assert.deepEqual(
+      reportOf('test/unit/bad.test.ts'),
+      lines(MOCKED, [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 15, 16, 17, 18, 19, 20, 22, 23, 24, 25]),
+    );
+  });
+
+  it('rejects renamed, namespaced, wrapped and indirect spellings of a mock', () => {
+    assert.deepEqual(
+      reportOf('test/unit/escapes.test.ts'),
+      lines(MOCKED, [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 17, 18, 21, 23]),
+    );
+  });
+
+  it('rejects dynamic loads of a runner, containers, hoisted aliases and non-literal keys', () => {
+    assert.deepEqual(
+      reportOf('test/unit/escapesBinding.test.ts'),
+      [
+        ...lines(MOCKED, [2, 3, 4, 4, 5, 5, 6, 7, 8, 9, 9, 10, 13, 14, 15, 16, 18, 19]),
+        ...lines(PARTIAL, [20]),
+        ...lines(MOCKED, [22, 22]),
+      ].toSorted((left, right) => Number.parseInt(left) - Number.parseInt(right)),
+    );
+  });
+
+  it('rejects a node test context passed on, a non-literal import and global keys', () => {
+    assert.deepEqual(
+      reportOf('test/unit/escapesContext.test.ts'),
+      lines(MOCKED, [3, 5, 6, 7, 8, 9, 10, 10, 11]),
+    );
+    assert.deepEqual(reportOf('test/unit/escapesDynamic.test.ts'), lines(MOCKED, [2, 3, 4]));
+    assert.deepEqual(reportOf('test/unit/escapesGlobals.test.ts'), lines(MOCKED, [2, 5]));
+  });
+
+  it('accepts the metadata of a mock function', () => {
+    assert.deepEqual(reportOf('test/unit/okMockFunction.test.ts'), []);
+  });
+
+  it('rejects a mock object or a mock method exported from a support file', () => {
+    assert.deepEqual(reportOf('test/support/exports.ts'), lines(MOCKED, [2, 3]));
+  });
+
+  it('accepts a parameter or a local that reuses the name of an alias', () => {
+    assert.deepEqual(reportOf('test/unit/shadow.test.ts'), []);
+  });
+
+  it('rejects every mock name through brackets and destructuring', () => {
+    assert.deepEqual(
+      reportOf('test/unit/spelled.test.ts'),
+      lines(MOCKED, [4, 5, 6, 7, 8, 9, 13, 14, 15, 16]),
+    );
+  });
+
+  it('accepts a node:test mock whose exports spread the double of the same path', () => {
+    assert.deepEqual(reportOf('test/unit/nodeGood.test.ts'), []);
+  });
+
+  it('rejects every other form of mock.module on a src path', () => {
+    assert.deepEqual(
+      reportOf('test/unit/nodeBad.test.ts'),
+      lines(MOCKED, [4, 5, 6, 7, 8, 9, 10, 11, 12]),
+    );
+  });
+});
+
+describe('no-partial-mock', () => {
+  it('rejects the five partial-double helpers in every spelling', () => {
+    assert.deepEqual(
+      reportOf('test/unit/partial.test.ts'),
+      lines(PARTIAL, [3, 4, 5, 6, 7, 8, 9, 12]),
+    );
+  });
+
+  it('rejects renamed, wrapped, bracket and destructured spellings of the helpers', () => {
+    assert.deepEqual(
+      reportOf('test/unit/escapesPartial.test.ts'),
+      lines(PARTIAL, [4, 5, 6, 7, 8, 9, 10, 11, 12, 12, 13, 13]),
+    );
+  });
+
+  it('lets a helper read an npm package and rejects a src/ path or a name it cannot read', () => {
+    assert.deepEqual(
+      reportOf('test/unit/partialTarget.test.ts'),
+      lines(PARTIAL, [10, 11, 12, 13, 14, 16, 17, 18, 19]),
+    );
+  });
+
+  it('applies to the support files and to the runner setup files at the root', () => {
+    assert.deepEqual(reportOf('test/support/setup.ts'), lines(PARTIAL, [2]));
+    assert.deepEqual(reportOf('jest.setup.ts'), lines(PARTIAL, [2]));
+    assert.deepEqual(reportOf('vitest.setup.ts'), lines(PARTIAL, [2]));
+  });
+
+  it('leaves the files outside test/ alone', () => {
+    assert.deepEqual(reportOf('src/a/outside.ts'), []);
+  });
+});
+
+describe('double-types-its-source', () => {
+  it('accepts a type import of the counterpart, with or without extension', () => {
+    for (const file of ['a/b.ts', 'a/d.ts', 'a/e.tsx', 'a/f.ios.ts']) {
+      assert.deepEqual(reportOf(`test/support/mocks/${file}`), [], file);
+    }
+  });
+
+  it('rejects a missing type import, another path and a value import', () => {
+    for (const file of ['a/missing.ts', 'a/wrong.ts', 'a/valueimport.ts', 'a/g.ios.ts']) {
+      assert.deepEqual(reportOf(`test/support/mocks/${file}`), lines(TYPED, [1]), file);
+    }
+  });
+
+  it('wants the double of a package to type-import the package itself', () => {
+    assert.deepEqual(reportOf('test/support/mocks/node-packages/expo-haptics.ts'), []);
+    assert.deepEqual(reportOf('test/support/mocks/node-packages/@scope/pkg.ts'), []);
+    assert.deepEqual(reportOf('test/support/mocks/node-packages/expo-badge.ts'), lines(TYPED, [1]));
+    assert.deepEqual(reportOf('test/support/mocks/node-packages/expo-keep.ts'), lines(TYPED, [1]));
+  });
+
+  it('does not examine a file outside test/support/mocks', () => {
+    assert.deepEqual(reportOf('test/support/helper.ts'), []);
+  });
+});

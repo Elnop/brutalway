@@ -8,18 +8,23 @@ function messagesOf(violations: readonly Violation[]): string[] {
 }
 
 function movedInto(f: string, s: string): string {
-  return `${f} is only used by ${s}: move it into ${s}, its test following it under test/unit`;
+  const tail = 'its test following it under test/unit or test/integration';
+  return `${f} is only used by ${s}: move it into ${s}, ${tail}`;
 }
 
 function domainOnly(f: string, d: string): string {
   const target = `${d}/shared/features/`;
-  const tail = 'its test following it under test/unit';
+  const tail = 'its test following it under test/unit or test/integration';
   return `${f} is only used by the domain ${d}: move it into ${target}, ${tail}`;
 }
 
 function graph(edges: Record<string, string[]>) {
   const sources = new Set([...Object.keys(edges), ...Object.values(edges).flat()]);
-  return [...sources].map((source) => ({ source, imports: edges[source] ?? [] }));
+  return [...sources].map((source) => ({
+    source,
+    imports: edges[source] ?? [],
+    runtimeImports: edges[source] ?? [],
+  }));
 }
 
 describe('consumerViolations', () => {
@@ -106,7 +111,10 @@ describe('consumerViolations', () => {
       /^src\/features\/a\/shared\/features\/d\/f\.ts is only used by src\/features\/a outside/u,
     );
     assert.match(message, /its sub-features: move it out of shared\/ into the kind folders of /u);
-    assert.match(message, /src\/features\/a, its test following it under test\/unit$/u);
+    assert.match(
+      message,
+      /src\/features\/a, its test following it under test\/unit or test\/integration$/u,
+    );
   });
 
   it('a shared feature nested in a shared feature counts the sub-features of its parent', () => {

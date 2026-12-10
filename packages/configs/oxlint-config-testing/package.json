@@ -1,0 +1,81 @@
+{
+  "name": "@brutalway/oxlint-config-testing",
+  "version": "0.0.0",
+  "description": "Oxlint config for test doubles: a mock of a src module returns its double from test/support/mocks, no partial mock, a double types itself against its source. Reads the syntax of vitest, jest and node:test.",
+  "keywords": [
+    "oxlint",
+    "oxlint-config",
+    "oxlint-plugin",
+    "testing",
+    "mock",
+    "vitest",
+    "jest",
+    "node-test",
+    "lint"
+  ],
+  "homepage": "https://github.com/Elnop/brutalway/tree/main/packages/configs/oxlint-config-testing#readme",
+  "bugs": "https://github.com/Elnop/brutalway/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Elnop/brutalway.git",
+    "directory": "packages/configs/oxlint-config-testing"
+  },
+  "license": "MIT",
+  "author": "elnop",
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "files": [
+    "dist"
+  ],
+  "imports": {
+    "#src/*": "./src/*"
+  },
+  "exports": "./dist/TestingConfig.js",
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc -p .",
+    "lint": "oxlint --type-aware src test oxlint.config.ts tsdown.config.ts",
+    "deps": "depcruise --output-type err-long src test",
+    "tree": "check-tree src",
+    "duplicates": "jscpd src",
+    "check": "prettier --check . && npm run typecheck && npm run lint && npm run deps && npm run tree && npm run duplicates && npm run unused",
+    "test": "node --test 'test/**/*.test.ts'",
+    "format": "prettier --write .",
+    "unused": "knip"
+  },
+  "dependencies": {
+    "@oxlint/plugins": "^1.96.0"
+  },
+  "peerDependencies": {
+    "oxlint": "^1.91.0"
+  },
+  "devDependencies": {
+    "@brutalway/check-tree": "0.19.0",
+    "@brutalway/dependency-cruiser-config": "0.15.0",
+    "@brutalway/lint-utils": "0.2.3",
+    "@brutalway/oxlint-config-node": "0.4.3",
+    "@brutalway/oxlint-config-node-test": "0.1.1",
+    "@brutalway/oxlint-config-typescript": "0.12.5",
+    "@brutalway/prettier-config": "0.3.0",
+    "@brutalway/tsconfig": "0.4.0",
+    "@swc/core": "1.16.22",
+    "@types/node": "26.6.11",
+    "dependency-cruiser": "18.9.0",
+    "jscpd": "5.4.3",
+    "knip": "6.51.0",
+    "oxlint": "1.96.0",
+    "oxlint-tsgolint": "7.0.2009",
+    "prettier": "3.10.2",
+    "tsdown": "0.23.8",
+    "typescript": "7.0.2"
+  },
+  "prettier": "@brutalway/prettier-config",
+  "check-tree": {
+    "rootEntries": true
+  },
+  "allowScripts": {
+    "@swc/core": false
+  }
+}

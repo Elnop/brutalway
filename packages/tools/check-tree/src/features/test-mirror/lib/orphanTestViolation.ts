@@ -9,13 +9,13 @@ type OrphanHint = { hint: string; move?: FileMove };
 function orphanHint(scan: MirrorScan, path: string, folders: readonly string[]): OrphanHint {
   const [folder, ...others] = folders;
   if (folder === undefined) {
-    return { hint: fillMessage('testMirror.orphanNoSource', { unit: scan.unit }) };
+    return { hint: fillMessage('testMirror.orphanNoSource', { mirror: scan.mirror }) };
   }
   if (others.length > 0) {
     const listed = folders.map((found) => pathIn(scan.source, found)).join(', ');
     return { hint: `${listed} each hold one, move the test to the mirror of the one it tests` };
   }
-  const to = pathIn(scan.unit, folder, basename(path));
+  const to = pathIn(scan.mirror, folder, basename(path));
   return {
     hint: `${pathIn(scan.source, folder)} holds one, run git mv ${path} ${to}`,
     move: { from: path, to },
@@ -28,7 +28,7 @@ export function orphanTestViolation(
   name: string,
   folders: readonly string[],
 ) {
-  const path = pathIn(scan.unit, test);
+  const path = pathIn(scan.mirror, test);
   const { hint, move } = orphanHint(scan, path, folders);
   const where = pathIn(scan.source, dirname(test));
   const message = `${path} has no source named ${name} in ${where}: ${hint}`;

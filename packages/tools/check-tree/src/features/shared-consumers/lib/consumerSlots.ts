@@ -1,10 +1,8 @@
 import { basename, dirname } from 'node:path';
 import { SLOT_OF_OWNER } from '#src/features/shared-consumers/SharedConsumersConfig.ts';
-import type {
-  ImportedModule,
-  SharedFeature,
-} from '#src/features/shared-consumers/SharedConsumersTypes.ts';
-import { platformBase } from '#src/shared/features/platform-variants/platformBase.ts';
+import type { SharedFeature } from '#src/features/shared-consumers/SharedConsumersTypes.ts';
+import type { ImportedModule } from '#src/shared/features/imported-modules/ImportedModuleTypes.ts';
+import { platformBase } from '#src/shared/features/source-names/lib/platformBase.ts';
 
 function slotOf(owner: string, importer: string): string {
   if (!importer.startsWith(`${owner}/`)) return importer;

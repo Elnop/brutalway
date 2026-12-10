@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
+import type { Violation } from '#src/shared/features/violations/ViolationTypes.ts';
 import { testMirrorViolations } from '#src/features/test-mirror/lib/testMirrorViolations.ts';
 
 function project(files: string[], folders: string[] = []): string {
@@ -15,12 +16,19 @@ function project(files: string[], folders: string[] = []): string {
   return join(root, 'src');
 }
 
+function byRule(violations: readonly Violation[], rule: string): Violation[] {
+  return violations.filter((found) => found.rule === rule);
+}
+
 function messagesOf(sourceRoot: string, platforms?: readonly string[]): string[] {
   return testMirrorViolations(sourceRoot, platforms).map(({ message }) => message);
 }
 
-const NO_SOURCE_HINT = /a unit test sits at the path of its source, under test\/unit, move it/u;
-const TEST_FOLDER_HINT = /unit\/ mirrors src\/ with its unit tests, e2e\/ holds the end-to-end/u;
+const NO_SOURCE_HINT = /a test sits at the path of its source, under test\/unit, move it/u;
+const NO_SOURCE_HINT_INTEGRATION = /under test\/integration, move it/u;
+const FOLDERS_HEAD =
+  ' is not a folder of test/, which holds unit/, integration/, e2e/, support/ only: ';
+const TEST_FOLDER_HINT = /unit\/ and integration\/ mirror src\/, e2e\/ holds the end-to-end/u;
 
 describe('testMirrorViolations', () => {
   it('a test at the mirrored path of its source passes, and a source needs no test', () => {
@@ -167,22 +175,49 @@ describe('testMirrorViolations', () => {
       ['test/unit/a'],
     );
     const [fixtures, setup, helper] = messagesOf(root);
-    assert.match(
-      fixtures,
-      /^test\/fixtures is not a folder of test\/, which holds unit\/, e2e\/, support\/ only: /u,
-    );
+    assert.ok(fixtures.startsWith(`test/fixtures${FOLDERS_HEAD}`));
     assert.match(fixtures, TEST_FOLDER_HINT);
-    assert.match(
-      setup,
-      /^test\/setup\.ts is not a folder of test\/, which holds unit\/, e2e\/, support\/ only: /u,
-    );
+    assert.ok(setup.startsWith(`test/setup.ts${FOLDERS_HEAD}`));
     assert.match(setup, TEST_FOLDER_HINT);
     assert.match(setup, /support\/ the helpers they share$/u);
-    assert.match(
-      helper,
-      /^test\/unit\/a\/h\.ts is not a test: test\/unit only holds the unit tests /u,
-    );
+    assert.match(helper, /^test\/unit\/a\/h\.ts is not a test: test\/unit only holds the tests /u);
     assert.match(helper, /of src, move it into test\/support$/u);
+  });
+
+  it('test/integration mirrors src like test/unit', () => {
+    const root = project(
+      [
+        'src/x/useX.ts',
+        'test/integration/x/useX.test.ts',
+        'test/integration/y/useY.test.ts',
+        'test/integration/foo/bar.ts',
+        'src/foo/baz.ts',
+      ],
+      ['test/integration/empty', 'src/empty'],
+    );
+    const violations = testMirrorViolations(root);
+    assert.deepEqual(
+      byRule(violations, 'orphan-test').map(({ path }) => path),
+      ['test/integration/y/useY.test.ts'],
+    );
+    assert.match(byRule(violations, 'orphan-test')[0]?.message ?? '', NO_SOURCE_HINT_INTEGRATION);
+    assert.deepEqual(
+      byRule(violations, 'empty-folder').map(({ path }) => path),
+      ['test/integration/empty'],
+    );
+    assert.deepEqual(
+      byRule(violations, 'not-a-test').map(({ path }) => path),
+      ['test/integration/foo/bar.ts'],
+    );
+  });
+
+  it('a folder of test/ other than the four is reported and lists integration/', () => {
+    const [message] = messagesOf(project(['src/a.ts', 'test/other/x.ts']));
+    assert.match(
+      message ?? '',
+      /^test\/other is not a folder of test\/, which holds unit\/, integration\//u,
+    );
+    assert.match(message ?? '', TEST_FOLDER_HINT);
   });
 
   it('an empty folder of test/unit is reported', () => {

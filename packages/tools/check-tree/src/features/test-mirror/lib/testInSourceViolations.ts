@@ -1,4 +1,4 @@
-import { TEST_FILE } from '#src/features/test-mirror/TestMirrorConfig.ts';
+import { TEST_FILE } from '#src/shared/features/source-names/SourceNamesConfig.ts';
 import { pathIn } from '#src/features/test-mirror/lib/pathIn.ts';
 import type { Violation } from '#src/shared/features/violations/ViolationTypes.ts';
 
