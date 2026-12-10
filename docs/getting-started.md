@@ -167,7 +167,7 @@ npm run check
 ```
 
 ```
-test/unit/domains/todos/features/todo-stats/components/TodoStats.test.tsx(8,34): error TS2741: Property 'progress' is missing in type '{ remaining: number; completed: number; onClearCompleted: Mock<() => void>; }' but required in type 'TodoStatsProps'.
+test/unit/domains/todos/features/todo-stats/components/TodoStats.test.tsx(9,8): error TS2741: Property 'progress' is missing in type '{ remaining: number; completed: number; onClearCompleted: Mock<() => void>; }' but required in type 'TodoStatsProps'.
 ```
 
 The presenter test renders `TodoStats` with its old props. Give it `progress={67}` in the first test and `progress={0}` in the second, and check the new chip in the first one:
