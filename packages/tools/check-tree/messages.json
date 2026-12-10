@@ -1,5 +1,6 @@
 {
   "checkTree": {
+    "projectRoot": "{folder} holds src/: check-tree takes the source folder, not the project root, run check-tree src",
     "bothKnownFlags": "pass either --write-known-violations, which writes every current violation, or --shrink-known-violations, which only removes the fixed ones"
   },
   "knownViolations": {

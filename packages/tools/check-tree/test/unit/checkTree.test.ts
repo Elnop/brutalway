@@ -113,6 +113,15 @@ describe('check-tree', () => {
     });
   });
 
+  it('refuses the project root, which holds src/, instead of skipping the shared checks', () => {
+    const root = project(['src/shared/features/foo/foo.ts', 'src/features/a/a.ts'], [], {
+      'src/features/a/a.ts': "import '../../shared/features/foo/foo.ts';",
+    });
+    assertRun(run(root, ['.']), 1, [
+      '. holds src/: check-tree takes the source folder, not the project root, run check-tree src',
+    ]);
+  });
+
   it('replaces the kind folders with --categories', () => {
     const root = project([
       'src/features/text/utils/b.ts',

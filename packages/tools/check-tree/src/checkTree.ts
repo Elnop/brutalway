@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-import { dirname, resolve } from 'node:path';
+import { statSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { fillMessage } from '#src/shared/features/messages/fillMessage.ts';
 import { treeViolations } from '#src/features/tree-violations/lib/treeViolations.ts';
@@ -30,11 +31,18 @@ const { values, positionals } = parseArgs({
     'shrink-known-violations': { type: 'boolean' },
   },
 });
-const folder = positionals[0] ?? 'src';
+const SOURCE_FOLDER = 'src';
+const folder = positionals[0] ?? SOURCE_FOLDER;
+function holdsSourceFolder(path: string): boolean {
+  return statSync(join(path, SOURCE_FOLDER), { throwIfNoEntry: false })?.isDirectory() === true;
+}
 function listFlag(flag: string | undefined): string[] | undefined {
   return flag?.split(',').map((entry) => entry.trim());
 }
 try {
+  if (holdsSourceFolder(folder)) {
+    throw new Error(fillMessage('checkTree.projectRoot', { folder }));
+  }
   if (values['write-known-violations'] === true && values['shrink-known-violations'] === true) {
     throw new Error(fillMessage('checkTree.bothKnownFlags'));
   }

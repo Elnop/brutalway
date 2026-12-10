@@ -11,6 +11,8 @@ npx check-tree src
 
 check-tree runs from the folder that holds the dependency-cruiser config (`.dependency-cruiser.cjs` and the like) and reads it to resolve the imports, with the same tsconfig and aliases.
 
+check-tree takes the source folder, `src` by default, not the project root: it stops with a message when the folder it is given holds a `src/` folder, since the paths of the shared checks would no longer match and they would report nothing.
+
 ## Usage
 
 ### Set the options in package.json
