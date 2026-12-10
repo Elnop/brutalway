@@ -1,5 +1,11 @@
 # @brutalkit/dependency-cruiser-config
 
+## 0.16.0
+
+### Minor Changes
+
+- c29fef1: New rule `feature-shared-private`: the `shared/` of a feature, of a sub-feature, of a member or of a shared feature is imported only from inside that feature or shared feature, its sub-features and its test mirror. It starts at 0 for check-exceptions: move the importer inside, or move the shared feature up to where both reach it.
+
 ## 0.15.0
 
 ### Minor Changes

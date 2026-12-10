@@ -1,5 +1,11 @@
 # @brutalkit/check-tree
 
+## 0.19.1
+
+### Patch Changes
+
+- 169321b: The message for a misplaced folder in a feature names `shared/features/` as the place of a shared feature, and the README example of a `shared/` folder with several groups uses `shared/features/utils`.
+
 ## 0.19.0
 
 ### Minor Changes
