@@ -109,6 +109,7 @@ Each rule has a `comment` that says what to do instead.
 | `no-cross-feature`                   | a feature importing another feature. A member of a domain, nested or not, is a feature of the first level: it imports no other member, no feature and no member of another domain, and no feature imports a member |
 | `sub-feature-only-from-parent` | a sub-feature (`features/<s>/` inside a feature or a shared feature) imported from outside its parent, from `app/` for instance. A member of a domain is not a sub-feature |
 | `domain-shared-private` | the `shared/` of a domain imported from outside the domain: it is visible to the members, the shared features and the nested domains of the domain, to no one else |
+| `feature-shared-private` | the `shared/` of a feature, of a sub-feature, of a member or of a shared feature imported from outside that feature or shared feature: its sub-features and its test mirror import it, no one else. The `shared/` of a domain is `domain-shared-private` |
 | `domain-shared-not-to-features` | a shared feature of a domain importing a member, a feature or another domain: it sits below them. It imports shared features of `src/shared/` and members of `src/shared/domains/`, and no other shared feature of its domain (`no-cross-sub-shared`) |
 | `no-cross-sub-feature` | a sub-feature or a member (`features/<y>/` inside a feature, a shared feature or a domain) importing a sibling or the root of its parent instead of a shared feature of the parent `shared/features/` |
 | `no-cross-sub-shared` | a shared feature of the `shared/` of a feature, a domain or a shared feature (`shared/features/<y>/` or `shared/domains/<z>/`) importing another shared feature, a sub-feature, a member or the root of its parent |
@@ -168,7 +169,7 @@ A package has no `src/app/`: each entry point (a bin, an export of `package.json
 
 dependency-cruiser 18 reads TypeScript through the `typescript` package only up to 6.x. With TypeScript 7, `parser: 'swc'` and `@swc/core` are required, or `.ts` files are not seen at all.
 
-dependency-cruiser rules are regular expressions with one capture per level, so each sub-feature level needs its own rule (so do `sub-feature-only-from-parent` and `domain-shared-private`, whose capture sits on the importing file), and `feature-nesting-too-deep` rejects what no rule would check.
+dependency-cruiser rules are regular expressions with one capture per level, so each sub-feature level needs its own rule (so do `sub-feature-only-from-parent`, `domain-shared-private` and `feature-shared-private`, whose capture sits on the importing file), and `feature-nesting-too-deep` rejects what no rule would check.
 
 The shadcn/ui primitives import nothing from the app, so any layer can import them. `cn` merges Tailwind classes, which the app needs for its own components.
 

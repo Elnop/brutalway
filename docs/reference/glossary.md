@@ -24,7 +24,7 @@ A feature of a domain, in its `features/` folder: `src/domains/user/features/aut
 
 ## Shared feature
 
-A folder of the `features/` of a `shared/`, named after its concept, that holds code several consumers use: `src/shared/features/theme/` for the features, `src/domains/todos/features/todo-list/shared/features/title-input/` for the sub-features of `todo-list`, `src/domains/todos/shared/features/todos/` for the members of `todos`. It is laid out like a feature, so it can hold kind folders, sub-features and its own `shared/`. A shared feature never imports another shared feature, each of its files has two consumers at least, and its files form a single group. `shared/` itself holds `features/` and `domains/` only, no file.
+A folder of the `features/` of a `shared/`, named after its concept, that holds code several consumers use: `src/shared/features/theme/` for the features, `src/domains/todos/features/todo-list/shared/features/title-input/` for the sub-features of `todo-list`, `src/domains/todos/shared/features/todos/` for the members of `todos`. It is laid out like a feature, so it can hold kind folders, sub-features and its own `shared/`. That `shared/` is private to the feature that holds it: only that feature, its sub-features and its test mirror import it, and `feature-shared-private` rejects any other importer. A shared feature never imports another shared feature, each of its files has two consumers at least, and its files form a single group. `shared/` itself holds `features/` and `domains/` only, no file.
 
 Up to `@brutalway/check-tree` 0.7, `src/shared-features/` was a layer of its own next to `src/shared/`. Both merged into `shared/` in 0.8.0.
 
