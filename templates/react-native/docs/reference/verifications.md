@@ -113,7 +113,7 @@ knip (`knip.json`) rejects exports nobody imports, unused files, unused dependen
 
 `jest.setup.ts` gives the tests an i18next instance built from npm with the `I18N_OPTIONS` of `src/I18nConfig.ts`, so a presenter renders its English text, and swaps AsyncStorage for the in-memory mock of the package. It cannot import `createI18n`, which is runtime code of `src/`.
 
-A double of `src/` lives in `test/support/mocks/` and is wired with `jest.mock` and `require('@test-support/mocks/...')`; the `@test-support/` alias is in the tsconfig and in the `moduleNameMapper` of Jest. A double is a function declaration checked with `x satisfies typeof Real.x`, since oxlint rejects an exported constant that is a call such as `jest.fn()`. knip reads `test/support/mocks/` as entries, because the tests load a double by a string.
+A double of `src/` lives in `test/support/mocks/` and is wired with `jest.mock` and `require('@test-support/mocks/...')`; the `@test-support/` alias is in the tsconfig and in the `moduleNameMapper` of Jest. A double is a function declaration checked with `x satisfies typeof Real.x`, since oxlint rejects an exported constant that is a call such as `jest.fn()`. A thin adapter gets no double: mock what it wraps (`expo-haptics`, `react-native-toast-message`) and assert on the effect, not on the adapter. knip reads `test/support/mocks/` as entries, because the tests load a double by a string.
 
 There are no e2e tests yet: they need a simulator, which CI does not run.
 

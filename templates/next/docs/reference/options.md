@@ -94,7 +94,7 @@ Take it when every read and write goes through an API, a route handler of the pr
 
 `oxlint.config.ts` also extends `noServerFunctionsConfig` of `@brutalway/oxlint-config-next`, which rejects every `'use server'` and every `'use cache'`. A server action would be a second way to the data, outside the API, and `'use cache'` a second cache next to the one of TanStack Query.
 
-With the example, the todos come from a catch-all route handler, `app/api/[...path]/route.ts`, which keeps them in memory with one list per browser through the `todo-api` feature. A client parses each response with Zod (added as a dependency), the API filters the list and gives the counters, and the zustand store only keeps the filter of the list, so it moves into `src/domains/todos/features/todo-list/` and `src/domains/todos/shared/features/todos/lib/todosSelectors.ts` goes. The server-state example drops the store double of `test/support/mocks/` and the integration test that loaded it, since no component reads the zustand store any more.
+With the example, the todos come from a catch-all route handler, `app/api/[...path]/route.ts`, which keeps them in memory with one list per browser through the `todo-api` feature. A client parses each response with Zod (added as a dependency), the API filters the list and gives the counters, and the zustand store only keeps the filter of the list, so it moves into `src/domains/todos/features/todo-list/` and `src/domains/todos/shared/features/todos/lib/todosSelectors.ts` goes. The server-state example drops the store double of `test/support/mocks/`, the component test of `TodoStatsContainer` that loaded it and the integration test of the store, since no component reads the zustand store any more.
 
 ## forms
 
@@ -127,7 +127,7 @@ Without it, `test/unit/`, `test/integration/`, `test/support/` (the doubles), `v
 
 ## component-tests
 
-Without it, the `.test.tsx` files of `test/unit/` and `test/integration/`, the `component` project of `vitest.config.ts`, the `test:component` script, `@vitest/browser-playwright` and `vitest-browser-react` are removed. The store double of `test/support/mocks/` and its entry in `knip.json` go with them, since only the integration test loaded it. The unit tests, the `.test.ts` files of `test/unit/`, stay.
+Without it, the `.test.tsx` files of `test/unit/` and `test/integration/`, the `component` project of `vitest.config.ts`, the `test:component` script, `@vitest/browser-playwright` and `vitest-browser-react` are removed. The store double of `test/support/mocks/` and its entry in `knip.json` go with them, since only the component test of `TodoStatsContainer` loaded it. The unit tests, the `.test.ts` files of `test/unit/`, stay.
 
 ## coverage
 

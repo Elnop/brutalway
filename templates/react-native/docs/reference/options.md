@@ -75,7 +75,7 @@ Without it, the `zustand` dependency is removed. The example needs the store, so
 
 It adds `@tanstack/react-query`, a `QueryProvider` in a `query-client` feature, which creates the query client and wraps the routes in `src/app/_layout.tsx`, the cache profiles of `QueryConfig.ts` next to it, and `@brutalway/oxlint-config-tanstack-query`.
 
-With the example, the todos are read and written through the routes of template-fastify, at `EXPO_PUBLIC_API_URL` or `http://localhost:3000`: there is no dev server to mock the API from, as Vite does. A client parses each response with Zod (added as a dependency), the API filters the list and gives the counters, and the zustand store only keeps the filter of the list, so it moves into `src/domains/todos/features/todo-list/` and `src/domains/todos/shared/features/todos/lib/todosSelectors.ts` goes. `expo-crypto` is removed, and `@react-native-async-storage/async-storage` too unless `i18n` is `en-fr`. The server-state example drops the store double of `test/support/mocks/` and the integration test that loaded it, since no component reads the zustand store any more.
+With the example, the todos are read and written through the routes of template-fastify, at `EXPO_PUBLIC_API_URL` or `http://localhost:3000`: there is no dev server to mock the API from, as Vite does. A client parses each response with Zod (added as a dependency), the API filters the list and gives the counters, and the zustand store only keeps the filter of the list, so it moves into `src/domains/todos/features/todo-list/` and `src/domains/todos/shared/features/todos/lib/todosSelectors.ts` goes. `expo-crypto` is removed, and `@react-native-async-storage/async-storage` too unless `i18n` is `en-fr`. The server-state example drops the store double of `test/support/mocks/`, the component test of `TodoStatsContainer` that loaded it and the integration test of the store, since no component reads the zustand store any more.
 
 ## forms
 
@@ -108,7 +108,7 @@ Without it, `test/` (the unit and integration tests, `test/support/` and its dou
 
 ## component-tests
 
-Without it, the `.test.tsx` files, `test/unit/domains/todos/shared/features/button/Button.test.tsx` included, the integration test of `test/integration/` and `@testing-library/react-native` are removed. The store double of `test/support/mocks/` and its entry in `knip.json` go with them, since only the integration test loaded it. Jest keeps the unit tests.
+Without it, the `.test.tsx` files, `test/unit/domains/todos/shared/features/button/Button.test.tsx` included, the integration test of `test/integration/` and `@testing-library/react-native` are removed. The store double of `test/support/mocks/` and its entry in `knip.json` go with them, since only the component test of `TodoStatsContainer` loaded it. Jest keeps the unit tests.
 
 ## coverage
 
