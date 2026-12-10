@@ -23,8 +23,11 @@ The same hook importing from another feature:
 
 ```
 error no-cross-feature: src/domains/todos/features/todo-stats/useTodoProgress.ts → src/domains/todos/features/todo-list/useTodoList.ts
-  A feature never imports another feature: move what they share down to
-  a shared feature in src/shared/, named after its concept.
+  A feature never imports another feature, and a member of a domain
+  (features/<m>/ in a domain) is a feature: it imports no other member, no
+  feature and no member of another domain. Move what they share down to a
+  shared feature in src/shared/features/, or into the shared/features/ of
+  their domain, named after its concept.
 ```
 
 A text written straight in a component:
