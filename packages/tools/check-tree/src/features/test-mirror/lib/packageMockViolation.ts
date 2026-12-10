@@ -11,7 +11,7 @@ import type { Violation } from '#src/shared/features/violations/ViolationTypes.t
 function packageNameOf(parts: readonly string[]): string | undefined {
   const [first, second, ...deeper] = parts;
   if (first === undefined || deeper.length > 0) return undefined;
-  if (first.startsWith(SCOPE)) return second === undefined ? undefined : `${first}/${second}`;
+  if (first.startsWith(SCOPE)) return second === undefined ? first : `${first}/${second}`;
   return second === undefined ? first : undefined;
 }
 

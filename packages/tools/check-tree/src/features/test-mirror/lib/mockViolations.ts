@@ -1,5 +1,6 @@
 import { join } from 'node:path';
 import {
+  DOUBLE_FILE,
   MOCKS_FOLDER,
   PACKAGE_MOCKS_FOLDER,
   SCOPE,
@@ -28,24 +29,37 @@ function emptyScopeViolations(folders: readonly string[], files: readonly string
     });
 }
 
+function notADoubleViolation(file: string): Violation {
+  const path = pathIn(MOCKS_FOLDER, file);
+  const message = fillMessage('testMirror.notADouble', { path, mocks: MOCKS_FOLDER });
+  return { rule: 'not-a-double', path, message };
+}
+
+function orphanMockViolation(file: string, source: string): Violation {
+  const path = pathIn(MOCKS_FOLDER, file);
+  const counterpart = pathIn(source, withoutExtension(file));
+  const message = fillMessage('testMirror.orphanMock', { path, counterpart, mocks: MOCKS_FOLDER });
+  return { rule: 'orphan-mock', path, message };
+}
+
+function fileViolations(
+  file: string,
+  scan: MirrorScan,
+  packageNames: readonly string[],
+): Violation[] {
+  if (!DOUBLE_FILE.test(file)) return [notADoubleViolation(file)];
+  const [head, ...rest] = file.split('/');
+  if (head === PACKAGE_MOCKS_FOLDER) return packageMockViolation(rest, packageNames);
+  if (sourcePaths(scan).has(withoutExtension(file))) return [];
+  return [orphanMockViolation(file, scan.source)];
+}
+
 export function mockViolations(
   base: string,
   scan: MirrorScan,
   packageNames: readonly string[],
 ): Violation[] {
   const { files, folders } = treeEntries(join(base, MOCKS_FOLDER));
-  const sources = sourcePaths(scan);
-  const fileViolations = files.flatMap((file) => {
-    const [head, ...rest] = file.split('/');
-    if (head === PACKAGE_MOCKS_FOLDER) return packageMockViolation(rest, packageNames);
-    if (sources.has(withoutExtension(file))) return [];
-    const path = pathIn(MOCKS_FOLDER, file);
-    const message = fillMessage('testMirror.orphanMock', {
-      path,
-      counterpart: pathIn(scan.source, withoutExtension(file)),
-      mocks: MOCKS_FOLDER,
-    });
-    return [{ rule: 'orphan-mock', path, message }];
-  });
-  return [...fileViolations, ...emptyScopeViolations(folders, files)];
+  const fromFiles = files.flatMap((file) => fileViolations(file, scan, packageNames));
+  return [...fromFiles, ...emptyScopeViolations(folders, files)];
 }

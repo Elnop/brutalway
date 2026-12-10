@@ -96,6 +96,30 @@ describe('mockViolations', () => {
     assert.deepEqual(rules, ['nested-package-mock', 'nested-package-mock']);
   });
 
+  it('a file directly under node-packages named after a scope is an orphan-package-mock', () => {
+    const [violation, ...others] = check(['node-packages/@scope.ts'], [], ['react']);
+    assert.equal(others.length, 0);
+    assert.equal(violation?.rule, 'orphan-package-mock');
+    assert.match(violation?.message ?? '', /@scope/u);
+  });
+
+  it('a file that is not .ts or .tsx is not a double, whatever its place', () => {
+    const violations = check(
+      ['README.md', 'x/data.json', 'node-packages/readme.md', 'node-packages/@a/b.json'],
+      ['x/data.ts'],
+      ['readme', '@a/b'],
+    );
+    assert.deepEqual(
+      violations.map(({ rule }) => rule),
+      ['not-a-double', 'not-a-double', 'not-a-double', 'not-a-double'],
+    );
+    assert.equal(violations[0]?.path, 'test/support/mocks/README.md');
+    assert.match(
+      violations[0]?.message ?? '',
+      /^test\/support\/mocks\/README\.md is not a double: .* holds \.ts and \.tsx files only$/u,
+    );
+  });
+
   it('a scope folder without a file is reported', () => {
     const base = project([]);
     mkdirSync(join(base, 'test/support/mocks/node-packages/@scope'), { recursive: true });

@@ -28,6 +28,7 @@
     "orphanTestFolder": "{path} has no counterpart {counterpart}: move its tests to the mirror of their sources, or delete it",
     "notATest": "{path} is not a test: {mirror} only holds the tests of {source}, move it into test/support",
     "orphanNoSource": "a test sits at the path of its source, under {mirror}, move it there or delete it",
+    "notADouble": "{path} is not a double: {mocks} holds .ts and .tsx files only",
     "orphanMock": "{path} has no source at {counterpart}: a double lives under {mocks} at the path of its source, move it there or delete it",
     "orphanPackageMock": "{path} doubles {package}, which package.json does not list: install {package}, or delete the double",
     "nestedPackageMock": "{path} is nested too deep: {folder}/ holds one file per package, {folder}/<name>.ts or {folder}/@scope/<name>.ts for a scoped one",
