@@ -3,15 +3,24 @@ import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
-const SWC = "{ parser: 'swc' }";
+const SWC_OPTIONS = { parser: 'swc' };
 const PACKAGE_ROOT = join(import.meta.dirname, '..');
 const DEPCRUISE = join(PACKAGE_ROOT, 'node_modules', '.bin', 'depcruise');
 
-export function project(files: Record<string, string>, config = 'layers.cjs'): string {
-  const root = mkdtempSync(join(tmpdir(), 'layers-'));
+function cruiserConfig(config: string, options: Record<string, unknown>): string {
   const extended = JSON.stringify(join(PACKAGE_ROOT, config));
+  const configured = JSON.stringify({ ...SWC_OPTIONS, ...options });
+  return `module.exports = { extends: ${extended}, options: ${configured} };\n`;
+}
+
+export function project(
+  files: Record<string, string>,
+  config = 'layers.cjs',
+  options: Record<string, unknown> = {},
+): string {
+  const root = mkdtempSync(join(tmpdir(), 'layers-'));
   const all: Record<string, string> = {
-    '.dependency-cruiser.cjs': `module.exports = { extends: ${extended}, options: ${SWC} };\n`,
+    '.dependency-cruiser.cjs': cruiserConfig(config, options),
     'package.json': JSON.stringify({ name: 'fixture', devDependencies: { tooling: '1.0.0' } }),
     'node_modules/tooling/package.json': JSON.stringify({ name: 'tooling', main: 'index.js' }),
     'node_modules/tooling/index.js': 'module.exports = 1;\n',

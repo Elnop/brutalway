@@ -1,7 +1,10 @@
 {
   "layers": {
     "no-prod-to-tests": "Production code never imports a file of test/: a unit test, a helper from test/support/ or an end-to-end test.",
-    "unit-test-own-source": "A unit test drives its own source, the file at the same path under src/: it imports nothing else from src/ but xConfig.ts and xTypes.ts files. A test that needs several files of src/ is not a unit test: split it, or move the setup it shares into test/support/.",
+    "unit-test-own-source": "A unit test drives its own source, the file at the same path under src/: it imports nothing else from src/ at runtime but value kinds (xConfig.ts, xTypes.ts, xKeys.ts, xError.ts) and json, and types through import type. A test that needs several files of src/ is not a unit test: split it, or move the setup it shares into a fixture of test/support/ that imports only types.",
+    "value-kinds-are-leaves": "A file ending in Config, Types, Keys or Error is a value kind: it imports only types, other value kinds and json from src/, so any test can import it freely. Move the logic out into a file that imports it.",
+    "test-support-no-src-runtime": "A file of test/support/ (or a runner setup file such as jest.setup.ts) imports from src/ only types, value kinds and json: a double goes in test/support/mocks/ typed with import type * as Real, a state lives in a double, a shared setup is a fixture that imports only types.",
+    "test-imports-src-and-test-only": "A file of test/ imports local files only from src/ and test/: a helper outside them is neither production code nor test support. Move it into test/support/, or into src/ if production uses it.",
     "not-to-dev-dep": "Production code only imports packages from dependencies: devDependencies hold the tooling, which never ships in the bundle.",
     "no-circular": "An import cycle welds modules together: extract the shared part into its own module.",
     "no-unresolvable": "This import resolves to no file: fix the path or the alias.",

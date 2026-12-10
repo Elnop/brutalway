@@ -1,5 +1,6 @@
 const MAX_FEATURE_DEPTH = 10;
-const SOURCE_OR_MIRROR = '^(?:src|test/unit)/';
+const SOURCE_OR_MIRROR = '^(?:src|test/(?:unit|integration))/';
+const VALUE_KIND = '(?:Config|Types|Keys|Error)\\.ts$';
 const LEVEL = '(?:shared/)?(?:features|domains)/[^/]+';
 const FEATURE_LEVEL = '(?:shared/)?features/[^/]+';
 const DOMAIN = 'domains/[^/]+/';
@@ -35,6 +36,7 @@ module.exports = {
   MAX_FEATURE_DEPTH,
   SOME_DOMAINS,
   SOURCE_OR_MIRROR,
+  VALUE_KIND,
   featureScopeAtDepth,
   levels,
   scopeAtDepth,
