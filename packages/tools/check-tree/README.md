@@ -175,4 +175,4 @@ It prints one line per problem and exits with code 1 if it found any. The violat
 
 A flag wins over its key. A key that is not one of these, or a value of the wrong type, stops check-tree with a message.
 
-The `integration-bound` rule tells a type import from a runtime import through the `type-only` tag of dependency-cruiser, which only the `swc` parser sets: the dependency-cruiser config read by check-tree needs `parser: 'swc'` (the config of `@brutalway/dependency-cruiser-config` sets it). With another parser every import counts as a runtime import and the rule over-reports.
+The `integration-bound` rule tells a type import from a runtime import through the `type-only` tag of dependency-cruiser, which the default parser sets up to TypeScript 6 (check-tree forces `tsPreCompilationDeps: true` for it) and `parser: 'swc'` sets on TypeScript 7, where the default parser does not read `.ts` files. With a parser that sets no tag every import counts as a runtime import and the rule over-reports.

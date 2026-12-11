@@ -54,7 +54,7 @@ On react-native, a file whose name carries a platform before its extension, next
 
 ## Value kind
 
-A file named `xConfig.ts`, `xTypes.ts`, `xKeys.ts` or `xError.ts`: configuration values, types, query key factories, error classes. Any test may import it, and it imports only types, other value kinds and `.json` files, so it stays a leaf (`value-kinds-are-leaves`).
+A file named `xConfig.ts`, `xTypes.ts`, `xKeys.ts` or `xError.ts`: configuration values, types, query key factories, error classes. Any test may import it, and it imports from `src/` only other value kinds and `.json` files (a type of a runtime file counts as an import, an `xSchemas.ts` imported as a type and the types of npm packages excepted), so it stays a leaf (`value-kinds-are-leaves`).
 
 ## Double
 
