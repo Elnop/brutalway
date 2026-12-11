@@ -1,5 +1,14 @@
 # @brutalway/oxlint-config-next
 
+## 0.6.5
+
+### Patch Changes
+
+- The peer range of `@brutalway/oxlint-config-typescript` accepts 0.13 and 0.14.
+- Updated dependencies
+  - @brutalway/oxlint-config-react@0.7.5
+  - @brutalway/oxlint-config-zustand@0.4.5
+
 ## 0.6.4
 
 ### Patch Changes

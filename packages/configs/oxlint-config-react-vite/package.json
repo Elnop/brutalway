@@ -1,6 +1,6 @@
 {
   "name": "@brutalway/oxlint-config-react-vite",
-  "version": "0.7.4",
+  "version": "0.7.5",
   "description": "Oxlint preset for React + Vite + zustand + Vitest apps, built on @brutalway/oxlint-config-react, @brutalway/oxlint-config-zustand and @brutalway/oxlint-config-vitest.",
   "keywords": [
     "oxlint",
@@ -45,7 +45,7 @@
     "@brutalway/oxlint-config-zustand": "^0.4.0"
   },
   "peerDependencies": {
-    "@brutalway/oxlint-config-typescript": "^0.11.1 || ^0.12.0",
+    "@brutalway/oxlint-config-typescript": "^0.11.1 || ^0.12.0 || ^0.13.0 || ^0.14.0",
     "oxlint": "^1.91.0"
   },
   "devDependencies": {
