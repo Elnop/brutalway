@@ -1,5 +1,11 @@
 # template-vite
 
+## 0.18.2
+
+### Patch Changes
+
+- 0435773: Document test/integration/ and test/support/mocks/ in the layout reference.
+
 ## 0.18.1
 
 ### Patch Changes
