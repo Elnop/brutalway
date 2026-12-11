@@ -68,6 +68,17 @@ Residual limit: a mock object that reaches a function only through a parameter o
 
 Only on `test/support/mocks/**`. A double of `test/support/mocks/<p>.ts` or `.tsx` holds `import type * as Real from '@/<p>'` or `from '#src/<p>'`, with or without `.ts` or `.tsx`, so a change of the real signature breaks the double at the type check. A platform variant (`b.ios.ts`) types against its own variant. A double under `test/support/mocks/node-packages/<package>.ts` types against the package itself: `import type * as Real from '<package>'`.
 
+The type import is the first check, and when it is missing it is the only thing reported. Once it is there, every export of the double is typed against the export of the same name, `Real` being whatever local name the `import type * as` uses:
+
+- a function mock: `export const x = jest.fn<typeof Real.x>(impl)`, with `import { jest } from '@jest/globals'` (`vi.fn` with `import { vi } from 'vitest'`)
+- a function: `export function x() {}` followed (or preceded) by the top-level statement `x satisfies typeof Real.x;`
+- any other value: `export const x = <value> satisfies typeof Real.x`
+- an object of mocks: `export const api = { next: jest.fn<typeof Real.api.next>(impl) } satisfies typeof Real.api`. The object carries `satisfies typeof Real.<same name>`; the type arguments of its members are checked by `tsc` through that `satisfies`, not by name
+- the default export: `export default jest.fn<typeof Real.default>(impl)`, or `export default <value> satisfies typeof Real.default`
+- type exports (`export type T = Real.T`, `export interface`, `export type { Real }`) are left alone
+
+Rejected: an export typed against another name (`jest.fn<typeof Real.y>` exported as `x`), a wrapped type (`Partial<typeof Real.x>`, in a type argument or a `satisfies`), a cast (`as`, `<T>value`), an export with no typing at all (a function with no `satisfies` statement, a setter with no counterpart, an anonymous default function), an export list (`export { a as b }`), a re-export (`export { x } from '…'`), `export *`, and a destructured or class export. Every `jest.fn` or `vi.fn` call of the file, members included, takes exactly one type argument and exactly one argument, its implementation. `jest` must be the unaliased named import of `@jest/globals` and `vi` the unaliased named import of `vitest`: a `.fn` call on a global, an alias or another module is rejected. The check is syntactic, with no type information.
+
 ## Why
 
 A double typed against the real module cannot drift from it, a partial one keeps real code that runs in the test, and one place for the doubles lets the other checkers (check-tree, dependency-cruiser) see them.

@@ -1,5 +1,6 @@
 import { defineRule } from '@oxlint/plugins';
 import type { ESTree } from '@oxlint/plugins';
+import { doubleFindings } from '#src/features/double-types-its-source/lib/doubleFindings.ts';
 import messages from '#src/messages.json' with { type: 'json' };
 import { packageRoot } from '#src/shared/features/src-path/lib/packageRoot.ts';
 import { stripExtension } from '#src/shared/features/src-path/lib/stripExtension.ts';
@@ -22,40 +23,35 @@ function expectedSource(filename: string): ExpectedSource | undefined {
   return { display: `@/${mocked}`, accepted: [`@/${mocked}`, `#src/${mocked}`] };
 }
 
-function isTypeNamespaceImportOf(statement: ESTree.Node, accepted: string[]): boolean {
-  return (
-    statement.type === 'ImportDeclaration' &&
-    statement.importKind === 'type' &&
-    statement.specifiers.length === 1 &&
-    statement.specifiers[0]?.type === 'ImportNamespaceSpecifier' &&
-    accepted.includes(stripExtension(statement.source.value))
-  );
-}
-
 export const doubleTypesItsSource = defineRule({
   meta: {
     type: 'problem',
     docs: { description: 'A double in test/support/mocks type-imports its own source.' },
     messages: {
       missingTypeImport: messages.missingTypeImport,
+      untypedExport: messages.untypedExport,
+      typedAgainstOtherExport: messages.typedAgainstOtherExport,
+      wrappedType: messages.wrappedType,
+      castExport: messages.castExport,
+      mockWithoutImplementation: messages.mockWithoutImplementation,
+      untypedMockFunction: messages.untypedMockFunction,
+      runnerNotImported: messages.runnerNotImported,
+      forbiddenExportForm: messages.forbiddenExportForm,
     },
     schema: [],
   },
   create(context) {
+    const calls: ESTree.CallExpression[] = [];
     return {
-      Program(program) {
+      CallExpression(call) {
+        calls.push(call);
+      },
+      'Program:exit'(program) {
         const expected = expectedSource(context.filename);
         if (expected === undefined) return;
-        if (
-          program.body.some((statement) => isTypeNamespaceImportOf(statement, expected.accepted))
-        ) {
-          return;
+        for (const { node, messageId, data } of doubleFindings(program, expected, calls)) {
+          context.report({ node, messageId, data });
         }
-        context.report({
-          node: program,
-          messageId: 'missingTypeImport',
-          data: { source: expected.display },
-        });
       },
     };
   },

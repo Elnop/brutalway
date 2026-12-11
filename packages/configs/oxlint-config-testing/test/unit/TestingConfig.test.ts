@@ -14,6 +14,10 @@ function reportOf(file: string): string[] {
   );
 }
 
+function typedReportOf(file: string): string[] {
+  return reportOf(file).filter((entry) => entry.endsWith(TYPED));
+}
+
 function lines(rule: string, numbers: number[]): string[] {
   return numbers.map((line) => `${line} ${rule}`);
 }
@@ -139,6 +143,77 @@ describe('double-types-its-source', () => {
     assert.deepEqual(reportOf('test/support/mocks/node-packages/@scope/pkg.ts'), []);
     assert.deepEqual(reportOf('test/support/mocks/node-packages/expo-badge.ts'), lines(TYPED, [1]));
     assert.deepEqual(reportOf('test/support/mocks/node-packages/expo-keep.ts'), lines(TYPED, [1]));
+  });
+
+  it('accepts typed mocks, satisfies statements, objects, defaults and types', () => {
+    const accepted = [
+      'okJest',
+      'okVitest',
+      'okFunctionAfter',
+      'okFunctionBefore',
+      'okObject',
+      'okDefault',
+      'okSatisfiesConst',
+      'okType',
+    ];
+    for (const file of accepted) {
+      assert.deepEqual(reportOf(`test/support/mocks/typed/${file}.ts`), [], file);
+    }
+    assert.deepEqual(reportOf('test/support/mocks/node-packages/expo-typed.ts'), []);
+  });
+
+  it('rejects an export typed against another name, partially, by a cast or not at all', () => {
+    const rejected: Record<string, number> = {
+      koOtherName: 4,
+      koPartial: 4,
+      koCast: 3,
+      koNoSatisfies: 2,
+      koSatisfiesPartial: 5,
+      koSetter: 2,
+      koDefaultUntyped: 2,
+      koLocalName: 6,
+    };
+    for (const [file, line] of Object.entries(rejected)) {
+      assert.deepEqual(
+        typedReportOf(`test/support/mocks/typed/${file}.ts`),
+        lines(TYPED, [line]),
+        file,
+      );
+    }
+  });
+
+  it('rejects a mock function without implementation, type argument or named runner import', () => {
+    const rejected: Record<string, number> = {
+      koNoImpl: 3,
+      koMemberUntyped: 4,
+      koTwoTypeArgs: 4,
+      koNoImport: 3,
+      koAlias: 4,
+      koWrongRunner: 4,
+    };
+    for (const [file, line] of Object.entries(rejected)) {
+      assert.deepEqual(
+        typedReportOf(`test/support/mocks/typed/${file}.ts`),
+        lines(TYPED, [line]),
+        file,
+      );
+    }
+  });
+
+  it('rejects an export list, a re-export, export * and a destructured export', () => {
+    const rejected: Record<string, number> = {
+      koExportList: 3,
+      koReexport: 2,
+      koExportAll: 2,
+      koDestructured: 2,
+    };
+    for (const [file, line] of Object.entries(rejected)) {
+      assert.deepEqual(
+        typedReportOf(`test/support/mocks/typed/${file}.ts`),
+        lines(TYPED, [line]),
+        file,
+      );
+    }
   });
 
   it('does not examine a file outside test/support/mocks', () => {
