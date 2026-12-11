@@ -1,57 +1,30 @@
 import '@/features/landing/features/stack-grid/stack-grid.css';
-import { TEMPLATES_ROUTE } from '@/shared/features/links/LinksConfig.ts';
+import { STACKS } from '@/features/landing/features/stack-grid/StackGridConfig.ts';
 import { SiteLink } from '@/shared/features/site-link/SiteLink.tsx';
 
-const stacks = [
-  {
-    name: 'template-vite',
-    status: 'Ready',
-    tools: 'Vite, React, zustand, Vitest, Playwright',
-    tone: 'yellow',
-    url: `${TEMPLATES_ROUTE}/vite/README/`,
-  },
-  {
-    name: 'template-fastify',
-    status: 'Ready',
-    tools: 'Fastify, Zod, node:sqlite, node:test, Swagger UI',
-    tone: 'pink',
-    url: `${TEMPLATES_ROUTE}/fastify/README/`,
-  },
-  {
-    name: 'template-package',
-    status: 'Ready',
-    tools: 'npm package with a bin, tsdown, node:test, changesets',
-    tone: 'blue',
-    url: `${TEMPLATES_ROUTE}/package/README/`,
-  },
-  {
-    name: 'template-next',
-    status: 'Ready',
-    tools: 'Next.js App Router, React, zustand, Vitest, Playwright',
-    tone: 'ink',
-    url: `${TEMPLATES_ROUTE}/next/README/`,
-  },
-  {
-    name: 'template-react-native',
-    status: 'Ready',
-    tools: 'Expo, Expo Router, React Native, zustand, Jest',
-    tone: 'ink',
-    url: `${TEMPLATES_ROUTE}/react-native/README/`,
-  },
-];
-
 type StackCardProps = {
-  stack: (typeof stacks)[number];
+  stack: (typeof STACKS)[number];
 };
 
 function StackCard({ stack }: StackCardProps) {
   return (
     <article className={`stack-grid-card reveal reveal-flip tone-${stack.tone}`}>
-      <p className="stack-grid-status">{stack.status}</p>
       <h3>
-        {stack.url === undefined ? stack.name : <SiteLink href={stack.url}>{stack.name}</SiteLink>}
+        <SiteLink href={stack.url}>{stack.name}</SiteLink>
       </h3>
       <p>{stack.tools}</p>
+      <p className="stack-grid-label">Ships with</p>
+      <ul className="stack-grid-list">
+        {stack.ships.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+      <p className="stack-grid-label">Options</p>
+      <ul className="stack-grid-chips">
+        {stack.options.map((option) => (
+          <li key={option}>{option}</li>
+        ))}
+      </ul>
     </article>
   );
 }
@@ -62,7 +35,7 @@ export function StackGrid() {
       <div className="stack-grid-inner container">
         <h2 className="section-title reveal reveal-from-left">Same todo list, every stack</h2>
         <div className="stack-grid-cards">
-          {stacks.map((stack) => (
+          {STACKS.map((stack) => (
             <StackCard key={stack.name} stack={stack} />
           ))}
         </div>
