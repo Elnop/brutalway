@@ -13,7 +13,6 @@ function lines(...content: string[]): string {
   return `${content.join('\n')}\n`;
 }
 
-const TYPE_AWARE = { tsPreCompilationDeps: true };
 const MEMBER = 'src/domains/todos/features/add/Add.ts';
 const OTHER_MEMBER = 'src/domains/todos/features/list/List.ts';
 const DOMAIN_SHARED = 'src/domains/todos/shared/features/todos/todos.ts';
@@ -150,7 +149,6 @@ describe('dependency-cruiser-config', () => {
         'test/e2e/openApp.ts': 'export const openApp = 1;\n',
       },
       'layers.cjs',
-      TYPE_AWARE,
     );
     assert.deepEqual(violatedRules(root), []);
     writeFileSync(
@@ -177,7 +175,6 @@ describe('dependency-cruiser-config', () => {
         ),
       },
       'server.cjs',
-      TYPE_AWARE,
     );
     assert.deepEqual(violatedRules(server), []);
     const library = project(
@@ -193,7 +190,6 @@ describe('dependency-cruiser-config', () => {
         ),
       },
       'library.cjs',
-      TYPE_AWARE,
     );
     assert.deepEqual(violatedRules(library), []);
   });
@@ -267,7 +263,7 @@ describe('dependency-cruiser-config', () => {
         'export const checked: typeof Other.b | undefined = undefined;',
       ),
     };
-    assert.deepEqual(violatedRules(project(files, 'layers.cjs', TYPE_AWARE)), []);
+    assert.deepEqual(violatedRules(project(files, 'layers.cjs')), []);
     const mixed = {
       ...files,
       'test/unit/x/notes.test.ts': lines(
@@ -276,9 +272,7 @@ describe('dependency-cruiser-config', () => {
         'export const checked: A = b;',
       ),
     };
-    assert.deepEqual(violatedRules(project(mixed, 'layers.cjs', TYPE_AWARE)), [
-      'unit-test-own-source',
-    ]);
+    assert.deepEqual(violatedRules(project(mixed, 'layers.cjs')), ['unit-test-own-source']);
   });
 
   it('a value kind imports only value kinds and json, even as a type', () => {
@@ -289,9 +283,7 @@ describe('dependency-cruiser-config', () => {
       'src/x/messages.json': '{}\n',
       'src/x/NoteConfig.ts': source('NOTE_CONFIG', './other.ts'),
     };
-    assert.deepEqual(violatedRules(project(files, 'layers.cjs', TYPE_AWARE)), [
-      'value-kinds-are-leaves',
-    ]);
+    assert.deepEqual(violatedRules(project(files, 'layers.cjs')), ['value-kinds-are-leaves']);
     const leaves = {
       ...files,
       'src/x/NoteConfig.ts': source(
@@ -301,7 +293,7 @@ describe('dependency-cruiser-config', () => {
         './messages.json',
       ),
     };
-    assert.deepEqual(violatedRules(project(leaves, 'layers.cjs', TYPE_AWARE)), []);
+    assert.deepEqual(violatedRules(project(leaves, 'layers.cjs')), []);
     const typeOnly = {
       ...files,
       'src/x/NoteConfig.ts': lines(
@@ -310,13 +302,11 @@ describe('dependency-cruiser-config', () => {
       ),
       'src/x/other.ts': 'export type Other = 1;\n',
     };
-    assert.deepEqual(violatedRules(project(typeOnly, 'layers.cjs', TYPE_AWARE)), [
-      'value-kinds-are-leaves',
-    ]);
+    assert.deepEqual(violatedRules(project(typeOnly, 'layers.cjs')), ['value-kinds-are-leaves']);
     const error = {
       'src/x/ApiError.ts': 'export class ApiError extends Error {}\n',
     };
-    assert.deepEqual(violatedRules(project(error, 'layers.cjs', TYPE_AWARE)), []);
+    assert.deepEqual(violatedRules(project(error, 'layers.cjs')), []);
   });
 
   it('a value kind imports a Schemas file only as a type', () => {
@@ -362,10 +352,13 @@ describe('dependency-cruiser-config', () => {
         "import type { s } from './eStore.ts';\nexport const e: typeof s = 1;\n",
       'src/features/e/eStore.ts': 'export const s = 1;\n',
     };
-    const swc = violatedRules(project(files));
-    const tsc = violatedRules(project(files, 'layers.cjs', { parser: 'tsc' }));
-    assert.deepEqual(swc, ['no-cross-feature', 'presenters-are-pure']);
-    assert.deepEqual(tsc, swc);
+    const expected = ['no-cross-feature', 'presenters-are-pure'];
+    const swcForced = { parser: 'swc', tsPreCompilationDeps: false };
+    assert.deepEqual(violatedRules(project(files, 'layers.cjs', swcForced)), expected);
+    const defaultParser = { parser: undefined };
+    assert.deepEqual(violatedRules(project(files, 'layers.cjs', defaultParser)), expected);
+    const blind = { parser: undefined, tsPreCompilationDeps: false };
+    assert.deepEqual(violatedRules(project(files, 'layers.cjs', blind)), []);
   });
 
   it('a presenter reaches a store or a client through a type import too', () => {
@@ -431,7 +424,7 @@ describe('dependency-cruiser-config', () => {
       ...base,
       'test/support/helper.ts': source('helper', '../../src/x/notify.ts'),
     };
-    assert.deepEqual(violatedRules(project(runtime, 'layers.cjs', TYPE_AWARE)), [
+    assert.deepEqual(violatedRules(project(runtime, 'layers.cjs')), [
       'test-support-no-src-runtime',
     ]);
     const allowed = {
@@ -443,12 +436,11 @@ describe('dependency-cruiser-config', () => {
         'export const helper: typeof notify | undefined = undefined;',
       ),
     };
-    assert.deepEqual(violatedRules(project(allowed, 'layers.cjs', TYPE_AWARE)), []);
+    assert.deepEqual(violatedRules(project(allowed, 'layers.cjs')), []);
     for (const setup of ['jest.setup.ts', 'vitest.setup.ts']) {
       const root = project(
         { ...base, [setup]: source('setup', './src/x/createI18n.ts') },
         'layers.cjs',
-        TYPE_AWARE,
       );
       assert.deepEqual(violatedRules(root, ['src', setup]), ['test-support-no-src-runtime']);
     }
@@ -459,7 +451,7 @@ describe('dependency-cruiser-config', () => {
         'export const notify: typeof Real.notify | undefined = undefined;',
       ),
     };
-    assert.deepEqual(violatedRules(project(double, 'layers.cjs', TYPE_AWARE)), []);
+    assert.deepEqual(violatedRules(project(double, 'layers.cjs')), []);
   });
 
   it('test/integration follows the layer rules of its source', () => {

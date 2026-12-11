@@ -77,7 +77,7 @@ The rules that came with domains are `sub-feature-only-from-parent` (a sub-featu
 
 ## Roles
 
-On the front end, a component is an orchestrator (`XContainer`, `XLayout`, `XPage`), which composes presenters and may read stores through hooks, or a presenter, which only gets props. An orchestrator reaches server data through a hook, never through an `xClient.ts`, and `src/app/` imports the orchestrators of a feature, never its presenters. A presenter reaches no store or `xClient.ts` through any chain of imports, a type import included, imports neither `zustand` nor `@tanstack/react-query`, renders no orchestrator, and does no formatting, sorting or filtering. No orchestrator lives in a `shared/`.
+On the front end, a component is an orchestrator (`XContainer`, `XLayout`, `XPage`), which composes presenters and may read stores through hooks, or a presenter, which only gets props. An orchestrator reaches server data through a hook, never through an `xClient.ts`, and `src/app/` imports the orchestrators of a feature, never its presenters. A presenter reaches no store or `xClient.ts` through any chain of imports, a type import included, imports neither `zustand` nor `@tanstack/react-query`, (a hook that reaches them without an `xStore.ts` or an `xClient.ts` is not followed), renders no orchestrator, and does no formatting, sorting or filtering. No orchestrator lives in a `shared/`.
 
 On the API, a route calls its service, a service calls its queries, and only queries files run SQL.
 

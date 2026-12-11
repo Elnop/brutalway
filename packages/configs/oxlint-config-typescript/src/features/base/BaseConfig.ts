@@ -16,16 +16,16 @@ const PLAIN_VALUE = `[init.type=/^(${VALUE_NODE})$/]`;
 const DEFINED_VALUE = '[init.callee.name=/^define[A-Z]/]';
 const WRAPPED_TYPE = '[init.type=/^TS(As|Satisfies)Expression$/]';
 const WRAPPED_VALUE = `${WRAPPED_TYPE}[init.expression.type=/^(${VALUE_NODE})$/]`;
-const MOCK_CALLEE = '[init.callee.object.name=/^(jest|vi)$/][init.callee.property.name=fn]';
-const MOCK_ARGUMENTS = '[init.typeArguments.params.length=1][init.arguments.length<=1]';
-const MOCK_FUNCTION = `[init.type=CallExpression]${MOCK_CALLEE}${MOCK_ARGUMENTS}`;
+function mockCall(field: string) {
+  const callee = `[${field}.callee.object.name=/^(jest|vi)$/][${field}.callee.property.name=fn]`;
+  const parameters = `[${field}.typeArguments.params.length=1][${field}.arguments.length<=1]`;
+  return `[${field}.type=CallExpression]${callee}${parameters}`;
+}
+
+const MOCK_FUNCTION = mockCall('init');
 const ALLOWED_VALUES = [PLAIN_VALUE, DEFINED_VALUE, WRAPPED_VALUE, MOCK_FUNCTION].join(', ');
 const FUNCTION_VALUE = `Property[value.type=/^(${FUNCTION_NODE})$/]`;
-const MOCK_MEMBER_CALLEE =
-  '[value.callee.object.name=/^(jest|vi)$/][value.callee.property.name=fn]';
-const MOCK_MEMBER_ARGUMENTS = '[value.typeArguments.params.length=1][value.arguments.length<=1]';
-const MOCK_MEMBER_TYPE = 'Property[value.type=CallExpression]';
-const MOCK_MEMBER = `${MOCK_MEMBER_TYPE}${MOCK_MEMBER_CALLEE}${MOCK_MEMBER_ARGUMENTS}`;
+const MOCK_MEMBER = `Property${mockCall('value')}`;
 const HAS_FUNCTION_MEMBER = `:has(Property[method=true], ${FUNCTION_VALUE}, ${MOCK_MEMBER})`;
 const WRAPPED_INIT = ':matches(TSAsExpression, TSSatisfiesExpression).init';
 const WRAPPED_OBJECT = `${EXPORTED_VARIABLE} > ${WRAPPED_INIT}`;
