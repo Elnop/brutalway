@@ -11,8 +11,10 @@ export function mockCallFinding(
 ): Finding | undefined {
   const runner = runnerOfMockCall(call, runners.known);
   if (runner === undefined) return undefined;
-  const data = { runner };
-  if (!runners.bound.has(runner)) return { node: call, messageId: 'runnerNotImported', data };
+  const data = { runner: runner.name };
+  if (!runner.plain || !runners.bound.has(runner.name)) {
+    return { node: call, messageId: 'runnerNotImported', data };
+  }
   if (call.typeArguments?.params.length !== 1) {
     return { node: call, messageId: 'untypedMockFunction', data };
   }

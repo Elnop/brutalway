@@ -190,6 +190,10 @@ describe('double-types-its-source', () => {
       koNoImport: 3,
       koAlias: 4,
       koWrongRunner: 4,
+      koNamespaceRunner: 3,
+      koCastRunner: 4,
+      koNonNullRunner: 4,
+      koUntypedWrappedRunner: 3,
     };
     for (const [file, line] of Object.entries(rejected)) {
       assert.deepEqual(

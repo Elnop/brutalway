@@ -27,3 +27,5 @@ export type ExportContext = {
   satisfied: Map<string, ESTree.TSSatisfiesExpression[]>;
   runners: RunnerImports;
 };
+
+export type MockCallRunner = { name: string; plain: boolean };
