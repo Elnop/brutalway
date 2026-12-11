@@ -27,6 +27,7 @@ const ANALYTICS_SDKS = [
   '@vercel/analytics',
 ];
 const TEST_CODE = '^test/';
+const SCHEMAS = 'Schemas\\.ts$';
 const SETUP_FILES = '^(?:jest|vitest)\\.setup\\.tsx?$';
 
 function presenter() {
@@ -88,6 +89,7 @@ function tooDeepRules() {
 }
 
 module.exports = {
+  options: { tsPreCompilationDeps: true },
   forbidden: [
     {
       name: 'no-prod-to-tests',
@@ -122,7 +124,18 @@ module.exports = {
       },
       to: {
         path: '^src/',
-        pathNot: [VALUE_KIND, '\\.json$'],
+        pathNot: [VALUE_KIND, '\\.json$', SCHEMAS],
+      },
+    },
+    {
+      name: 'value-kinds-only-type-schemas',
+      severity: 'error',
+      comment: MESSAGES.layers['value-kinds-only-type-schemas'],
+      from: {
+        path: `^src/.*${VALUE_KIND}`,
+      },
+      to: {
+        path: `^src/.*${SCHEMAS}`,
         dependencyTypesNot: ['type-only'],
       },
     },
@@ -261,13 +274,17 @@ module.exports = {
       comment: MESSAGES.layers['presenters-are-pure'],
       from: presenter(),
       to: {
-        path: [
-          'Store\\.ts$',
-          'Client\\.ts$',
-          'node_modules/zustand/',
-          'node_modules/@tanstack/react-query/',
-        ],
+        path: ['^src/.+Store\\.ts$', '^src/.+Client\\.ts$'],
         reachable: true,
+      },
+    },
+    {
+      name: 'presenters-no-state-libraries',
+      severity: 'error',
+      comment: MESSAGES.layers['presenters-no-state-libraries'],
+      from: presenter(),
+      to: {
+        path: ['node_modules/zustand/', 'node_modules/@tanstack/react-query/'],
       },
     },
     {

@@ -281,7 +281,7 @@ describe('dependency-cruiser-config', () => {
     ]);
   });
 
-  it('a value kind imports only types, other value kinds and json', () => {
+  it('a value kind imports only value kinds and json, even as a type', () => {
     const files = {
       'src/x/other.ts': 'export const other = 1;\n',
       'src/x/NoteTypes.ts': 'export const NOTE_TYPES = 1;\n',
@@ -310,11 +310,108 @@ describe('dependency-cruiser-config', () => {
       ),
       'src/x/other.ts': 'export type Other = 1;\n',
     };
-    assert.deepEqual(violatedRules(project(typeOnly, 'layers.cjs', TYPE_AWARE)), []);
+    assert.deepEqual(violatedRules(project(typeOnly, 'layers.cjs', TYPE_AWARE)), [
+      'value-kinds-are-leaves',
+    ]);
     const error = {
       'src/x/ApiError.ts': 'export class ApiError extends Error {}\n',
     };
     assert.deepEqual(violatedRules(project(error, 'layers.cjs', TYPE_AWARE)), []);
+  });
+
+  it('a value kind imports a Schemas file only as a type', () => {
+    const files = {
+      ...fakePackage('zod'),
+      'src/x/NoteSchemas.ts': "import 'zod';\nexport const NoteSchema = 1;\n",
+      'src/x/NoteTypes.ts': lines(
+        "import type { NoteSchema } from './NoteSchemas.ts';",
+        "import type { ZodType } from 'zod';",
+        'export type Note = typeof NoteSchema;',
+        'export type Parser = ZodType;',
+      ),
+    };
+    assert.deepEqual(violatedRules(project(files)), []);
+    const runtime = {
+      ...files,
+      'src/x/NoteTypes.ts': source('NOTE_TYPES', './NoteSchemas.ts'),
+    };
+    assert.deepEqual(violatedRules(project(runtime)), ['value-kinds-only-type-schemas']);
+  });
+
+  it('a type-only import counts for the layer rules and for cycles', () => {
+    const typeImports = {
+      'src/features/a/a.ts': "import type { b } from '../b/b.ts';\nexport const a: typeof b = 1;\n",
+      'src/features/b/b.ts': 'export const b = 1;\n',
+    };
+    assert.deepEqual(violatedRules(project(typeImports)), ['no-cross-feature']);
+    const cycle = {
+      'src/shared/features/x/a.ts': "import type { b } from './b.ts';\nexport type A = typeof b;\n",
+      'src/shared/features/x/b.ts':
+        "import type { A } from './a.ts';\nexport const b: A | 1 = 1;\n",
+    };
+    assert.deepEqual(violatedRules(project(cycle)), ['no-circular']);
+  });
+
+  it('the verdict on type-only imports is the same with the default parser', () => {
+    const files = {
+      'src/features/a/a.ts': "import type { b } from '../b/b.ts';\nexport const a: typeof b = 1;\n",
+      'src/features/b/b.ts': 'export const b = 1;\n',
+      'src/features/c/c.ts': "import { type d } from '../d/d.ts';\nexport const c: typeof d = 1;\n",
+      'src/features/d/d.ts': 'export const d = 1;\n',
+      'src/features/e/EItem.tsx':
+        "import type { s } from './eStore.ts';\nexport const e: typeof s = 1;\n",
+      'src/features/e/eStore.ts': 'export const s = 1;\n',
+    };
+    const swc = violatedRules(project(files));
+    const tsc = violatedRules(project(files, 'layers.cjs', { parser: 'tsc' }));
+    assert.deepEqual(swc, ['no-cross-feature', 'presenters-are-pure']);
+    assert.deepEqual(tsc, swc);
+  });
+
+  it('a presenter reaches a store or a client through a type import too', () => {
+    const files = {
+      'src/features/list/listStore.ts': 'export const listStore = 1;\n',
+      'src/features/list/listClient.ts': 'export const listClient = 1;\n',
+      'src/features/list/Row.tsx': lines(
+        "import type { listStore } from './listStore.ts';",
+        'export const Row = 1 as typeof listStore;',
+      ),
+      'src/features/list/Cell.tsx': lines(
+        "import type { listClient } from './listClient.ts';",
+        'export const Cell = 1 as typeof listClient;',
+      ),
+    };
+    assert.deepEqual(violatedRules(project(files)), ['presenters-are-pure']);
+  });
+
+  it('a presenter imports neither zustand nor react-query, even as a type', () => {
+    const libraries = {
+      ...fakePackage('zustand'),
+      ...fakePackage('@tanstack/react-query'),
+      'package.json': JSON.stringify({
+        name: 'fixture',
+        dependencies: { zustand: '1.0.0', '@tanstack/react-query': '1.0.0' },
+      }),
+    };
+    const direct = project({
+      ...libraries,
+      'src/features/list/Row.tsx': source('Row', 'zustand'),
+    });
+    assert.deepEqual(violatedRules(direct), ['presenters-no-state-libraries']);
+    const typed = project({
+      ...libraries,
+      'src/features/list/Row.tsx': lines(
+        "import type { QueryClient } from '@tanstack/react-query';",
+        'export const Row = 1 as QueryClient | 1;',
+      ),
+    });
+    assert.deepEqual(violatedRules(typed), ['presenters-no-state-libraries']);
+    const throughHook = project({
+      ...libraries,
+      'src/features/list/useList.ts': source('useList', 'zustand'),
+      'src/features/list/Row.tsx': source('Row', './useList.ts'),
+    });
+    assert.deepEqual(violatedRules(throughHook), []);
   });
 
   it('the value kinds are the files ending in Config, Types, Keys or Error', () => {

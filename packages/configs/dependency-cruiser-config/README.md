@@ -53,13 +53,12 @@ module.exports = {
     doNotFollow: { path: 'node_modules' },
     tsConfig: { fileName: 'tsconfig.app.json' },
     parser: 'swc',
-    tsPreCompilationDeps: false,
     enhancedResolveOptions: { extensions: ['.ts', '.tsx', '.js'] },
   },
 };
 ```
 
-`tsPreCompilationDeps: false` means type-only imports do not count.
+A type-only import (`import type`, or a `type` specifier) counts like any other import for every rule of the architecture: a cross-feature type import is a cross-feature import. The config sets `tsPreCompilationDeps: true`, which the default parser needs to see type-only imports, and `parser: 'swc'` always emits them, so the verdict does not depend on the parser. Do not set `tsPreCompilationDeps: false` in your options: it overrides the config and hides the type imports from the default parser. Only the test rules `unit-test-own-source` and `test-support-no-src-runtime` let types through.
 
 Run it with `npx depcruise --output-type err-long src "@(test)"`. depcruise refuses a folder that does not exist, but not a glob that matches nothing: `"@(test)"` matches the `test` folder when there is one and nothing otherwise, so a project without tests, or one that adds them later, runs the same command. The default output only prints the name of the rule, `err-long` adds its comment, which says what to change.
 
@@ -76,7 +75,7 @@ For a published package:
 ```js
 module.exports = {
   extends: '@brutalway/dependency-cruiser-config/library',
-  options: { parser: 'swc', tsPreCompilationDeps: false },
+  options: { parser: 'swc' },
 };
 ```
 
@@ -89,7 +88,7 @@ For an API where each shared feature keeps its SQL in an `xQueries.ts` file, its
 ```js
 module.exports = {
   extends: '@brutalway/dependency-cruiser-config/server',
-  options: { parser: 'swc', tsPreCompilationDeps: false },
+  options: { parser: 'swc' },
 };
 ```
 
@@ -114,7 +113,8 @@ Each rule has a `comment` that says what to do instead.
 | `no-cross-sub-feature` | a sub-feature or a member (`features/<y>/` inside a feature, a shared feature or a domain) importing a sibling or the root of its parent instead of a shared feature of the parent `shared/features/` |
 | `no-cross-sub-shared` | a shared feature of the `shared/` of a feature, a domain or a shared feature (`shared/features/<y>/` or `shared/domains/<z>/`) importing another shared feature, a sub-feature, a member or the root of its parent |
 | `feature-nesting-too-deep` | a feature, a domain or a shared feature nested more than 10 levels deep, counting each named level                                                                                                    |
-| `presenters-are-pure`                | a presenter (any component not named `XContainer`, `XLayout`, `XPage`, `XContent`, `XConfig` or `XProvider`) that reaches a store, an `xClient.ts`, `zustand` or `@tanstack/react-query` through any chain of imports. A presenter that calls `useTodoList`, which reads the store through `useTodos`, is reported. A hook of local state, like a `useCopyToClipboard` built on `useState`, stays allowed |
+| `presenters-are-pure`                | a presenter (any component not named `XContainer`, `XLayout`, `XPage`, `XContent`, `XConfig` or `XProvider`) that reaches a store (`xStore.ts`) or an `xClient.ts` of `src/` through any chain of imports, types included. A presenter that calls `useTodoList`, which reads the store through `useTodos`, is reported. A hook of local state, like a `useCopyToClipboard` built on `useState`, stays allowed |
+| `presenters-no-state-libraries`      | a presenter importing `zustand` or `@tanstack/react-query` directly, types included: a store is the only file that calls `zustand`, so a chain to it is `presenters-are-pure`, and a presenter reads the server data through its orchestrator |
 | `presenters-render-presenters`       | a presenter importing an `XContainer`, `XLayout` or `XPage`: render the orchestrator from the orchestrator above, so a presenter never reaches the store of a child |
 | `orchestrators-use-hooks` | an `XContainer`, `XLayout` or `XPage` importing an `xClient.ts`: it reads server data through a query or service hook |
 | `stores-hold-no-server-data`         | an `xStore.ts` importing an `xClient.ts`, an `xKeys.ts`, a hook or `@tanstack/react-query`                                                                                      |
@@ -123,8 +123,9 @@ Each rule has a `comment` that says what to do instead.
 | `no-circular`                        | import cycles                                                                                                                                                                   |
 | `no-unresolvable`                    | imports that resolve to no file                                                                                                                                                 |
 | `no-prod-to-tests`                   | production code importing a file of `test/` (the runner setup files `jest.setup.ts` and `vitest.setup.ts` at the root count as test code) |
-| `unit-test-own-source`               | a unit test of `test/unit/` importing at runtime from `src/` anything but its own source, at the same path (`.ts`, `.tsx` or `.json`, such as `messages.json`), a platform variant of it, and value kinds (`xConfig.ts`, `xTypes.ts`, `xKeys.ts`, `xError.ts`), never another `.json`. Types come through `import type`. A test that drives several files is not a unit test: split it, or move the setup it shares into a fixture of `test/support/` that imports from `src/` only types, value kinds and `.json` files |
-| `value-kinds-are-leaves`             | an `xConfig.ts`, `xTypes.ts`, `xKeys.ts` or `xError.ts` of `src/` importing anything of `src/` but types, other value kinds and `.json` files |
+| `unit-test-own-source`               | a unit test of `test/unit/` importing at runtime from `src/` anything but its own source, at the same path (`.ts`, `.tsx` or `.json`, such as `messages.json`), a platform variant of it, and value kinds (`xConfig.ts`, `xTypes.ts`, `xKeys.ts`, `xError.ts`), never another `.json`. Types come through `import type`, which this rule lets through. A test that drives several files is not a unit test: split it, or move the setup it shares into a fixture of `test/support/` that imports from `src/` only types, value kinds and `.json` files |
+| `value-kinds-are-leaves`             | an `xConfig.ts`, `xTypes.ts`, `xKeys.ts` or `xError.ts` of `src/` importing anything of `src/`, as a type too, but other value kinds and `.json` files. A type import of an `xSchemas.ts` is allowed (`z.infer<typeof XSchema>`), a type from an npm package too |
+| `value-kinds-only-type-schemas`      | an `xConfig.ts`, `xTypes.ts`, `xKeys.ts` or `xError.ts` of `src/` importing an `xSchemas.ts` at runtime: only `import type` of it is allowed |
 | `test-support-no-src-runtime`        | a file of `test/support/` (doubles included) or a runner setup file (`jest.setup.ts`, `vitest.setup.ts`) importing from `src/` anything but types, value kinds and `.json` files. A double goes in `test/support/mocks/`, typed with `import type * as Real` |
 | `test-imports-src-and-test-only`     | a file of `test/` or a runner setup file importing a local file outside `src/` and `test/` |
 | `not-to-dev-dep`                     | code under `src/` importing a devDependency                                                                                                                                     |
@@ -169,6 +170,8 @@ A package has no `src/app/`: each entry point (a bin, an export of `package.json
 `fetch` is a global, so dependency-cruiser does not see it: `@brutalway/oxlint-config-fastify` keeps it in `xClient.ts` files.
 
 ## Why
+
+A type-only import is an edge of the graph like any other, so a type does not hide a dependency: the rules that cut layers, the cycles (`no-circular`) and the reachability of `presenters-are-pure` follow it. The test rules `unit-test-own-source` and `test-support-no-src-runtime` are the exception, since a test types its double against the real module with `import type`. The edge carries the `type-only` tag with `parser: 'swc'` whatever `tsPreCompilationDeps` is, and with the default parser only when it is `true`, which the config sets.
 
 dependency-cruiser 18 reads TypeScript through the `typescript` package only up to 6.x. With TypeScript 7, `parser: 'swc'` and `@swc/core` are required, or `.ts` files are not seen at all.
 
