@@ -2,7 +2,7 @@ import type { ESTree } from '@oxlint/plugins';
 import type {
   ExportContext,
   Finding,
-} from '#src/features/double-types-its-source/lib/doubleTypes.ts';
+} from '#src/features/double-types-its-source/doubleFindingTypes.ts';
 import { exportDeclarationFindings } from '#src/features/double-types-its-source/lib/exportDeclarationFindings.ts';
 import { functionFinding } from '#src/features/double-types-its-source/lib/functionFinding.ts';
 import { initializerVerdict } from '#src/features/double-types-its-source/lib/initializerVerdict.ts';
@@ -30,5 +30,8 @@ export function statementFindings(statement: ESTree.Node, context: ExportContext
   if (statement.type !== 'ExportNamedDeclaration') return [];
   if (statement.exportKind === 'type') return [];
   if (statement.declaration) return exportDeclarationFindings(statement.declaration, context);
+  const typeOnly =
+    !statement.source && statement.specifiers.every((specifier) => specifier.exportKind === 'type');
+  if (typeOnly) return [];
   return [{ node: statement, messageId: 'forbiddenExportForm', data: {} }];
 }

@@ -2,7 +2,7 @@ import type { ESTree } from '@oxlint/plugins';
 import type {
   ExportContext,
   Finding,
-} from '#src/features/double-types-its-source/lib/doubleTypes.ts';
+} from '#src/features/double-types-its-source/doubleFindingTypes.ts';
 import { functionFinding } from '#src/features/double-types-its-source/lib/functionFinding.ts';
 import { initializerVerdict } from '#src/features/double-types-its-source/lib/initializerVerdict.ts';
 

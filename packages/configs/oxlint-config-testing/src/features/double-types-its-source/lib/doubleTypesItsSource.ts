@@ -1,14 +1,13 @@
 import { defineRule } from '@oxlint/plugins';
 import type { ESTree } from '@oxlint/plugins';
 import { doubleFindings } from '#src/features/double-types-its-source/lib/doubleFindings.ts';
+import type { ExpectedSource } from '#src/features/double-types-its-source/doubleFindingTypes.ts';
 import messages from '#src/messages.json' with { type: 'json' };
 import { packageRoot } from '#src/shared/features/src-path/lib/packageRoot.ts';
 import { stripExtension } from '#src/shared/features/src-path/lib/stripExtension.ts';
 
 const MOCKS_FOLDER = 'test/support/mocks/';
 const PACKAGES_FOLDER = 'node-packages/';
-
-type ExpectedSource = { display: string; accepted: string[] };
 
 function expectedSource(filename: string): ExpectedSource | undefined {
   const root = packageRoot(filename);
@@ -43,6 +42,9 @@ export const doubleTypesItsSource = defineRule({
   create(context) {
     const calls: ESTree.CallExpression[] = [];
     return {
+      Program() {
+        calls.length = 0;
+      },
       CallExpression(call) {
         calls.push(call);
       },

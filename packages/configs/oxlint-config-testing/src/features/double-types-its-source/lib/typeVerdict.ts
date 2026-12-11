@@ -1,5 +1,5 @@
 import type { ESTree } from '@oxlint/plugins';
-import type { DoubleMessageId } from '#src/features/double-types-its-source/lib/doubleTypes.ts';
+import type { DoubleMessageId } from '#src/features/double-types-its-source/doubleFindingTypes.ts';
 
 function queryPath(expression: ESTree.Node): string[] | undefined {
   if (expression.type === 'Identifier') return [expression.name];

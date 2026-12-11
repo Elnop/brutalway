@@ -3,6 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { lintFixture } from '@brutalway/lint-utils/lintFixture';
+import { diagnosedFiles, verdictsOf } from '#test/support/lib/doubleVerdicts.ts';
 
 const FIXTURES = fileURLToPath(new URL('../../fixtures', import.meta.url));
 const OXLINT_BIN = fileURLToPath(new URL('bin/oxlint', import.meta.resolve('oxlint/package.json')));
@@ -17,8 +18,10 @@ function reportOf(file: string): string[] {
   );
 }
 
-function typedReportOf(file: string): string[] {
-  return reportOf(file).filter((entry) => entry.endsWith(TYPED));
+function assertVerdicts(expected: Record<string, string>): void {
+  for (const [file, verdict] of Object.entries(expected)) {
+    assert.deepEqual(verdictsOf(file), [verdict], file);
+  }
 }
 
 function lines(rule: string, numbers: number[]): string[] {
@@ -166,61 +169,55 @@ describe('double-types-its-source', () => {
   });
 
   it('rejects an export typed against another name, partially, by a cast or not at all', () => {
-    const rejected: Record<string, number> = {
-      koOtherName: 4,
-      koPartial: 4,
-      koCast: 3,
-      koNoSatisfies: 2,
-      koSatisfiesPartial: 5,
-      koSetter: 2,
-      koDefaultUntyped: 2,
-      koLocalName: 6,
-    };
-    for (const [file, line] of Object.entries(rejected)) {
-      assert.deepEqual(
-        typedReportOf(`test/support/mocks/typed/${file}.ts`),
-        lines(TYPED, [line]),
-        file,
-      );
+    assertVerdicts({
+      koOtherName: '4 typedAgainstOtherExport',
+      koPartial: '4 wrappedType',
+      koCast: '3 castExport',
+      koNoSatisfies: '2 untypedExport',
+      koSatisfiesPartial: '5 wrappedType',
+      koTwoSatisfies: '6 wrappedType',
+      koSetter: '2 untypedExport',
+      koDefaultUntyped: '2 untypedExport',
+      koLocalName: '6 typedAgainstOtherExport',
+      koInstantiationOther: '5 typedAgainstOtherExport',
+    });
+  });
+
+  it('accepts typeof Real.x<T> when the name matches and an inline type specifier', () => {
+    for (const file of ['okInstantiation', 'okInlineType']) {
+      assert.deepEqual(reportOf(`test/support/mocks/typed/${file}.ts`), [], file);
     }
   });
 
   it('rejects a mock function without implementation, type argument or named runner import', () => {
-    const rejected: Record<string, number> = {
-      koNoImpl: 3,
-      koMemberUntyped: 4,
-      koTwoTypeArgs: 4,
-      koNoImport: 3,
-      koAlias: 4,
-      koWrongRunner: 4,
-      koNamespaceRunner: 3,
-      koCastRunner: 4,
-      koNonNullRunner: 4,
-      koUntypedWrappedRunner: 3,
-    };
-    for (const [file, line] of Object.entries(rejected)) {
-      assert.deepEqual(
-        typedReportOf(`test/support/mocks/typed/${file}.ts`),
-        lines(TYPED, [line]),
-        file,
-      );
-    }
+    assertVerdicts({
+      koNoImpl: '3 mockWithoutImplementation',
+      koMemberUntyped: '4 untypedMockFunction',
+      koTwoTypeArgs: '4 untypedMockFunction',
+      koNoImport: '3 runnerNotImported',
+      koAlias: '4 runnerNotImported',
+      koWrongRunner: '4 runnerNotImported',
+      koNamespaceRunner: '3 runnerNotImported',
+      koCastRunner: '4 runnerNotImported',
+      koNonNullRunner: '4 runnerNotImported',
+      koUntypedWrappedRunner: '3 runnerNotImported',
+    });
   });
 
   it('rejects an export list, a re-export, export * and a destructured export', () => {
-    const rejected: Record<string, number> = {
-      koExportList: 3,
-      koReexport: 2,
-      koExportAll: 2,
-      koDestructured: 2,
-    };
-    for (const [file, line] of Object.entries(rejected)) {
-      assert.deepEqual(
-        typedReportOf(`test/support/mocks/typed/${file}.ts`),
-        lines(TYPED, [line]),
-        file,
-      );
-    }
+    assertVerdicts({
+      koExportList: '3 forbiddenExportForm',
+      koReexport: '2 forbiddenExportForm',
+      koExportAll: '2 forbiddenExportForm',
+      koDestructured: '2 forbiddenExportForm',
+    });
+  });
+
+  it('keeps the findings of one file out of the next one linted in the same run', () => {
+    const files = diagnosedFiles();
+    assert.equal(new Set(files).size, files.length);
+    assert.deepEqual(verdictsOf('okJest'), []);
+    assert.deepEqual(verdictsOf('koNoImpl'), ['3 mockWithoutImplementation']);
   });
 
   it('does not examine a file outside test/support/mocks', () => {

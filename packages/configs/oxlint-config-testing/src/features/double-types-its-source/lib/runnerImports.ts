@@ -1,5 +1,5 @@
 import type { ESTree } from '@oxlint/plugins';
-import type { RunnerImports } from '#src/features/double-types-its-source/lib/doubleTypes.ts';
+import type { RunnerImports } from '#src/features/double-types-its-source/doubleFindingTypes.ts';
 
 const RUNNER_OF_MODULE: Record<string, string> = { '@jest/globals': 'jest', vitest: 'vi' };
 

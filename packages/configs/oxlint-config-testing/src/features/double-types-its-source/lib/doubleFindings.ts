@@ -1,19 +1,18 @@
 import type { ESTree } from '@oxlint/plugins';
 import type {
+  ExpectedSource,
   ExportContext,
   Finding,
-} from '#src/features/double-types-its-source/lib/doubleTypes.ts';
+} from '#src/features/double-types-its-source/doubleFindingTypes.ts';
 import { mockCallFinding } from '#src/features/double-types-its-source/lib/mockCallFinding.ts';
 import { realNamespaceOf } from '#src/features/double-types-its-source/lib/realNamespaceOf.ts';
 import { runnerImports } from '#src/features/double-types-its-source/lib/runnerImports.ts';
 import { satisfiedNames } from '#src/features/double-types-its-source/lib/satisfiedNames.ts';
 import { statementFindings } from '#src/features/double-types-its-source/lib/statementFindings.ts';
 
-type Source = { display: string; accepted: string[] };
-
 export function doubleFindings(
   program: ESTree.Program,
-  source: Source,
+  source: ExpectedSource,
   calls: ESTree.CallExpression[],
 ): Finding[] {
   const real = realNamespaceOf(program, source.accepted);

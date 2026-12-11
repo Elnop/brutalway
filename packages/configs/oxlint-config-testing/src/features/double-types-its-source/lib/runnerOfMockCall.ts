@@ -1,5 +1,5 @@
 import type { ESTree } from '@oxlint/plugins';
-import type { MockCallRunner } from '#src/features/double-types-its-source/lib/doubleTypes.ts';
+import type { MockCallRunner } from '#src/features/double-types-its-source/doubleFindingTypes.ts';
 import { memberName } from '#src/shared/features/mock-calls/lib/memberName.ts';
 import { stripWrappers } from '#src/shared/features/mock-calls/lib/stripWrappers.ts';
 

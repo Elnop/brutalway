@@ -2,7 +2,7 @@ import type { ESTree } from '@oxlint/plugins';
 import type {
   DoubleMessageId,
   ExportContext,
-} from '#src/features/double-types-its-source/lib/doubleTypes.ts';
+} from '#src/features/double-types-its-source/doubleFindingTypes.ts';
 import { runnerOfMockCall } from '#src/features/double-types-its-source/lib/runnerOfMockCall.ts';
 import { typeVerdict } from '#src/features/double-types-its-source/lib/typeVerdict.ts';
 

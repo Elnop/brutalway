@@ -30,7 +30,8 @@
     "dist"
   ],
   "imports": {
-    "#src/*": "./src/*"
+    "#src/*": "./src/*",
+    "#test/*": "./test/*"
   },
   "exports": "./dist/TestingConfig.js",
   "scripts": {

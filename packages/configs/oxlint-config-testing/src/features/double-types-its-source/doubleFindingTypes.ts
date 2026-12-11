@@ -29,3 +29,5 @@ export type ExportContext = {
 };
 
 export type MockCallRunner = { name: string; plain: boolean };
+
+export type ExpectedSource = { display: string; accepted: string[] };

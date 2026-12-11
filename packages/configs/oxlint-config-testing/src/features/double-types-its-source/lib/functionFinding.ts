@@ -2,7 +2,7 @@ import type { ESTree } from '@oxlint/plugins';
 import type {
   ExportContext,
   Finding,
-} from '#src/features/double-types-its-source/lib/doubleTypes.ts';
+} from '#src/features/double-types-its-source/doubleFindingTypes.ts';
 import { typeVerdict } from '#src/features/double-types-its-source/lib/typeVerdict.ts';
 
 export function functionFinding(
@@ -16,8 +16,10 @@ export function functionFinding(
     statement,
     verdict: typeVerdict(statement.typeAnnotation, context.real, exportName),
   }));
-  if (verdicts.some((entry) => entry.verdict === undefined)) return [];
-  const [wrong] = verdicts;
-  if (wrong?.verdict) return [{ node: wrong.statement, messageId: wrong.verdict, data }];
+  const wrong = verdicts.flatMap(({ statement, verdict }) =>
+    verdict ? [{ node: statement, messageId: verdict, data }] : [],
+  );
+  if (wrong.length > 0) return wrong;
+  if (verdicts.length > 0) return [];
   return [{ node: declaration, messageId: 'untypedExport', data }];
 }
