@@ -11,6 +11,7 @@ export function ErrorTerminal({ failure }: ErrorTerminalProps) {
         className="terminal error-showcase-terminal"
         role="tabpanel"
         id="error-panel"
+        tabIndex={0}
         aria-labelledby={`error-tab-${failure?.id}`}
       >
         {'$ npm run check\n\n'}

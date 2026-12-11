@@ -19,7 +19,7 @@
 .tests-svg {
   display: block;
   width: 100%;
-  max-width: 36rem;
+  max-width: 32rem;
   height: auto;
   margin-inline: auto;
 }
@@ -48,7 +48,7 @@
 .tests-label {
   fill: var(--on-accent);
   font-family: var(--mono);
-  font-size: 16px;
+  font-size: 20px;
   font-weight: 700;
   text-anchor: middle;
   dominant-baseline: central;

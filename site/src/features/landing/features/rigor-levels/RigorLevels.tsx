@@ -31,7 +31,9 @@ export function RigorLevels() {
         <p>
           Three levels, chosen when the project is created and changed later in{' '}
           <code>oxlint.config.ts</code>. The architecture, dead code and bug checks are the same at
-          every level: only the size and style limits change.
+          every level: only the size and style limits change. On the front ends, the level also sets
+          the default of <code>--i18n</code>: <code>en</code> for brutal, <code>none</code> for the
+          other two.
         </p>
       </div>
       <div className="rigor-levels-cards">

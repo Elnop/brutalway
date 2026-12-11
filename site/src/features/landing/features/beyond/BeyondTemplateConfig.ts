@@ -8,6 +8,7 @@ import {
   DOCS_ROUTE,
   GRAPH_ROUTE,
   PACKAGES_HOME_ROUTE,
+  PACKAGES_ROUTE,
 } from '@/shared/features/links/LinksConfig.ts';
 
 export const BEYOND_CARDS: BeyondCard[] = beyondCards;
@@ -20,7 +21,9 @@ export const BEYOND_LINKS: Record<string, BeyondLink[]> = {
       href: `${DOCS_ROUTE}/brutalway/docs/guides/existing-project/`,
     },
   ],
-  update: [{ label: 'How update works', href: '/packages/create-brutal/README/#update-a-project' }],
+  update: [
+    { label: 'How update works', href: `${PACKAGES_ROUTE}/create-brutal/README/#update-a-project` },
+  ],
   graph: [
     { label: 'Try it in the browser', href: GRAPH_ROUTE },
     { label: 'Run it locally', href: BRUTAL_GRAPH_CLI_DOC_ROUTE },

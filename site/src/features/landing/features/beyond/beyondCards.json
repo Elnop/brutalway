@@ -1,7 +1,7 @@
 [
   {
     "id": "packages",
-    "title": "32 packages, no template needed",
+    "title": "Every check, no template needed",
     "command": "npm install --save-dev oxlint oxlint-tsgolint @brutalway/oxlint-config-typescript",
     "detail": "Each lint config, plugin and check is published on its own under @brutalway, for a project that did not start from a template.",
     "tone": "yellow"

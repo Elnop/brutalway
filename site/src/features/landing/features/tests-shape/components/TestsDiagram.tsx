@@ -5,10 +5,10 @@ type TestBoxProps = {
 };
 
 const BOX_HEIGHT = 56;
-const BOX_WIDTH = 260;
+const BOX_WIDTH = 300;
 const SOURCE_Y = 110;
-const SOURCE_RIGHT = 190;
-const TARGET_X = 290;
+const SOURCE_RIGHT = 110;
+const TARGET_X = 150;
 
 function TestBox({ y, label, tone }: TestBoxProps) {
   return (
@@ -64,7 +64,7 @@ function ArrowHead() {
 
 export function TestsDiagram() {
   return (
-    <svg className="tests-svg" viewBox="0 0 560 300" role="img" aria-labelledby="tests-title">
+    <svg className="tests-svg" viewBox="0 0 460 300" role="img" aria-labelledby="tests-title">
       <title id="tests-title">
         A source file under src/ is mirrored at the same path by its unit test in test/unit/ and its
         integration test in test/integration/, and its double sits at the same path in
@@ -74,8 +74,8 @@ export function TestsDiagram() {
       <MirrorArrow y={10} />
       <MirrorArrow y={80} />
       <MirrorArrow y={150} />
-      <rect className="tests-box tests-box-yellow" x={10} y={SOURCE_Y} width={180} height={56} />
-      <text className="tests-label" x={100} y={SOURCE_Y + BOX_HEIGHT / 2}>
+      <rect className="tests-box tests-box-yellow" x={10} y={SOURCE_Y} width={100} height={56} />
+      <text className="tests-label" x={60} y={SOURCE_Y + BOX_HEIGHT / 2}>
         src/&lt;p&gt;
       </text>
       <TestBox y={10} label="test/unit/<p>" tone="pink" />

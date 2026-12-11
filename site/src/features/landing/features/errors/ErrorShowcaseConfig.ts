@@ -15,4 +15,5 @@ export const CHECK_RUNS = [
   'knip',
   'check-secrets',
   'check-exceptions',
+  'stylelint and i18next-cli on the front ends',
 ];

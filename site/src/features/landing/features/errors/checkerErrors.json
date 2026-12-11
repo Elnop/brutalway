@@ -1,36 +1,42 @@
 [
   {
     "id": "layers",
+    "label": "layers",
     "tool": "dependency-cruiser",
     "isError": true,
     "output": " no-cross-feature: src/domains/todos/features/todo-stats/useTodoProgress.ts → src/domains/todos/features/todo-list/useTodoList.ts\n  A feature never imports another feature, and a member of a domain\n  (features/<m>/ in a domain) is a feature: it imports no other member, no\n  feature and no member of another domain. Move what they share down to a\n  shared feature in src/shared/features/, or into the shared/features/ of\n  their domain, named after its concept."
   },
   {
     "id": "tree",
+    "label": "tree",
     "tool": "check-tree",
     "isError": false,
     "output": "src/domains/todos/features/todo-stats/hooks holds a single child: move it up one level and delete the folder"
   },
   {
     "id": "i18n",
+    "label": "i18n",
     "tool": "oxlint-config-i18next",
     "isError": true,
     "output": " i18next(no-literal-string): disallow literal string: <p className=\"todo-stats-chip\">{progress}% done</p>"
   },
   {
-    "id": "dead code",
+    "id": "dead-code",
+    "label": "dead code",
     "tool": "knip",
     "isError": false,
     "output": "Unused files (1)\nsrc/domains/todos/features/todo-stats/useTodoProgress.ts"
   },
   {
     "id": "secrets",
+    "label": "secrets",
     "tool": "check-secrets, which runs gitleaks",
     "isError": false,
     "output": "src/features/sync/syncClient.ts:4 github-pat: Uncovered a GitHub Personal Access Token, potentially leading to unauthorized repository access and sensitive content exposure. Remove it and revoke it, or, if it is public by design, add src/features/sync/syncClient.ts:github-pat:4 to .gitleaksignore"
   },
   {
     "id": "exceptions",
+    "label": "exceptions",
     "tool": "check-exceptions",
     "isError": false,
     "output": "oxlint-disable no-console: 3 exceptions now, 2 at the fork point 1bc47e5: fix the code instead of adding an exception"
