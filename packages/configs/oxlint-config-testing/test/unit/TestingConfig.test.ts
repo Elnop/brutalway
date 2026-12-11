@@ -158,6 +158,7 @@ describe('double-types-its-source', () => {
       'okFunctionAfter',
       'okFunctionBefore',
       'okObject',
+      'okObjectNoImplementation',
       'okDefault',
       'okSatisfiesConst',
       'okType',

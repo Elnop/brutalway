@@ -21,7 +21,12 @@ const MOCK_ARGUMENTS = '[init.typeArguments.params.length=1][init.arguments.leng
 const MOCK_FUNCTION = `[init.type=CallExpression]${MOCK_CALLEE}${MOCK_ARGUMENTS}`;
 const ALLOWED_VALUES = [PLAIN_VALUE, DEFINED_VALUE, WRAPPED_VALUE, MOCK_FUNCTION].join(', ');
 const FUNCTION_VALUE = `Property[value.type=/^(${FUNCTION_NODE})$/]`;
-const HAS_FUNCTION_MEMBER = `:has(Property[method=true], ${FUNCTION_VALUE})`;
+const MOCK_MEMBER_CALLEE =
+  '[value.callee.object.name=/^(jest|vi)$/][value.callee.property.name=fn]';
+const MOCK_MEMBER_ARGUMENTS = '[value.typeArguments.params.length=1][value.arguments.length<=1]';
+const MOCK_MEMBER_TYPE = 'Property[value.type=CallExpression]';
+const MOCK_MEMBER = `${MOCK_MEMBER_TYPE}${MOCK_MEMBER_CALLEE}${MOCK_MEMBER_ARGUMENTS}`;
+const HAS_FUNCTION_MEMBER = `:has(Property[method=true], ${FUNCTION_VALUE}, ${MOCK_MEMBER})`;
 const WRAPPED_INIT = ':matches(TSAsExpression, TSSatisfiesExpression).init';
 const WRAPPED_OBJECT = `${EXPORTED_VARIABLE} > ${WRAPPED_INIT}`;
 const FUNCTION_INIT = ':matches(ArrowFunctionExpression, FunctionExpression).init';

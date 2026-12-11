@@ -14,3 +14,8 @@ export const viTwoTypes = vi.fn<typeof f, number>(() => 1);
 export const jestTwoArguments = jest.fn<typeof f>(() => 1, 2);
 export const otherTyped = other.fn<typeof f>(() => 1);
 export const bareTyped = fn<typeof f>(() => 1);
+export const objectOfTypedMocks = { send: jest.fn<typeof f>(), read: vi.fn<typeof f>(() => 1) };
+export const satisfiedMocks = { send: jest.fn<typeof f>() } satisfies object;
+export const objectOfBareMocks = { send: jest.fn() };
+export const objectOfOtherMocks = { send: other.fn<typeof f>() };
+export const objectOfConstants = { send: 1 };
