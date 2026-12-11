@@ -1,3 +1,4 @@
+import type { TodoListService } from '#src/domains/todos/features/todo-list/TodoListTypes.ts';
 import type {
   TodoDraft,
   TodoFilter,
@@ -5,7 +6,9 @@ import type {
 } from '#src/domains/todos/shared/features/todos/TodosTypes.ts';
 import { createTodosQueries } from '#src/domains/todos/shared/features/todos/todosQueries.ts';
 
-export function createTodoListService(database: Parameters<typeof createTodosQueries>[0]) {
+export function createTodoListService(
+  database: Parameters<typeof createTodosQueries>[0],
+): TodoListService {
   const todos = createTodosQueries(database);
   return {
     list: (filter: TodoFilter) =>

@@ -55,7 +55,7 @@ The `.json` files of `src/` are importable by the value kinds and by `test/suppo
 
 ### Put a double in place
 
-Create the double, then wire it in the test. The double is a function declaration that owns its state, and `satisfies` ties it to the real signature. oxlint rejects an exported constant that is a call, except `export const cartTotal = vi.fn<typeof Real.cartTotal>(implementation)` (or `jest.fn`, with `@brutalway/oxlint-config-testing` checking the type argument against the source), and `func-style` rejects an arrow function assigned to an exported constant.
+Create the double, then wire it in the test. The double is a function declaration that owns its state, with `satisfies` tying it to the real signature, or a typed `vi.fn`/`jest.fn`. oxlint rejects an exported constant that is a call, except `export const cartTotal = vi.fn<typeof Real.cartTotal>(implementation)` (or `jest.fn`, with `@brutalway/oxlint-config-testing` checking the type argument against the source), and `func-style` rejects an arrow function assigned to an exported constant.
 
 ```ts
 import type * as Real from '@/features/cart/cartTotal';

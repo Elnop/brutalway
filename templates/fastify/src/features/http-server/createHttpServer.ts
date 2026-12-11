@@ -8,11 +8,11 @@ import {
   validatorCompiler,
 } from 'fastify-type-provider-zod';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
-import type { Env } from '#src/shared/features/env/EnvTypes.ts';
+import type { HttpServerOptions } from '#src/features/http-server/HttpServerTypes.ts';
 
 const SWAGGER_THEME = readFileSync(new URL('swaggerTheme.css', import.meta.url), 'utf8');
 
-export async function createHttpServer({ logLevel }: Pick<Env, 'logLevel'>) {
+export async function createHttpServer({ logLevel }: HttpServerOptions) {
   const server = Fastify({ logger: { level: logLevel } }).withTypeProvider<ZodTypeProvider>();
   server.setValidatorCompiler(validatorCompiler);
   server.setSerializerCompiler(serializerCompiler);

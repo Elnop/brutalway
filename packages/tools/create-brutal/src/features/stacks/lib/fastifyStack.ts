@@ -252,7 +252,7 @@ export const fastifyStack: Stack = {
         ...SERVICES.flatMap((file) => [
           {
             file,
-            replace: '(database: Parameters<typeof createTodosQueries>[0])',
+            replace: '(\n  database: Parameters<typeof createTodosQueries>[0],\n)',
             with: '()',
           },
           { file, replace: 'createTodosQueries(database)', with: 'createTodosQueries()' },
@@ -289,10 +289,10 @@ export const fastifyStack: Stack = {
         { file: 'src/app/buildApp.ts', replace: 'routes(database)', with: 'routes()' },
         {
           file: APP_TYPES,
-          replace: '(database: ReturnType<typeof openDatabase>) =>',
+          replace: '(database: Database) =>',
           with: '() =>',
         },
-        { file: APP_TYPES, dropLines: 'import type { openDatabase }' },
+        { file: APP_TYPES, dropLines: 'import type { Database }' },
         {
           file: 'src/app/buildApp.ts',
           replace: '{ databasePath, logLevel }',
