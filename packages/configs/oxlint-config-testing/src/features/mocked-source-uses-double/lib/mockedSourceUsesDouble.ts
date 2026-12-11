@@ -10,6 +10,7 @@ export const mockedSourceUsesDouble = defineRule({
     docs: { description: 'A mock of a src module returns the double of test/support/mocks.' },
     messages: {
       notDouble: messages.notDouble,
+      notDoubleJest: messages.notDoubleJest,
       nodeExports: messages.nodeExports,
       nonLiteralSpecifier: messages.nonLiteralSpecifier,
       unrecognizedSpelling: messages.unrecognizedSpelling,

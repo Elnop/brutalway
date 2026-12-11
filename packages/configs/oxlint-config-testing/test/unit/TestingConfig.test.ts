@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { lintFixture } from '@brutalway/lint-utils/lintFixture';
 
-const REPORT = lintFixture(fileURLToPath(new URL('../../fixtures', import.meta.url)));
+const FIXTURES = fileURLToPath(new URL('../../fixtures', import.meta.url));
+const OXLINT_BIN = fileURLToPath(new URL('bin/oxlint', import.meta.resolve('oxlint/package.json')));
+const REPORT = lintFixture(FIXTURES);
 const MOCKED = 'testing(mocked-source-uses-double)';
 const PARTIAL = 'testing(no-partial-mock)';
 const TYPED = 'testing(double-types-its-source)';
@@ -222,5 +225,33 @@ describe('double-types-its-source', () => {
 
   it('does not examine a file outside test/support/mocks', () => {
     assert.deepEqual(reportOf('test/support/helper.ts'), []);
+  });
+});
+
+function messagesOf(file: string): string[] {
+  const run = spawnSync(
+    process.execPath,
+    [OXLINT_BIN, '-c', 'oxlint.config.ts', '--format', 'json', file],
+    { cwd: FIXTURES, encoding: 'utf8' },
+  );
+  const report: { diagnostics: { message: string }[] } = JSON.parse(run.stdout);
+  return report.diagnostics.map((diagnostic) => diagnostic.message);
+}
+
+describe('messages name the runner of the file', () => {
+  it('never talks about vitest to a jest file, and offers it require', () => {
+    const messages = messagesOf('test/unit/jestRequire.test.ts');
+    assert.equal(messages.length, 3);
+    assert.doesNotMatch(messages.join('\n'), /vitest|vi\./iu);
+    assert.equal(
+      messages.filter((message) => message.includes("require('@test-support")).length,
+      2,
+    );
+  });
+
+  it('does not offer require or jest to a vitest file', () => {
+    const messages = messagesOf('test/unit/vitestInline.test.ts');
+    assert.equal(messages.length, 1);
+    assert.doesNotMatch(messages.join('\n'), /require|jest/iu);
   });
 });

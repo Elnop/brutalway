@@ -2,8 +2,12 @@ import type { Context } from '@oxlint/plugins';
 import { exportsSpreadDouble } from '#src/features/mocked-source-uses-double/lib/exportsSpreadDouble.ts';
 import { returnsDouble } from '#src/features/mocked-source-uses-double/lib/returnsDouble.ts';
 import { specifierOf } from '#src/features/mocked-source-uses-double/lib/specifierOf.ts';
-import type { MockCall } from '#src/shared/features/mock-calls/mockCallTypes.ts';
+import type { MockCall, MockObject } from '#src/shared/features/mock-calls/mockCallTypes.ts';
 import { srcPathOf } from '#src/shared/features/src-path/lib/srcPathOf.ts';
+
+function notDoubleId(object: MockObject): 'notDoubleJest' | 'notDouble' {
+  return object === 'jest' ? 'notDoubleJest' : 'notDouble';
+}
 
 export function reportMockCall(
   context: Context,
@@ -25,6 +29,6 @@ export function reportMockCall(
     return;
   }
   if (!returnsDouble(method, second, path)) {
-    context.report({ node: call, messageId: 'notDouble', data: { path } });
+    context.report({ node: call, messageId: notDoubleId(object), data: { path } });
   }
 }
