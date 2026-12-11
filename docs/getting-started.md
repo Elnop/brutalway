@@ -36,7 +36,7 @@ src/domains/todos/features/todo-stats/
   todo-stats.css
 ```
 
-Its tests sit in `test/unit/`, at the same path: `test/unit/domains/todos/features/todo-stats/components/TodoStats.test.tsx` tests the presenter.
+Its tests sit in `test/unit/`, at the same path: `test/unit/domains/todos/features/todo-stats/components/TodoStats.test.tsx` tests the presenter. A test that drives one entry with its real direct imports goes in `test/integration/`, and a fake of a `src/` module is a double in `test/support/mocks/`, at the path of its source: [the rules](reference/rules.md) say what each folder may import and the [upgrade guide](guides/upgrade.md#dependency-cruiser-config-0170-check-tree-0200-and-oxlint-config-testing-010-test-folders) walks through the statuses.
 
 ## A hook in its own folder
 

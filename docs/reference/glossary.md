@@ -52,6 +52,22 @@ An orchestrator is a component named `XContainer`, `XLayout` or `XPage`. It comp
 
 On react-native, a file whose name carries a platform before its extension, next to its base: `useScreenTitle.web.ts` beside `useScreenTitle.ts`. Metro picks it on that platform. It has the kind of its base, counts as one file with it, and gets the consumers of its base.
 
+## Value kind
+
+A file named `xConfig.ts`, `xTypes.ts`, `xKeys.ts` or `xError.ts`: configuration values, types, query key factories, error classes. Any test may import it, and it imports only types, other value kinds and `.json` files, so it stays a leaf (`value-kinds-are-leaves`).
+
+## Double
+
+A fake of a `src/` module, in `test/support/mocks/` at the path of its source: the double of `src/features/cart/cartTotal.ts` is `test/support/mocks/features/cart/cartTotal.ts`. It starts with `import type * as Real` of its source, so a changed signature breaks `tsc`, and a mock of a `src/` module returns it and nothing else (`testing/mocked-source-uses-double`).
+
+## Integration test
+
+A test in `test/integration/<p>.test.ts`, which mirrors one source file, its entry, like `test/unit/`. It imports at runtime that entry and the files the entry imports directly, and nothing deeper (`integration-bound`): a hook driven with its real store is the typical case.
+
+## Boundary
+
+What a thin adapter wraps: an npm module such as `expo-haptics`, `fetch` or `console`. A test fakes the boundary rather than the adapter, so the adapter itself runs.
+
 ## Slice
 
 A word of [Feature-Sliced Design](https://feature-sliced.design/), used here only when the docs talk about FSD. An FSD slice of the `features` layer is a feature, and an FSD slice of the `shared` layer is a shared feature. See [what we take from FSD](../concepts/inspirations.md#feature-sliced-design).

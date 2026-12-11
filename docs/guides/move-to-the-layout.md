@@ -74,7 +74,7 @@ for d in src/shared/*/; do
 done
 ```
 
-Run the same loop in the `shared/` of each feature and move `test/unit/` the same way, since it mirrors `src/`. Then fix the imports: every `@/shared/x` becomes `@/shared/features/x`, and the `shared/x` of a feature becomes `shared/features/x` too, whether written `@/features/f/shared/x` or relative as `../shared/x`. For instance with:
+Run the same loop in the `shared/` of each feature and move `test/unit/` the same way, since it mirrors `src/`, with `test/integration/` and the doubles of `test/support/mocks/`, which mirror it too. Then fix the imports: every `@/shared/x` becomes `@/shared/features/x`, and the `shared/x` of a feature becomes `shared/features/x` too, whether written `@/features/f/shared/x` or relative as `../shared/x`. For instance with:
 
 ```sh
 grep -rlE "shared/" src test | xargs perl -pi -e 's#(\@/shared/|\@/features/[^/]+/shared/|\.\./shared/)(?!features/|domains/)([^/]+)/#$1features/$2/#g'

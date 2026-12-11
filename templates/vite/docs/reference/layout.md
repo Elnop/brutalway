@@ -8,8 +8,9 @@ src/
   shared/features/  one folder per shared feature, the code several features use
 test/
   unit/             the unit and component tests, at the path of their source
+  integration/      the tests of a source with its direct imports, at its path
   e2e/              the Playwright specs
-  support/          the helpers several tests share
+  support/          the helpers several tests share, and mocks/ for the doubles
 ```
 
 Each layer only imports the layers below it. A feature and a shared feature never have the same name.
@@ -26,7 +27,7 @@ Components are orchestrators (`XContainer`, `XLayout`, `XPage`), which read stor
 
 One file of a kind stays at the root of its folder. From two on, they move into `components/`, `hooks/`, `types/`, `configs/`, `stores/` or `lib/`.
 
-`test/unit/` mirrors `src/`: a test sits at the path of its source, `x.ts` or `X.tsx` being tested by `x.test.ts` or `X.test.tsx`. A source needs no test, but a test needs its source at that path, so moving a source means moving its test: `npx check-tree src --fix` does it.
+`test/unit/` and `test/integration/` mirror `src/`: a test sits at the path of its source, `x.ts` or `X.tsx` being tested by `x.test.ts` or `X.test.tsx`. A source needs no test, but a test needs its source at that path, so moving a source means moving its test: `npx check-tree src --fix` does it.
 
 ## Words
 

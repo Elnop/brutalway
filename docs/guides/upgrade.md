@@ -122,6 +122,10 @@ A module that holds state the environment needs, a backend URL or an auth sessio
 
 A project made with the options turned off keeps them off: without unit tests, none of the above is added, and without the example the doubles and integration tests of the todo list are not created. With `--server-state` and the example, the store double, the component test of `TodoStatsContainer` that loaded it and the integration test of the store are not created either, and `--no-component-tests` drops the double, that component test and the `.tsx` integration tests too. Update reports a conflict on any file you changed, such as an `oxlint.config.ts` or a `knip.json` with your own entries: keep your lines and add the new ones by hand.
 
+## check-secrets 0.2.0: gitleaks cache
+
+check-secrets keeps gitleaks in the user cache folder, `<cache>/brutalway/check-secrets/<version>`, instead of `node_modules/.cache/check-secrets/`, so `deps` no longer fails when it walks `node_modules`. Nothing to change: the old `node_modules/.cache/check-secrets/` can be deleted.
+
 ## Moving off alint
 
 `@brutalway/alint-config` and `@asamarts/alint` are gone: [`check-repo`](../../packages/tools/check-repo) checks the pinned versions and the allowed subfolders, [`check-doc-links`](../../packages/tools/check-doc-links) the links, anchors and cited paths of the docs, and check-tree the content of kind folders (`kind-folder-content`). In a project made with `npm create brutal`, `npx create-brutal@latest update` brings the new configuration, and an existing `.alint-baseline.json` still has to be replaced with steps 3 and 4. For any other project:
