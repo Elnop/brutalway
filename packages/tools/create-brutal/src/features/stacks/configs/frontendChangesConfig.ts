@@ -25,6 +25,7 @@ const UNIT_PROJECT = `        {
           extends: true,
           test: {
             name: 'unit',
+            mockReset: true,
             environment: 'node',
             include: ['test/{unit,integration}/**/*.test.ts'],
           },
@@ -35,6 +36,7 @@ const COMPONENT_PROJECT = `        {
           extends: true,
           test: {
             name: 'component',
+            mockReset: true,
             include: ['test/{unit,integration}/**/*.test.tsx'],
             browser: {
               enabled: true,
