@@ -1,5 +1,11 @@
 # @brutalkit/oxlint-config-typescript
 
+## 0.14.0
+
+### Minor Changes
+
+- eb8f954: A typed mock function no longer needs an implementation: `export-placement` accepts `jest.fn<typeof f>()` and `vi.fn<typeof f>()` (one type argument, zero or one argument), and `double-types-its-source` accepts a `jest.fn` or `vi.fn` without an argument in a double and rejects more than one. With `resetMocks: true`, Jest wipes implementations before each test and the test configures the mock; under Vitest, `mockReset` restores the implementation given to `vi.fn`.
+
 ## 0.13.0
 
 ### Minor Changes
