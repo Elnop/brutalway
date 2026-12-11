@@ -1,6 +1,6 @@
 {
   "name": "@brutalway/oxlint-config-fastify",
-  "version": "0.4.5",
+  "version": "0.4.6",
   "description": "Oxlint config for Fastify APIs with Zod: env read in one place, dependencies passed to factories, async handlers that return, Zod schemas in XSchemas.ts, no route in a shared/.",
   "keywords": [
     "oxlint",
@@ -46,7 +46,7 @@
     "oxlint-plugin-eslint": "^1.91.0"
   },
   "peerDependencies": {
-    "@brutalway/oxlint-config-typescript": "^0.11.1 || ^0.12.0 || ^0.13.0 || ^0.14.0",
+    "@brutalway/oxlint-config-typescript": "^0.11.1 || ^0.12.0 || ^0.13.0 || ^0.14.0 || ^0.15.0",
     "oxlint": "^1.91.0"
   },
   "devDependencies": {
