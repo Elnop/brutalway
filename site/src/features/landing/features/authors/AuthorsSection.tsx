@@ -19,7 +19,8 @@ const steps = [
   {
     number: '02',
     title: 'The checks run',
-    detail: 'After each agent edit, through the Claude Code hook. Before each commit and in CI.',
+    detail:
+      'Agent hook: linters on each edit, check-tree on each new file. Commit and CI: every check.',
     tone: 'yellow',
   },
   {

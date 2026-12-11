@@ -51,11 +51,12 @@ export function LayersDiagram() {
     <section id="layers" className="layers container">
       <h2 className="section-title reveal reveal-from-left">Imports only go down</h2>
       <p className="layers-intro">
-        <code>src/</code> has three layers: <code>app/</code>, then features and domains, then{' '}
-        <code>shared/</code>. A layer imports only the layers below it. Two features never import
-        each other: what they share goes down into a shared feature, a folder of{' '}
-        <code>shared/features/</code>, in the domain or in <code>src/</code>. dependency-cruiser
-        fails the check on any other import.
+        <code>src/</code> has four layers: <code>app/</code>, <code>features/</code>,{' '}
+        <code>shared/</code> and <code>domains/</code>. A layer imports only the layers below it.
+        Two features never import each other: what they share goes down into a shared feature, a
+        folder of <code>shared/features/</code>, in <code>src/</code> or in a domain, which groups
+        features around a private <code>shared/</code>. dependency-cruiser fails the check on any
+        other import.
       </p>
       <div className="layers-figure reveal reveal-stamp">
         <Diagram />
