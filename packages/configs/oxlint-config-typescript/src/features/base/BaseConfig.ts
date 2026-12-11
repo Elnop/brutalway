@@ -17,7 +17,7 @@ const DEFINED_VALUE = '[init.callee.name=/^define[A-Z]/]';
 const WRAPPED_TYPE = '[init.type=/^TS(As|Satisfies)Expression$/]';
 const WRAPPED_VALUE = `${WRAPPED_TYPE}[init.expression.type=/^(${VALUE_NODE})$/]`;
 const MOCK_CALLEE = '[init.callee.object.name=/^(jest|vi)$/][init.callee.property.name=fn]';
-const MOCK_ARGUMENTS = '[init.typeArguments.params.length=1][init.arguments.length=1]';
+const MOCK_ARGUMENTS = '[init.typeArguments.params.length=1][init.arguments.length<=1]';
 const MOCK_FUNCTION = `[init.type=CallExpression]${MOCK_CALLEE}${MOCK_ARGUMENTS}`;
 const ALLOWED_VALUES = [PLAIN_VALUE, DEFINED_VALUE, WRAPPED_VALUE, MOCK_FUNCTION].join(', ');
 const FUNCTION_VALUE = `Property[value.type=/^(${FUNCTION_NODE})$/]`;

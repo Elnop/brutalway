@@ -18,6 +18,6 @@ export function mockCallFinding(
   if (call.typeArguments?.params.length !== 1) {
     return { node: call, messageId: 'untypedMockFunction', data };
   }
-  if (call.arguments.length === 1) return undefined;
-  return { node: call, messageId: 'mockWithoutImplementation', data };
+  if (call.arguments.length <= 1) return undefined;
+  return { node: call, messageId: 'tooManyMockArguments', data };
 }

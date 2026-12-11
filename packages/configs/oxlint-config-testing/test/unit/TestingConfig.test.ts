@@ -161,6 +161,7 @@ describe('double-types-its-source', () => {
       'okDefault',
       'okSatisfiesConst',
       'okType',
+      'okNoImplementation',
     ];
     for (const file of accepted) {
       assert.deepEqual(reportOf(`test/support/mocks/typed/${file}.ts`), [], file);
@@ -189,9 +190,9 @@ describe('double-types-its-source', () => {
     }
   });
 
-  it('rejects a mock function without implementation, type argument or named runner import', () => {
+  it('rejects a mock function with two arguments, no type argument or named runner import', () => {
     assertVerdicts({
-      koNoImpl: '3 mockWithoutImplementation',
+      koTwoArguments: '3 tooManyMockArguments',
       koMemberUntyped: '4 untypedMockFunction',
       koTwoTypeArgs: '4 untypedMockFunction',
       koNoImport: '3 runnerNotImported',
@@ -217,7 +218,7 @@ describe('double-types-its-source', () => {
     const files = diagnosedFiles();
     assert.equal(new Set(files).size, files.length);
     assert.deepEqual(verdictsOf('okJest'), []);
-    assert.deepEqual(verdictsOf('koNoImpl'), ['3 mockWithoutImplementation']);
+    assert.deepEqual(verdictsOf('koTwoArguments'), ['3 tooManyMockArguments']);
   });
 
   it('does not examine a file outside test/support/mocks', () => {

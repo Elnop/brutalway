@@ -11,8 +11,8 @@
   "typedAgainstOtherExport": "Export {{name}} of a double is typed against another export of the source: use typeof Real.{{name}}, the counterpart of the same name, so the double follows the signature of the function it replaces.",
   "wrappedType": "Export {{name}} of a double is typed with something other than typeof Real.{{name}}: a Partial, a Pick or a hand-written type lets the double drift from the real signature, so use typeof Real.{{name}} as it is.",
   "castExport": "Export {{name}} of a double is cast: replace as and the angle-bracket assertion by satisfies typeof Real.{{name}} (or by the typed mock function of your runner, fn<typeof Real.{{name}}>(impl)), since a cast hides a signature that no longer matches.",
-  "mockWithoutImplementation": "{{runner}}.fn in a double takes its implementation as the only argument: write {{runner}}.fn<typeof Real.x>(impl), so the double behaves like the real function instead of returning undefined.",
-  "untypedMockFunction": "{{runner}}.fn in a double takes exactly one type argument: write {{runner}}.fn<typeof Real.x>(impl), so the mock follows the signature of the real function.",
+  "tooManyMockArguments": "{{runner}}.fn in a double takes at most one argument, its implementation: write {{runner}}.fn<typeof Real.x>(impl), or {{runner}}.fn<typeof Real.x>() to configure it in each test.",
+  "untypedMockFunction": "{{runner}}.fn in a double takes exactly one type argument: write {{runner}}.fn<typeof Real.x>(impl) or {{runner}}.fn<typeof Real.x>(), so the mock follows the signature of the real function.",
   "runnerNotImported": "{{runner}}.fn in a double needs the runner imported by name: import { jest } from '@jest/globals' or import { vi } from 'vitest', without an alias or a global, so the check can tell which mock function it reads.",
   "forbiddenExportForm": "A double exports each name as its own declaration (export const, export function, export default, export type): an export list, a re-export, export * and a destructured or class export hide which real export the double replaces, so write one declaration per name."
 }

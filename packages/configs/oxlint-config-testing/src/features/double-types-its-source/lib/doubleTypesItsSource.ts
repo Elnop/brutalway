@@ -32,7 +32,7 @@ export const doubleTypesItsSource = defineRule({
       typedAgainstOtherExport: messages.typedAgainstOtherExport,
       wrappedType: messages.wrappedType,
       castExport: messages.castExport,
-      mockWithoutImplementation: messages.mockWithoutImplementation,
+      tooManyMockArguments: messages.tooManyMockArguments,
       untypedMockFunction: messages.untypedMockFunction,
       runnerNotImported: messages.runnerNotImported,
       forbiddenExportForm: messages.forbiddenExportForm,

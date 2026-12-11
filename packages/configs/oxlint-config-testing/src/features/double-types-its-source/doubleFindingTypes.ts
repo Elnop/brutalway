@@ -6,7 +6,7 @@ export type DoubleMessageId =
   | 'typedAgainstOtherExport'
   | 'wrappedType'
   | 'castExport'
-  | 'mockWithoutImplementation'
+  | 'tooManyMockArguments'
   | 'untypedMockFunction'
   | 'runnerNotImported'
   | 'forbiddenExportForm';
