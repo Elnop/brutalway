@@ -162,6 +162,7 @@ describe('double-types-its-source', () => {
       'okSatisfiesConst',
       'okType',
       'okNoImplementation',
+      'okNoImplementationVitest',
     ];
     for (const file of accepted) {
       assert.deepEqual(reportOf(`test/support/mocks/typed/${file}.ts`), [], file);
