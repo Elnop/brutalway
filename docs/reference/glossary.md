@@ -58,7 +58,7 @@ A file named `xConfig.ts`, `xTypes.ts`, `xKeys.ts` or `xError.ts`: configuration
 
 ## Double
 
-A fake of a `src/` module, in `test/support/mocks/` at the path of its source: the double of `src/features/cart/cartTotal.ts` is `test/support/mocks/features/cart/cartTotal.ts`. It starts with `import type * as Real` of its source, so a changed signature breaks `tsc`, and a mock of a `src/` module returns it and nothing else (`testing/mocked-source-uses-double`).
+A fake of a `src/` module, in `test/support/mocks/` at the path of its source: the double of `src/features/cart/cartTotal.ts` is `test/support/mocks/features/cart/cartTotal.ts`. It starts with `import type * as Real` of its source and types every export against the export of the same name, so a changed signature breaks `tsc` (`testing/double-types-its-source`): a function declaration followed by `x satisfies typeof Real.x` for a fake with behaviour, or a typed mock function, `jest.fn<typeof Real.x>()` or `vi.fn<typeof Real.x>(implementation)`, that each test configures with `jest.mocked(x)` or `vi.mocked(x)` imported from `@test-support/mocks/<path>`. A mock of a `src/` module returns it and nothing else (`testing/mocked-source-uses-double`).
 
 ## Integration test
 

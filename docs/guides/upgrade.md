@@ -55,7 +55,12 @@ The `.json` files of `src/` are importable by the value kinds and by `test/suppo
 
 ### Put a double in place
 
-Create the double, then wire it in the test. The double is a function declaration that owns its state, with `satisfies` tying it to the real signature, or a typed `vi.fn`/`jest.fn`. oxlint rejects an exported constant that is a call, except `export const cartTotal = vi.fn<typeof Real.cartTotal>(implementation)` (or `jest.fn`, with `@brutalway/oxlint-config-testing` checking the type argument against the source), and `func-style` rejects an arrow function assigned to an exported constant.
+Create the double, then wire it in the test. A double has one of two forms, and every export of it is typed against the export of the same name of its source (`testing/double-types-its-source`):
+
+- **A function declaration that owns its state**, with `satisfies` tying it to the real signature. Use it for a fake with behaviour: an in-memory store, a lookup table, anything the unit reads back. It is the only form for `node:test`.
+- **A typed mock function**, `export const cartTotal = jest.fn<typeof Real.cartTotal>()` with `import { jest } from '@jest/globals'`, or `export const cartTotal = vi.fn<typeof Real.cartTotal>(implementation)` with `import { vi } from 'vitest'`. Use it for a double each test configures: the test sets the return value it needs and asserts on the calls. The call has exactly one type argument, `typeof Real.<same name>`, and at most one argument. The global form of `@types/jest`, `jest.fn<Return, Args>()`, has other type arguments and is rejected: import `jest` from `@jest/globals`.
+
+An exported object of methods is a third spelling of the second form: `export const api = { send: jest.fn<typeof Real.api.send>() } satisfies typeof Real.api` (oxlint-config-typescript 0.15.0 and later). Rejected: `Partial<…>` or any other wrapping type, an `as` cast, an export with no typing against `Real` (a setter, for instance), `export { a as b }`, `export … from` and `export *`. oxlint rejects an exported constant that is a call, except the typed mock function, and `func-style` rejects an arrow function assigned to an exported constant.
 
 ```ts
 import type * as Real from '@/features/cart/cartTotal';
@@ -69,7 +74,23 @@ export function cartTotal(items: string[]): number {
 cartTotal satisfies typeof Real.cartTotal;
 ```
 
-`satisfies` makes `tsc` fail when the type of a parameter of the real function changes. It does not catch an added parameter or a wider return type, since a function with fewer parameters or a narrower result is still assignable. A hook double (`useX.ts`) exports only the hook, so its state stays private to the file. In the templates, `resetMocks: true` (Jest) and `mockReset: true` (Vitest) reset the mocks before each test: with Jest a `jest.fn<typeof Real.x>()` has no implementation and each test sets one with `jest.mocked(x)`, with Vitest the implementation passed to `vi.fn` comes back.
+```ts
+import { jest } from '@jest/globals';
+import type * as Real from '@/features/cart/cartTotal';
+
+export const cartTotal = jest.fn<typeof Real.cartTotal>();
+```
+
+`satisfies` and the type argument make `tsc` fail when the type of a parameter of the real function changes. They do not catch an added parameter or a wider return type, since a function with fewer parameters or a narrower result is still assignable, nor an export of the source that the double does not have: the rules are syntactic. A hook double (`useX.ts`) exports only the hook, so a test that needs to change what it returns configures the mock function.
+
+A test drives a mock function by importing it from `@test-support/mocks/<path>`, the module instance the factory of `jest.mock` returns, and configuring it with `jest.mocked(cartTotal).mockReturnValue(3)` (`vi.mocked` for vitest). Importing it from `@/…` would be importing the source, which `unit-test-own-source` rejects, and would give the real module.
+
+The runners reset the mocks before each test, each as it is built to:
+
+- **Jest** (react-native): `resetMocks: true` wipes the calls and the implementations, so a `jest.fn<typeof Real.x>()` double has no implementation and returns `undefined` until the test configures it. Nothing a test sets reaches the next one.
+- **Vitest** (vite, next): `mockReset: true` in both projects clears the calls and the values set by a test, and restores the implementation passed to `vi.fn<typeof Real.x>(implementation)`, so the default comes back.
+
+Reset happens before each test, after the modules are imported. A module with an import-time side effect, a store that registers itself when it is imported for instance, keeps a double that owns its state as a function declaration, because a mock function would lose what the import did.
 
 With jest and vitest, doubles are reached only through a string in `jest.mock` or `vi.mock`, so knip sees them as unused: add `test/support/mocks/**/*.{ts,tsx}` to the `entry` of `knip.json`. The templates add it for every runner.
 
@@ -102,7 +123,52 @@ For a thin adapter, mock what it wraps and assert on the effect: `expo-haptics`,
 
 ### State the environment needs
 
-A module that holds state the environment needs, a backend URL or an auth session, is replaced by a double that owns the state and lets the test set it. A test that called the `reset*` or `register*` of the real module now uses the double's setter, and keeps the real module for its own unit test.
+A module that holds state the environment needs, a backend URL or an auth session, is replaced by a typed mock function that returns it: the test sets `jest.mocked(getSession).mockReturnValue(session)` and the reset between tests takes it away. There is no setter to export, since an export that is not typed against the real module is rejected. A test that called the `reset*` or `register*` of the real module configures the mock function instead, and keeps the real module for its own unit test. A module that must keep state across calls, or that acts at import time, stays a function declaration, as above.
+
+### A placeholder and a platform variant in React Native
+
+A placeholder a test renders in place of a real element is `<View testID="name" />`, found with `getByTestId`.
+
+A module that has a platform variant (`vibrate.ts` and `vibrate.web.ts`) is a dependency the test of another unit would otherwise double. When the variant of the web is plain, the test can run on it instead: a second Jest project, selected by the name `*.web.test.tsx`, maps each `@/…` import to its `.web` file first. A project does not inherit the options of the root, so each one lists `preset`, `resetMocks`, `setupFiles` and `moduleNameMapper`:
+
+```json
+"jest": {
+  "projects": [
+    {
+      "displayName": "native",
+      "preset": "jest-expo",
+      "testMatch": ["<rootDir>/test/{unit,integration}/**/*.test.{ts,tsx}"],
+      "testPathIgnorePatterns": ["/node_modules/", "\\.web\\.test\\.tsx?$"],
+      "resetMocks": true,
+      "setupFiles": ["<rootDir>/jest.setup.ts"],
+      "moduleNameMapper": {
+        "^@/(.*)$": "<rootDir>/src/$1",
+        "^@test-support/(.*)$": "<rootDir>/test/support/$1"
+      }
+    },
+    {
+      "displayName": "web",
+      "preset": "jest-expo",
+      "testMatch": ["<rootDir>/test/{unit,integration}/**/*.web.test.{ts,tsx}"],
+      "resetMocks": true,
+      "setupFiles": ["<rootDir>/jest.setup.ts"],
+      "moduleNameMapper": {
+        "^@/(.*)\\.(ts|tsx)$": ["<rootDir>/src/$1.web.$2", "<rootDir>/src/$1.$2"],
+        "^@test-support/(.*)$": "<rootDir>/test/support/$1"
+      }
+    }
+  ]
+}
+```
+
+An array in `moduleNameMapper` is tried in order, so `@/shared/features/vibration/vibrate.ts` resolves to `vibrate.web.ts` when it exists and to `vibrate.ts` otherwise, and the unit under test gets the web variant without a `jest.mock`. The alias is the template's own, imports are written with their extension.
+
+Two variations do not work with React Native Testing Library. The `jest-expo/web` preset renders with react-native-web, whose elements are DOM nodes: `render` fails with `Text strings must be rendered within a <Text> component`. Keeping `jest-expo` with `haste.defaultPlatform: 'web'` breaks React Native itself, which has no web `Platform` (`Cannot read properties of undefined (reading 'OS')`). Adding `.web` to `moduleFileExtensions` alone selects nothing: the resolver of the preset ignores it. The variant is chosen by the mapping above, and what runs is still the native renderer with a web file for the module.
+
+What the checkers say about such a test, verified on a copy of `templates/react-native` with a `Banner` that presses into `vibrate`, and a `Banner.test.tsx` that doubles `vibrate` next to a `Banner.web.test.tsx` that does not:
+
+- check-tree, oxlint, `tsc` and knip accept the `*.web.test.tsx` file and the double of `vibrate.ts`. A test of the native file imports the double at `test/support/mocks/shared/features/vibration/vibrate.ts`; the `.web` file has none.
+- `unit-test-own-source` reads `Banner.web.test.tsx` as the test of `Banner.web.tsx`, so it reports its import of `Banner.tsx`. The rule allows a test to import a platform variant of its own source, not to be named after a variant. A web test is therefore clean only when the unit has a `.web` file of its own, and otherwise counts under `newRules` until the rule reads the platform suffix of a test name.
 
 ### Order of work
 
@@ -119,6 +185,7 @@ A module that holds state the environment needs, a backend URL or an auth sessio
 - **vite, next and react-native.** The options of i18next move from `createI18n.ts` to a value kind, `src/app/I18nConfig.ts` (`src/I18nConfig.ts` for react-native), that `createI18n` and the setup file of the runner (`vitest.setup.ts`, `jest.setup.ts`) both import. A project with French keeps its `fr` resources in that file after the update, and one without i18next has neither file.
 - **fastify.** `src/app/AppConfig.ts` becomes `src/app/appFeatures.ts`, which exports the function `appFeatures()`, and `test/support/memoryTodos.ts` becomes `test/support/fakeTodoServices.ts`. The service tests move to `test/integration/`, and `buildApp.test.ts` replaces `openDatabase` with a double. Without SQLite, the service tests run on the in-memory store and there is no double.
 - **package.** The `imports` of `package.json` gain `#test-support/*` with the example, and the test script passes `--experimental-test-module-mocks`.
+- **vite, next and react-native.** The double of `useTodos` is a typed mock function, `vi.fn<typeof Real.useTodos>(implementation)` for vite and next and `jest.fn<typeof Real.useTodos>()` for react-native, and the tests of `TodoStatsContainer` drive it with `vi.mocked` or `jest.mocked`. vite and next set `mockReset: true` in both projects of `vitest.config.ts`, react-native sets `resetMocks: true` in its Jest config, and `AGENTS.md` and `docs/reference/verifications.md` describe the two forms. fastify and package keep the function declaration. The reset is part of the update: a test that relied on a value set by an earlier one breaks, and is fixed by configuring the double itself.
 
 A project made with the options turned off keeps them off: without unit tests, none of the above is added, and without the example the doubles and integration tests of the todo list are not created. With `--server-state` and the example, the store double, the component test of `TodoStatsContainer` that loaded it and the integration test of the store are not created either, and `--no-component-tests` drops the double, that component test and the `.tsx` integration tests too. Update reports a conflict on any file you changed, such as an `oxlint.config.ts` or a `knip.json` with your own entries: keep your lines and add the new ones by hand.
 
@@ -131,6 +198,21 @@ A type-only import (`import type`, a `type` specifier) now counts for every rule
 3. `presenters-are-pure` is split. It follows the chain of imports, types included, to an `xStore.ts` or an `xClient.ts` of `src/`. The new `presenters-no-state-libraries` rejects a presenter that imports `zustand` or `@tanstack/react-query` itself. Limit: a presenter that reaches `zustand` or `@tanstack/react-query` through a hook that reaches no `xStore.ts` or `xClient.ts` is no longer reported by either rule.
 4. `oxlint-config-typescript`: an exported object whose members are typed mocks (`{ send: jest.fn<typeof Real.api.send>() } satisfies typeof Real.api`, `vi.fn` too) counts as having a function member, so it passes `export-placement`. An object of untyped `jest.fn()` is still rejected.
 5. Run `npm run check`. The new rules start at 0 for check-exceptions.
+
+## oxlint-config-typescript 0.13.0 to 0.15.0 and oxlint-config-testing 0.2.0 to 0.3.1: typed mock doubles
+
+A double may be a typed mock function, and the testing config checks every export of a double, not only its type import. These releases came in steps, so bump both packages to the latest and read each error:
+
+1. **oxlint-config-typescript 0.13.0 and oxlint-config-testing 0.2.0.** `export-placement` accepts `export const x = jest.fn<typeof Real.x>(implementation)` and the `vi.fn` form, with exactly one type argument and one argument. `testing/double-types-its-source` types each export against the export of the same name: a function followed by `x satisfies typeof Real.x`, a typed mock function, or `<value> satisfies typeof Real.x`. It reports a cast, `Partial` or another wrapping type, an untyped export, an export list, a re-export, `export *`, a `jest.fn` or `vi.fn` without a type argument, and a runner that is not a named import (`import { jest } from '@jest/globals'`, `import { vi } from 'vitest'`).
+2. **oxlint-config-typescript 0.14.0 and oxlint-config-testing 0.3.0.** The mock function may have no implementation: `jest.fn<typeof Real.x>()`. More than one argument is rejected.
+3. **oxlint-config-typescript 0.15.0 and oxlint-config-testing 0.3.1.** An exported object of typed mock functions, `{ send: jest.fn<typeof Real.api.send>() } satisfies typeof Real.api`, counts as having a function member for `export-placement`. An object of untyped `jest.fn()` stays rejected. See also the same item in [dependency-cruiser-config 0.18.0](#dependency-cruiser-config-0180-and-oxlint-config-typescript-type-imports-count).
+
+Then:
+
+1. A double with a setter, an `as` cast or an export that is not typed against its source fails `testing/double-types-its-source`. Replace the setter with the mock function the test configures, as [Put a double in place](#put-a-double-in-place) and [State the environment needs](#state-the-environment-needs) say, and add the type argument to each `jest.fn`.
+2. A project on the global types of `@types/jest` that writes `jest.fn<Return, Args>()` imports `jest` from `@jest/globals` and writes `jest.fn<typeof Real.x>()`.
+3. Set the reset of the runner so a value set in one test does not reach the next: `resetMocks: true` for Jest, `mockReset: true` for Vitest. The behaviour of each is in [Put a double in place](#put-a-double-in-place).
+4. Run `npm run check`. `testing/double-types-its-source` starts at 0 for check-exceptions for the new reports, as step 4 of [Order of work](#order-of-work) says.
 
 ## check-secrets 0.2.0: gitleaks cache
 
