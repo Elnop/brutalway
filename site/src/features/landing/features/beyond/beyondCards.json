@@ -1,0 +1,23 @@
+[
+  {
+    "id": "packages",
+    "title": "32 packages, no template needed",
+    "command": "npm install --save-dev oxlint oxlint-tsgolint @brutalway/oxlint-config-typescript",
+    "detail": "Each lint config, plugin and check is published on its own under @brutalway, for a project that did not start from a template.",
+    "tone": "yellow"
+  },
+  {
+    "id": "update",
+    "title": "A project stays in step with its template",
+    "command": "npx create-brutal@latest update",
+    "detail": "It generates the project as the recorded version made it and as the new version makes it, then merges the difference with git. Your own changes stay.",
+    "tone": "pink"
+  },
+  {
+    "id": "graph",
+    "title": "brutal-graph, for any repository",
+    "command": "npx brutal-graph",
+    "detail": "A navigable graph of the imports of any JS, TS or CSS repository: cycles, hotspots, a diff between two refs, the import paths from one file to another, SVG and PNG export.",
+    "tone": "blue"
+  }
+]
