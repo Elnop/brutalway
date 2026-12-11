@@ -1,5 +1,11 @@
 # template-next
 
+## 0.15.1
+
+### Patch Changes
+
+- ab4b9ca: Use @brutalway/check-secrets 0.2.0, which keeps gitleaks in the user cache folder so `deps` no longer fails when it walks node_modules.
+
 ## 0.15.0
 
 ### Minor Changes
