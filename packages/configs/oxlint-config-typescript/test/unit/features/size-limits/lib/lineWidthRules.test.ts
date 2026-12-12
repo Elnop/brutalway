@@ -75,6 +75,9 @@ describe('lineWidthRules', () => {
       `  '${path} and a sentence that goes on and on',`,
       `    require('${path}').default,`,
       `    require('${path}', extra),`,
+      `  'https://example.com/${'a/'.repeat(60)}',`,
+      `  '${'eyJhbGciOiJI'.repeat(10)}',`,
+      `    '${'long-identifier-'.repeat(8)}',`,
     ];
     assert.deepEqual(
       reported.filter((line) => exemptPattern.test(line)),
