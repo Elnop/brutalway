@@ -107,7 +107,7 @@ module.exports = {
       severity: 'error',
       comment: MESSAGES.layers['unit-test-own-source'],
       from: {
-        path: '^test/unit/(.+)\\.test\\.tsx?$',
+        path: '^test/unit/(.+?)(?:\\.(?:web|ios|android|native))?\\.test\\.tsx?$',
       },
       to: {
         path: '^src/',
@@ -336,9 +336,11 @@ module.exports = {
       from: {},
       to: {
         path: 'Store\\.ts$',
-        pathNot: Array.from(
-          { length: MAX_FEATURE_DEPTH },
-          (_, index) => `^src/${featureScopeAtDepth(index + 1)}/(stores/)?[^/]+Store\\.ts$`,
+        pathNot: Array.from({ length: MAX_FEATURE_DEPTH }, (_, index) => index + 1).flatMap(
+          (depth) => [
+            `^src/${featureScopeAtDepth(depth)}/(stores/)?[^/]+Store\\.ts$`,
+            `^test/support/mocks/${featureScopeAtDepth(depth)}/(stores/)?[^/]+Store\\.ts$`,
+          ],
         ),
       },
     },

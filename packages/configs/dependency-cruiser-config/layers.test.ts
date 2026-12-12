@@ -224,6 +224,31 @@ describe('dependency-cruiser-config', () => {
     assert.deepEqual(violatedRules(root), ['unit-test-own-source']);
   });
 
+  it('a platform-suffixed unit test imports its base source and its variants', () => {
+    const files = {
+      'src/features/banner/Banner.tsx': 'export const Banner = 1;\n',
+      'src/features/banner/Banner.web.tsx': 'export const Banner = 1;\n',
+      'src/features/banner/Banner.native.tsx': 'export const Banner = 1;\n',
+      'src/features/banner/Other.tsx': 'export const Other = 1;\n',
+      'test/unit/features/banner/Banner.web.test.tsx': source(
+        'checked',
+        '../../../../src/features/banner/Banner.tsx',
+        '../../../../src/features/banner/Banner.web.tsx',
+        '../../../../src/features/banner/Banner.native.tsx',
+      ),
+    };
+    assert.deepEqual(violatedRules(project(files, 'layers.cjs')), []);
+    const other = {
+      ...files,
+      'test/unit/features/banner/Banner.web.test.tsx': source(
+        'checked',
+        '../../../../src/features/banner/Banner.tsx',
+        '../../../../src/features/banner/Other.tsx',
+      ),
+    };
+    assert.deepEqual(violatedRules(project(other, 'layers.cjs')), ['unit-test-own-source']);
+  });
+
   it('a unit test may import the JSON source at its own path, and no other JSON file', () => {
     const root = project({
       'src/x/messages.json': '{}\n',
@@ -1196,6 +1221,36 @@ describe('dependency-cruiser-config', () => {
       assert.deepEqual(violationsOf({ 'src/app/App.ts': ['src/domains/d/todosStore.ts'] }), [
         'stores-in-their-folder',
       ]);
+    });
+
+    it('the double of a store keeps the path of its store under test/support/mocks/', () => {
+      const unit = 'test/unit/features/a/useTodos.test.ts';
+      const hook = 'src/features/a/useTodos.ts';
+      assert.deepEqual(
+        violationsOf({
+          [unit]: [hook, 'test/support/mocks/features/a/todosStore.ts'],
+          'test/unit/features/a/list.test.ts': [
+            'src/features/a/list.ts',
+            'test/support/mocks/features/a/stores/listStore.ts',
+          ],
+          'test/unit/shared/features/s/s.test.ts': [
+            'src/shared/features/s/s.ts',
+            'test/support/mocks/domains/d/shared/features/s/sStore.ts',
+          ],
+        }),
+        [],
+      );
+      assert.deepEqual(
+        violationsOf({ [unit]: [hook, 'test/support/mocks/features/a/deep/todosStore.ts'] }),
+        ['stores-in-their-folder'],
+      );
+      assert.deepEqual(violationsOf({ [unit]: [hook, 'test/support/mocks/todosStore.ts'] }), [
+        'stores-in-their-folder',
+      ]);
+      assert.deepEqual(
+        violationsOf({ [unit]: [hook, 'test/support/mocks/domains/d/todosStore.ts'] }),
+        ['stores-in-their-folder'],
+      );
     });
 
     it('ten named levels mixing domains, features and shared pass, eleven are too deep', () => {

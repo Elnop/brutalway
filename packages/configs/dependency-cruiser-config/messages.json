@@ -28,7 +28,7 @@
     "app-composes-orchestrators": "src/app/ composes the features through their orchestrators: import an XContainer, XLayout, XPage or XProvider of the feature, never one of its presenters. A screen made only of presenters is an XPage or an XLayout of its feature.",
     "stores-hold-no-server-data": "A store holds UI state only: data from an API goes through a query hook that calls the xClient.ts, never into a store.",
     "analytics-in-tracker": "Events leave the app through analyticsTracker.ts only: call analyticsTracker.track() instead of the SDK, so swapping the tool happens in one file.",
-    "stores-in-their-folder": "A store lives at the root or in the stores/ folder of a feature or a shared feature, at any depth, never at the root of a domain."
+    "stores-in-their-folder": "A store lives at the root or in the stores/ folder of a feature or a shared feature, at any depth, never at the root of a domain. The double of a store keeps that path under test/support/mocks/."
   },
   "server": {
     "routes-not-to-queries": "A route never runs a query: it calls its service, which calls the queries.",
