@@ -6,7 +6,8 @@ import type { ImportedModule } from '#src/shared/features/imported-modules/Impor
 const TEST = 'test/integration/features/cart/lib/checkout.test.ts';
 const ENTRY = 'src/features/cart/lib/checkout.ts';
 const TAX = 'src/features/cart/lib/tax.ts';
-const BOUND = 'an integration test only imports its entry and what the entry imports';
+const BOUND =
+  'an integration test only imports its entry, what the entry imports and the stores (xStore.ts)';
 const WAY_OUT = 'split the test, or move it to unit/ with a double';
 
 type Edge = { runtime: string[]; types?: string[] };
@@ -90,6 +91,20 @@ describe('integrationBoundViolations', () => {
       'src/features/other/lib/checkout.ts': { runtime: [TAX] },
     });
     assert.equal(messagesOf(modules).length, 1);
+  });
+
+  it('any store of src is allowed', () => {
+    const modules = graph({
+      [TEST]: {
+        runtime: [
+          ENTRY,
+          'src/features/cart/stores/cartStore.ts',
+          'src/shared/features/s/sStore.ts',
+        ],
+      },
+      [ENTRY]: { runtime: [] },
+    });
+    assert.deepEqual(messagesOf(modules), []);
   });
 
   it('a value file of src and a double of test/support are allowed', () => {

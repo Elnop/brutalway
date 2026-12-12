@@ -21,7 +21,7 @@
     "groups": "{path} holds {count} groups of files that never import each other {listed}: split it into one shared feature per group"
   },
   "integrationBound": {
-    "outOfBound": "{path} imports {imported}, which {entry} does not import at runtime: an integration test only imports its entry and what the entry imports, split the test, or move it to unit/ with a double"
+    "outOfBound": "{path} imports {imported}, which {entry} does not import at runtime: an integration test only imports its entry, what the entry imports and the stores (xStore.ts), split the test, or move it to unit/ with a double"
   },
   "testMirror": {
     "notTestFolder": "{path} is not a folder of {testFolder}/, which holds {folders} only: unit/ and integration/ mirror {source}/, e2e/ holds the end-to-end tests and support/ the helpers they share",

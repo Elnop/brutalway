@@ -62,7 +62,7 @@ A fake of a `src/` module, in `test/support/mocks/` at the path of its source: t
 
 ## Integration test
 
-A test in `test/integration/<p>.test.ts`, which mirrors one source file, its entry, like `test/unit/`. It imports at runtime that entry and the files the entry imports directly, and nothing deeper (`integration-bound`): a hook driven with its real store is the typical case.
+A test in `test/integration/<p>.test.ts`, which mirrors one source file, its entry, like `test/unit/`. It imports at runtime that entry and the files the entry imports directly, and nothing deeper, plus any `xStore.ts` to seed and read its state (`integration-bound`): a hook driven with its real store is the typical case.
 
 ## Boundary
 
