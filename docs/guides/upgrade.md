@@ -168,7 +168,7 @@ Two variations do not work with React Native Testing Library. The `jest-expo/web
 What the checkers say about such a test, verified on a copy of `templates/react-native` with a `Banner` that presses into `vibrate`, and a `Banner.test.tsx` that doubles `vibrate` next to a `Banner.web.test.tsx` that does not:
 
 - check-tree, oxlint, `tsc` and knip accept the `*.web.test.tsx` file and the double of `vibrate.ts`. `Banner.test.tsx` wires the double at `test/support/mocks/shared/features/vibration/vibrate.ts` for `vibrate.ts`; `Banner.web.test.tsx` has none.
-- `unit-test-own-source` reads `Banner.web.test.tsx` as the test of `Banner.web.tsx`, so it reports its import of `Banner.tsx`. The rule allows a test to import a platform variant of its own source, not to be named after a variant. A web test is therefore clean only when the unit has a `.web` file of its own that the test imports by name (`Banner.web.tsx`, which the mapping still resolves), and otherwise counts under `newRules` until the rule reads the platform suffix of a test name.
+- `unit-test-own-source` reads the platform suffix of a test name since dependency-cruiser-config 0.18.1: `Banner.web.test.tsx` is the test of `Banner.tsx`, and it may import `Banner.tsx` and its platform variants. With an earlier version the rule reports that import.
 
 ### Order of work
 
