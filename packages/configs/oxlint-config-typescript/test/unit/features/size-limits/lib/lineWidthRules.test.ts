@@ -49,6 +49,39 @@ describe('lineWidthRules', () => {
     );
   });
 
+  it('exempts the lines of a module mock that only hold module paths', () => {
+    const path = '@/features/shell/components/orchestrators/AppProvidersContainer';
+    const exempt = [
+      `jest.mock('${path}', () => require('${path}'));`,
+      `vi.mock('${path}', () => import('${path}'));`,
+      `vi.mock("${path}", async () => await import("${path}"));`,
+      `  '${path}',`,
+      `    require('${path}'),`,
+      `    import('${path}'),`,
+      `    await import('${path}'),`,
+    ];
+    assert.deepEqual(
+      exempt.filter((line) => !exemptPattern.test(line)),
+      [],
+    );
+  });
+
+  it('keeps a mock line that holds other code or text strict', () => {
+    const path = '@/features/shell/components/orchestrators/AppProvidersContainer';
+    const reported = [
+      `jest.mock('${path}', () => ({ ...jest.requireActual('${path}'), flag: true }));`,
+      `jest.mock('${path}', () => require('${path}')); call(a, b, c);`,
+      `jest.mock('${path}', () => ({ value: require('${path}') }));`,
+      `  '${path} and a sentence that goes on and on',`,
+      `    require('${path}').default,`,
+      `    require('${path}', extra),`,
+    ];
+    assert.deepEqual(
+      reported.filter((line) => exemptPattern.test(line)),
+      [],
+    );
+  });
+
   it('keeps code and strings strict', () => {
     const reported = [
       "  from 'a long sentence that continues a template literal or a piece of JSX text here'",

@@ -3,5 +3,5 @@ import { defineConfig } from 'oxlint';
 
 export default defineConfig({
   extends: [typescriptConfig()],
-  ignorePatterns: ['levels/**', 'wide-imports/**'],
+  ignorePatterns: ['levels/**', 'wide-imports/**', 'wide-mocks/**'],
 });

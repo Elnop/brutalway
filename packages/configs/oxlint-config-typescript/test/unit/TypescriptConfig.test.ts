@@ -85,6 +85,8 @@ const WIDE_IMPORTS_DIRECTORY = fileURLToPath(
   new URL('../../fixtures/wide-imports', import.meta.url),
 );
 
+const WIDE_MOCKS_DIRECTORY = fileURLToPath(new URL('../../fixtures/wide-mocks', import.meta.url));
+
 function lintAtLevel(level: string): string[] {
   process.env['RIGOR_LEVEL'] = level;
   return lintFixture(LEVELS_DIRECTORY);
@@ -157,6 +159,10 @@ describe('typescriptConfig levels', () => {
       'wideImports.ts:9 import(no-unassigned-import)',
       'wideImports.ts:16 line-width(max-len)',
     ]);
+  });
+
+  it('exempts the module paths of a module mock and keeps the other code of a mock strict', () => {
+    assert.deepEqual(lintFixture(WIDE_MOCKS_DIRECTORY), ['wideMocks.ts:13 line-width(max-len)']);
   });
 
   it('is brutal without an argument', () => {
