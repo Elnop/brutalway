@@ -79,12 +79,12 @@
     "oxc-parser": "0.161.0"
   },
   "devDependencies": {
-    "@brutalway/check-tree": "0.18.2",
-    "@brutalway/dependency-cruiser-config": "0.14.3",
-    "@brutalway/oxlint-config-node": "0.4.2",
-    "@brutalway/oxlint-config-node-test": "0.1.0",
-    "@brutalway/oxlint-config-react": "0.7.4",
-    "@brutalway/oxlint-config-typescript": "0.12.1",
+    "@brutalway/check-tree": "0.20.1",
+    "@brutalway/dependency-cruiser-config": "0.18.0",
+    "@brutalway/oxlint-config-node": "0.4.5",
+    "@brutalway/oxlint-config-node-test": "0.1.1",
+    "@brutalway/oxlint-config-react": "0.7.6",
+    "@brutalway/oxlint-config-typescript": "0.15.0",
     "@brutalway/prettier-config": "0.3.0",
     "@brutalway/tsconfig": "0.4.0",
     "@swc/core": "1.16.22",

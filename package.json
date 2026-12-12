@@ -27,7 +27,7 @@
     "@brutalway/check-doc-length": "0.2.3",
     "@brutalway/check-doc-links": "0.3.2",
     "@brutalway/check-doc-sources": "0.2.3",
-    "@brutalway/oxlint-config-typescript": "0.12.3",
+    "@brutalway/oxlint-config-typescript": "0.15.0",
     "@brutalway/prettier-config": "0.3.0",
     "@types/node": "26.6.11",
     "knip": "6.51.0",
