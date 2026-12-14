@@ -1,3 +1,3 @@
-import type { createTodoStatsService } from '#src/domains/todos/features/todo-stats/todoStatsService.ts';
-
-export type TodoStatsService = ReturnType<typeof createTodoStatsService>;
+export type TodoStatsService = {
+  stats: () => { total: number; completed: number; remaining: number };
+};
