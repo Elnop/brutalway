@@ -127,7 +127,7 @@ Without it, `test/unit/`, `test/integration/`, `test/support/` (the doubles), `v
 
 ## component-tests
 
-Without it, the `.test.tsx` files of `test/unit/` and `test/integration/`, the `component` project of `vitest.config.ts`, the `test:component` script, `@vitest/browser-playwright` and `vitest-browser-react` are removed. The store double of `test/support/mocks/` and its entry in `knip.json` go with them, since only the component test of `TodoStatsContainer` loaded it. The unit tests, the `.test.ts` files of `test/unit/`, stay.
+Without it, the `.test.tsx` files of `test/unit/` and `test/integration/`, the `component` project of `vitest.config.ts`, the `test:component` script, `@vitest/browser-playwright`, `playwright` and `vitest-browser-react` are removed. The store double of `test/support/mocks/` and its entry in `knip.json` go with them, since only the component test of `TodoStatsContainer` loaded it. The unit tests, the `.test.ts` files of `test/unit/`, stay.
 
 ## coverage
 

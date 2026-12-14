@@ -968,7 +968,7 @@ export const FRONTEND_TEST_SWITCHES: StackChange[] = [
       },
     ],
     removeScripts: ['test:component'],
-    removeDependencies: ['@vitest/browser-playwright', 'vitest-browser-react'],
+    removeDependencies: ['@vitest/browser-playwright', 'playwright', 'vitest-browser-react'],
   },
   {
     when: { 'component-tests': false, ci: true },
