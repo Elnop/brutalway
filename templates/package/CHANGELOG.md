@@ -1,5 +1,11 @@
 # template-package
 
+## 0.14.2
+
+### Patch Changes
+
+- c44392c: Pin oxlint-config-typescript 0.15.0, oxlint-config-testing 0.3.1 and dependency-cruiser-config 0.18.0.
+
 ## 0.14.1
 
 ### Patch Changes

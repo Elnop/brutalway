@@ -1,5 +1,11 @@
 # create-brutal
 
+## 0.25.1
+
+### Patch Changes
+
+- c44392c: Keep the stack edits in line with `mockReset: true` in the Vitest projects and the explicit types of the fastify template.
+
 ## 0.25.0
 
 ### Minor Changes
