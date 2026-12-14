@@ -1,4 +1,4 @@
-import { describe, expect, it, jest } from '@jest/globals';
+import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { render, screen } from '@testing-library/react-native';
 import { TodoStatsContainer } from '@/domains/todos/features/todo-stats/components/TodoStatsContainer.tsx';
 import { useTodos } from '@test-support/mocks/domains/todos/shared/features/todos/useTodos.ts';
@@ -18,8 +18,11 @@ const state: TodosState = {
 };
 
 describe('TodoStatsContainer', () => {
-  it('counts the todos it reads from the store hook', async () => {
+  beforeEach(() => {
     jest.mocked(useTodos).mockImplementation((selector) => selector(state));
+  });
+
+  it('counts the todos it reads from the store hook', async () => {
     await render(<TodoStatsContainer />);
     expect(screen.getByText('2 tasks left')).toBeOnTheScreen();
     expect(screen.getByText('1 done')).toBeOnTheScreen();
@@ -31,8 +34,9 @@ describe('TodoStatsContainer', () => {
     expect(screen.getByText('7 tasks left')).toBeOnTheScreen();
   });
 
-  it('starts without the value the previous test set', () => {
-    expect(useTodos(() => 1)).toBeUndefined();
-    expect(useTodos).toHaveBeenCalledTimes(1);
+  it('starts each test with the calls cleared', async () => {
+    expect(useTodos).not.toHaveBeenCalled();
+    await render(<TodoStatsContainer />);
+    expect(useTodos).toHaveBeenCalledWith(expect.any(Function));
   });
 });

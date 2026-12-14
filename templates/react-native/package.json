@@ -107,7 +107,7 @@
   "main": "expo-router/entry",
   "jest": {
     "preset": "jest-expo",
-    "resetMocks": true,
+    "clearMocks": true,
     "testMatch": [
       "<rootDir>/test/{unit,integration}/**/*.test.{ts,tsx}"
     ],
