@@ -45,7 +45,7 @@ const MODULE_INTERFACE = "TSModuleDeclaration[id.type='Literal'] TSInterfaceDecl
 const EXPORT_PLACEMENT = [
   {
     selector: 'ExportNamedDeclaration > :matches(TSTypeAliasDeclaration, TSInterfaceDeclaration)',
-    message: 'Exported types belong in an XTypes.ts file (types/ folder).',
+    message: messages.exportedType,
   },
   {
     selector: 'ExportNamedDeclaration > TSEnumDeclaration',

@@ -53,7 +53,7 @@ export const zustandConfig: OxlintConfig = defineConfig({
           {
             selector:
               'ExportNamedDeclaration > :matches(TSTypeAliasDeclaration, TSInterfaceDeclaration)',
-            message: 'Exported types belong in an XTypes.ts file (types/ folder).',
+            message: messages.exportedType,
           },
         ],
       },

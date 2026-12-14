@@ -1,3 +1,4 @@
 {
+  "exportedType": "Exported types belong in an XTypes.ts file (types/ folder). A type that describes a class goes there as an interface describing its shape, which the class implements: the types file never imports the class.",
   "storeSelector": "A store hook takes a selector: useStore(xStore, selectX) re-renders the component only when what it selects changes, without one it re-renders on every change of the store."
 }
