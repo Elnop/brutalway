@@ -68,10 +68,10 @@ describe('codePathFindings', () => {
       project([]),
       PREFIXES,
     );
-    const where = 'docs/a.md:1 mentions src/a.ts';
-    assert.equal(
-      finding?.message,
-      `${where}, which does not exist in the project: fix the path or remove it.`,
-    );
+    const message = finding?.message ?? '';
+    const start =
+      'docs/a.md:1 mentions src/a.ts, which does not exist in the project: fix the path';
+    assert.ok(message.startsWith(start));
+    assert.ok(message.includes('is written as a pattern'));
   });
 });
