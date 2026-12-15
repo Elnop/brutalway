@@ -84,7 +84,7 @@ describe('integrationBoundViolations', () => {
   });
 
   describe('a test with a platform suffix', () => {
-    const PLATFORMS = ['native', 'web'];
+    const PLATFORMS = ['android', 'ios', 'native', 'web'];
     const WEB_TEST = 'test/integration/features/player/Player.web.test.tsx';
     const PLAIN_TEST = 'test/integration/features/player/Player.test.tsx';
     const PLAYER = 'src/features/player/Player.tsx';
@@ -126,7 +126,7 @@ describe('integrationBoundViolations', () => {
         [PLAYER_NATIVE]: { runtime: [] },
         [WEB_TEST]: { runtime: [PLAYER, PLAYER_NATIVE] },
       });
-      assert.equal(messagesOf(modules, PLATFORMS).length, 1);
+      assert.deepEqual(messagesOf(modules, PLATFORMS), [reported(PLAYER_NATIVE, PLAYER)]);
     });
 
     it('the web variant of the entry is the only entry when it exists', () => {
@@ -139,6 +139,68 @@ describe('integrationBoundViolations', () => {
         },
       });
       assert.deepEqual(messagesOf(modules, PLATFORMS), [reported(CONTROLS, PLAYER_WEB)]);
+    });
+
+    it('a second platform reports the native variant and accepts its own', () => {
+      const iosTest = 'test/integration/features/player/Player.ios.test.tsx';
+      const controlsIos = 'src/features/player/Controls.ios.tsx';
+      const withIos = { ...variants, [controlsIos]: { runtime: [] } };
+      const ok = graph({ ...withIos, [iosTest]: { runtime: [PLAYER, controlsIos, CONTROLS] } });
+      const bad = graph({ ...withIos, [iosTest]: { runtime: [PLAYER, CONTROLS_NATIVE] } });
+      assert.deepEqual(messagesOf(ok, PLATFORMS), []);
+      assert.deepEqual(messagesOf(bad, PLATFORMS), [reported(CONTROLS_NATIVE, PLAYER, iosTest)]);
+    });
+
+    it('the base file of an entry that has a web variant is accepted as that variant', () => {
+      const modules = graph({
+        ...variants,
+        [PLAYER_WEB]: { runtime: [CONTROLS_WEB] },
+        [WEB_TEST]: { runtime: [PLAYER, CONTROLS] },
+      });
+      assert.deepEqual(messagesOf(modules, PLATFORMS), []);
+    });
+
+    it('an index file resolves to its web variant', () => {
+      const test = 'test/integration/features/player/index.web.test.ts';
+      const index = 'src/features/player/index.ts';
+      const util = 'src/features/player/util.ts';
+      const modules = graph({
+        [index]: { runtime: [util] },
+        [util]: { runtime: [] },
+        'src/features/player/util.web.ts': { runtime: [] },
+        [test]: { runtime: [index, 'src/features/player/util.web.ts', util] },
+      });
+      assert.deepEqual(messagesOf(modules, PLATFORMS), []);
+    });
+
+    it('an explicit native import of the entry is allowed', () => {
+      const modules = graph({
+        ...variants,
+        [PLAYER]: { runtime: [CONTROLS_NATIVE] },
+        [WEB_TEST]: { runtime: [PLAYER, CONTROLS_NATIVE] },
+      });
+      assert.deepEqual(messagesOf(modules, PLATFORMS), []);
+    });
+
+    it('a variant with another extension is not the variant of the file', () => {
+      const util = 'src/features/player/util.ts';
+      const utilWeb = 'src/features/player/util.web.tsx';
+      const modules = graph({
+        [PLAYER]: { runtime: [util] },
+        [util]: { runtime: [] },
+        [utilWeb]: { runtime: [] },
+        [WEB_TEST]: { runtime: [PLAYER, utilWeb] },
+      });
+      assert.deepEqual(messagesOf(modules, PLATFORMS), [reported(utilWeb, PLAYER)]);
+    });
+
+    it('a json file of the unit is never the entry', () => {
+      const modules = graph({
+        ...variants,
+        'src/features/player/Player.web.json': { runtime: [] },
+        [WEB_TEST]: { runtime: [PLAYER, CONTROLS_WEB] },
+      });
+      assert.deepEqual(messagesOf(modules, PLATFORMS), []);
     });
 
     it('a test without platform suffix keeps exact paths and every variant as entry', () => {
