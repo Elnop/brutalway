@@ -51,7 +51,7 @@ const SERVER_STATE_README = readText('vite/server-state-readme.txt');
 const I18N_README = readText('vite/i18-n-readme.txt');
 
 const REACT_COMPILER_PLUGINS = `const reactCompiler =
-  process.env['VITEST'] === undefined ? [babel({ presets: [reactCompilerPreset()] })] : [];
+	process.env['VITEST'] === undefined ? [babel({ presets: [reactCompilerPreset()] })] : [];
 
 `;
 
@@ -88,7 +88,7 @@ const APP_OPENED_IMPORTS: StackChange[] = [
 const APP_OPENED: FileEdit[] = [
 	{
 		file: 'src/main.tsx',
-		after: '  </StrictMode>,\n);\n',
+		after: '\t</StrictMode>,\n);\n',
 		insert: "\nanalyticsTracker.track('app_opened');\n",
 	},
 ];
@@ -104,7 +104,7 @@ const ANCHORS = {
 	lint: readText('vite/lint-111.txt'),
 	lintWithoutE2e: readText('vite/lint-without-e2e-113.txt'),
 	testsLintLine: readText('next/tests-lint-line-87.txt'),
-	coverageEntries: "          'src/main.tsx',\n",
+	coverageEntries: "\t\t\t\t\t'src/main.tsx',\n",
 	coverageLeftOut: ' and `src/app/`',
 };
 
@@ -239,8 +239,8 @@ export const viteStack: Stack = {
 					},
 					{
 						file: 'src/app/App.tsx',
-						before: '      </header>',
-						insert: '        <LanguageSwitchContainer />\n',
+						before: '\t\t\t</header>',
+						insert: '\t\t\t\t<LanguageSwitchContainer />\n',
 					},
 					{
 						file: 'docs/guides/translations.md',
@@ -314,7 +314,7 @@ export const viteStack: Stack = {
 					},
 					{
 						file: 'knip.json',
-						replace: '"ignoreDependencies": [\n    "@swc/core",\n',
+						replace: '"ignoreDependencies": [\n\t\t"@swc/core",\n',
 						with: readText('vite/knip-json-with.txt'),
 					},
 				],

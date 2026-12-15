@@ -67,7 +67,7 @@ export const packageStack: Stack = {
 		{
 			when: { bin: false },
 			edits: [
-				{ file: 'package.json', replace: `  "bin": {\n    ${BIN_ENTRY}\n  },\n`, with: '' },
+				{ file: 'package.json', replace: `\t"bin": {\n\t\t${BIN_ENTRY}\n\t},\n`, with: '' },
 				{ file: 'tsdown.config.ts', replace: "'src/todo.ts', ", with: '' },
 				{ file: 'README.md', dropLines: 'node src/todo.ts' },
 				{ file: 'docs/reference/layout.md', dropLines: BIN_LAYOUT_LINE },
@@ -246,7 +246,7 @@ export const packageStack: Stack = {
 			when: { 'claude-hook': false },
 			remove: ['.claude', 'docs/guides/work-with-an-agent.md'],
 			edits: [
-				{ file: 'knip.json', replace: '    "@brutalway/agent-hook",\n', with: '' },
+				{ file: 'knip.json', replace: '\t\t"@brutalway/agent-hook",\n', with: '' },
 				{ file: 'README.md', dropLines: 'docs/guides/work-with-an-agent.md' },
 			],
 			removeDependencies: ['@brutalway/agent-hook'],
@@ -272,7 +272,7 @@ export const packageStack: Stack = {
 			edits: [
 				{
 					file: 'package.json',
-					replace: '  "imports": {\n    "#src/*": "./src/*"\n  },\n',
+					replace: '\t"imports": {\n\t\t"#src/*": "./src/*"\n\t},\n',
 					with: '',
 				},
 			],

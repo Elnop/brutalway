@@ -21,7 +21,7 @@ export function withLocalPackages(manifestText: string, tarballs: Map<string, st
 		devDependencies: pointToTarballs(manifest['devDependencies'], tarballs),
 		overrides: { ...overrides, ...local },
 	};
-	return `${JSON.stringify(rewritten, null, 2)}\n`;
+	return `${JSON.stringify(rewritten, null, '\t')}\n`;
 }
 
 function restoredRecord(after: unknown, original: unknown): unknown {
@@ -40,7 +40,7 @@ export function withoutLocalPackages(manifestText: string, originalText: string)
 		devDependencies: restoredRecord(manifest['devDependencies'], original['devDependencies']),
 		...(original['overrides'] === undefined ? {} : { overrides: original['overrides'] }),
 	};
-	return `${JSON.stringify(restored, null, 2)}\n`;
+	return `${JSON.stringify(restored, null, '\t')}\n`;
 }
 
 export function withLocalOverrides(workspaceText: string, tarballs: Map<string, string>): string {

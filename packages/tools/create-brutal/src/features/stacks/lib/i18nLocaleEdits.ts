@@ -5,12 +5,12 @@ export function i18nLocaleEdits(i18nConfig: string): FileEdit[] {
 		{
 			file: 'src/app/locales/en/app.json',
 			after: '{\n',
-			insert: '  "language": "Language",\n  "languages": { "en": "English", "fr": "Français" },\n',
+			insert: '\t"language": "Language",\n\t"languages": { "en": "English", "fr": "Français" },\n',
 		},
 		{
 			file: i18nConfig,
-			replace: '  },\n  interpolation',
-			with: '    fr: FRENCH,\n  },\n  interpolation',
+			replace: '\t},\n\tinterpolation',
+			with: '\t\tfr: FRENCH,\n\t},\n\tinterpolation',
 		},
 		{
 			file: 'i18next.config.ts',

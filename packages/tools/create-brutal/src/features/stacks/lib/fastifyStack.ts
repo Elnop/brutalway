@@ -97,7 +97,7 @@ export const fastifyStack: Stack = {
 			edits: [
 				{ file: APP_FEATURES, dropLines: '#src/domains/todos/features/todo-' },
 				{ file: APP_FEATURES, dropLines: 'Routes(create' },
-				{ file: APP_FEATURES, replace: 'return [\n  ];', with: 'return [];' },
+				{ file: APP_FEATURES, replace: 'return [\n\t];', with: 'return [];' },
 				{
 					file: HTTP_SERVER,
 					replace: "'Todos API'",
@@ -188,7 +188,7 @@ export const fastifyStack: Stack = {
 				{ file: HTTP_SERVER, dropLines: 'server.register(swagger' },
 				{ file: HTTP_SERVER, dropLines: 'openapi: { info:' },
 				{ file: HTTP_SERVER, dropLines: "routePrefix: '/docs'" },
-				{ file: HTTP_SERVER, replace: '\n\n  });\n  });\n', with: '\n' },
+				{ file: HTTP_SERVER, replace: '\n\n\t});\n\t});\n', with: '\n' },
 				{ file: HTTP_SERVER, replace: 'export async function', with: 'export function' },
 				{
 					file: 'src/app/buildApp.ts',
@@ -220,7 +220,7 @@ export const fastifyStack: Stack = {
 				})),
 				{
 					file: TODOS_QUERIES_TEST,
-					replace: "  return createTodosQueries(new DatabaseSync(':memory:'));\n",
+					replace: "\treturn createTodosQueries(new DatabaseSync(':memory:'));\n",
 					with: `${EMPTY_MEMORY_STORE}  return todos;\n`,
 				},
 				{
@@ -246,13 +246,13 @@ export const fastifyStack: Stack = {
 				},
 				{
 					file: TODO_STATS_SERVICE_TEST,
-					replace: '    const todos = createTodosQueries(database);\n',
+					replace: '\t\tconst todos = createTodosQueries(database);\n',
 					with: '',
 				},
 				...SERVICES.flatMap((file) => [
 					{
 						file,
-						replace: '(\n  database: Parameters<typeof createTodosQueries>[0],\n)',
+						replace: '(\n\tdatabase: Parameters<typeof createTodosQueries>[0],\n)',
 						with: '()',
 					},
 					{ file, replace: 'createTodosQueries(database)', with: 'createTodosQueries()' },
@@ -390,7 +390,7 @@ export const fastifyStack: Stack = {
 			when: { 'claude-hook': false },
 			remove: ['.claude', 'docs/guides/work-with-an-agent.md'],
 			edits: [
-				{ file: 'knip.json', replace: '    "@brutalway/agent-hook",\n', with: '' },
+				{ file: 'knip.json', replace: '\t\t"@brutalway/agent-hook",\n', with: '' },
 				{ file: 'README.md', dropLines: 'docs/guides/work-with-an-agent.md' },
 			],
 			removeDependencies: ['@brutalway/agent-hook'],

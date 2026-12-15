@@ -48,7 +48,7 @@ describe('withLocalPackages', () => {
 		const tarballs = new Map([['@brutalway/tsconfig', '/tmp/brutal-tsconfig-0.3.0.tgz']]);
 		const afterCommand = withLocalPackages(original, tarballs).replace(
 			'"react": "19.3.1"',
-			'"react": "19.3.1",\n    "sonner": "2.0.8"',
+			'"react": "19.3.1",\n\t\t"sonner": "2.0.8"',
 		);
 		assert.deepEqual(JSON.parse(withoutLocalPackages(afterCommand, original)), {
 			name: 'app',

@@ -8,5 +8,5 @@ export function updatePackageJson(dir: string, update: (pkg: PackageJson) => voi
 	const pkg: unknown = JSON.parse(readFileSync(path, 'utf8'));
 	if (!isRecord(pkg)) throw new Error('package.json is not an object');
 	update(pkg);
-	writeFileSync(path, `${JSON.stringify(pkg, null, 2)}\n`);
+	writeFileSync(path, `${JSON.stringify(pkg, null, '\t')}\n`);
 }

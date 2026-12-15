@@ -73,7 +73,7 @@ export const FRONTEND_NO_I18N: StackChange[] = [
 			{ file: 'package.json', replace: ' i18next.config.ts', with: '', all: true },
 			{ file: 'tsconfig.app.json', replace: ', "node_modules/.cache/i18next"', with: '' },
 			{ file: 'tsconfig.test.json', dropLines: '"node_modules/.cache/i18next"' },
-			{ file: 'tsconfig.test.json', replace: ',\n    "i18next.config.ts"', with: '' },
+			{ file: 'tsconfig.test.json', replace: ',\n\t\t"i18next.config.ts"', with: '' },
 			{
 				file: 'AGENTS.md',
 				replace: readText('frontend/agents-md-replace-2.txt'),

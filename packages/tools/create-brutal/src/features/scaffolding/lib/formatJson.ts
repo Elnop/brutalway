@@ -1,7 +1,7 @@
 import { isRecord } from '#src/shared/features/is-record/isRecord.ts';
 
 const PRINT_WIDTH = 100;
-const INDENT = '  ';
+const INDENT = '\t';
 
 function printInlineObject(record: Record<string, unknown>): string {
 	const entries = Object.entries(record).map(

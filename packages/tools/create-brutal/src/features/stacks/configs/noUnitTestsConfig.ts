@@ -118,7 +118,7 @@ export const NATIVE_NO_UNIT_TESTS: StackChange[] = [
 export const WITHOUT_TEST_SUPPORT_ALIAS: FileEdit[] = [
 	{
 		file: 'package.json',
-		replace: '"#src/*": "./src/*",\n    "#test-support/*": "./test/support/*"',
+		replace: '"#src/*": "./src/*",\n\t\t"#test-support/*": "./test/support/*"',
 		with: '"#src/*": "./src/*"',
 	},
 	{
@@ -172,6 +172,6 @@ export const NEXT_NO_UNIT_TESTS: StackChange[] = [
 	{ when: UNIT_TESTS_OFF, removeDependencies: ['@vitejs/plugin-react', 'vite'] },
 	{
 		when: { ...UNIT_TESTS_OFF, 'react-compiler': true },
-		edits: [{ file: 'knip.json', replace: '\n    "babel-plugin-react-compiler",', with: '' }],
+		edits: [{ file: 'knip.json', replace: '\n\t\t"babel-plugin-react-compiler",', with: '' }],
 	},
 ];

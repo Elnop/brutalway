@@ -15,7 +15,7 @@ export function mergePackageJson(projectDir: string, oldDir: string, newDir: str
 		readJson(join(newDir, 'package.json')),
 	);
 	if (JSON.stringify(merged.value) !== JSON.stringify(ours) && merged.value !== undefined) {
-		writeFileSync(target, `${JSON.stringify(merged.value, null, 2)}\n`);
+		writeFileSync(target, `${JSON.stringify(merged.value, null, '\t')}\n`);
 	}
 	return merged.conflicts;
 }

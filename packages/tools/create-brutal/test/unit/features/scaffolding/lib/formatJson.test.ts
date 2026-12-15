@@ -17,9 +17,9 @@ describe('formatJson', () => {
 		const names = Array.from({ length: 12 }, (_, index) => `@scope/package-number-${index}`);
 		const formatted = formatJson(JSON.stringify({ ignoreDependencies: names }), 'knip.json');
 		const lines = names.map(
-			(name, index) => `    "${name}"${index === names.length - 1 ? '' : ','}`,
+			(name, index) => `\t\t"${name}"${index === names.length - 1 ? '' : ','}`,
 		);
-		assert.equal(formatted, `{\n  "ignoreDependencies": [\n${lines.join('\n')}\n  ]\n}\n`);
+		assert.equal(formatted, `{\n\t"ignoreDependencies": [\n${lines.join('\n')}\n\t]\n}\n`);
 	});
 
 	it('puts an array that fits back on one line, with objects written inline', () => {
@@ -29,7 +29,7 @@ describe('formatJson', () => {
 		);
 		assert.equal(
 			formatted,
-			'{\n  "in": ["src", "e2e"],\n  "refs": [{ "p": "a" }, { "p": "b" }],\n  "out": []\n}\n',
+			'{\n\t"in": ["src", "e2e"],\n\t"refs": [{ "p": "a" }, { "p": "b" }],\n\t"out": []\n}\n',
 		);
 	});
 });

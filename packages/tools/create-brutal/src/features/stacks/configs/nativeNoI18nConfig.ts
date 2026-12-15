@@ -4,7 +4,7 @@ import { readText } from '#src/features/stacks/lib/readText.ts';
 
 const LAYOUT = 'src/app/_layout.tsx';
 
-const PLAIN_STACK = '  return <Stack screenOptions={STACK_SCREEN_OPTIONS} />;';
+const PLAIN_STACK = '\treturn <Stack screenOptions={STACK_SCREEN_OPTIONS} />;';
 
 const I18N_SETUP_LINE = 'gives the tests an i18next instance built from npm';
 const JEST_SETUP_AGENTS_LINE = '- `jest.setup.ts` follows the rules of `test/support/`';
@@ -14,7 +14,7 @@ export const NATIVE_NO_I18N_LAYOUT: StackChange[] = [
 		when: { i18n: 'none' },
 		edits: [
 			{ file: LAYOUT, dropLines: '@/I18nProvider.tsx' },
-			{ file: LAYOUT, replace: `  return (\n${PLAIN_LAYOUT}\n  );`, with: PLAIN_STACK },
+			{ file: LAYOUT, replace: `\treturn (\n${PLAIN_LAYOUT}\n\t);`, with: PLAIN_STACK },
 		],
 	},
 ];
@@ -43,7 +43,7 @@ const WITHOUT_JEST_SETUP: StackChange = {
 	edits: [
 		{
 			file: 'package.json',
-			replace: '    "setupFiles": [\n      "<rootDir>/jest.setup.ts"\n    ],\n',
+			replace: '\t\t"setupFiles": [\n\t\t\t"<rootDir>/jest.setup.ts"\n\t\t],\n',
 			with: '',
 		},
 		{ file: 'package.json', replace: ' jest.setup.ts', with: '' },

@@ -51,7 +51,7 @@ function extendsChange(head: Head, choice: Choice): StackChange[] {
 	const configs = configsOf(head, choice);
 	const line = `extends: [${configs.join(', ')}],`;
 	if (`  ${line}`.length <= PRINT_WIDTH) return [];
-	const wrapped = `extends: [\n${configs.map((config) => `    ${config},\n`).join('')}  ],`;
+	const wrapped = `extends: [\n${configs.map((config) => `\t\t${config},\n`).join('')}\t],`;
 	return [
 		{
 			when: choice.when,

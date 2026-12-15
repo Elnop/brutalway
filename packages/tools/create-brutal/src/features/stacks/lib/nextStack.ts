@@ -64,13 +64,13 @@ const REACT_COMPILER_DOC = readText('next/react-compiler-doc.txt');
 const ANALYTICS_POSTHOG_README = readText('next/analytics-posthog-readme.txt');
 
 const QUERY_PROVIDER_IN_I18N =
-	'>\n          <QueryProvider>{children}</QueryProvider>\n        </I18nProvider>';
+	'>\n\t\t\t\t\t<QueryProvider>{children}</QueryProvider>\n\t\t\t\t</I18nProvider>';
 
 const HOME_SIGNATURE =
-	"export default function Home() {\n  const t = createI18n().getFixedT(null, 'app');";
+	"export default function Home() {\n\tconst t = createI18n().getFixedT(null, 'app');";
 
 const KNIP_WITH_COMPILER =
-	'"ignoreDependencies": [\n    "@swc/core",\n    "babel-plugin-react-compiler",\n';
+	'"ignoreDependencies": [\n\t\t"@swc/core",\n\t\t"babel-plugin-react-compiler",\n';
 
 const ANCHORS = {
 	layoutWithDomain: readText('next/layout-md-with-domain.txt'),
@@ -194,7 +194,7 @@ export const nextStack: Stack = {
 					{
 						file: 'src/app/layout.tsx',
 						replace: '<body>{children}</body>',
-						with: '<body>\n        <QueryProvider>{children}</QueryProvider>\n      </body>',
+						with: '<body>\n\t\t\t\t<QueryProvider>{children}</QueryProvider>\n\t\t\t</body>',
 					},
 				],
 			},
@@ -264,7 +264,7 @@ export const nextStack: Stack = {
 					},
 					{
 						file: 'src/app/layout.tsx',
-						replace: '  await connection();\n  return (\n    <html lang="en">',
+						replace: '\tawait connection();\n\treturn (\n\t\t<html lang="en">',
 						with: readText('next/layout-tsx-with-2.txt'),
 					},
 					{
@@ -286,8 +286,8 @@ export const nextStack: Stack = {
 					},
 					{
 						file: 'src/app/page.tsx',
-						before: '      </header>',
-						insert: '        <LanguageContainer />\n',
+						before: '\t\t\t</header>',
+						insert: '\t\t\t\t<LanguageContainer />\n',
 					},
 					{
 						file: 'docs/reference/verifications.md',
@@ -327,8 +327,8 @@ export const nextStack: Stack = {
 				edits: [
 					{
 						file: 'vitest.config.ts',
-						after: "          'src/proxy.ts',\n",
-						insert: "          'src/features/query-client/QueryProvider.tsx',\n",
+						after: "\t\t\t\t\t'src/proxy.ts',\n",
+						insert: "\t\t\t\t\t'src/features/query-client/QueryProvider.tsx',\n",
 					},
 					{
 						file: 'docs/reference/verifications.md',
@@ -354,8 +354,8 @@ export const nextStack: Stack = {
 				edits: [
 					{
 						file: 'next.config.ts',
-						after: '  poweredByHeader: false,\n',
-						insert: '  reactCompiler: true,\n',
+						after: '\tpoweredByHeader: false,\n',
+						insert: '\treactCompiler: true,\n',
 					},
 					{
 						file: 'docs/reference/verifications.md',
@@ -364,7 +364,7 @@ export const nextStack: Stack = {
 					},
 					{
 						file: 'knip.json',
-						replace: '"ignoreDependencies": [\n    "@swc/core",\n',
+						replace: '"ignoreDependencies": [\n\t\t"@swc/core",\n',
 						with: KNIP_WITH_COMPILER,
 					},
 				],

@@ -1,5 +1,5 @@
 import {
-  jsonSchemaTransform,
-  serializerCompiler,
-  validatorCompiler,
+	jsonSchemaTransform,
+	serializerCompiler,
+	validatorCompiler,
 } from 'fastify-type-provider-zod';

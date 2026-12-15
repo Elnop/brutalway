@@ -21,31 +21,31 @@ const E2E_JOB = `
 ${CHROMIUM_LINE}      - run: npm run e2e
 `;
 
-const UNIT_PROJECT = `        {
-          extends: true,
-          test: {
-            name: 'unit',
-            mockReset: true,
-            environment: 'node',
-            include: ['test/{unit,integration}/**/*.test.ts'],
-          },
-        },
+const UNIT_PROJECT = `\t\t\t\t{
+					extends: true,
+					test: {
+						name: 'unit',
+						mockReset: true,
+						environment: 'node',
+						include: ['test/{unit,integration}/**/*.test.ts'],
+					},
+				},
 `;
 
-const COMPONENT_PROJECT = `        {
-          extends: true,
-          test: {
-            name: 'component',
-            mockReset: true,
-            include: ['test/{unit,integration}/**/*.test.tsx'],
-            browser: {
-              enabled: true,
-              provider: playwright(),
-              headless: true,
-              instances: [{ browser: 'chromium' }],
-            },
-          },
-        },
+const COMPONENT_PROJECT = `\t\t\t\t{
+					extends: true,
+					test: {
+						name: 'component',
+						mockReset: true,
+						include: ['test/{unit,integration}/**/*.test.tsx'],
+						browser: {
+							enabled: true,
+							provider: playwright(),
+							headless: true,
+							instances: [{ browser: 'chromium' }],
+						},
+					},
+				},
 `;
 
 const PRESENTER_TEST =
@@ -66,55 +66,55 @@ const CSS_MODULES_DOC = readText('frontend/css-modules-doc.txt');
 
 const CSS_MODULES_TYPES = readText('frontend/css-modules-types.txt');
 
-const STYLELINT_SETTINGS = '  "stylelint": {\n    "extends": "@brutalway/stylelint-config"\n  },\n';
+const STYLELINT_SETTINGS = '\t"stylelint": {\n\t\t"extends": "@brutalway/stylelint-config"\n\t},\n';
 
 const FORMS_LINT_DOC = readText('frontend/forms-lint-doc.txt');
 
-const SHADCN_THEME = `  --shadow-hard-sm: 4px 4px 0 var(--color-ink);
-  --shadow-xs: var(--shadow-hard-sm);
-  --shadow-sm: var(--shadow-hard);
+const SHADCN_THEME = `\t--shadow-hard-sm: 4px 4px 0 var(--color-ink);
+	--shadow-xs: var(--shadow-hard-sm);
+	--shadow-sm: var(--shadow-hard);
 
-  --font-weight-*: initial;
-  --font-weight-normal: 400;
-  --font-weight-bold: 700;
+	--font-weight-*: initial;
+	--font-weight-normal: 400;
+	--font-weight-bold: 700;
 
-  --radius-*: initial;
-  --default-border-width: 3px;
+	--radius-*: initial;
+	--default-border-width: 3px;
 }
 
 @theme inline {
-  --color-background: var(--color-paper);
-  --color-foreground: var(--color-ink);
-  --color-primary: var(--color-yellow);
-  --color-primary-foreground: var(--color-on-accent);
-  --color-secondary: var(--color-paper);
-  --color-secondary-foreground: var(--color-ink);
-  --color-destructive: var(--color-pink);
-  --color-accent: var(--color-yellow);
-  --color-accent-foreground: var(--color-on-accent);
-  --color-card: var(--color-paper);
-  --color-card-foreground: var(--color-ink);
-  --color-muted-foreground: var(--color-ink);
-  --color-border: var(--color-ink);
-  --color-input: var(--color-ink);
-  --color-ring: var(--color-focus);
+	--color-background: var(--color-paper);
+	--color-foreground: var(--color-ink);
+	--color-primary: var(--color-yellow);
+	--color-primary-foreground: var(--color-on-accent);
+	--color-secondary: var(--color-paper);
+	--color-secondary-foreground: var(--color-ink);
+	--color-destructive: var(--color-pink);
+	--color-accent: var(--color-yellow);
+	--color-accent-foreground: var(--color-on-accent);
+	--color-card: var(--color-paper);
+	--color-card-foreground: var(--color-ink);
+	--color-muted-foreground: var(--color-ink);
+	--color-border: var(--color-ink);
+	--color-input: var(--color-ink);
+	--color-ring: var(--color-focus);
 }`;
 
-const SHADCN_SLOTS = `  [data-slot='button'] {
-    border: var(--default-border-width) solid var(--color-ink);
-    font-weight: 700;
-    box-shadow: var(--shadow-hard-sm);
-    cursor: pointer;
+const SHADCN_SLOTS = `\t[data-slot='button'] {
+		border: var(--default-border-width) solid var(--color-ink);
+		font-weight: 700;
+		box-shadow: var(--shadow-hard-sm);
+		cursor: pointer;
 
-    &:active:not(:disabled) {
-      transform: translate(4px, 4px);
-      box-shadow: none;
-    }
+		&:active:not(:disabled) {
+			transform: translate(4px, 4px);
+			box-shadow: none;
+		}
 
-    &[data-variant='destructive'] {
-      color: var(--color-on-accent);
-    }
-  }
+		&[data-variant='destructive'] {
+			color: var(--color-on-accent);
+		}
+	}
 
 `;
 
@@ -122,19 +122,19 @@ const SHADCN_README = readText('frontend/shadcn-readme.txt');
 
 const SHADCN_TYPESCRIPT_DOC = readText('frontend/shadcn-typescript-doc.txt');
 
-const VENDORED_PRE_TOOL_USE = `    "PreToolUse": [
-      {
-        "matcher": "Edit|Write",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "npx --no-install brutal-agent-hook --vendored third-party",
-            "timeout": 10,
-            "statusMessage": "refuses edits to vendored code"
-          }
-        ]
-      }
-    ],
+const VENDORED_PRE_TOOL_USE = `\t\t"PreToolUse": [
+			{
+				"matcher": "Edit|Write",
+				"hooks": [
+					{
+						"type": "command",
+						"command": "npx --no-install brutal-agent-hook --vendored third-party",
+						"timeout": 10,
+						"statusMessage": "refuses edits to vendored code"
+					}
+				]
+			}
+		],
 `;
 
 const SHADCN_LINT_DOC = readText('frontend/shadcn-lint-doc.txt');
@@ -148,75 +148,75 @@ const SHADCN_DRIFT_DOC = readText('frontend/shadcn-drift-doc.txt');
 const THIRD_PARTY_CHECK_REPO =
 	'"check-repo": { "allowedSubfolders": { "third-party": ["shadcn"] } },';
 
-const THIRD_PARTY_REFERENCES = '  "references": [{ "path": "./tsconfig.third-party.json" }],\n';
+const THIRD_PARTY_REFERENCES = '\t"references": [{ "path": "./tsconfig.third-party.json" }],\n';
 
-const COVERAGE_CONFIG = `      coverage: {
-        provider: 'v8',
-        reporter: ['text'],
-        include: ['src/**/*.{ts,tsx}'],
-        exclude: [
+const COVERAGE_CONFIG = `\t\t\tcoverage: {
+				provider: 'v8',
+				reporter: ['text'],
+				include: ['src/**/*.{ts,tsx}'],
+				exclude: [
 {{coverageEntries}}          'src/app/**',
-          '**/*{Container,Layout,Page,Provider}.tsx',
-          '**/use[A-Z]*.ts',
-          '**/*{Client,Tracker,Keys,Types,Config,Schemas,Storage}.ts',
-        ],
-        thresholds: { lines: 90, functions: 90, branches: 90, statements: 90 },
-      },
+					'**/*{Container,Layout,Page,Provider}.tsx',
+					'**/use[A-Z]*.ts',
+					'**/*{Client,Tracker,Keys,Types,Config,Schemas,Storage}.ts',
+				],
+				thresholds: { lines: 90, functions: 90, branches: 90, statements: 90 },
+			},
 `;
 
 const COVERAGE_DOC = readText('frontend/coverage-doc.txt');
 
-const REACT_COMPILER_LINT = `      {
-        paths: [
-          {
-            name: 'react',
-            importNames: ['useMemo', 'useCallback', 'memo'],
-            message: 'The React Compiler memoizes: drop useMemo, useCallback and memo.',
-          },
-        ],
-        patterns: [
+const REACT_COMPILER_LINT = `\t\t\t{
+				paths: [
+					{
+						name: 'react',
+						importNames: ['useMemo', 'useCallback', 'memo'],
+						message: 'The React Compiler memoizes: drop useMemo, useCallback and memo.',
+					},
+				],
+				patterns: [
 `;
 
 const ANALYTICS_MODULE_README = readText('frontend/analytics-module-readme.txt');
 
 const ANALYTICS_LAYOUT_FUNCTION = `
-  function addTodo(title: string) {
-    list.add(title);
-    analyticsTracker.track('todo_added');
-  }
+	function addTodo(title: string) {
+		list.add(title);
+		analyticsTracker.track('todo_added');
+	}
 `;
 
-const DARK_TOKENS = `  color-scheme: light dark;
+const DARK_TOKENS = `\tcolor-scheme: light dark;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --ink: #f4ede0;
-    --paper: #1f1d1a;
-    --page: #12110f;
-    --yellow: #f2df8a;
-    --pink: #f0a6d6;
-    --blue: #9fb4f5;
-    --focus: #b3c5ff;
-  }
+	:root {
+		--ink: #f4ede0;
+		--paper: #1f1d1a;
+		--page: #12110f;
+		--yellow: #f2df8a;
+		--pink: #f0a6d6;
+		--blue: #9fb4f5;
+		--focus: #b3c5ff;
+	}
 }
 `;
 
-const DARK_TAILWIND_TOKENS = `  html {
-    color-scheme: light dark;
-  }
+const DARK_TAILWIND_TOKENS = `\thtml {
+		color-scheme: light dark;
+	}
 
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --color-ink: #f4ede0;
-      --color-paper: #1f1d1a;
-      --color-page: #12110f;
-      --color-yellow: #f2df8a;
-      --color-pink: #f0a6d6;
-      --color-blue: #9fb4f5;
-      --color-focus: #b3c5ff;
-    }
-  }`;
+	@media (prefers-color-scheme: dark) {
+		:root {
+			--color-ink: #f4ede0;
+			--color-paper: #1f1d1a;
+			--color-page: #12110f;
+			--color-yellow: #f2df8a;
+			--color-pink: #f0a6d6;
+			--color-blue: #9fb4f5;
+			--color-focus: #b3c5ff;
+		}
+	}`;
 
 const DARK_THEME_README = readText('frontend/dark-theme-readme.txt');
 
@@ -530,10 +530,10 @@ export const FRONTEND_UI_AND_STYLING: StackChange[] = [
 		edits: [
 			{
 				file: 'src/app/globals.css',
-				replace: '  --shadow-hard-sm: 4px 4px 0 var(--color-ink);\n}',
+				replace: '\t--shadow-hard-sm: 4px 4px 0 var(--color-ink);\n}',
 				with: SHADCN_THEME,
 			},
-			{ file: 'src/app/globals.css', before: '  :focus-visible {', insert: SHADCN_SLOTS },
+			{ file: 'src/app/globals.css', before: '\t:focus-visible {', insert: SHADCN_SLOTS },
 			{
 				file: 'src/app/globals.css',
 				replace: "@import 'tailwindcss';\n",
@@ -549,8 +549,8 @@ export const FRONTEND_UI_AND_STYLING: StackChange[] = [
 				replace: readText('frontend/tsconfig-json-replace.txt'),
 				with: readText('frontend/tsconfig-json-with.txt'),
 			},
-			{ file: 'tsconfig.app.json', before: '  "include": [', insert: THIRD_PARTY_REFERENCES },
-			{ file: 'tsconfig.test.json', before: '  "include": [', insert: THIRD_PARTY_REFERENCES },
+			{ file: 'tsconfig.app.json', before: '\t"include": [', insert: THIRD_PARTY_REFERENCES },
+			{ file: 'tsconfig.test.json', before: '\t"include": [', insert: THIRD_PARTY_REFERENCES },
 			{
 				file: 'package.json',
 				replace: 'tsc -p tsconfig.app.json && tsc -p tsconfig.test.json"',
@@ -565,8 +565,8 @@ export const FRONTEND_UI_AND_STYLING: StackChange[] = [
 			},
 			{
 				file: 'knip.json',
-				replace: '"ignoreDependencies": [\n    "@swc/core",\n',
-				with: '"ignoreDependencies": [\n    "@swc/core",\n    "shadcn",\n',
+				replace: '"ignoreDependencies": [\n\t\t"@swc/core",\n',
+				with: '"ignoreDependencies": [\n\t\t"@swc/core",\n\t\t"shadcn",\n',
 			},
 			{
 				file: 'oxlint.config.ts',
@@ -575,13 +575,13 @@ export const FRONTEND_UI_AND_STYLING: StackChange[] = [
 			},
 			{
 				file: 'package.json',
-				replace: '"pathPrefixes": [\n      "src/",',
-				with: '"pathPrefixes": [\n      "src/",\n      "third-party/",',
+				replace: '"pathPrefixes": [\n\t\t\t"src/",',
+				with: '"pathPrefixes": [\n\t\t\t"src/",\n\t\t\t"third-party/",',
 			},
 			{
 				file: 'package.json',
 				replace: '"docLinks": {',
-				with: `${THIRD_PARTY_CHECK_REPO}\n  "docLinks": {`,
+				with: `${THIRD_PARTY_CHECK_REPO}\n\t"docLinks": {`,
 			},
 			{ file: 'README.md', before: '## Documentation', insert: SHADCN_README },
 			{
@@ -661,7 +661,7 @@ export const FRONTEND_UI_AND_STYLING: StackChange[] = [
 		edits: [
 			{
 				file: '.claude/settings.json',
-				replace: '"hooks": {\n    "PostToolUse": [',
+				replace: '"hooks": {\n\t\t"PostToolUse": [',
 				with: `"hooks": {\n${VENDORED_PRE_TOOL_USE}    "PostToolUse": [`,
 			},
 			{
@@ -688,7 +688,7 @@ export const FRONTEND_UI_AND_STYLING: StackChange[] = [
 			{
 				file: 'package.json',
 				after: readText('frontend/package-json-after.txt'),
-				insert: `    "css-types": "${CSS_MODULES_TYPES}",\n`,
+				insert: `\t\t"css-types": "${CSS_MODULES_TYPES}",\n`,
 			},
 			{
 				file: 'package.json',
@@ -773,7 +773,7 @@ export const FRONTEND_FORMS_EXAMPLE: StackChange[] = [
 		edits: [
 			{
 				file: 'knip.json',
-				replace: '"ignoreDependencies": [\n    "@swc/core",\n',
+				replace: '"ignoreDependencies": [\n\t\t"@swc/core",\n',
 				with: readText('frontend/knip-json-with.txt'),
 			},
 		],
@@ -843,7 +843,7 @@ const FRONTEND_I18N_E2E_AND_COVERAGE: StackChange[] = [
 		edits: [
 			{
 				file: 'vitest.config.ts',
-				after: "      setupFiles: ['vitest.setup.ts'],\n",
+				after: "\t\t\tsetupFiles: ['vitest.setup.ts'],\n",
 				insert: COVERAGE_CONFIG,
 			},
 			{
@@ -893,8 +893,8 @@ export const FRONTEND_SKELETON_ZUSTAND: StackChange[] = [
 		edits: [
 			{
 				file: 'knip.json',
-				replace: '"ignoreDependencies": [\n    "@swc/core",\n',
-				with: '"ignoreDependencies": [\n    "@swc/core",\n    "zustand",\n',
+				replace: '"ignoreDependencies": [\n\t\t"@swc/core",\n',
+				with: '"ignoreDependencies": [\n\t\t"@swc/core",\n\t\t"zustand",\n',
 			},
 		],
 	},
@@ -906,8 +906,8 @@ const FRONTEND_SKELETON_COMPONENT_TESTS: StackChange[] = [
 		edits: [
 			{
 				file: 'knip.json',
-				replace: '"ignoreDependencies": [\n    "@swc/core",\n',
-				with: '"ignoreDependencies": [\n    "@swc/core",\n    "vitest-browser-react",\n',
+				replace: '"ignoreDependencies": [\n\t\t"@swc/core",\n',
+				with: '"ignoreDependencies": [\n\t\t"@swc/core",\n\t\t"vitest-browser-react",\n',
 			},
 		],
 	},
@@ -948,8 +948,8 @@ export const FRONTEND_TEST_SWITCHES: StackChange[] = [
 			},
 			{
 				file: 'vitest.config.ts',
-				replace: `      projects: [\n${UNIT_PROJECT}${COMPONENT_PROJECT}      ],\n`,
-				with: `      projects: [\n${UNIT_PROJECT}      ],\n`,
+				replace: `\t\t\tprojects: [\n${UNIT_PROJECT}${COMPONENT_PROJECT}\t\t\t],\n`,
+				with: `\t\t\tprojects: [\n${UNIT_PROJECT}\t\t\t],\n`,
 			},
 			{ file: 'tsconfig.test.json', replace: ', "@vitest/browser-playwright"]', with: ']' },
 			{
@@ -989,10 +989,10 @@ export const FRONTEND_TEST_SWITCHES: StackChange[] = [
 				replace: '{{lint}}',
 				with: '{{lintWithoutE2e}}',
 			},
-			{ file: 'tsconfig.test.json', replace: '    "playwright.config.ts",\n', with: '' },
+			{ file: 'tsconfig.test.json', replace: '\t\t"playwright.config.ts",\n', with: '' },
 			{
 				file: 'tsconfig.test.json',
-				replace: '"@test-e2e/*": ["./test/e2e/*"],\n      ',
+				replace: '"@test-e2e/*": ["./test/e2e/*"],\n\t\t\t',
 				with: '',
 			},
 			{
@@ -1086,7 +1086,7 @@ export const FRONTEND_E2E_AND_REPOSITORY: StackChange[] = [
 		when: { 'claude-hook': false },
 		remove: ['.claude', 'docs/guides/work-with-an-agent.md'],
 		edits: [
-			{ file: 'knip.json', replace: '    "@brutalway/agent-hook",\n', with: '' },
+			{ file: 'knip.json', replace: '\t\t"@brutalway/agent-hook",\n', with: '' },
 			{ file: 'README.md', dropLines: 'docs/guides/work-with-an-agent.md' },
 		],
 		removeDependencies: ['@brutalway/agent-hook'],
@@ -1126,7 +1126,7 @@ export const FRONTEND_COMPILER: StackChange[] = [
 		edits: [
 			{
 				file: 'oxlint.config.ts',
-				replace: '      {\n        patterns: [\n',
+				replace: '\t\t\t{\n\t\t\t\tpatterns: [\n',
 				with: REACT_COMPILER_LINT,
 			},
 		],
@@ -1286,13 +1286,13 @@ const FRONTEND_THEME: StackChange[] = [
 	{
 		when: { 'dark-theme': true, styling: 'css' },
 		edits: [
-			{ file: 'src/app/globals.css', replace: '  color-scheme: light;\n}\n', with: DARK_TOKENS },
+			{ file: 'src/app/globals.css', replace: '\tcolor-scheme: light;\n}\n', with: DARK_TOKENS },
 		],
 	},
 	{
 		when: { 'dark-theme': true, styling: 'css-modules' },
 		edits: [
-			{ file: 'src/app/globals.css', replace: '  color-scheme: light;\n}\n', with: DARK_TOKENS },
+			{ file: 'src/app/globals.css', replace: '\tcolor-scheme: light;\n}\n', with: DARK_TOKENS },
 		],
 	},
 	{
@@ -1300,7 +1300,7 @@ const FRONTEND_THEME: StackChange[] = [
 		edits: [
 			{
 				file: 'src/app/globals.css',
-				replace: '  html {\n    color-scheme: light;\n  }',
+				replace: '\thtml {\n\t\tcolor-scheme: light;\n\t}',
 				with: DARK_TAILWIND_TOKENS,
 			},
 		],
@@ -1340,12 +1340,12 @@ const FRONTEND_THEME: StackChange[] = [
 			{
 				file: 'tsconfig.app.json',
 				replace: '"@/*": ["./src/*"]',
-				with: '"@/*": ["./src/*"],\n      "@third-party/*": ["./third-party/*"]',
+				with: '"@/*": ["./src/*"],\n\t\t\t"@third-party/*": ["./third-party/*"]',
 			},
 			{
 				file: 'tsconfig.test.json',
 				replace: '"@/*": ["./src/*"]',
-				with: '"@/*": ["./src/*"],\n      "@third-party/*": ["./third-party/*"]',
+				with: '"@/*": ["./src/*"],\n\t\t\t"@third-party/*": ["./third-party/*"]',
 			},
 		],
 	},
@@ -1407,8 +1407,8 @@ export const FRONTEND_FORMS_SERVER_STATE: StackChange[] = [
 			},
 			{
 				file: 'src/domains/todos/shared/features/todos/TodosTypes.ts',
-				replace: 'import type {\n  TodoFilterSchema,\n  TodoSchema,\n} from',
-				with: 'import type {\n  TodoDraftSchema,\n  TodoFilterSchema,\n  TodoSchema,\n} from',
+				replace: 'import type {\n\tTodoFilterSchema,\n\tTodoSchema,\n} from',
+				with: 'import type {\n\tTodoDraftSchema,\n\tTodoFilterSchema,\n\tTodoSchema,\n} from',
 			},
 			{
 				file: 'src/domains/todos/shared/features/todos/TodosTypes.ts',
@@ -1417,8 +1417,8 @@ export const FRONTEND_FORMS_SERVER_STATE: StackChange[] = [
 			},
 			{
 				file: 'src/domains/todos/shared/features/todos/todosClient.ts',
-				replace: 'import type {\n  Todo,\n  TodoFilter,\n  TodoUpdate,\n}',
-				with: 'import type {\n  Todo,\n  TodoDraft,\n  TodoFilter,\n  TodoUpdate,\n}',
+				replace: 'import type {\n\tTodo,\n\tTodoFilter,\n\tTodoUpdate,\n}',
+				with: 'import type {\n\tTodo,\n\tTodoDraft,\n\tTodoFilter,\n\tTodoUpdate,\n}',
 			},
 			{
 				file: 'src/domains/todos/shared/features/todos/todosClient.ts',

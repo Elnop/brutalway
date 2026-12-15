@@ -98,7 +98,7 @@ const APP_OPENED: FileEdit[] = [
 	{
 		file: 'src/app/_layout.tsx',
 		after: 'export default function RootLayout() {\n',
-		insert: '  useAppOpened();\n',
+		insert: '\tuseAppOpened();\n',
 	},
 ];
 
@@ -106,7 +106,7 @@ const ANALYTICS_HOME = 'src/features/analytics';
 const TODOS_HOLD_TASKS =
 	'`src/domains/todos/shared/features/todos/` holds the tasks and the current filter,';
 const KNIP_WITH_COMPILER =
-	'"ignoreDependencies": [\n    "@swc/core",\n    "babel-plugin-react-compiler",\n';
+	'"ignoreDependencies": [\n\t\t"@swc/core",\n\t\t"babel-plugin-react-compiler",\n';
 const ANALYTICS_SHARED = 'src/shared/features/analytics';
 
 const ANALYTICS_HOME_IMPORTS: FileEdit[] = [
@@ -424,8 +424,8 @@ export const reactNativeStack: Stack = {
 				edits: [
 					{
 						file: 'knip.json',
-						replace: '"ignoreDependencies": [\n    "@swc/core",\n',
-						with: '"ignoreDependencies": [\n    "@swc/core",\n    "@jest/globals",\n',
+						replace: '"ignoreDependencies": [\n\t\t"@swc/core",\n',
+						with: '"ignoreDependencies": [\n\t\t"@swc/core",\n\t\t"@jest/globals",\n',
 					},
 				],
 			},
@@ -445,7 +445,7 @@ export const reactNativeStack: Stack = {
 					{
 						file: 'app.json',
 						after: '"orientation": "portrait",\n',
-						insert: '    "userInterfaceStyle": "automatic",\n',
+						insert: '\t\t"userInterfaceStyle": "automatic",\n',
 					},
 					{ file: 'README.md', before: 'Part of [brutalway]', insert: DARK_THEME_README },
 					{
@@ -590,7 +590,7 @@ export const reactNativeStack: Stack = {
 				edits: [
 					{
 						file: 'package.json',
-						after: '    "preset": "jest-expo",\n',
+						after: '\t\t"preset": "jest-expo",\n',
 						insert: COVERAGE_JEST,
 					},
 					{ file: 'package.json', replace: '"test": "jest', with: '"test": "jest --coverage' },
@@ -631,8 +631,8 @@ export const reactNativeStack: Stack = {
 						replace: 'oxlint --type-aware src test scripts ',
 						with: 'oxlint --type-aware src test ',
 					},
-					{ file: 'tsconfig.test.json', replace: '    "scripts",\n', with: '' },
-					{ file: 'knip.json', replace: ',\n  "ignoreBinaries": ["wslpath"]\n', with: '\n' },
+					{ file: 'tsconfig.test.json', replace: '\t\t"scripts",\n', with: '' },
+					{ file: 'knip.json', replace: ',\n\t"ignoreBinaries": ["wslpath"]\n', with: '\n' },
 					{ file: 'app.json', replace: ', "expo-dev-client"]', with: ']' },
 					{
 						file: 'docs/reference/verifications.md',
@@ -672,7 +672,7 @@ export const reactNativeStack: Stack = {
 					{
 						file: 'app.json',
 						after: '"orientation": "portrait",\n',
-						insert: '    "experiments": { "reactCompiler": true },\n',
+						insert: '\t\t"experiments": { "reactCompiler": true },\n',
 					},
 					{
 						file: 'docs/reference/verifications.md',
@@ -681,7 +681,7 @@ export const reactNativeStack: Stack = {
 					},
 					{
 						file: 'knip.json',
-						replace: '"ignoreDependencies": [\n    "@swc/core",\n',
+						replace: '"ignoreDependencies": [\n\t\t"@swc/core",\n',
 						with: KNIP_WITH_COMPILER,
 					},
 				],

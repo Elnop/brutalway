@@ -15,5 +15,5 @@ export function removeKnipEntries(dir: string, removed: string[]): void {
 	const kept = entries.filter((entry) => !removed.includes(String(entry)));
 	if (kept.length === 0) delete config['entry'];
 	else config['entry'] = kept;
-	writeFileSync(path, `${JSON.stringify(config, null, 2)}\n`);
+	writeFileSync(path, `${JSON.stringify(config, null, '\t')}\n`);
 }

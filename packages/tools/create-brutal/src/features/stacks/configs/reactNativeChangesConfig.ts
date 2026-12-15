@@ -4,7 +4,7 @@ import { readText } from '#src/features/stacks/lib/readText.ts';
 export const PERSISTENCE_DOC = readText('react-native/persistence-doc.txt');
 
 const ASYNC_STORAGE_MOCK = `jest.mock('@react-native-async-storage/async-storage', () =>
-  require('@react-native-async-storage/async-storage/jest'),
+	require('@react-native-async-storage/async-storage/jest'),
 );
 
 `;
@@ -24,29 +24,29 @@ export const WITHOUT_ASYNC_STORAGE: FileEdit[] = [
 	},
 ];
 
-export const SERVER_STATE_LAYOUT = `    <I18nProvider>
-      <QueryProvider>
-        <Stack screenOptions={STACK_SCREEN_OPTIONS} />
-      </QueryProvider>
-    </I18nProvider>`;
+export const SERVER_STATE_LAYOUT = `\t\t<I18nProvider>
+			<QueryProvider>
+				<Stack screenOptions={STACK_SCREEN_OPTIONS} />
+			</QueryProvider>
+		</I18nProvider>`;
 
-export const PLAIN_LAYOUT = `    <I18nProvider>
-      <Stack screenOptions={STACK_SCREEN_OPTIONS} />
-    </I18nProvider>`;
+export const PLAIN_LAYOUT = `\t\t<I18nProvider>
+			<Stack screenOptions={STACK_SCREEN_OPTIONS} />
+		</I18nProvider>`;
 
 export const SERVER_STATE_README = readText('react-native/server-state-readme.txt');
 
 export const I18N_README = readText('react-native/i18-n-readme.txt');
 
 export const DARK_COLORS = `const DARK = {
-  ink: '#f4ede0',
-  paper: '#1f1d1a',
-  page: '#12110f',
-  yellow: '#f2df8a',
-  pink: '#f0a6d6',
-  blue: '#9fb4f5',
-  onAccent: '#111111',
-  focus: '#b3c5ff',
+	ink: '#f4ede0',
+	paper: '#1f1d1a',
+	page: '#12110f',
+	yellow: '#f2df8a',
+	pink: '#f0a6d6',
+	blue: '#9fb4f5',
+	onAccent: '#111111',
+	focus: '#b3c5ff',
 } as const;
 
 const COLORS = Appearance.getColorScheme() === 'dark' ? DARK : LIGHT;
@@ -61,17 +61,17 @@ export const ANALYTICS_MODULE_README = readText('react-native/analytics-module-r
 
 export const ANALYTICS_POSTHOG_README = readText('react-native/analytics-posthog-readme.txt');
 
-export const COVERAGE_JEST = `    "collectCoverageFrom": [
-      "src/**/*.{ts,tsx}",
-      "!src/app/**",
-      "!**/*{Container,Layout,Page,Provider}.tsx",
-      "!**/use[A-Z]*.ts",
-      "!**/*{Client,Tracker,Keys,Types,Config,Schemas,Storage}.ts"
-    ],
-    "coverageReporters": ["text"],
-    "coverageThreshold": {
-      "global": { "lines": 90, "functions": 90, "branches": 90, "statements": 90 }
-    },
+export const COVERAGE_JEST = `\t\t"collectCoverageFrom": [
+			"src/**/*.{ts,tsx}",
+			"!src/app/**",
+			"!**/*{Container,Layout,Page,Provider}.tsx",
+			"!**/use[A-Z]*.ts",
+			"!**/*{Client,Tracker,Keys,Types,Config,Schemas,Storage}.ts"
+		],
+		"coverageReporters": ["text"],
+		"coverageThreshold": {
+			"global": { "lines": 90, "functions": 90, "branches": 90, "statements": 90 }
+		},
 `;
 
 export const COVERAGE_DOC = readText('react-native/coverage-doc.txt');
