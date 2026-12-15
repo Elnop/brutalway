@@ -1,3 +1,4 @@
+import { DEFAULT_TAB_WIDTH } from '#src/shared/features/levels/LevelsConfig.ts';
 import type { RuleMap } from '#src/features/size-limits/SizeLimitsTypes.ts';
 import { SPLIT_SELECTORS } from '#src/features/size-limits/configs/SplitSelectorsConfig.ts';
 
@@ -14,9 +15,9 @@ const MOCK_CALL = String.raw`(?:jest|vi)\.mock\(\s*${MODULE_STRING}\s*,\s*${MOCK
 const MOCK_PIECES = `${MOCK_CALL}|${MODULE_PATH_STRING},|${LOAD_CALL},?`;
 const MODULE_PATH_LINE = `^\\s*(?:${FROM_LINE}|${SIDE_EFFECT_LINE}|${MOCK_PIECES});?\\s*$`;
 
-export function lineWidthRules(max: number): RuleMap {
+export function lineWidthRules(max: number, tabWidth = DEFAULT_TAB_WIDTH): RuleMap {
   return {
-    'line-width/max-len': ['error', { code: max, ignorePattern: MODULE_PATH_LINE }],
+    'line-width/max-len': ['error', { code: max, tabWidth, ignorePattern: MODULE_PATH_LINE }],
     'line-width/no-restricted-syntax': ['error', ...SPLIT_SELECTORS],
     'no-multi-str': 'error',
     'no-useless-concat': 'error',

@@ -15,10 +15,10 @@ function neededPlugins(limits: Limits, own: OwnPlugins): OwnPlugin[] {
   ];
 }
 
-export function sizeLimitsPreset(limits: Limits, own: OwnPlugins): OxlintConfig {
+export function sizeLimitsPreset(limits: Limits, own: OwnPlugins, tabWidth?: number): OxlintConfig {
   return defineConfig({
     jsPlugins: neededPlugins(limits, own),
-    rules: sizeLimitsRules(limits),
+    rules: sizeLimitsRules(limits, tabWidth),
     overrides: testFileOverride(limits),
   });
 }

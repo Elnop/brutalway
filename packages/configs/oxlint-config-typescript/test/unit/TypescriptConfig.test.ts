@@ -77,6 +77,7 @@ describe('typescriptConfig', () => {
 
 afterEach(() => {
   delete process.env['RIGOR_LEVEL'];
+  delete process.env['TAB_WIDTH'];
 });
 
 const LEVELS_DIRECTORY = fileURLToPath(new URL('../../fixtures/levels', import.meta.url));
@@ -86,6 +87,13 @@ const WIDE_IMPORTS_DIRECTORY = fileURLToPath(
 );
 
 const WIDE_MOCKS_DIRECTORY = fileURLToPath(new URL('../../fixtures/wide-mocks', import.meta.url));
+
+const TAB_WIDTH_DIRECTORY = fileURLToPath(new URL('../../fixtures/tab-width', import.meta.url));
+
+function lintAtTabWidth(tabWidth?: number): string[] {
+  if (tabWidth !== undefined) process.env['TAB_WIDTH'] = String(tabWidth);
+  return lintFixture(TAB_WIDTH_DIRECTORY);
+}
 
 function lintAtLevel(level: string): string[] {
   process.env['RIGOR_LEVEL'] = level;
@@ -163,6 +171,27 @@ describe('typescriptConfig levels', () => {
 
   it('exempts the module paths of a module mock and keeps the other code of a mock strict', () => {
     assert.deepEqual(lintFixture(WIDE_MOCKS_DIRECTORY), ['wideMocks.ts:13 line-width(max-len)']);
+  });
+
+  it('counts a tab as 2 columns by default and keeps the import exemption', () => {
+    assert.deepEqual(lintAtTabWidth(), ['tabbedConfig.ts:6 line-width(max-len)']);
+  });
+
+  it('counts a tab as tabWidth columns when the option is set', () => {
+    assert.deepEqual(lintAtTabWidth(4), [
+      'tabbedConfig.ts:5 line-width(max-len)',
+      'tabbedConfig.ts:6 line-width(max-len)',
+    ]);
+    assert.deepEqual(lintAtTabWidth(1), []);
+  });
+
+  it('refuses a tab width that is not a positive integer', () => {
+    for (const tabWidth of [0, -2, 2.5, Number.NaN]) {
+      assert.throws(
+        () => typescriptConfig('brutal', { tabWidth }),
+        /Invalid tab width .*: use a positive whole number/u,
+      );
+    }
   });
 
   it('is brutal without an argument', () => {

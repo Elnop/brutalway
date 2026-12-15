@@ -4,6 +4,8 @@ export const LEVEL_NAMES: Level[] = ['permissive', 'rigorous', 'brutal'];
 
 export const DEFAULT_LEVEL: Level = 'brutal';
 
+export const DEFAULT_TAB_WIDTH = 2;
+
 export const LEVELS: Record<Level, Limits> = {
   permissive: {},
   rigorous: {

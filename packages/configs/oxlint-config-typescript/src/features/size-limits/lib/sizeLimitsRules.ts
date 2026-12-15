@@ -19,7 +19,7 @@ function countedRules(limits: Limits): RuleMap {
   );
 }
 
-export function sizeLimitsRules(limits: Limits): RuleMap {
-  const width = limits.lineWidth === undefined ? {} : lineWidthRules(limits.lineWidth);
+export function sizeLimitsRules(limits: Limits, tabWidth?: number): RuleMap {
+  const width = limits.lineWidth === undefined ? {} : lineWidthRules(limits.lineWidth, tabWidth);
   return { ...countedRules(limits), ...width };
 }

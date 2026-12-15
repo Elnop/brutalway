@@ -31,7 +31,7 @@ Two plugins it loads (`eslint-plugin-check-file`, `eslint-plugin-no-comments`) d
 
 ### Choose a rigor level
 
-`typescriptConfig(level)` takes `'permissive'`, `'rigorous'` or `'brutal'`, and `typescriptConfig()` is `'brutal'`. Every level keeps the bug and abuse rules and the conventions below that do not measure a size; the levels differ by the size limits:
+`typescriptConfig(level, options)` takes `'permissive'`, `'rigorous'` or `'brutal'`, and `typescriptConfig()` is `'brutal'`; `options` is `{ tabWidth }`, described below. Every level keeps the bug and abuse rules and the conventions below that do not measure a size; the levels differ by the size limits:
 
 | | `permissive` | `rigorous` | `brutal` |
 |---|---|---|---|
@@ -52,6 +52,16 @@ export default defineConfig({
 ```
 
 The levels nest: what `permissive` reports, `rigorous` reports too, and what `rigorous` reports, `brutal` reports too, except for the size of a file: `brutal` limits a file by its number of functions (5), not by its lines, so a long table of constants is allowed. A level never turns a rule off for a single file; the test files are exempt from the function, variable and file limits at every level.
+
+The line width counts a tab as 2 columns, the `tabWidth` of `@brutalway/prettier-config`. A project that indents with tabs of another width passes it as an option, and keeps the import exemption below:
+
+```ts
+export default defineConfig({
+  extends: [typescriptConfig('brutal', { tabWidth: 4 })],
+});
+```
+
+`tabWidth` is a positive whole number, `typescriptConfig` throws on anything else, and it must match the `tabWidth` of Prettier, or a line is measured differently by the two tools.
 
 From `rigorous` on, the line width has one exception: a line that is only an `import … from`, a side-effect `import '…'` or an `export … from` declaration, including the closing `} from '…';` of a wrapped one, and the lines of a module mock that only hold module paths: `jest.mock('<path>', () => require('<path>'))` or `vi.mock('<path>', () => import('<path>'))` on one line, and the lines Prettier cuts it into (`'<path>',`, `require('<path>'),`, `import('<path>'),`, `await import('<path>'),`). The path argument line is exempt only when it looks like a module path (an alias `@/`, `@scope/`, `#`, `~`, a relative `./` or `../`, with at least one `/`, or a package subpath of two levels at least such as `pkg/a/b`, and no `:` or space), so a long URL or token alone on a line stays checked, but a long module path alone on a line is exempt anywhere. A mock factory with other code on its line, such as `({ ...jest.requireActual('<path>'), flag: true })`, is checked like the rest; once Prettier wraps it, the `'<path>',` line it produces is exempt like any module-path line, and the other lines are short. The layout's paths (domains, sub-features, kind folders) make import paths long, and Prettier cannot wrap a one-specifier import. A string, a template literal, a URL, a regular expression and any other code count like the rest. A long text cannot be cut to fit, so these are reported too:
 

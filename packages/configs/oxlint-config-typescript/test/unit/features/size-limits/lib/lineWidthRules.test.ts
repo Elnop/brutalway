@@ -2,14 +2,18 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { lineWidthRules } from '#src/features/size-limits/lib/lineWidthRules.ts';
 
-function widthOptions(maxWidth: number): { code: unknown; ignorePattern: unknown } {
-  const rule = lineWidthRules(maxWidth)['line-width/max-len'];
+function widthOptions(
+  maxWidth: number,
+  tabWidth?: number,
+): { code: unknown; ignorePattern: unknown; tabWidth: unknown } {
+  const rule = lineWidthRules(maxWidth, tabWidth)['line-width/max-len'];
   assert.ok(Array.isArray(rule));
   const options = rule[1];
   assert.ok(typeof options === 'object' && options !== null);
   return {
     code: Reflect.get(options, 'code'),
     ignorePattern: Reflect.get(options, 'ignorePattern'),
+    tabWidth: Reflect.get(options, 'tabWidth'),
   };
 }
 
@@ -25,6 +29,12 @@ describe('lineWidthRules', () => {
       'no-useless-concat',
       'prefer-template',
     ]);
+  });
+
+  it('counts a tab as 2 columns by default and as tabWidth columns when given', () => {
+    assert.equal(widthOptions(100).tabWidth, 2);
+    assert.equal(widthOptions(100, 4).tabWidth, 4);
+    assert.equal(widthOptions(100, 4).ignorePattern, widthOptions(100).ignorePattern);
   });
 
   it('exempts a line that is only an import or a re-export of a module', () => {

@@ -11,3 +11,5 @@ export type Limits = {
   params?: number;
   lineWidth?: number;
 };
+
+export type TypescriptOptions = { tabWidth?: number };
