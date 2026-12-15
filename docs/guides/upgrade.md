@@ -241,12 +241,13 @@ check-secrets keeps gitleaks in the user cache folder, `<cache>/brutalway/check-
 
 `@brutalway/prettier-config` 0.4.0 indents with tabs and counts a tab as 2 columns. `@brutalway/oxlint-config-typescript` 0.16.0 counts a tab as 2 columns in `line-width/max-len`. The reasons are in [Tabs](../concepts/tabs.md). To move an existing project:
 
-1. Bump `@brutalway/prettier-config` to 0.4.0 and `@brutalway/oxlint-config-typescript` to 0.16.0, and run `npm install`. A project whose Prettier uses another tab width passes it to `typescriptConfig('brutal', { tabWidth })` as well.
+1. Bump `@brutalway/prettier-config` to 0.4.0 and `@brutalway/oxlint-config-typescript` to 0.16.0, and run `npm install`. The oxlint configs that accept 0.16.0 as a peer start at react 0.7.7, react-vite 0.7.7, next 0.6.7, react-native 0.4.7, node 0.4.6, fastify 0.4.7 and zustand 0.4.9: an older one makes `npm install` fail with `ERESOLVE`. A project whose Prettier uses another tab width passes it to `typescriptConfig('brutal', { tabWidth })` as well.
 2. Add the [`.editorconfig`](../../.editorconfig) of the repository to the root of the project: tabs of 2 columns, and spaces for `md`, `yml` and `yaml`.
-3. Run `npx prettier --write .` and commit the result alone, with no other change in it.
-4. Write the full hash of that commit in `.git-blame-ignore-revs`, one hash per line, and commit the file.
-5. Run `git config blame.ignoreRevsFile .git-blame-ignore-revs` in each clone. GitHub reads the file on its own.
-6. Run `npm run check`. A string that held indentation of the old width, such as a fixture with column numbers, or a line that Prettier now wraps differently, shows up here.
+3. Run Prettier with `--write` on every folder of the project, not only the one its `format` script covers: in a project split into `web/`, `core/` and `cli/`, each folder is reformatted.
+4. Commit the bump, the `.editorconfig` and the reformat together. The pre-commit hook runs the check, and the check fails between the bump and the reformat, so they cannot land in two commits without `--no-verify`. The bump adds only a few lines to this commit.
+5. Once the commit is on the default branch, write its full hash in `.git-blame-ignore-revs`, one hash per line, and commit the file. A squash or rebase merge gives the commit a new hash, so take the hash after the merge, or merge with a merge commit.
+6. Run `git config blame.ignoreRevsFile .git-blame-ignore-revs` in each clone. GitHub reads the file on its own.
+7. Run `npm run check`. A string that held indentation of the old width, such as a fixture with column numbers, or a line that Prettier now wraps differently, shows up here.
 
 A project made with create-brutal after this release starts with the `.editorconfig` and the new pins.
 
