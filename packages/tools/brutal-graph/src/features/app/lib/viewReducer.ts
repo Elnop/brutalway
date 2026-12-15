@@ -13,55 +13,55 @@ import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 const NO_PATH = { target: null, picking: false, pathIndex: 0, previousFile: null, stepFocus: null };
 
 export function initialViewState(): ViewState {
-  return {
-    cwd: '',
-    selected: null,
-    depth: DEFAULT_DEPTH,
-    hideTests: true,
-    hideInactive: false,
-    expanded: new Set(),
-    collapsed: new Set(),
-    query: '',
-    treeOpen: new Set(),
-    showTree: true,
-    exclusivePanels: false,
-    showInfo: false,
-    showSettings: false,
-    frame: null,
-    budget: null,
-    layer: null,
-    layerState: {},
-    ext: [],
-    ...NO_PATH,
-  };
+	return {
+		cwd: '',
+		selected: null,
+		depth: DEFAULT_DEPTH,
+		hideTests: true,
+		hideInactive: false,
+		expanded: new Set(),
+		collapsed: new Set(),
+		query: '',
+		treeOpen: new Set(),
+		showTree: true,
+		exclusivePanels: false,
+		showInfo: false,
+		showSettings: false,
+		frame: null,
+		budget: null,
+		layer: null,
+		layerState: {},
+		ext: [],
+		...NO_PATH,
+	};
 }
 
 function reduced(graph: Graph, state: ViewState, action: ViewAction): ViewState {
-  if (
-    action.type === 'pick' ||
-    action.type === 'target' ||
-    action.type === 'pathStep' ||
-    action.type === 'pathReverse' ||
-    action.type === 'pathFromPrevious' ||
-    action.type === 'focusStep'
-  ) {
-    return pathState(graph, state, action);
-  }
-  if (action.type === 'budget') {
-    return budgetState(graph, state, action.value);
-  }
-  if (action.type === 'link') {
-    return linkState(graph, state, action.state);
-  }
-  if (action.type === 'externals') {
-    return externalsState(graph, state, action.kinds);
-  }
-  if (action.type === 'layer' || action.type === 'layerState') {
-    return displayState(state, action);
-  }
-  return interactionState(graph, state, action);
+	if (
+		action.type === 'pick' ||
+		action.type === 'target' ||
+		action.type === 'pathStep' ||
+		action.type === 'pathReverse' ||
+		action.type === 'pathFromPrevious' ||
+		action.type === 'focusStep'
+	) {
+		return pathState(graph, state, action);
+	}
+	if (action.type === 'budget') {
+		return budgetState(graph, state, action.value);
+	}
+	if (action.type === 'link') {
+		return linkState(graph, state, action.state);
+	}
+	if (action.type === 'externals') {
+		return externalsState(graph, state, action.kinds);
+	}
+	if (action.type === 'layer' || action.type === 'layerState') {
+		return displayState(state, action);
+	}
+	return interactionState(graph, state, action);
 }
 
 export function viewReducer(graph: Graph, state: ViewState, action: ViewAction): ViewState {
-  return settledPath(graph, state, reduced(graph, state, pickedAction(state, action)));
+	return settledPath(graph, state, reduced(graph, state, pickedAction(state, action)));
 }

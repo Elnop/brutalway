@@ -3,8 +3,8 @@ import { coversViolation } from '#src/features/known-violations/lib/coversViolat
 import { readKnownViolations } from '#src/features/known-violations/lib/readKnownViolations.ts';
 
 export function reportedViolations(violations: readonly Violation[], file: string): Violation[] {
-  const known = readKnownViolations(file);
-  return violations.filter(
-    (violation) => !known.some((entry) => coversViolation(entry, violation)),
-  );
+	const known = readKnownViolations(file);
+	return violations.filter(
+		(violation) => !known.some((entry) => coversViolation(entry, violation)),
+	);
 }

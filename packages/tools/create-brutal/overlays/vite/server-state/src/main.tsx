@@ -11,11 +11,11 @@ import { QueryProvider } from '@/features/query-client/QueryProvider.tsx';
 const i18n = createI18n();
 
 createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <I18nextProvider i18n={i18n}>
-      <QueryProvider>
-        <App />
-      </QueryProvider>
-    </I18nextProvider>
-  </StrictMode>,
+	<StrictMode>
+		<I18nextProvider i18n={i18n}>
+			<QueryProvider>
+				<App />
+			</QueryProvider>
+		</I18nextProvider>
+	</StrictMode>,
 );

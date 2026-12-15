@@ -4,9 +4,9 @@ import { formatFragment } from '#src/shared/fragment-format/lib/formatFragment.t
 import { sourceRecord } from '#src/shared/graph-format/lib/sourceRecord.ts';
 
 export function compareFragment(spec: CompareSpec): string {
-  const source =
-    spec.head === null
-      ? ({ kind: 'worktree', base: spec.base } as const)
-      : ({ kind: 'commits', base: spec.base, head: spec.head } as const);
-  return formatFragment(CHANGES_VIEW_ID, sourceRecord(source));
+	const source =
+		spec.head === null
+			? ({ kind: 'worktree', base: spec.base } as const)
+			: ({ kind: 'commits', base: spec.base, head: spec.head } as const);
+	return formatFragment(CHANGES_VIEW_ID, sourceRecord(source));
 }

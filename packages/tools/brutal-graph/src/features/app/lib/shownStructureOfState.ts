@@ -9,20 +9,20 @@ import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 type ChangedKeys = ReadonlySet<ItemKey> | null;
 
 function computeShown(graph: Graph, state: ViewState, touchedKeys: ChangedKeys): Structure {
-  const structure = stateStructure(graph, state);
-  if (!state.hideInactive) {
-    return structure;
-  }
-  const { focus } = sceneFocus(graph, state, structure, visibleEdges(graph, structure));
-  return withoutInactive(structure, focus, touchedKeys, state.selected);
+	const structure = stateStructure(graph, state);
+	if (!state.hideInactive) {
+		return structure;
+	}
+	const { focus } = sceneFocus(graph, state, structure, visibleEdges(graph, structure));
+	return withoutInactive(structure, focus, touchedKeys, state.selected);
 }
 
 const memoized = perStateMemo<ChangedKeys>(computeShown);
 
 export function shownStructureOfState(
-  graph: Graph,
-  state: ViewState,
-  touchedKeys: ChangedKeys,
+	graph: Graph,
+	state: ViewState,
+	touchedKeys: ChangedKeys,
 ): Structure {
-  return memoized(graph, state, touchedKeys);
+	return memoized(graph, state, touchedKeys);
 }

@@ -1,4 +1,4 @@
 declare module 'oxlint-plugin-eslint' {
-  const plugin: { meta: { name: string }; rules: Record<string, unknown> };
-  export default plugin;
+	const plugin: { meta: { name: string }; rules: Record<string, unknown> };
+	export default plugin;
 }

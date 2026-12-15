@@ -1,21 +1,21 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <!--legacy-redirect-->
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!--head-->
-    <script>
-      try {
-        const theme = localStorage.getItem('brutalway-theme');
-        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
-      } catch {}
-    </script>
-  </head>
-  <body>
-    <div id="root"><!--app--></div>
-    <!--page-data-->
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+	<head>
+		<meta charset="UTF-8" />
+		<!--legacy-redirect-->
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<!--head-->
+		<script>
+			try {
+				const theme = localStorage.getItem('brutalway-theme');
+				if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+			} catch {}
+		</script>
+	</head>
+	<body>
+		<div id="root"><!--app--></div>
+		<!--page-data-->
+		<script type="module" src="/src/main.tsx"></script>
+	</body>
 </html>

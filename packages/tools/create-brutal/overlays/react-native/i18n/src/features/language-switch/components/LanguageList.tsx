@@ -6,27 +6,27 @@ import { Button } from '@/shared/features/theme/Button.tsx';
 import { THEME } from '@/shared/features/theme/ThemeConfig.ts';
 
 type LanguageListProps = {
-  current: string | undefined;
-  onChoose: (language: Language) => void;
+	current: string | undefined;
+	onChoose: (language: Language) => void;
 };
 
 export function LanguageList({ current, onChoose }: LanguageListProps) {
-  const { t } = useTranslation('app');
-  return (
-    <View role="group" aria-label={t('language')} style={styles.switch}>
-      {LANGUAGES.map((language) => (
-        <Button
-          key={language}
-          label={t(`languages.${language}`)}
-          small
-          aria-selected={current === language}
-          onPress={() => onChoose(language)}
-        />
-      ))}
-    </View>
-  );
+	const { t } = useTranslation('app');
+	return (
+		<View role="group" aria-label={t('language')} style={styles.switch}>
+			{LANGUAGES.map((language) => (
+				<Button
+					key={language}
+					label={t(`languages.${language}`)}
+					small
+					aria-selected={current === language}
+					onPress={() => onChoose(language)}
+				/>
+			))}
+		</View>
+	);
 }
 
 const styles = StyleSheet.create({
-  switch: { flexDirection: 'row', gap: THEME.spacing.s, marginTop: THEME.spacing.m },
+	switch: { flexDirection: 'row', gap: THEME.spacing.s, marginTop: THEME.spacing.m },
 });

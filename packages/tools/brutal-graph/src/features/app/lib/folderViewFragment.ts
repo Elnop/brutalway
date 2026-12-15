@@ -5,20 +5,20 @@ import { formatFragment } from '#src/shared/fragment-format/lib/formatFragment.t
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 
 export function folderViewFragment(
-  graph: Graph,
-  file: number,
-  layer: 'cycles' | 'hot',
-  showTests: boolean,
+	graph: Graph,
+	file: number,
+	layer: 'cycles' | 'hot',
+	showTests: boolean,
 ): string {
-  const state = {
-    ...initialViewState(),
-    selected: `f:${file}`,
-    budget: DEFAULT_BUDGET,
-    hideTests: !showTests,
-    layer,
-  };
-  return formatFragment(
-    SIMPLE_VIEW_ID,
-    serializeSimple(state, graph, { view: SIMPLE_VIEW_ID, layers: LAYERS }),
-  );
+	const state = {
+		...initialViewState(),
+		selected: `f:${file}`,
+		budget: DEFAULT_BUDGET,
+		hideTests: !showTests,
+		layer,
+	};
+	return formatFragment(
+		SIMPLE_VIEW_ID,
+		serializeSimple(state, graph, { view: SIMPLE_VIEW_ID, layers: LAYERS }),
+	);
 }

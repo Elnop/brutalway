@@ -5,10 +5,10 @@ import { requiredBindings } from '#src/features/analysis/lib/requiredBindings.ts
 import type { ClientBinding } from '#src/features/analysis/types/ExternalsTypes.ts';
 
 export function clientBindings(
-  program: Program,
-  module: EcmaScriptModule,
+	program: Program,
+	module: EcmaScriptModule,
 ): Map<string, ClientBinding> {
-  const bindings = new Map([...importedBindings(module), ...requiredBindings(program)]);
-  addInstanceBindings(program, bindings);
-  return bindings;
+	const bindings = new Map([...importedBindings(module), ...requiredBindings(program)]);
+	addInstanceBindings(program, bindings);
+	return bindings;
 }

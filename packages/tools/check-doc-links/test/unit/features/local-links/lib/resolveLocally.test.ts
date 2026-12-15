@@ -7,42 +7,42 @@ import type { ProjectContext } from '#src/features/local-links/LocalLinksTypes.t
 import { resolveLocally } from '#src/features/local-links/lib/resolveLocally.ts';
 
 function context(): ProjectContext {
-  const gitRoot = mkdtempSync(join(tmpdir(), 'doc-links-'));
-  mkdirSync(join(gitRoot, 'docs'));
-  writeFileSync(join(gitRoot, 'docs/new.md'), '');
-  return { gitRoot, repository: 'elnop/brutalway', packages: new Set(['@brutalway/check-tree']) };
+	const gitRoot = mkdtempSync(join(tmpdir(), 'doc-links-'));
+	mkdirSync(join(gitRoot, 'docs'));
+	writeFileSync(join(gitRoot, 'docs/new.md'), '');
+	return { gitRoot, repository: 'elnop/brutalway', packages: new Set(['@brutalway/check-tree']) };
 }
 
 describe('resolveLocally', () => {
-  it('a link to a file of this repository on main is checked on disk, not requested', () => {
-    assert.equal(
-      resolveLocally('https://github.com/Elnop/brutalway/blob/main/docs/new.md#usage', context())
-        ?.verdict,
-      'alive',
-    );
-    assert.deepEqual(
-      resolveLocally('https://github.com/Elnop/brutalway/tree/main/docs/gone', context()),
-      { verdict: 'dead', reason: 'no docs/gone in this repository' },
-    );
-  });
+	it('a link to a file of this repository on main is checked on disk, not requested', () => {
+		assert.equal(
+			resolveLocally('https://github.com/Elnop/brutalway/blob/main/docs/new.md#usage', context())
+				?.verdict,
+			'alive',
+		);
+		assert.deepEqual(
+			resolveLocally('https://github.com/Elnop/brutalway/tree/main/docs/gone', context()),
+			{ verdict: 'dead', reason: 'no docs/gone in this repository' },
+		);
+	});
 
-  it('the npm page of a package of this project is not requested, it may be unpublished', () => {
-    assert.equal(
-      resolveLocally('https://www.npmjs.com/package/@brutalway/check-tree', context())?.verdict,
-      'alive',
-    );
-    assert.equal(resolveLocally('https://www.npmjs.com/package/react', context()), undefined);
-  });
+	it('the npm page of a package of this project is not requested, it may be unpublished', () => {
+		assert.equal(
+			resolveLocally('https://www.npmjs.com/package/@brutalway/check-tree', context())?.verdict,
+			'alive',
+		);
+		assert.equal(resolveLocally('https://www.npmjs.com/package/react', context()), undefined);
+	});
 
-  it('another repository, another branch and other sites go to the network', () => {
-    assert.equal(
-      resolveLocally('https://github.com/JCluzet/bedrock/blob/main/README.md', context()),
-      undefined,
-    );
-    assert.equal(
-      resolveLocally('https://github.com/Elnop/brutalway/blob/v1.0.0/docs/new.md', context()),
-      undefined,
-    );
-    assert.equal(resolveLocally('https://martinfowler.com/', context()), undefined);
-  });
+	it('another repository, another branch and other sites go to the network', () => {
+		assert.equal(
+			resolveLocally('https://github.com/JCluzet/bedrock/blob/main/README.md', context()),
+			undefined,
+		);
+		assert.equal(
+			resolveLocally('https://github.com/Elnop/brutalway/blob/v1.0.0/docs/new.md', context()),
+			undefined,
+		);
+		assert.equal(resolveLocally('https://martinfowler.com/', context()), undefined);
+	});
 });

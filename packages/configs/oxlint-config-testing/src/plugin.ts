@@ -4,10 +4,10 @@ import { mockedSourceUsesDouble } from '#src/features/mocked-source-uses-double/
 import { noPartialMock } from '#src/features/no-partial-mock/lib/noPartialMock.ts';
 
 export default definePlugin({
-  meta: { name: 'testing' },
-  rules: {
-    'mocked-source-uses-double': mockedSourceUsesDouble,
-    'no-partial-mock': noPartialMock,
-    'double-types-its-source': doubleTypesItsSource,
-  },
+	meta: { name: 'testing' },
+	rules: {
+		'mocked-source-uses-double': mockedSourceUsesDouble,
+		'no-partial-mock': noPartialMock,
+		'double-types-its-source': doubleTypesItsSource,
+	},
 });

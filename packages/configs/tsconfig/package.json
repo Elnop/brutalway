@@ -1,42 +1,42 @@
 {
-  "name": "@brutalway/tsconfig",
-  "version": "0.4.0",
-  "description": "Strict TypeScript configs: a shared base with every extra strictness flag, plus Node and React + Vite variants.",
-  "keywords": [
-    "typescript",
-    "tsconfig"
-  ],
-  "homepage": "https://github.com/Elnop/brutalway/tree/main/packages/configs/tsconfig#readme",
-  "bugs": "https://github.com/Elnop/brutalway/issues",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/Elnop/brutalway.git",
-    "directory": "packages/configs/tsconfig"
-  },
-  "license": "MIT",
-  "author": "elnop",
-  "type": "module",
-  "engines": {
-    "node": ">=26"
-  },
-  "files": [
-    "base.json",
-    "node.json",
-    "react-vite.json",
-    "react-vite-third-party.json"
-  ],
-  "scripts": {
-    "test": "node --test '**/*.test.ts'",
-    "format": "prettier --write .",
-    "unused": "knip",
-    "check": "prettier --check . && npm run unused"
-  },
-  "devDependencies": {
-    "@brutalway/prettier-config": "0.4.0",
-    "@types/node": "26.6.11",
-    "knip": "6.51.0",
-    "prettier": "3.10.2",
-    "typescript": "7.0.2"
-  },
-  "prettier": "@brutalway/prettier-config"
+	"name": "@brutalway/tsconfig",
+	"version": "0.4.0",
+	"description": "Strict TypeScript configs: a shared base with every extra strictness flag, plus Node and React + Vite variants.",
+	"keywords": [
+		"typescript",
+		"tsconfig"
+	],
+	"homepage": "https://github.com/Elnop/brutalway/tree/main/packages/configs/tsconfig#readme",
+	"bugs": "https://github.com/Elnop/brutalway/issues",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/Elnop/brutalway.git",
+		"directory": "packages/configs/tsconfig"
+	},
+	"license": "MIT",
+	"author": "elnop",
+	"type": "module",
+	"engines": {
+		"node": ">=26"
+	},
+	"files": [
+		"base.json",
+		"node.json",
+		"react-vite.json",
+		"react-vite-third-party.json"
+	],
+	"scripts": {
+		"test": "node --test '**/*.test.ts'",
+		"format": "prettier --write .",
+		"unused": "knip",
+		"check": "prettier --check . && npm run unused"
+	},
+	"devDependencies": {
+		"@brutalway/prettier-config": "0.4.0",
+		"@types/node": "26.6.11",
+		"knip": "6.51.0",
+		"prettier": "3.10.2",
+		"typescript": "7.0.2"
+	},
+	"prettier": "@brutalway/prettier-config"
 }

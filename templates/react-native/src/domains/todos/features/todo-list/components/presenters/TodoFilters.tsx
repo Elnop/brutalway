@@ -6,32 +6,32 @@ import { TODO_FILTERS } from '@/domains/todos/shared/features/todos/TodosConfig.
 import type { TodoFilter } from '@/domains/todos/shared/features/todos/TodosTypes.ts';
 
 type TodoFiltersProps = {
-  filter: TodoFilter;
-  onChange: (filter: TodoFilter) => void;
+	filter: TodoFilter;
+	onChange: (filter: TodoFilter) => void;
 };
 
 export function TodoFilters({ filter, onChange }: TodoFiltersProps) {
-  const { t } = useTranslation('todoList');
-  return (
-    <View role="group" aria-label={t('show')} style={styles.filters}>
-      {TODO_FILTERS.map((value) => (
-        <Button
-          key={value}
-          label={t(`filters.${value}`)}
-          small
-          aria-selected={filter === value}
-          onPress={() => onChange(value)}
-        />
-      ))}
-    </View>
-  );
+	const { t } = useTranslation('todoList');
+	return (
+		<View role="group" aria-label={t('show')} style={styles.filters}>
+			{TODO_FILTERS.map((value) => (
+				<Button
+					key={value}
+					label={t(`filters.${value}`)}
+					small
+					aria-selected={filter === value}
+					onPress={() => onChange(value)}
+				/>
+			))}
+		</View>
+	);
 }
 
 const styles = StyleSheet.create({
-  filters: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: THEME.spacing.s,
-    marginBottom: THEME.spacing.l,
-  },
+	filters: {
+		flexDirection: 'row',
+		flexWrap: 'wrap',
+		gap: THEME.spacing.s,
+		marginBottom: THEME.spacing.l,
+	},
 });

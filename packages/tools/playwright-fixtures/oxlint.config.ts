@@ -4,11 +4,11 @@ import { typescriptConfig } from '@brutalway/oxlint-config-typescript';
 import { defineConfig } from 'oxlint';
 
 export default defineConfig({
-  extends: [typescriptConfig(), nodeConfig, nodeTestConfig],
-  overrides: [
-    {
-      files: ['src/playwrightFixtures.ts'],
-      rules: { 'export-placement/no-restricted-syntax': 'off' },
-    },
-  ],
+	extends: [typescriptConfig(), nodeConfig, nodeTestConfig],
+	overrides: [
+		{
+			files: ['src/playwrightFixtures.ts'],
+			rules: { 'export-placement/no-restricted-syntax': 'off' },
+		},
+	],
 });

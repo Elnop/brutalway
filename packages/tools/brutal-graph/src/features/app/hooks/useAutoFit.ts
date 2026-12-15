@@ -10,10 +10,10 @@ import { shouldFit } from '#src/features/app/lib/shouldFit.ts';
 import { showView } from '#src/features/app/lib/showView.ts';
 
 type FitTarget = {
-  fit: Rect;
-  key: string;
-  overlay: RefObject<HTMLDivElement | null>;
-  floating: boolean;
+	fit: Rect;
+	key: string;
+	overlay: RefObject<HTMLDivElement | null>;
+	floating: boolean;
 };
 
 type FitLive = LiveView & { viewport: RefObject<HTMLDivElement | null> };
@@ -21,22 +21,22 @@ type FitLive = LiveView & { viewport: RefObject<HTMLDivElement | null> };
 type Frame = { size: Size; insets: Insets };
 
 function fitNow(live: FitLive, target: FitTarget, fitted: { current: FitSnapshot | null }): void {
-  const elements = { viewport: live.viewport.current, overlay: target.overlay.current };
-  const snapshot = fitSnapshot(target.key, elements, target.floating);
-  const due = shouldFit(fitted.current, snapshot, live.manual);
-  if (snapshot.size.w > 0 && snapshot.size.h > 0) {
-    fitted.current = snapshot;
-  }
-  if (due) {
-    live.manual = false;
-    showView(live, fitView(target.fit, snapshot.size, snapshot.insets, ZOOM_RANGE), 0);
-  }
+	const elements = { viewport: live.viewport.current, overlay: target.overlay.current };
+	const snapshot = fitSnapshot(target.key, elements, target.floating);
+	const due = shouldFit(fitted.current, snapshot, live.manual);
+	if (snapshot.size.w > 0 && snapshot.size.h > 0) {
+		fitted.current = snapshot;
+	}
+	if (due) {
+		live.manual = false;
+		showView(live, fitView(target.fit, snapshot.size, snapshot.insets, ZOOM_RANGE), 0);
+	}
 }
 
 export function useAutoFit(live: FitLive, target: FitTarget): Frame {
-  const fitted = useRef<FitSnapshot | null>(null);
-  const size = useElementSize(live.viewport);
-  const overlaySize = useElementSize(target.overlay);
-  useLayoutEffect(() => fitNow(live, target, fitted));
-  return { size, insets: fitInsets(overlaySize.h, target.floating) };
+	const fitted = useRef<FitSnapshot | null>(null);
+	const size = useElementSize(live.viewport);
+	const overlaySize = useElementSize(target.overlay);
+	useLayoutEffect(() => fitNow(live, target, fitted));
+	return { size, insets: fitInsets(overlaySize.h, target.floating) };
 }

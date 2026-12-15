@@ -8,30 +8,30 @@ import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 const REST_SUFFIX = `/${HOT_OTHERS_KEY}`;
 
 function isGroupKey(key: string, folders: ReadonlySet<string>): boolean {
-  if (key === HOT_OTHERS_KEY || folders.has(key)) {
-    return true;
-  }
-  return key.endsWith(REST_SUFFIX) && isGroupKey(key.slice(0, -REST_SUFFIX.length), folders);
+	if (key === HOT_OTHERS_KEY || folders.has(key)) {
+		return true;
+	}
+	return key.endsWith(REST_SUFFIX) && isGroupKey(key.slice(0, -REST_SUFFIX.length), folders);
 }
 
 export function parseGroups(
-  record: FragmentRecord,
-  key: string,
-  folders: ReadonlySet<string>,
+	record: FragmentRecord,
+	key: string,
+	folders: ReadonlySet<string>,
 ): Parsed<string[]> {
-  const values = record[key] ?? [];
-  const kept = values.filter((value) => isGroupKey(value, folders));
-  return {
-    patch: [...new Set(kept)],
-    ignored: values
-      .filter((value) => !isGroupKey(value, folders))
-      .map((value) => entry(key, value)),
-  };
+	const values = record[key] ?? [];
+	const kept = values.filter((value) => isGroupKey(value, folders));
+	return {
+		patch: [...new Set(kept)],
+		ignored: values
+			.filter((value) => !isGroupKey(value, folders))
+			.map((value) => entry(key, value)),
+	};
 }
 
 export function parseSides(record: FragmentRecord, graph: Graph): HotSides {
-  const folders = knownFolders(graph);
-  const by = parseGroups(record, 'by', folders);
-  const imp = parseGroups(record, 'imp', folders);
-  return { by: by.patch, imp: imp.patch, ignored: [...by.ignored, ...imp.ignored] };
+	const folders = knownFolders(graph);
+	const by = parseGroups(record, 'by', folders);
+	const imp = parseGroups(record, 'imp', folders);
+	return { by: by.patch, imp: imp.patch, ignored: [...by.ignored, ...imp.ignored] };
 }

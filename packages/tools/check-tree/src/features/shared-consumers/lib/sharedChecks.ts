@@ -6,14 +6,14 @@ import type { ImportedModule } from '#src/shared/features/imported-modules/Impor
 import type { Violation } from '#src/shared/features/violations/ViolationTypes.ts';
 
 export function sharedChecks(
-  checkedFolder: string,
-  modules: readonly ImportedModule[],
-  platforms?: readonly string[],
+	checkedFolder: string,
+	modules: readonly ImportedModule[],
+	platforms?: readonly string[],
 ): Violation[] {
-  const testRoot = join(dirname(join(checkedFolder)), TEST_FOLDER);
-  const sourceModules = modules.filter(({ source }) => !source.startsWith(`${testRoot}/`));
-  return [
-    ...consumerViolations(checkedFolder, sourceModules, platforms),
-    ...groupViolations(checkedFolder, sourceModules, platforms),
-  ];
+	const testRoot = join(dirname(join(checkedFolder)), TEST_FOLDER);
+	const sourceModules = modules.filter(({ source }) => !source.startsWith(`${testRoot}/`));
+	return [
+		...consumerViolations(checkedFolder, sourceModules, platforms),
+		...groupViolations(checkedFolder, sourceModules, platforms),
+	];
 }

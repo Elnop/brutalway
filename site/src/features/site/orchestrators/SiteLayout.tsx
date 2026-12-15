@@ -4,15 +4,15 @@ import { SiteHeader } from '@/features/site/features/header/SiteHeader.tsx';
 import { ThemeSwitch } from '@/features/site/features/theme-switch/ThemeSwitch.tsx';
 
 type SiteLayoutProps = {
-  children: ReactNode;
+	children: ReactNode;
 };
 
 export function SiteLayout({ children }: SiteLayoutProps) {
-  return (
-    <>
-      <SiteHeader actions={<ThemeSwitch />} />
-      <main>{children}</main>
-      <SiteFooter />
-    </>
-  );
+	return (
+		<>
+			<SiteHeader actions={<ThemeSwitch />} />
+			<main>{children}</main>
+			<SiteFooter />
+		</>
+	);
 }

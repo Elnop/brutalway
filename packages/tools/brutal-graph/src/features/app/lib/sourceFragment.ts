@@ -7,9 +7,9 @@ import { sourceRecord } from '#src/shared/graph-format/lib/sourceRecord.ts';
 const PLACE_KEYS = ['sel', 'selx', 'to', 'cwd', 'open', 'shut'];
 
 export function sourceFragment(fragment: string, source: ComparisonSource): string {
-  const { view, record } = parseFragment(fragment);
-  const settings = Object.entries(record).filter(
-    ([key]) => !SOURCE_KEYS.includes(key) && !PLACE_KEYS.includes(key),
-  );
-  return formatFragment(view, { ...sourceRecord(source), ...Object.fromEntries(settings) });
+	const { view, record } = parseFragment(fragment);
+	const settings = Object.entries(record).filter(
+		([key]) => !SOURCE_KEYS.includes(key) && !PLACE_KEYS.includes(key),
+	);
+	return formatFragment(view, { ...sourceRecord(source), ...Object.fromEntries(settings) });
 }

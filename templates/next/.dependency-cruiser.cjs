@@ -1,13 +1,13 @@
 module.exports = {
-  extends: '@brutalway/dependency-cruiser-config/layers',
-  options: {
-    doNotFollow: { path: 'node_modules' },
-    tsConfig: { fileName: 'tsconfig.test.json' },
-    parser: 'swc',
-    enhancedResolveOptions: {
-      extensions: ['.ts', '.tsx', '.js'],
-      exportsFields: ['exports'],
-      conditionNames: ['import', 'require', 'node', 'default'],
-    },
-  },
+	extends: '@brutalway/dependency-cruiser-config/layers',
+	options: {
+		doNotFollow: { path: 'node_modules' },
+		tsConfig: { fileName: 'tsconfig.test.json' },
+		parser: 'swc',
+		enhancedResolveOptions: {
+			extensions: ['.ts', '.tsx', '.js'],
+			exportsFields: ['exports'],
+			conditionNames: ['import', 'require', 'node', 'default'],
+		},
+	},
 };

@@ -4,13 +4,13 @@ import type { SourceProvider } from '#src/shared/source-provider/SourceProviderT
 const WEB_URL = /^https?:\/\//iu;
 
 export function sourceOpener(
-  sources: SourceProvider | undefined,
-  path: string,
+	sources: SourceProvider | undefined,
+	path: string,
 ): SourceOpener | null {
-  const open = sources?.open;
-  if (open !== undefined) {
-    return { kind: 'call', open: () => open(path) };
-  }
-  const url = sources?.openUrl(path) ?? null;
-  return url !== null && WEB_URL.test(url) ? { kind: 'link', url } : null;
+	const open = sources?.open;
+	if (open !== undefined) {
+		return { kind: 'call', open: () => open(path) };
+	}
+	const url = sources?.openUrl(path) ?? null;
+	return url !== null && WEB_URL.test(url) ? { kind: 'link', url } : null;
 }

@@ -5,8 +5,8 @@ import { isNetworkDeclarator } from '#src/features/analysis/lib/isNetworkDeclara
 import type { CallScope } from '#src/features/analysis/types/ExternalsTypes.ts';
 
 export function callScopeOf(program: Program, module: EcmaScriptModule): CallScope {
-  const bindings = clientBindings(program, module);
-  const declared = declaredNames(program, module, (node) => isNetworkDeclarator(node, bindings));
-  const live = [...bindings].filter(([name]) => !declared.has(name));
-  return { bindings: new Map(live), fetchShadowed: declared.has('fetch') };
+	const bindings = clientBindings(program, module);
+	const declared = declaredNames(program, module, (node) => isNetworkDeclarator(node, bindings));
+	const live = [...bindings].filter(([name]) => !declared.has(name));
+	return { bindings: new Map(live), fetchShadowed: declared.has('fetch') };
 }

@@ -8,14 +8,14 @@ import type { ComparisonSource } from '#src/shared/graph-format/GraphTypes.ts';
 type ChangesScope = { source: ComparisonSource; ignored: string[]; opening: Opening };
 
 export function changesLink(link: LinkBinding, scope: ChangesScope): LinkBinding {
-  const { source, ignored, opening } = scope;
-  function outerOf(fragment: string): string {
-    return outerFragment(explicitFragment(fragment, opening), source);
-  }
-  return {
-    ...link,
-    fragment: innerFragment(link.fragment, opening),
-    onWrite: (mode, written) => link.onWrite(mode, outerOf(written)),
-    onIgnored: (items, cleaned) => link.onIgnored([...ignored, ...items], outerOf(cleaned)),
-  };
+	const { source, ignored, opening } = scope;
+	function outerOf(fragment: string): string {
+		return outerFragment(explicitFragment(fragment, opening), source);
+	}
+	return {
+		...link,
+		fragment: innerFragment(link.fragment, opening),
+		onWrite: (mode, written) => link.onWrite(mode, outerOf(written)),
+		onIgnored: (items, cleaned) => link.onIgnored([...ignored, ...items], outerOf(cleaned)),
+	};
 }

@@ -12,47 +12,47 @@ import { llmsPagesOf } from '@/app/prerender/outputs/llmsPagesOf.ts';
 import type { SiteRoute } from '@/app/prerender/routes/SiteRouteTypes.ts';
 
 function sitemapEntries(content: SiteContent, routes: SiteRoute[]): SitemapEntry[] {
-  return routes
-    .filter((route) => route.canonicalPath === undefined)
-    .map((route) => ({
-      urlPath: route.urlPath,
-      lastModified: route.kind === 'docs' ? pageOfRoute(content, route).lastModified : undefined,
-    }));
+	return routes
+		.filter((route) => route.canonicalPath === undefined)
+		.map((route) => ({
+			urlPath: route.urlPath,
+			lastModified: route.kind === 'docs' ? pageOfRoute(content, route).lastModified : undefined,
+		}));
 }
 
 async function writeInto(directory: string, file: string, text: string): Promise<void> {
-  const target = join(directory, file);
-  await mkdir(dirname(target), { recursive: true });
-  await writeFile(target, text);
+	const target = join(directory, file);
+	await mkdir(dirname(target), { recursive: true });
+	await writeFile(target, text);
 }
 
 async function writeRawCopies(
-  directory: string,
-  content: SiteContent,
-  routes: SiteRoute[],
+	directory: string,
+	content: SiteContent,
+	routes: SiteRoute[],
 ): Promise<void> {
-  const canonicalDocs = routes.filter(
-    (route) => route.kind === 'docs' && route.canonicalPath === undefined,
-  );
-  await Promise.all(
-    canonicalDocs.map((route) => {
-      const { markdown } = pageOfRoute(content, route);
-      return writeInto(directory, decodeURIComponent(rawMarkdownPath(route.urlPath)), markdown);
-    }),
-  );
+	const canonicalDocs = routes.filter(
+		(route) => route.kind === 'docs' && route.canonicalPath === undefined,
+	);
+	await Promise.all(
+		canonicalDocs.map((route) => {
+			const { markdown } = pageOfRoute(content, route);
+			return writeInto(directory, decodeURIComponent(rawMarkdownPath(route.urlPath)), markdown);
+		}),
+	);
 }
 
 export async function writeSiteFiles(
-  distDirectory: string,
-  content: SiteContent,
-  routes: SiteRoute[],
+	distDirectory: string,
+	content: SiteContent,
+	routes: SiteRoute[],
 ): Promise<void> {
-  const llmsPages = llmsPagesOf(content, routes);
-  await Promise.all([
-    writeInto(distDirectory, 'robots.txt', robotsTxt()),
-    writeInto(distDirectory, 'sitemap.xml', sitemapXml(sitemapEntries(content, routes))),
-    writeInto(distDirectory, 'llms.txt', llmsTxt(llmsPages)),
-    writeInto(distDirectory, 'llms-full.txt', llmsFullTxt(llmsPages)),
-    writeRawCopies(distDirectory, content, routes),
-  ]);
+	const llmsPages = llmsPagesOf(content, routes);
+	await Promise.all([
+		writeInto(distDirectory, 'robots.txt', robotsTxt()),
+		writeInto(distDirectory, 'sitemap.xml', sitemapXml(sitemapEntries(content, routes))),
+		writeInto(distDirectory, 'llms.txt', llmsTxt(llmsPages)),
+		writeInto(distDirectory, 'llms-full.txt', llmsFullTxt(llmsPages)),
+		writeRawCopies(distDirectory, content, routes),
+	]);
 }

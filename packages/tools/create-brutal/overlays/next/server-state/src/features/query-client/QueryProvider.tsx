@@ -7,20 +7,20 @@ import { QUERY_CACHE } from '@/features/query-client/QueryConfig.ts';
 type QueryProviderProps = { children: ReactNode };
 
 function newQueryClient(): QueryClient {
-  return new QueryClient({
-    defaultOptions: {
-      queries: { ...QUERY_CACHE.standard, throwOnError: true },
-      mutations: { throwOnError: true },
-    },
-  });
+	return new QueryClient({
+		defaultOptions: {
+			queries: { ...QUERY_CACHE.standard, throwOnError: true },
+			mutations: { throwOnError: true },
+		},
+	});
 }
 
 const browserQueryClient = environmentManager.isServer() ? undefined : newQueryClient();
 
 export function QueryProvider({ children }: QueryProviderProps) {
-  return (
-    <QueryClientProvider client={browserQueryClient ?? newQueryClient()}>
-      {children}
-    </QueryClientProvider>
-  );
+	return (
+		<QueryClientProvider client={browserQueryClient ?? newQueryClient()}>
+			{children}
+		</QueryClientProvider>
+	);
 }

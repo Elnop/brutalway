@@ -3,6 +3,6 @@ import { namedCacheWindows } from '#src/features/named-cache-windows/namedCacheW
 import { queryKeyFactory } from '#src/features/query-key-factory/queryKeyFactory.ts';
 
 export default definePlugin({
-  meta: { name: 'query-conventions' },
-  rules: { 'query-key-factory': queryKeyFactory, 'named-cache-windows': namedCacheWindows },
+	meta: { name: 'query-conventions' },
+	rules: { 'query-key-factory': queryKeyFactory, 'named-cache-windows': namedCacheWindows },
 });

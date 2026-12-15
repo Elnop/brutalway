@@ -4,5 +4,5 @@ import { removeTrailingCommas } from '#src/features/analysis/lib/removeTrailingC
 const BYTE_ORDER_MARK = /^﻿/u;
 
 export function stripJsonComments(text: string): string {
-  return removeTrailingCommas(removeComments(text.replace(BYTE_ORDER_MARK, '')));
+	return removeTrailingCommas(removeComments(text.replace(BYTE_ORDER_MARK, '')));
 }

@@ -6,26 +6,26 @@ import { CommitPicker } from '#src/features/app/components/presenters/CommitPick
 type CommitNavProps = { bar: ChangesBarModel };
 
 export function CommitNav({ bar }: CommitNavProps): ReactElement {
-  const { navigation } = bar;
-  return (
-    <div className="bg-changes-nav">
-      <button
-        type="button"
-        className="bg-changes-button"
-        disabled={navigation.previous === null}
-        onClick={() => bar.onGo(navigation.previous)}
-      >
-        {CHANGES_TEXTS.previous}
-      </button>
-      <button
-        type="button"
-        className="bg-changes-button"
-        disabled={navigation.next === null}
-        onClick={() => bar.onGo(navigation.next)}
-      >
-        {CHANGES_TEXTS.next}
-      </button>
-      <CommitPicker commits={bar.commits} current={bar.current} onPick={bar.onGo} />
-    </div>
-  );
+	const { navigation } = bar;
+	return (
+		<div className="bg-changes-nav">
+			<button
+				type="button"
+				className="bg-changes-button"
+				disabled={navigation.previous === null}
+				onClick={() => bar.onGo(navigation.previous)}
+			>
+				{CHANGES_TEXTS.previous}
+			</button>
+			<button
+				type="button"
+				className="bg-changes-button"
+				disabled={navigation.next === null}
+				onClick={() => bar.onGo(navigation.next)}
+			>
+				{CHANGES_TEXTS.next}
+			</button>
+			<CommitPicker commits={bar.commits} current={bar.current} onPick={bar.onGo} />
+		</div>
+	);
 }

@@ -9,37 +9,37 @@ import type { MovedDoc, Piece, Section, SplitPlan } from '#src/features/split/Sp
 import type { DocLengthSettings, WrittenFile } from '#src/shared/features/docs/DocLengthTypes.ts';
 
 function splitDir(docPath: string): string {
-  return posix.join(posix.dirname(docPath), posix.basename(docPath, '.md'));
+	return posix.join(posix.dirname(docPath), posix.basename(docPath, '.md'));
 }
 
 function movedDoc(docPath: string, sections: Section[], pieces: Piece[]): MovedDoc {
-  return {
-    docPath,
-    targets: targetsOf(sections, pieces),
-    indexPath: pieces[0]?.path ?? splitDir(docPath),
-  };
+	return {
+		docPath,
+		targets: targetsOf(sections, pieces),
+		indexPath: pieces[0]?.path ?? splitDir(docPath),
+	};
 }
 
 export function splitDoc(
-  docPath: string,
-  source: string,
-  others: WrittenFile[],
-  settings: DocLengthSettings,
+	docPath: string,
+	source: string,
+	others: WrittenFile[],
+	settings: DocLengthSettings,
 ): SplitPlan {
-  const tree = markdownTree(source);
-  const sections = sectionsOf(tree);
-  if (!sections.some((section) => section.depth === 2)) {
-    throw new Error(`${docPath} has no heading of depth 2 to split along`);
-  }
-  const pieces = planPieces(
-    sections,
-    { from: 0, to: source.length, depth: 2, dir: splitDir(docPath) },
-    settings,
-  );
-  const moved = movedDoc(docPath, sections, pieces);
-  const written = writtenPieces({ source, tree, sections, pieces }, moved);
-  return {
-    removed: docPath,
-    written: [...written, ...others.flatMap((other) => rewrittenLinks(other, moved))],
-  };
+	const tree = markdownTree(source);
+	const sections = sectionsOf(tree);
+	if (!sections.some((section) => section.depth === 2)) {
+		throw new Error(`${docPath} has no heading of depth 2 to split along`);
+	}
+	const pieces = planPieces(
+		sections,
+		{ from: 0, to: source.length, depth: 2, dir: splitDir(docPath) },
+		settings,
+	);
+	const moved = movedDoc(docPath, sections, pieces);
+	const written = writtenPieces({ source, tree, sections, pieces }, moved);
+	return {
+		removed: docPath,
+		written: [...written, ...others.flatMap((other) => rewrittenLinks(other, moved))],
+	};
 }

@@ -17,17 +17,17 @@ const docs = parsePageData(document.getElementById('page-data')?.textContent ?? 
 const root = document.getElementById('root')!;
 
 const app = (
-  <StrictMode>
-    <LocationProvider serverPathname={directoryPathname(window.location.pathname)}>
-      <QueryClientProvider client={queryClient}>
-        <App docs={docs} />
-      </QueryClientProvider>
-    </LocationProvider>
-  </StrictMode>
+	<StrictMode>
+		<LocationProvider serverPathname={directoryPathname(window.location.pathname)}>
+			<QueryClientProvider client={queryClient}>
+				<App docs={docs} />
+			</QueryClientProvider>
+		</LocationProvider>
+	</StrictMode>
 );
 
 if (root.childElementCount === 0) {
-  createRoot(root).render(app);
+	createRoot(root).render(app);
 } else {
-  hydrateRoot(root, app);
+	hydrateRoot(root, app);
 }

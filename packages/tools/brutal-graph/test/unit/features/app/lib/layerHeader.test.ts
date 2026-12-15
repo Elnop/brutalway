@@ -9,17 +9,17 @@ import { viewStateOf } from '#test/support/lib/viewStateOf.ts';
 const GRAPH = syntheticGraph(['main.ts'], []);
 
 function figuresOf(layer: string | null): ReturnType<typeof layerHeader> {
-  return layerHeader(layerHostOf(GRAPH, viewStateOf({ layer }), fakeScope()).active);
+	return layerHeader(layerHostOf(GRAPH, viewStateOf({ layer }), fakeScope()).active);
 }
 
 describe('layerHeader', () => {
-  it('is empty without an active layer or when the layer has no figure', () => {
-    assert.deepEqual(layerHeader(null), []);
-    assert.deepEqual(figuresOf(null), []);
-    assert.deepEqual(figuresOf('b'), []);
-  });
+	it('is empty without an active layer or when the layer has no figure', () => {
+		assert.deepEqual(layerHeader(null), []);
+		assert.deepEqual(figuresOf(null), []);
+		assert.deepEqual(figuresOf('b'), []);
+	});
 
-  it('lists the figures of the active layer', () => {
-    assert.deepEqual(figuresOf('a'), [{ label: 'Repères', value: '4' }]);
-  });
+	it('lists the figures of the active layer', () => {
+		assert.deepEqual(figuresOf('a'), [{ label: 'Repères', value: '4' }]);
+	});
 });

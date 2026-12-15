@@ -5,17 +5,17 @@ import { render, screen } from '@testing-library/react-native';
 import { I18nProvider } from '@/I18nProvider.tsx';
 
 function Title() {
-  const { t } = useTranslation('app');
-  return <Text>{t('title')}</Text>;
+	const { t } = useTranslation('app');
+	return <Text>{t('title')}</Text>;
 }
 
 describe('I18nProvider', () => {
-  it('hands the messages to the components it renders', async () => {
-    await render(
-      <I18nProvider>
-        <Title />
-      </I18nProvider>,
-    );
-    expect(screen.getByText('Todos')).toBeOnTheScreen();
-  });
+	it('hands the messages to the components it renders', async () => {
+		await render(
+			<I18nProvider>
+				<Title />
+			</I18nProvider>,
+		);
+		expect(screen.getByText('Todos')).toBeOnTheScreen();
+	});
 });

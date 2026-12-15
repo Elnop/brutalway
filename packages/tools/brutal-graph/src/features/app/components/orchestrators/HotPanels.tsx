@@ -15,48 +15,48 @@ type HotPanelProps = { app: HotContainerProps; binding: HotBinding; paging: HotP
 type HotSelectProps = { app: HotContainerProps; binding: HotBinding };
 
 function pick(binding: HotBinding, index: number): void {
-  const row = binding.model.rows[index];
-  if (row !== undefined) {
-    binding.dispatch({ type: 'pick', file: row.file });
-  }
+	const row = binding.model.rows[index];
+	if (row !== undefined) {
+		binding.dispatch({ type: 'pick', file: row.file });
+	}
 }
 
 export function HotList({ app, binding, paging }: HotPanelProps): ReactElement {
-  const { model, state } = binding;
-  const more = paging.visible < model.rows.length;
-  const rows = useMemo(
-    () => hotListRows(app.graph, model.rows, paging.visible),
-    [app.graph, model.rows, paging.visible],
-  );
-  return (
-    <div className="bg-hot-side">
-      <MeasureControl
-        value={state.measure}
-        onChange={(measure) => binding.dispatch({ type: 'measure', measure })}
-      />
-      <FindingList
-        label={HOT_TEXTS.list}
-        rows={rows}
-        current={model.index}
-        onPick={(index) => pick(binding, index)}
-        after={more && <MoreButton onMore={paging.onMore} />}
-      />
-    </div>
-  );
+	const { model, state } = binding;
+	const more = paging.visible < model.rows.length;
+	const rows = useMemo(
+		() => hotListRows(app.graph, model.rows, paging.visible),
+		[app.graph, model.rows, paging.visible],
+	);
+	return (
+		<div className="bg-hot-side">
+			<MeasureControl
+				value={state.measure}
+				onChange={(measure) => binding.dispatch({ type: 'measure', measure })}
+			/>
+			<FindingList
+				label={HOT_TEXTS.list}
+				rows={rows}
+				current={model.index}
+				onPick={(index) => pick(binding, index)}
+				after={more && <MoreButton onMore={paging.onMore} />}
+			/>
+		</div>
+	);
 }
 
 export function HotSelect({ app, binding }: HotSelectProps): ReactElement {
-  const { rows } = binding.model;
-  const choices = useMemo(
-    () => hotSelectRows(hotListRows(app.graph, rows, rows.length)),
-    [app.graph, rows],
-  );
-  return (
-    <FindingSelect
-      label={HOT_TEXTS.choose}
-      rows={choices}
-      current={binding.model.index}
-      onPick={(index) => pick(binding, index)}
-    />
-  );
+	const { rows } = binding.model;
+	const choices = useMemo(
+		() => hotSelectRows(hotListRows(app.graph, rows, rows.length)),
+		[app.graph, rows],
+	);
+	return (
+		<FindingSelect
+			label={HOT_TEXTS.choose}
+			rows={choices}
+			current={binding.model.index}
+			onPick={(index) => pick(binding, index)}
+		/>
+	);
 }

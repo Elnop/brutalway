@@ -5,18 +5,18 @@ import { useTodoList } from '@/domains/todos/features/todo-list/useTodoList.ts';
 import '@/domains/todos/features/todo-list/todo-list.css';
 
 export function TodoListLayout() {
-  const list = useTodoList();
-  return (
-    <section className="todo-list card" aria-labelledby="todo-list-title">
-      <h2 id="todo-list-title">Tasks</h2>
-      <TodoInput onAdd={list.add} />
-      <TodoFilters filter={list.filter} onChange={list.setFilter} />
-      <TodoItems
-        todos={list.todos}
-        onToggle={list.toggle}
-        onRename={list.rename}
-        onRemove={list.remove}
-      />
-    </section>
-  );
+	const list = useTodoList();
+	return (
+		<section className="todo-list card" aria-labelledby="todo-list-title">
+			<h2 id="todo-list-title">Tasks</h2>
+			<TodoInput onAdd={list.add} />
+			<TodoFilters filter={list.filter} onChange={list.setFilter} />
+			<TodoItems
+				todos={list.todos}
+				onToggle={list.toggle}
+				onRename={list.rename}
+				onRemove={list.remove}
+			/>
+		</section>
+	);
 }

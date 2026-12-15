@@ -6,15 +6,15 @@ import { isMissing, rememberedMissing } from '#src/features/root/lib/missingRout
 type MissingMemory = { remembered: MissingRoute | null; forget: () => void };
 
 export function useMissingMemory(
-  route: Route<{ id: string }>,
-  replace: (fragment: string) => void,
+	route: Route<{ id: string }>,
+	replace: (fragment: string) => void,
 ): MissingMemory {
-  const [remembered, setRemembered] = useState<MissingRoute | null>(null);
-  useEffect(() => {
-    setRemembered((previous) => rememberedMissing(route, previous));
-    if (isMissing(route)) {
-      replace(LANDING_FRAGMENT);
-    }
-  }, [route, replace]);
-  return { remembered, forget: useCallback(() => setRemembered(null), []) };
+	const [remembered, setRemembered] = useState<MissingRoute | null>(null);
+	useEffect(() => {
+		setRemembered((previous) => rememberedMissing(route, previous));
+		if (isMissing(route)) {
+			replace(LANDING_FRAGMENT);
+		}
+	}, [route, replace]);
+	return { remembered, forget: useCallback(() => setRemembered(null), []) };
 }

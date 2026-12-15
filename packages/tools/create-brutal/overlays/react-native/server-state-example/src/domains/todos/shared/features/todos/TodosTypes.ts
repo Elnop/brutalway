@@ -1,7 +1,7 @@
 import type { z } from 'zod';
 import type {
-  TodoFilterSchema,
-  TodoSchema,
+	TodoFilterSchema,
+	TodoSchema,
 } from '@/domains/todos/shared/features/todos/TodosSchemas.ts';
 
 export type Todo = z.infer<typeof TodoSchema>;
@@ -9,27 +9,27 @@ export type Todo = z.infer<typeof TodoSchema>;
 export type TodoFilter = z.infer<typeof TodoFilterSchema>;
 
 type TodoPatch = {
-  title?: string;
-  completed?: boolean;
+	title?: string;
+	completed?: boolean;
 };
 
 export type TodoUpdate = {
-  id: Todo['id'];
-  patch: TodoPatch;
+	id: Todo['id'];
+	patch: TodoPatch;
 };
 
 export type TodosState = {
-  filter: TodoFilter;
+	filter: TodoFilter;
 };
 
 export type TodosActions = {
-  setFilter: (filter: TodoFilter) => void;
+	setFilter: (filter: TodoFilter) => void;
 };
 
 declare global {
-  namespace NodeJS {
-    interface ProcessEnv {
-      EXPO_PUBLIC_API_URL?: string;
-    }
-  }
+	namespace NodeJS {
+		interface ProcessEnv {
+			EXPO_PUBLIC_API_URL?: string;
+		}
+	}
 }

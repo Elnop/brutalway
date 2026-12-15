@@ -6,15 +6,15 @@ import type { FragmentRecord } from '#src/shared/fragment-format/FragmentTypes.t
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 
 export function parseHotCentre(record: FragmentRecord, graph: Graph): HotChoice {
-  const tests = parseTests(record);
-  const measure = parseMeasure(record);
-  const rows = hotRows(graph, !tests.patch, measure.patch);
-  const file = parseFile(record, graph, rows);
-  return {
-    showTests: tests.patch,
-    measure: measure.patch,
-    file: file.patch,
-    centre: file.patch ?? rows[0]?.file ?? null,
-    ignored: [...file.ignored, ...measure.ignored, ...tests.ignored],
-  };
+	const tests = parseTests(record);
+	const measure = parseMeasure(record);
+	const rows = hotRows(graph, !tests.patch, measure.patch);
+	const file = parseFile(record, graph, rows);
+	return {
+		showTests: tests.patch,
+		measure: measure.patch,
+		file: file.patch,
+		centre: file.patch ?? rows[0]?.file ?? null,
+		ignored: [...file.ignored, ...measure.ignored, ...tests.ignored],
+	};
 }

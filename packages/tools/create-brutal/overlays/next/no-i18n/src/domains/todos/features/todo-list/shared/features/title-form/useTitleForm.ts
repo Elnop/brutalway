@@ -3,34 +3,34 @@ import type { ChangeEvent, SubmitEvent } from 'react';
 import { normalizeTitle } from '@/domains/todos/shared/features/todos/lib/normalizeTitle.ts';
 
 type TitleFormOptions = {
-  initialTitle: string;
-  clearOnSubmit: boolean;
-  onSubmit: (title: string) => void;
+	initialTitle: string;
+	clearOnSubmit: boolean;
+	onSubmit: (title: string) => void;
 };
 
 export function useTitleForm({ initialTitle, clearOnSubmit, onSubmit }: TitleFormOptions) {
-  const [title, setTitle] = useState(initialTitle);
-  const [blank, setBlank] = useState(false);
+	const [title, setTitle] = useState(initialTitle);
+	const [blank, setBlank] = useState(false);
 
-  function change(event: ChangeEvent<HTMLInputElement>) {
-    setTitle(event.target.value);
-    setBlank(false);
-  }
+	function change(event: ChangeEvent<HTMLInputElement>) {
+		setTitle(event.target.value);
+		setBlank(false);
+	}
 
-  function submit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const normalized = normalizeTitle(title);
-    if (normalized === '') {
-      setBlank(true);
-      return;
-    }
-    onSubmit(normalized);
-    if (clearOnSubmit) setTitle('');
-  }
+	function submit(event: SubmitEvent<HTMLFormElement>) {
+		event.preventDefault();
+		const normalized = normalizeTitle(title);
+		if (normalized === '') {
+			setBlank(true);
+			return;
+		}
+		onSubmit(normalized);
+		if (clearOnSubmit) setTitle('');
+	}
 
-  return {
-    field: { value: title, onChange: change },
-    error: blank ? 'The title is blank' : undefined,
-    submit,
-  };
+	return {
+		field: { value: title, onChange: change },
+		error: blank ? 'The title is blank' : undefined,
+		submit,
+	};
 }

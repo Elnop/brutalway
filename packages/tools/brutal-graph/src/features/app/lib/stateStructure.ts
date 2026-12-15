@@ -6,29 +6,29 @@ import { perStateMemo } from '#src/features/app/lib/perStateMemo.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 
 export function structureAt(
-  graph: Graph,
-  state: ViewState,
-  cwd: string,
-  overrides: Overrides,
+	graph: Graph,
+	state: ViewState,
+	cwd: string,
+	overrides: Overrides,
 ): Structure {
-  const budget = effectiveBudget(graph, state, cwd);
-  return buildStructure(graph, folderIndex(graph, state.hideTests), {
-    cwd,
-    overrides,
-    budget,
-    deps: state.ext,
-  });
+	const budget = effectiveBudget(graph, state, cwd);
+	return buildStructure(graph, folderIndex(graph, state.hideTests), {
+		cwd,
+		overrides,
+		budget,
+		deps: state.ext,
+	});
 }
 
 function structureOfState(graph: Graph, state: ViewState): Structure {
-  return structureAt(graph, state, state.cwd, {
-    expanded: state.expanded,
-    collapsed: state.collapsed,
-  });
+	return structureAt(graph, state, state.cwd, {
+		expanded: state.expanded,
+		collapsed: state.collapsed,
+	});
 }
 
 const memoized = perStateMemo<null>(structureOfState);
 
 export function stateStructure(graph: Graph, state: ViewState): Structure {
-  return memoized(graph, state, null);
+	return memoized(graph, state, null);
 }

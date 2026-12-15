@@ -5,12 +5,12 @@ import { TodoListLayout } from '@/domains/todos/features/todo-list/components/To
 import { TodoStatsContainer } from '@/domains/todos/features/todo-stats/components/TodoStatsContainer.tsx';
 
 export default function HomePage() {
-  const { t } = useTranslation('app');
-  return (
-    <PageLayout title={t('title')} tagline={t('tagline')}>
-      <Stack.Screen options={{ title: t('title') }} />
-      <TodoListLayout />
-      <TodoStatsContainer />
-    </PageLayout>
-  );
+	const { t } = useTranslation('app');
+	return (
+		<PageLayout title={t('title')} tagline={t('tagline')}>
+			<Stack.Screen options={{ title: t('title') }} />
+			<TodoListLayout />
+			<TodoStatsContainer />
+		</PageLayout>
+	);
 }

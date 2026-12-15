@@ -5,8 +5,8 @@ import { todoStatsRoutes } from '#src/domains/todos/features/todo-stats/todoStat
 import { createTodoStatsService } from '#src/domains/todos/features/todo-stats/todoStatsService.ts';
 
 export function appFeatures(): FeatureRoutes[] {
-  return [
-    (database) => todoListRoutes(createTodoListService(database)),
-    (database) => todoStatsRoutes(createTodoStatsService(database)),
-  ];
+	return [
+		(database) => todoListRoutes(createTodoListService(database)),
+		(database) => todoStatsRoutes(createTodoStatsService(database)),
+	];
 }

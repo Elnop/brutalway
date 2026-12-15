@@ -7,17 +7,17 @@ import { I18nProvider } from '@/I18nProvider.tsx';
 jest.mock('expo-localization', () => ({ getLocales: () => [{ languageCode: 'fr' }] }));
 
 function Title() {
-  const { t } = useTranslation('app');
-  return <Text>{t('language')}</Text>;
+	const { t } = useTranslation('app');
+	return <Text>{t('language')}</Text>;
 }
 
 describe('I18nProvider', () => {
-  it('starts in the language of the device when none is saved', async () => {
-    await render(
-      <I18nProvider>
-        <Title />
-      </I18nProvider>,
-    );
-    expect(await screen.findByText('Langue')).toBeOnTheScreen();
-  });
+	it('starts in the language of the device when none is saved', async () => {
+		await render(
+			<I18nProvider>
+				<Title />
+			</I18nProvider>,
+		);
+		expect(await screen.findByText('Langue')).toBeOnTheScreen();
+	});
 });

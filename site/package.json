@@ -1,87 +1,87 @@
 {
-  "name": "site",
-  "private": true,
-  "type": "module",
-  "engines": {
-    "node": ">=26"
-  },
-  "prettier": "@brutalway/prettier-config",
-  "docLinks": {
-    "pathPrefixes": [
-      "src/",
-      "e2e/",
-      "docs/",
-      ".github/",
-      ".claude/"
-    ]
-  },
-  "scripts": {
-    "dev": "vite",
-    "build": "vite build && vite build --ssr src/app/prerender/main.ts --outDir dist-server && node dist-server/main.js",
-    "build:client": "vite build",
-    "build:server": "vite build --ssr src/app/prerender/main.ts --outDir dist-server",
-    "check:wasm": "node scripts/checkWasm.js",
-    "check:prerender": "node scripts/checkPrerender.js",
-    "preview:pages": "node scripts/previewPages.js",
-    "preview": "vite preview",
-    "typecheck": "tsc -p tsconfig.app.json && tsc -p tsconfig.test.json",
-    "lint": "oxlint --type-aware src test oxlint.config.ts vite.config.ts vitest.config.ts",
-    "deps": "depcruise --output-type err-long src test",
-    "tree": "check-tree src",
-    "format": "prettier --write .",
-    "check": "prettier --check . && npm run typecheck && npm run lint && npm run deps && npm run tree && check-repo && check-doc-links --local && knip && knip --production",
-    "test": "vitest run",
-    "test:unit": "vitest run --project unit",
-    "test:watch": "vitest"
-  },
-  "dependencies": {
-    "@fontsource/jetbrains-mono": "5.3.0",
-    "@fontsource/space-grotesk": "5.3.0",
-    "@tanstack/react-query": "5.108.4",
-    "brutal-graph": "0.3.1",
-    "github-slugger": "2.0.0",
-    "mdast-util-to-string": "4.0.0",
-    "mermaid": "12.4.1",
-    "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "react-markdown": "10.1.0",
-    "rehype-slug": "6.0.0",
-    "remark-gfm": "4.0.1",
-    "remark-parse": "11.0.0",
-    "unified": "11.0.5"
-  },
-  "devDependencies": {
-    "@brutalway/check-doc-links": "0.3.2",
-    "@brutalway/check-repo": "0.1.4",
-    "@brutalway/check-tree": "0.19.0",
-    "@brutalway/dependency-cruiser-config": "0.15.0",
-    "@brutalway/oxlint-config-react-vite": "0.7.7",
-    "@brutalway/oxlint-config-tanstack-query": "0.2.4",
-    "@brutalway/oxlint-config-typescript": "0.16.0",
-    "@brutalway/prettier-config": "0.4.0",
-    "@brutalway/tsconfig": "0.4.0",
-    "@swc/core": "1.16.22",
-    "@types/node": "26.6.11",
-    "@types/react": "19.3.3",
-    "@types/react-dom": "19.3.0",
-    "@vitejs/plugin-react": "6.3.1",
-    "dependency-cruiser": "18.9.0",
-    "knip": "6.51.0",
-    "oxlint": "1.96.0",
-    "oxlint-tsgolint": "7.0.2009",
-    "prettier": "3.10.2",
-    "typescript": "7.0.2",
-    "vite": "8.4.1",
-    "vitest": "5.1.2"
-  },
-  "allowScripts": {
-    "@swc/core": false
-  },
-  "overrides": {
-    "eslint-plugin-no-comments": {
-      "minimatch": "^11.0.1"
-    },
-    "@emnapi/core": "2.0.0-beta.3",
-    "@emnapi/runtime": "2.0.0-beta.3"
-  }
+	"name": "site",
+	"private": true,
+	"type": "module",
+	"engines": {
+		"node": ">=26"
+	},
+	"prettier": "@brutalway/prettier-config",
+	"docLinks": {
+		"pathPrefixes": [
+			"src/",
+			"e2e/",
+			"docs/",
+			".github/",
+			".claude/"
+		]
+	},
+	"scripts": {
+		"dev": "vite",
+		"build": "vite build && vite build --ssr src/app/prerender/main.ts --outDir dist-server && node dist-server/main.js",
+		"build:client": "vite build",
+		"build:server": "vite build --ssr src/app/prerender/main.ts --outDir dist-server",
+		"check:wasm": "node scripts/checkWasm.js",
+		"check:prerender": "node scripts/checkPrerender.js",
+		"preview:pages": "node scripts/previewPages.js",
+		"preview": "vite preview",
+		"typecheck": "tsc -p tsconfig.app.json && tsc -p tsconfig.test.json",
+		"lint": "oxlint --type-aware src test oxlint.config.ts vite.config.ts vitest.config.ts",
+		"deps": "depcruise --output-type err-long src test",
+		"tree": "check-tree src",
+		"format": "prettier --write .",
+		"check": "prettier --check . && npm run typecheck && npm run lint && npm run deps && npm run tree && check-repo && check-doc-links --local && knip && knip --production",
+		"test": "vitest run",
+		"test:unit": "vitest run --project unit",
+		"test:watch": "vitest"
+	},
+	"dependencies": {
+		"@fontsource/jetbrains-mono": "5.3.0",
+		"@fontsource/space-grotesk": "5.3.0",
+		"@tanstack/react-query": "5.108.4",
+		"brutal-graph": "0.3.1",
+		"github-slugger": "2.0.0",
+		"mdast-util-to-string": "4.0.0",
+		"mermaid": "12.4.1",
+		"react": "19.3.1",
+		"react-dom": "19.3.1",
+		"react-markdown": "10.1.0",
+		"rehype-slug": "6.0.0",
+		"remark-gfm": "4.0.1",
+		"remark-parse": "11.0.0",
+		"unified": "11.0.5"
+	},
+	"devDependencies": {
+		"@brutalway/check-doc-links": "0.3.2",
+		"@brutalway/check-repo": "0.1.4",
+		"@brutalway/check-tree": "0.19.0",
+		"@brutalway/dependency-cruiser-config": "0.15.0",
+		"@brutalway/oxlint-config-react-vite": "0.7.7",
+		"@brutalway/oxlint-config-tanstack-query": "0.2.4",
+		"@brutalway/oxlint-config-typescript": "0.16.0",
+		"@brutalway/prettier-config": "0.4.0",
+		"@brutalway/tsconfig": "0.4.0",
+		"@swc/core": "1.16.22",
+		"@types/node": "26.6.11",
+		"@types/react": "19.3.3",
+		"@types/react-dom": "19.3.0",
+		"@vitejs/plugin-react": "6.3.1",
+		"dependency-cruiser": "18.9.0",
+		"knip": "6.51.0",
+		"oxlint": "1.96.0",
+		"oxlint-tsgolint": "7.0.2009",
+		"prettier": "3.10.2",
+		"typescript": "7.0.2",
+		"vite": "8.4.1",
+		"vitest": "5.1.2"
+	},
+	"allowScripts": {
+		"@swc/core": false
+	},
+	"overrides": {
+		"eslint-plugin-no-comments": {
+			"minimatch": "^11.0.1"
+		},
+		"@emnapi/core": "2.0.0-beta.3",
+		"@emnapi/runtime": "2.0.0-beta.3"
+	}
 }

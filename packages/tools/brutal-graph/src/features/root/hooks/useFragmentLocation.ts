@@ -7,14 +7,14 @@ import { useInitialFragment } from '#src/features/root/hooks/useInitialFragment.
 import { useNavigationListener } from '#src/features/root/hooks/useNavigationListener.ts';
 
 function startingState(initialFragment: string | undefined): LocationState {
-  const { href, hash } = typeof window === 'undefined' ? { href: '', hash: '' } : window.location;
-  return { fragment: startingFragment(href, hash, initialFragment), revision: 0 };
+	const { href, hash } = typeof window === 'undefined' ? { href: '', hash: '' } : window.location;
+	return { fragment: startingFragment(href, hash, initialFragment), revision: 0 };
 }
 
 export function useFragmentLocation(initialFragment?: string): FragmentLocation {
-  const [state, setState] = useState(() => startingState(initialFragment));
-  useInitialFragment(initialFragment);
-  useNavigationListener(setState);
-  const { push, replace } = useFragmentWriters(setState);
-  return useMemo(() => ({ ...state, push, replace }), [state, push, replace]);
+	const [state, setState] = useState(() => startingState(initialFragment));
+	useInitialFragment(initialFragment);
+	useNavigationListener(setState);
+	const { push, replace } = useFragmentWriters(setState);
+	return useMemo(() => ({ ...state, push, replace }), [state, push, replace]);
 }

@@ -5,11 +5,11 @@ import type { ImportContext } from '#src/features/analysis/types/ResolutionTypes
 import { stubSourceFs } from '#test/support/lib/stubSourceFs.ts';
 
 export async function stubImportContext(files: Record<string, string>): Promise<ImportContext> {
-  const fs = stubSourceFs(files);
-  const projects = await findProjects(fs);
-  return {
-    resolver: await createResolver(fs, projects),
-    packages: internalPackages(projects),
-    projects,
-  };
+	const fs = stubSourceFs(files);
+	const projects = await findProjects(fs);
+	return {
+		resolver: await createResolver(fs, projects),
+		packages: internalPackages(projects),
+		projects,
+	};
 }

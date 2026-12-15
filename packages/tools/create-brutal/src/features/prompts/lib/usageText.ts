@@ -2,31 +2,31 @@ import { isChoice } from '#src/shared/features/stack/lib/optionValues.ts';
 import type { ChoiceOption, Stack, StackOption } from '#src/shared/features/stack/StackTypes.ts';
 
 function otherDefaults(option: ChoiceOption): string {
-  const by = option.defaultBy;
-  if (by === undefined) return '';
-  const others = new Set(Object.values(by.values).filter((value) => value !== option.default));
-  return [...others]
-    .map((value) => {
-      const answers = Object.keys(by.values).filter((answer) => by.values[answer] === value);
-      return `, ${value} with --${by.id} ${answers.join('|')}`;
-    })
-    .join('');
+	const by = option.defaultBy;
+	if (by === undefined) return '';
+	const others = new Set(Object.values(by.values).filter((value) => value !== option.default));
+	return [...others]
+		.map((value) => {
+			const answers = Object.keys(by.values).filter((answer) => by.values[answer] === value);
+			return `, ${value} with --${by.id} ${answers.join('|')}`;
+		})
+		.join('');
 }
 
 function defaultLabel(option: StackOption): string {
-  if (isChoice(option)) return `${option.default}${otherDefaults(option)}`;
-  return option.default ? 'yes' : 'no';
+	if (isChoice(option)) return `${option.default}${otherDefaults(option)}`;
+	return option.default ? 'yes' : 'no';
 }
 
 function optionUsage(option: StackOption): string {
-  const form = isChoice(option)
-    ? `--${option.id} ${option.values.map((value) => value.id).join('|')}`
-    : `--[no-]${option.id}`;
-  return `  ${form.padEnd(36)} default: ${defaultLabel(option)}`;
+	const form = isChoice(option)
+		? `--${option.id} ${option.values.map((value) => value.id).join('|')}`
+		: `--[no-]${option.id}`;
+	return `  ${form.padEnd(36)} default: ${defaultLabel(option)}`;
 }
 
 export function usageText(stacks: Stack[]): string {
-  return `Usage: npm create brutal [dir] -- [flags]
+	return `Usage: npm create brutal [dir] -- [flags]
 
   --stack <id>       ${stacks.map((stack) => stack.id).join(', ')}
   --preset <file>    JSON file with stack, options, git and install

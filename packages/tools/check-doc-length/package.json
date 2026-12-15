@@ -1,89 +1,89 @@
 {
-  "name": "@brutalway/check-doc-length",
-  "version": "0.2.3",
-  "description": "Fails when a Markdown file gets too long, and splits it into a folder along its headings, rewriting the links that point into it.",
-  "keywords": [
-    "markdown",
-    "docs",
-    "lint",
-    "split",
-    "cli"
-  ],
-  "homepage": "https://github.com/Elnop/brutalway/tree/main/packages/tools/check-doc-length#readme",
-  "bugs": "https://github.com/Elnop/brutalway/issues",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/Elnop/brutalway.git",
-    "directory": "packages/tools/check-doc-length"
-  },
-  "license": "MIT",
-  "author": "elnop",
-  "type": "module",
-  "engines": {
-    "node": ">=26"
-  },
-  "files": [
-    "dist",
-    "messages.json"
-  ],
-  "bin": {
-    "check-doc-length": "./dist/checkDocLength.js"
-  },
-  "scripts": {
-    "build": "tsdown",
-    "typecheck": "tsc -p .",
-    "lint": "oxlint --type-aware src test oxlint.config.ts tsdown.config.ts",
-    "deps": "depcruise --output-type err-long src test",
-    "tree": "check-tree src",
-    "duplicates": "jscpd src",
-    "check": "prettier --check . && npm run typecheck && npm run lint && npm run deps && npm run tree && npm run duplicates && npm run unused",
-    "test": "node --test 'test/**/*.test.ts'",
-    "format": "prettier --write .",
-    "unused": "knip"
-  },
-  "dependencies": {
-    "github-slugger": "^2.0.0",
-    "mdast-util-from-markdown": "^2.1.0",
-    "mdast-util-frontmatter": "^2.0.1",
-    "mdast-util-gfm": "^3.1.0",
-    "mdast-util-to-string": "^4.0.0",
-    "micromark-extension-frontmatter": "^2.0.0",
-    "micromark-extension-gfm": "^3.0.0"
-  },
-  "devDependencies": {
-    "@brutalway/check-tree": "0.19.0",
-    "@brutalway/dependency-cruiser-config": "0.15.0",
-    "@brutalway/oxlint-config-node": "0.4.6",
-    "@brutalway/oxlint-config-node-test": "0.1.1",
-    "@brutalway/oxlint-config-typescript": "0.16.0",
-    "@brutalway/prettier-config": "0.4.0",
-    "@brutalway/tsconfig": "0.4.0",
-    "@swc/core": "1.16.22",
-    "@types/mdast": "4.0.4",
-    "@types/node": "26.6.11",
-    "dependency-cruiser": "18.9.0",
-    "jscpd": "5.4.3",
-    "knip": "6.51.0",
-    "oxlint": "1.96.0",
-    "oxlint-tsgolint": "7.0.2009",
-    "prettier": "3.10.2",
-    "tsdown": "0.23.8",
-    "typescript": "7.0.2"
-  },
-  "imports": {
-    "#src/*": "./src/*",
-    "#messages": "./messages.json"
-  },
-  "prettier": "@brutalway/prettier-config",
-  "check-tree": {
-    "rootEntries": true
-  },
-  "allowScripts": {
-    "@swc/core": false
-  },
-  "overrides": {
-    "eslint-plugin-no-comments": {
-      "minimatch": "^11.0.1"
-    }
-  }
+	"name": "@brutalway/check-doc-length",
+	"version": "0.2.3",
+	"description": "Fails when a Markdown file gets too long, and splits it into a folder along its headings, rewriting the links that point into it.",
+	"keywords": [
+		"markdown",
+		"docs",
+		"lint",
+		"split",
+		"cli"
+	],
+	"homepage": "https://github.com/Elnop/brutalway/tree/main/packages/tools/check-doc-length#readme",
+	"bugs": "https://github.com/Elnop/brutalway/issues",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/Elnop/brutalway.git",
+		"directory": "packages/tools/check-doc-length"
+	},
+	"license": "MIT",
+	"author": "elnop",
+	"type": "module",
+	"engines": {
+		"node": ">=26"
+	},
+	"files": [
+		"dist",
+		"messages.json"
+	],
+	"bin": {
+		"check-doc-length": "./dist/checkDocLength.js"
+	},
+	"scripts": {
+		"build": "tsdown",
+		"typecheck": "tsc -p .",
+		"lint": "oxlint --type-aware src test oxlint.config.ts tsdown.config.ts",
+		"deps": "depcruise --output-type err-long src test",
+		"tree": "check-tree src",
+		"duplicates": "jscpd src",
+		"check": "prettier --check . && npm run typecheck && npm run lint && npm run deps && npm run tree && npm run duplicates && npm run unused",
+		"test": "node --test 'test/**/*.test.ts'",
+		"format": "prettier --write .",
+		"unused": "knip"
+	},
+	"dependencies": {
+		"github-slugger": "^2.0.0",
+		"mdast-util-from-markdown": "^2.1.0",
+		"mdast-util-frontmatter": "^2.0.1",
+		"mdast-util-gfm": "^3.1.0",
+		"mdast-util-to-string": "^4.0.0",
+		"micromark-extension-frontmatter": "^2.0.0",
+		"micromark-extension-gfm": "^3.0.0"
+	},
+	"devDependencies": {
+		"@brutalway/check-tree": "0.19.0",
+		"@brutalway/dependency-cruiser-config": "0.15.0",
+		"@brutalway/oxlint-config-node": "0.4.6",
+		"@brutalway/oxlint-config-node-test": "0.1.1",
+		"@brutalway/oxlint-config-typescript": "0.16.0",
+		"@brutalway/prettier-config": "0.4.0",
+		"@brutalway/tsconfig": "0.4.0",
+		"@swc/core": "1.16.22",
+		"@types/mdast": "4.0.4",
+		"@types/node": "26.6.11",
+		"dependency-cruiser": "18.9.0",
+		"jscpd": "5.4.3",
+		"knip": "6.51.0",
+		"oxlint": "1.96.0",
+		"oxlint-tsgolint": "7.0.2009",
+		"prettier": "3.10.2",
+		"tsdown": "0.23.8",
+		"typescript": "7.0.2"
+	},
+	"imports": {
+		"#src/*": "./src/*",
+		"#messages": "./messages.json"
+	},
+	"prettier": "@brutalway/prettier-config",
+	"check-tree": {
+		"rootEntries": true
+	},
+	"allowScripts": {
+		"@swc/core": false
+	},
+	"overrides": {
+		"eslint-plugin-no-comments": {
+			"minimatch": "^11.0.1"
+		}
+	}
 }

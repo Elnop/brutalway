@@ -8,39 +8,39 @@ import { isGhostKey } from '#src/features/app/lib/isGhostKey.ts';
 import { useViewState } from '#src/features/app/hooks/useViewState.ts';
 
 function sceneActions(dispatch: (action: ViewAction) => void, head: Graph): SceneActions {
-  return {
-    onSelect: (key) => {
-      if (!isGhostKey(key, head)) {
-        dispatch({ type: 'select', key });
-      }
-    },
-    onEnter: (key) => {
-      if (!isGhostKey(key, head)) {
-        dispatch({ type: 'enter', key });
-      }
-    },
-    onExpand: (path) => dispatch({ type: 'expand', path }),
-    onCollapse: (path) => dispatch({ type: 'collapse', path }),
-  };
+	return {
+		onSelect: (key) => {
+			if (!isGhostKey(key, head)) {
+				dispatch({ type: 'select', key });
+			}
+		},
+		onEnter: (key) => {
+			if (!isGhostKey(key, head)) {
+				dispatch({ type: 'enter', key });
+			}
+		},
+		onExpand: (path) => dispatch({ type: 'expand', path }),
+		onCollapse: (path) => dispatch({ type: 'collapse', path }),
+	};
 }
 
 export function useGraphView(input: AppInput): GraphViewModel {
-  const model = useViewState(input.graph, input.scope, input.link?.fragment);
-  const sync = useMemo(
-    () => ({
-      link: input.link,
-      graph: input.graph,
-      state: model.state,
-      dispatch: model.dispatch,
-      scope: input.scope,
-    }),
-    [input.link, input.graph, model.state, model.dispatch, input.scope],
-  );
-  useLinkSync(sync);
-  const shown = useSceneChrome(input, model.state, model.dispatch);
-  const actions = useMemo(
-    () => sceneActions(model.dispatch, input.graph),
-    [model.dispatch, input.graph],
-  );
-  return { ...model, ...shown, actions };
+	const model = useViewState(input.graph, input.scope, input.link?.fragment);
+	const sync = useMemo(
+		() => ({
+			link: input.link,
+			graph: input.graph,
+			state: model.state,
+			dispatch: model.dispatch,
+			scope: input.scope,
+		}),
+		[input.link, input.graph, model.state, model.dispatch, input.scope],
+	);
+	useLinkSync(sync);
+	const shown = useSceneChrome(input, model.state, model.dispatch);
+	const actions = useMemo(
+		() => sceneActions(model.dispatch, input.graph),
+		[model.dispatch, input.graph],
+	);
+	return { ...model, ...shown, actions };
 }

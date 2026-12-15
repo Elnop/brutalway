@@ -4,6 +4,6 @@ import type { SourceFs } from '#src/shared/source-fs/SourceFsTypes.ts';
 import { fixtureFs } from '#test/support/lib/fixtureFs.ts';
 
 export async function fixtureProjects(): Promise<{ fs: SourceFs; projects: Project[] }> {
-  const fs = await fixtureFs();
-  return { fs, projects: await findProjects(fs) };
+	const fs = await fixtureFs();
+	return { fs, projects: await findProjects(fs) };
 }

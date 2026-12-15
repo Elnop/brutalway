@@ -7,12 +7,12 @@ import { langOfPath } from '#src/features/analysis/lib/langOfPath.ts';
 import type { SourceReading } from '#src/features/analysis/types/ImportsTypes.ts';
 
 export function extractSource(path: string, code: string): SourceReading {
-  if (path.endsWith('.css')) {
-    return { imports: extractCssImports(code), calls: [] };
-  }
-  const { module, program } = parseSync(path, code, { lang: langOfPath(path) });
-  return {
-    imports: [...findModuleImports(module, code), ...findRequires(program)],
-    calls: findNetworkCalls(program, module),
-  };
+	if (path.endsWith('.css')) {
+		return { imports: extractCssImports(code), calls: [] };
+	}
+	const { module, program } = parseSync(path, code, { lang: langOfPath(path) });
+	return {
+		imports: [...findModuleImports(module, code), ...findRequires(program)],
+		calls: findNetworkCalls(program, module),
+	};
 }

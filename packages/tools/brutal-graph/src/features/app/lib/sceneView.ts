@@ -1,10 +1,10 @@
 import type {
-  ActiveLayer,
-  ChangesOverlay,
-  SceneInput,
-  SceneModel,
-  SceneView,
-  ViewState,
+	ActiveLayer,
+	ChangesOverlay,
+	SceneInput,
+	SceneModel,
+	SceneView,
+	ViewState,
 } from '#src/features/app/AppTypes.ts';
 import { drawnGraph } from '#src/features/app/lib/drawnGraph.ts';
 import { fitTarget } from '#src/features/app/lib/fitTarget.ts';
@@ -23,49 +23,49 @@ type SceneParts = Pick<SceneInput, 'structure' | 'edges' | 'focus' | 'scene' | '
 type Drawing = { head: Graph; drawn: Graph; overlay?: ChangesOverlay };
 
 function modelOf(
-  drawing: Drawing,
-  state: ViewState,
-  layer: ActiveLayer | null,
-  parts: SceneParts,
+	drawing: Drawing,
+	state: ViewState,
+	layer: ActiveLayer | null,
+	parts: SceneParts,
 ): SceneModel {
-  const { head, drawn } = drawing;
-  const { selected, query } = state;
-  return sceneModel({ ...parts, graph: drawn, head, selected, query, layer });
+	const { head, drawn } = drawing;
+	const { selected, query } = state;
+	return sceneModel({ ...parts, graph: drawn, head, selected, query, layer });
 }
 
 type Shown = { structure: SceneParts['structure']; edges: SceneParts['edges'] };
 
 function viewOf(
-  drawing: Drawing,
-  state: ViewState,
-  layer: ActiveLayer | null,
-  shown: Shown,
+	drawing: Drawing,
+	state: ViewState,
+	layer: ActiveLayer | null,
+	shown: Shown,
 ): SceneView {
-  const { structure } = shown;
-  const focused = sceneFocus(drawing.head, state, structure, headEdges(shown.edges, drawing.head));
-  const scope = shownScopeOf(drawing.overlay, state, { focused, layer });
-  const scene = layoutBoxes(shownStructure(structure, scope), shown.edges);
-  const parts = { ...shown, focus: focused.focus, scene, path: focused.path };
-  return {
-    structure,
-    focus: focused.focus,
-    scene,
-    model: modelOf(drawing, state, layer, parts),
-    fit: fitTarget(scene, focused.focus, focusPrunes(scope)),
-    focusPrunes: focusPrunes(scope),
-  };
+	const { structure } = shown;
+	const focused = sceneFocus(drawing.head, state, structure, headEdges(shown.edges, drawing.head));
+	const scope = shownScopeOf(drawing.overlay, state, { focused, layer });
+	const scene = layoutBoxes(shownStructure(structure, scope), shown.edges);
+	const parts = { ...shown, focus: focused.focus, scene, path: focused.path };
+	return {
+		structure,
+		focus: focused.focus,
+		scene,
+		model: modelOf(drawing, state, layer, parts),
+		fit: fitTarget(scene, focused.focus, focusPrunes(scope)),
+		focusPrunes: focusPrunes(scope),
+	};
 }
 
 export function sceneView(
-  head: Graph,
-  state: ViewState,
-  layer: ActiveLayer | null,
-  overlay?: ChangesOverlay,
+	head: Graph,
+	state: ViewState,
+	layer: ActiveLayer | null,
+	overlay?: ChangesOverlay,
 ): SceneView {
-  const drawn = overlay === undefined ? head : drawnGraph(head, overlay.ghosts);
-  const structure = stateStructure(drawn, state);
-  return viewOf({ head, drawn, ...(overlay === undefined ? {} : { overlay }) }, state, layer, {
-    structure,
-    edges: visibleEdges(drawn, structure),
-  });
+	const drawn = overlay === undefined ? head : drawnGraph(head, overlay.ghosts);
+	const structure = stateStructure(drawn, state);
+	return viewOf({ head, drawn, ...(overlay === undefined ? {} : { overlay }) }, state, layer, {
+		structure,
+		edges: visibleEdges(drawn, structure),
+	});
 }

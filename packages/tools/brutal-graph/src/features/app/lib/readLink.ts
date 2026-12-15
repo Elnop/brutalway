@@ -4,9 +4,9 @@ import { simpleCodec } from '#src/features/app/lib/simpleCodec.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 
 export function readLink(
-  fragment: string,
-  graph: Graph,
-  scope: LayerScope,
+	fragment: string,
+	graph: Graph,
+	scope: LayerScope,
 ): { state: UrlViewState; ignored: string[] } {
-  return simpleCodec(scope).parse(parseFragment(fragment).record, graph);
+	return simpleCodec(scope).parse(parseFragment(fragment).record, graph);
 }

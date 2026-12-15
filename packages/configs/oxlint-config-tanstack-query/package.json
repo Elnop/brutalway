@@ -1,85 +1,85 @@
 {
-  "name": "@brutalway/oxlint-config-tanstack-query",
-  "version": "0.2.4",
-  "description": "Oxlint config for TanStack Query: query keys from an xKeys factory, cache windows from named profiles, plus exhaustive-deps and stable-query-client from @tanstack/eslint-plugin-query.",
-  "keywords": [
-    "oxlint",
-    "oxlint-config",
-    "oxlint-plugin",
-    "tanstack-query",
-    "react-query",
-    "lint"
-  ],
-  "homepage": "https://github.com/Elnop/brutalway/tree/main/packages/configs/oxlint-config-tanstack-query#readme",
-  "bugs": "https://github.com/Elnop/brutalway/issues",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/Elnop/brutalway.git",
-    "directory": "packages/configs/oxlint-config-tanstack-query"
-  },
-  "license": "MIT",
-  "author": "elnop",
-  "type": "module",
-  "engines": {
-    "node": ">=26"
-  },
-  "files": [
-    "dist"
-  ],
-  "imports": {
-    "#src/*": "./src/*"
-  },
-  "exports": "./dist/TanstackQueryConfig.js",
-  "scripts": {
-    "build": "tsdown",
-    "typecheck": "tsc -p .",
-    "lint": "oxlint --type-aware src test oxlint.config.ts tsdown.config.ts",
-    "deps": "depcruise --output-type err-long src test",
-    "tree": "check-tree src",
-    "duplicates": "jscpd src",
-    "check": "prettier --check . && npm run typecheck && npm run lint && npm run deps && npm run tree && npm run duplicates && npm run unused",
-    "test": "node --test 'test/**/*.test.ts'",
-    "format": "prettier --write .",
-    "unused": "knip"
-  },
-  "dependencies": {
-    "@oxlint/plugins": "^1.96.0",
-    "@tanstack/eslint-plugin-query": "^5.107.1",
-    "eslint": "^10.14.0"
-  },
-  "peerDependencies": {
-    "oxlint": "^1.91.0"
-  },
-  "devDependencies": {
-    "@brutalway/check-tree": "0.19.0",
-    "@brutalway/dependency-cruiser-config": "0.15.0",
-    "@brutalway/lint-utils": "0.2.3",
-    "@brutalway/oxlint-config-node": "0.4.6",
-    "@brutalway/oxlint-config-node-test": "0.1.1",
-    "@brutalway/oxlint-config-typescript": "0.16.0",
-    "@brutalway/prettier-config": "0.4.0",
-    "@brutalway/tsconfig": "0.4.0",
-    "@swc/core": "1.16.22",
-    "@types/node": "26.6.11",
-    "dependency-cruiser": "18.9.0",
-    "jscpd": "5.4.3",
-    "knip": "6.51.0",
-    "oxlint": "1.96.0",
-    "oxlint-tsgolint": "7.0.2009",
-    "prettier": "3.10.2",
-    "tsdown": "0.23.8",
-    "typescript": "7.0.2"
-  },
-  "prettier": "@brutalway/prettier-config",
-  "check-tree": {
-    "rootEntries": true
-  },
-  "allowScripts": {
-    "@swc/core": false
-  },
-  "overrides": {
-    "eslint-plugin-no-comments": {
-      "minimatch": "^11.0.1"
-    }
-  }
+	"name": "@brutalway/oxlint-config-tanstack-query",
+	"version": "0.2.4",
+	"description": "Oxlint config for TanStack Query: query keys from an xKeys factory, cache windows from named profiles, plus exhaustive-deps and stable-query-client from @tanstack/eslint-plugin-query.",
+	"keywords": [
+		"oxlint",
+		"oxlint-config",
+		"oxlint-plugin",
+		"tanstack-query",
+		"react-query",
+		"lint"
+	],
+	"homepage": "https://github.com/Elnop/brutalway/tree/main/packages/configs/oxlint-config-tanstack-query#readme",
+	"bugs": "https://github.com/Elnop/brutalway/issues",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/Elnop/brutalway.git",
+		"directory": "packages/configs/oxlint-config-tanstack-query"
+	},
+	"license": "MIT",
+	"author": "elnop",
+	"type": "module",
+	"engines": {
+		"node": ">=26"
+	},
+	"files": [
+		"dist"
+	],
+	"imports": {
+		"#src/*": "./src/*"
+	},
+	"exports": "./dist/TanstackQueryConfig.js",
+	"scripts": {
+		"build": "tsdown",
+		"typecheck": "tsc -p .",
+		"lint": "oxlint --type-aware src test oxlint.config.ts tsdown.config.ts",
+		"deps": "depcruise --output-type err-long src test",
+		"tree": "check-tree src",
+		"duplicates": "jscpd src",
+		"check": "prettier --check . && npm run typecheck && npm run lint && npm run deps && npm run tree && npm run duplicates && npm run unused",
+		"test": "node --test 'test/**/*.test.ts'",
+		"format": "prettier --write .",
+		"unused": "knip"
+	},
+	"dependencies": {
+		"@oxlint/plugins": "^1.96.0",
+		"@tanstack/eslint-plugin-query": "^5.107.1",
+		"eslint": "^10.14.0"
+	},
+	"peerDependencies": {
+		"oxlint": "^1.91.0"
+	},
+	"devDependencies": {
+		"@brutalway/check-tree": "0.19.0",
+		"@brutalway/dependency-cruiser-config": "0.15.0",
+		"@brutalway/lint-utils": "0.2.3",
+		"@brutalway/oxlint-config-node": "0.4.6",
+		"@brutalway/oxlint-config-node-test": "0.1.1",
+		"@brutalway/oxlint-config-typescript": "0.16.0",
+		"@brutalway/prettier-config": "0.4.0",
+		"@brutalway/tsconfig": "0.4.0",
+		"@swc/core": "1.16.22",
+		"@types/node": "26.6.11",
+		"dependency-cruiser": "18.9.0",
+		"jscpd": "5.4.3",
+		"knip": "6.51.0",
+		"oxlint": "1.96.0",
+		"oxlint-tsgolint": "7.0.2009",
+		"prettier": "3.10.2",
+		"tsdown": "0.23.8",
+		"typescript": "7.0.2"
+	},
+	"prettier": "@brutalway/prettier-config",
+	"check-tree": {
+		"rootEntries": true
+	},
+	"allowScripts": {
+		"@swc/core": false
+	},
+	"overrides": {
+		"eslint-plugin-no-comments": {
+			"minimatch": "^11.0.1"
+		}
+	}
 }

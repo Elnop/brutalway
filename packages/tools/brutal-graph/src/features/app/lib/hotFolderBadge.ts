@@ -5,8 +5,8 @@ const BADGE_MIN_VALUE = 2;
 const BADGE_MIN_SHARE = 0.5;
 
 export function hotFolderBadge(context: LayerContext, key: ItemKey): FolderBadge | null {
-  const { max, nodes } = hotValues(context);
-  const value = nodes.get(key) ?? 0;
-  const shown = value >= BADGE_MIN_VALUE && value >= max * BADGE_MIN_SHARE;
-  return shown ? { className: 'bg-badge-hot', text: String(value) } : null;
+	const { max, nodes } = hotValues(context);
+	const value = nodes.get(key) ?? 0;
+	const shown = value >= BADGE_MIN_VALUE && value >= max * BADGE_MIN_SHARE;
+	return shown ? { className: 'bg-badge-hot', text: String(value) } : null;
 }

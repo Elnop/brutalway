@@ -23,95 +23,95 @@ import { ownVersion } from '#src/features/scaffolding/lib/ownVersion.ts';
 import { errorMessage } from '#src/shared/features/error-message/errorMessage.ts';
 
 async function createProject(dir: string, plan: () => ScaffoldPlan): Promise<void> {
-  const existed = existsSync(dir);
-  const progress = spinner();
-  progress.start('Creating the project');
-  try {
-    await scaffoldProject(plan(), (message) => progress.message(message));
-  } catch (error) {
-    progress.error('Failed');
-    if (existed) {
-      for (const entry of readdirSync(dir)) {
-        rmSync(resolve(dir, entry), { recursive: true, force: true });
-      }
-    } else rmSync(dir, { recursive: true, force: true });
-    throw error;
-  }
-  progress.stop(`Created ${dir}`);
+	const existed = existsSync(dir);
+	const progress = spinner();
+	progress.start('Creating the project');
+	try {
+		await scaffoldProject(plan(), (message) => progress.message(message));
+	} catch (error) {
+		progress.error('Failed');
+		if (existed) {
+			for (const entry of readdirSync(dir)) {
+				rmSync(resolve(dir, entry), { recursive: true, force: true });
+			}
+		} else rmSync(dir, { recursive: true, force: true });
+		throw error;
+	}
+	progress.stop(`Created ${dir}`);
 }
 
 type ProjectChoices = Omit<ScaffoldPlan, 'source' | 'projectName'> & { local: boolean };
 
 async function askChoices(argv: string[], first: CliArgs): Promise<ProjectChoices> {
-  const dir = await pickDir(first.dir, first.yes);
-  const stack = await pickStack(stacks, first.stack, first.yes);
-  const args = readArgs(argv, stack);
-  const answers = await resolveAnswers(
-    stack.options,
-    args.options,
-    args.yes ? undefined : askOption,
-  );
-  return {
-    dir,
-    stack,
-    answers,
-    local: args.local,
-    git: await askYesNo(args.git, args.yes, 'Run git init?'),
-    install: await askYesNo(args.install, args.yes, `Run ${packageManagerOf(answers)} install?`),
-  };
+	const dir = await pickDir(first.dir, first.yes);
+	const stack = await pickStack(stacks, first.stack, first.yes);
+	const args = readArgs(argv, stack);
+	const answers = await resolveAnswers(
+		stack.options,
+		args.options,
+		args.yes ? undefined : askOption,
+	);
+	return {
+		dir,
+		stack,
+		answers,
+		local: args.local,
+		git: await askYesNo(args.git, args.yes, 'Run git init?'),
+		install: await askYesNo(args.install, args.yes, `Run ${packageManagerOf(answers)} install?`),
+	};
 }
 
 function nextSteps(choices: ProjectChoices): string {
-  const steps = [
-    `cd ${choices.dir}`,
-    ...(choices.install ? [] : ['npm install']),
-    ...(choices.git ? [] : ['git init && git config core.hooksPath .githooks']),
-    ...choices.stack.nextSteps(choices.answers),
-  ].join('\n');
-  return packageManagerOf(choices.answers) === 'pnpm' ? pnpmCommands(steps) : steps;
+	const steps = [
+		`cd ${choices.dir}`,
+		...(choices.install ? [] : ['npm install']),
+		...(choices.git ? [] : ['git init && git config core.hooksPath .githooks']),
+		...choices.stack.nextSteps(choices.answers),
+	].join('\n');
+	return packageManagerOf(choices.answers) === 'pnpm' ? pnpmCommands(steps) : steps;
 }
 
 function updateTools(): UpdateTools {
-  return {
-    version: ownVersion(),
-    renderCurrent: async (state, dir, local) => {
-      const stack = findStack(state.stack);
-      const source = templateSource(stack, local);
-      const plan = { dir, projectName: state.projectName, stack, answers: state.options, source };
-      await scaffoldProject({ ...plan, git: false, install: false }, () => undefined);
-    },
-    resolveOptions: async (stack, given) =>
-      resolveAnswers(findStack(stack).options, given, undefined),
-  };
+	return {
+		version: ownVersion(),
+		renderCurrent: async (state, dir, local) => {
+			const stack = findStack(state.stack);
+			const source = templateSource(stack, local);
+			const plan = { dir, projectName: state.projectName, stack, answers: state.options, source };
+			await scaffoldProject({ ...plan, git: false, install: false }, () => undefined);
+		},
+		resolveOptions: async (stack, given) =>
+			resolveAnswers(findStack(stack).options, given, undefined),
+	};
 }
 
 async function main(): Promise<void> {
-  const argv = process.argv.slice(2);
-  const [command] = argv;
-  if (command === 'update' || command === 'check') {
-    process.exitCode = await runUpdateCommand(command, argv.slice(1), updateTools());
-    return;
-  }
-  const first = readArgs(argv, undefined);
-  if (first.help) {
-    process.stdout.write(`${usageText(stacks)}\n`);
-    return;
-  }
-  intro('create-brutal');
-  const choices = await askChoices(argv, first);
-  await createProject(choices.dir, () => ({
-    ...choices,
-    dir: resolve(choices.dir),
-    projectName: basename(resolve(choices.dir)),
-    source: templateSource(choices.stack, choices.local),
-  }));
-  note(nextSteps(choices), 'Next steps');
-  outro(`Run ${packageManagerOf(choices.answers)} run check before each commit.`);
+	const argv = process.argv.slice(2);
+	const [command] = argv;
+	if (command === 'update' || command === 'check') {
+		process.exitCode = await runUpdateCommand(command, argv.slice(1), updateTools());
+		return;
+	}
+	const first = readArgs(argv, undefined);
+	if (first.help) {
+		process.stdout.write(`${usageText(stacks)}\n`);
+		return;
+	}
+	intro('create-brutal');
+	const choices = await askChoices(argv, first);
+	await createProject(choices.dir, () => ({
+		...choices,
+		dir: resolve(choices.dir),
+		projectName: basename(resolve(choices.dir)),
+		source: templateSource(choices.stack, choices.local),
+	}));
+	note(nextSteps(choices), 'Next steps');
+	outro(`Run ${packageManagerOf(choices.answers)} run check before each commit.`);
 }
 
 try {
-  await main();
+	await main();
 } catch (error) {
-  log.error(errorMessage(error));
-  process.exit(1);
+	log.error(errorMessage(error));
+	process.exit(1);
 }

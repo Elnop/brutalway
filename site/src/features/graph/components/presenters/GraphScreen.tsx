@@ -5,35 +5,35 @@ import { useFocusOnMount } from '@/features/graph/hooks/useFocusOnMount.ts';
 import type { GraphScreen as Screen } from '@/shared/features/graph-route/GraphRouteTypes.ts';
 
 type GraphScreenProps = {
-  screen: Screen;
-  repository: string;
-  fileName: string;
-  analysis: AnalysisState;
-  viewKey: string;
-  onRetry: (() => void) | null;
+	screen: Screen;
+	repository: string;
+	fileName: string;
+	analysis: AnalysisState;
+	viewKey: string;
+	onRetry: (() => void) | null;
 };
 
 export function GraphScreen({
-  screen,
-  repository,
-  fileName,
-  analysis,
-  viewKey,
-  onRetry,
+	screen,
+	repository,
+	fileName,
+	analysis,
+	viewKey,
+	onRetry,
 }: GraphScreenProps) {
-  const focusRef = useFocusOnMount<HTMLElement>();
-  const ready = analysis.status === 'ready' ? analysis : null;
-  return (
-    <main className="graph-screen" ref={focusRef} tabIndex={-1} aria-label="Dependency graph">
-      <GraphWarning message={ready?.warning ?? null} />
-      <GraphScreenBody
-        screen={screen}
-        repository={repository}
-        fileName={fileName}
-        analysis={analysis}
-        viewKey={viewKey}
-        onRetry={onRetry}
-      />
-    </main>
-  );
+	const focusRef = useFocusOnMount<HTMLElement>();
+	const ready = analysis.status === 'ready' ? analysis : null;
+	return (
+		<main className="graph-screen" ref={focusRef} tabIndex={-1} aria-label="Dependency graph">
+			<GraphWarning message={ready?.warning ?? null} />
+			<GraphScreenBody
+				screen={screen}
+				repository={repository}
+				fileName={fileName}
+				analysis={analysis}
+				viewKey={viewKey}
+				onRetry={onRetry}
+			/>
+		</main>
+	);
 }

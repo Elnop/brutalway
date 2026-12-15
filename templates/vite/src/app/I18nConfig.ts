@@ -4,12 +4,12 @@ import todoList from '@/domains/todos/features/todo-list/locales/en/todoList.jso
 import todoStats from '@/domains/todos/features/todo-stats/locales/en/todoStats.json';
 
 export const I18N_OPTIONS: InitOptions = {
-  lng: 'en',
-  fallbackLng: 'en',
-  defaultNS: 'app',
-  resources: {
-    en: { app, todoList, todoStats },
-  },
-  interpolation: { escapeValue: false },
-  initAsync: false,
+	lng: 'en',
+	fallbackLng: 'en',
+	defaultNS: 'app',
+	resources: {
+		en: { app, todoList, todoStats },
+	},
+	interpolation: { escapeValue: false },
+	initAsync: false,
 };

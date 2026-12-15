@@ -7,13 +7,13 @@ import { hotCaptions } from '#src/features/app/lib/hotCaptions.ts';
 type HotCaptionTextsProps = { drawing: HotDrawing; left: SideBox[]; right: SideBox[] };
 
 export function HotCaptionTexts({ drawing, left, right }: HotCaptionTextsProps): ReactElement {
-  return (
-    <>
-      {hotCaptions(drawing, left, right).map((caption) => (
-        <HotText key={caption.text} className="bg-hot-caption" x={caption.x} y={HOT_CAPTION_Y}>
-          {caption.text}
-        </HotText>
-      ))}
-    </>
-  );
+	return (
+		<>
+			{hotCaptions(drawing, left, right).map((caption) => (
+				<HotText key={caption.text} className="bg-hot-caption" x={caption.x} y={HOT_CAPTION_Y}>
+					{caption.text}
+				</HotText>
+			))}
+		</>
+	);
 }

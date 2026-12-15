@@ -10,10 +10,10 @@ type RootLayoutProps = { children: ReactNode };
 export const metadata: Metadata = { title: '__PROJECT_NAME__' };
 
 export default async function RootLayout({ children }: RootLayoutProps) {
-  await connection();
-  return (
-    <html lang="en">
-      <body>{children}</body>
-    </html>
-  );
+	await connection();
+	return (
+		<html lang="en">
+			<body>{children}</body>
+		</html>
+	);
 }

@@ -8,19 +8,19 @@ import type { SourceProvider } from '#src/shared/source-provider/SourceProviderT
 type GraphBodyProps = { view: GraphViewModel; sources: SourceProvider | undefined };
 
 export function GraphBody({ view, sources }: GraphBodyProps): ReactElement {
-  const { chrome, state, dispatch } = view;
-  return (
-    <div className="bg-body">
-      {state.showTree && <TreePanel tree={chrome.tree} onAction={dispatch} />}
-      <GraphStage
-        scene={view.scene}
-        chrome={chrome}
-        state={state}
-        actions={view.actions}
-        onAction={dispatch}
-        onBudgetChange={view.onBudgetChange}
-      />
-      {state.showInfo && <InfoPanel info={chrome.info} sources={sources} onAction={dispatch} />}
-    </div>
-  );
+	const { chrome, state, dispatch } = view;
+	return (
+		<div className="bg-body">
+			{state.showTree && <TreePanel tree={chrome.tree} onAction={dispatch} />}
+			<GraphStage
+				scene={view.scene}
+				chrome={chrome}
+				state={state}
+				actions={view.actions}
+				onAction={dispatch}
+				onBudgetChange={view.onBudgetChange}
+			/>
+			{state.showInfo && <InfoPanel info={chrome.info} sources={sources} onAction={dispatch} />}
+		</div>
+	);
 }

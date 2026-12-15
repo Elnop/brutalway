@@ -15,19 +15,19 @@ const PARSE_SOURCE = `(source) => {
 }`;
 
 function isParsedSvg(value: unknown): value is ParsedSvg {
-  return (
-    typeof value === 'object' &&
-    value !== null &&
-    typeof Reflect.get(value, 'valid') === 'boolean' &&
-    typeof Reflect.get(value, 'title') === 'string' &&
-    Array.isArray(Reflect.get(value, 'texts')) &&
-    typeof Reflect.get(value, 'width') === 'number' &&
-    typeof Reflect.get(value, 'height') === 'number'
-  );
+	return (
+		typeof value === 'object' &&
+		value !== null &&
+		typeof Reflect.get(value, 'valid') === 'boolean' &&
+		typeof Reflect.get(value, 'title') === 'string' &&
+		Array.isArray(Reflect.get(value, 'texts')) &&
+		typeof Reflect.get(value, 'width') === 'number' &&
+		typeof Reflect.get(value, 'height') === 'number'
+	);
 }
 
 export async function parseSvgInPage(page: Page, svg: string): Promise<ParsedSvg> {
-  const parsed: unknown = await page.evaluate(`(${PARSE_SOURCE})(${JSON.stringify(svg)})`);
-  assert.ok(isParsedSvg(parsed));
-  return parsed;
+	const parsed: unknown = await page.evaluate(`(${PARSE_SOURCE})(${JSON.stringify(svg)})`);
+	assert.ok(isParsedSvg(parsed));
+	return parsed;
 }

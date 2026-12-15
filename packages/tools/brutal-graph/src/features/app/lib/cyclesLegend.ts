@@ -4,6 +4,6 @@ import { roleLegend } from '#src/features/app/lib/roleLegend.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 
 export function cyclesLegend(graph: Graph, model: CyclesModel): LegendEntry[] {
-  const drawn = model.cycles[model.index] ?? [];
-  return [...roleLegend(graph, drawn), ...RING_EDGE_ENTRIES];
+	const drawn = model.cycles[model.index] ?? [];
+	return [...roleLegend(graph, drawn), ...RING_EDGE_ENTRIES];
 }

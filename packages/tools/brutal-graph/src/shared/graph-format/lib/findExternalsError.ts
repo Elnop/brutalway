@@ -5,14 +5,14 @@ import { findDuplicateIdError } from '#src/shared/graph-format/lib/findDuplicate
 import { findFirstError } from '#src/shared/graph-format/lib/findFirstError.ts';
 
 export function findExternalsError(document: JsonObject, fileCount: number): string | null {
-  const { externals, externalEdges } = document;
-  if (!Array.isArray(externals) || !Array.isArray(externalEdges)) {
-    return 'Invalid brutal-graph file: the collections must be arrays.';
-  }
-  const counts = { files: fileCount, externals: externals.length };
-  return (
-    findFirstError(externals, findExternalError) ??
-    findDuplicateIdError(externals) ??
-    findFirstError(externalEdges, (edge, index) => findExternalEdgeError(edge, index, counts))
-  );
+	const { externals, externalEdges } = document;
+	if (!Array.isArray(externals) || !Array.isArray(externalEdges)) {
+		return 'Invalid brutal-graph file: the collections must be arrays.';
+	}
+	const counts = { files: fileCount, externals: externals.length };
+	return (
+		findFirstError(externals, findExternalError) ??
+		findDuplicateIdError(externals) ??
+		findFirstError(externalEdges, (edge, index) => findExternalEdgeError(edge, index, counts))
+	);
 }

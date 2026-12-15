@@ -5,19 +5,19 @@ import { isInsideIgnoredFolder } from '#src/features/analysis/lib/isInsideIgnore
 import type { Resolution } from '#src/features/analysis/types/ResolutionTypes.ts';
 
 function isAsset(files: Set<string>, path: string): boolean {
-  return (
-    files.has(path) &&
-    !RESOLUTION_EXTENSIONS.includes(extensionOf(path)) &&
-    !isInsideIgnoredFolder(path)
-  );
+	return (
+		files.has(path) &&
+		!RESOLUTION_EXTENSIONS.includes(extensionOf(path)) &&
+		!isInsideIgnoredFolder(path)
+	);
 }
 
 export function resolvePath(files: Set<string>, base: string | null): Resolution {
-  const path = findFile(files, base);
-  if (path !== undefined) {
-    return { kind: 'file', path };
-  }
-  return base !== null && isAsset(files, base)
-    ? { kind: 'asset', path: base }
-    : { kind: 'unresolved' };
+	const path = findFile(files, base);
+	if (path !== undefined) {
+		return { kind: 'file', path };
+	}
+	return base !== null && isAsset(files, base)
+		? { kind: 'asset', path: base }
+		: { kind: 'unresolved' };
 }

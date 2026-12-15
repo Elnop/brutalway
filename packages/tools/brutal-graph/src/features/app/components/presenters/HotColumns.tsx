@@ -10,21 +10,21 @@ import { hotFrame } from '#src/features/app/lib/hotFrame.ts';
 type HotColumnsProps = { view: HotView; model: HotModel };
 
 export function HotColumns({ view, model }: HotColumnsProps): ReactElement | null {
-  const { drawing, centre } = model;
-  if (drawing === null || centre === null) {
-    return null;
-  }
-  const frame = hotFrame(drawing);
-  return (
-    <div className="bg-drawing">
-      <svg viewBox={frame.viewBox} style={frame.style}>
-        <HotCaptionTexts drawing={drawing} left={model.left} right={model.right} />
-        <HotEdges drawing={drawing} />
-        <HotCentre view={view} file={centre} rect={drawing.centre} />
-        {drawing.boxes.map((item) => (
-          <HotBoxView key={hotBoxKey(item)} view={view} item={item} />
-        ))}
-      </svg>
-    </div>
-  );
+	const { drawing, centre } = model;
+	if (drawing === null || centre === null) {
+		return null;
+	}
+	const frame = hotFrame(drawing);
+	return (
+		<div className="bg-drawing">
+			<svg viewBox={frame.viewBox} style={frame.style}>
+				<HotCaptionTexts drawing={drawing} left={model.left} right={model.right} />
+				<HotEdges drawing={drawing} />
+				<HotCentre view={view} file={centre} rect={drawing.centre} />
+				{drawing.boxes.map((item) => (
+					<HotBoxView key={hotBoxKey(item)} view={view} item={item} />
+				))}
+			</svg>
+		</div>
+	);
 }

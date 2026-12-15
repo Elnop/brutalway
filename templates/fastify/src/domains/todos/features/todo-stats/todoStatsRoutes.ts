@@ -3,9 +3,9 @@ import { StatsSchema } from '#src/domains/todos/features/todo-stats/TodoStatsSch
 import type { TodoStatsService } from '#src/domains/todos/features/todo-stats/TodoStatsTypes.ts';
 
 export function todoStatsRoutes(service: TodoStatsService): FastifyPluginAsyncZod {
-  return async (app) => {
-    app.get('/stats', { schema: { tags: ['stats'], response: { 200: StatsSchema } } }, async () =>
-      service.stats(),
-    );
-  };
+	return async (app) => {
+		app.get('/stats', { schema: { tags: ['stats'], response: { 200: StatsSchema } } }, async () =>
+			service.stats(),
+		);
+	};
 }

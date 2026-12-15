@@ -8,6 +8,6 @@ import { createI18n } from '@/app/createI18n.ts';
 type I18nProviderProps = { language: string; children: ReactNode };
 
 export function I18nProvider({ language, children }: I18nProviderProps) {
-  const [i18n] = useState(() => createI18n(language));
-  return <I18nextProvider i18n={i18n}>{children}</I18nextProvider>;
+	const [i18n] = useState(() => createI18n(language));
+	return <I18nextProvider i18n={i18n}>{children}</I18nextProvider>;
 }

@@ -3,16 +3,16 @@ import { composedDecorations } from '#src/features/app/lib/composedDecorations.t
 import { composedTexts } from '#src/features/app/lib/composedTexts.ts';
 
 export function composeLayers(
-  overlay: ActiveLayer | null,
-  active: ActiveLayer | null,
+	overlay: ActiveLayer | null,
+	active: ActiveLayer | null,
 ): ActiveLayer | null {
-  if (overlay === null || active === null) {
-    return overlay ?? active;
-  }
-  const layer: LayerDeclaration = {
-    ...active.layer,
-    ...composedDecorations(overlay, active),
-    ...composedTexts(overlay, active),
-  };
-  return { layer, context: active.context };
+	if (overlay === null || active === null) {
+		return overlay ?? active;
+	}
+	const layer: LayerDeclaration = {
+		...active.layer,
+		...composedDecorations(overlay, active),
+		...composedTexts(overlay, active),
+	};
+	return { layer, context: active.context };
 }

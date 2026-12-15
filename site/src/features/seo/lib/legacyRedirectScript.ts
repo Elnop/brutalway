@@ -21,6 +21,6 @@ if (hash.startsWith('#/')) {
 `;
 
 export function legacyRedirectScript(table: Record<string, string>): string {
-  const json = JSON.stringify(table).replaceAll('<', '\\u003c');
-  return `<script>(() => {${SCRIPT_BODY.replace('TABLE', () => json)}})();</script>`;
+	const json = JSON.stringify(table).replaceAll('<', '\\u003c');
+	return `<script>(() => {${SCRIPT_BODY.replace('TABLE', () => json)}})();</script>`;
 }

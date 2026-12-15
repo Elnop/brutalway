@@ -7,38 +7,38 @@ import { TodoItems } from '@/domains/todos/features/todo-list/components/present
 import { useTodoList } from '@/domains/todos/features/todo-list/useTodoList.ts';
 
 type TodoListSectionProps = {
-  children: ReactNode;
+	children: ReactNode;
 };
 
 function TodoListSection({ children }: TodoListSectionProps) {
-  return (
-    <section
-      className="border-3 border-ink bg-yellow p-6 text-on-accent shadow-hard"
-      aria-labelledby="todo-list-title"
-    >
-      <h2
-        id="todo-list-title"
-        className="mb-5 font-display text-2xl leading-none font-bold uppercase"
-      >
-        Tasks
-      </h2>
-      {children}
-    </section>
-  );
+	return (
+		<section
+			className="border-3 border-ink bg-yellow p-6 text-on-accent shadow-hard"
+			aria-labelledby="todo-list-title"
+		>
+			<h2
+				id="todo-list-title"
+				className="mb-5 font-display text-2xl leading-none font-bold uppercase"
+			>
+				Tasks
+			</h2>
+			{children}
+		</section>
+	);
 }
 
 export function TodoListLayout() {
-  const list = useTodoList();
-  return (
-    <TodoListSection>
-      <TodoInput onAdd={list.add} />
-      <TodoFilters filter={list.filter} onChange={list.setFilter} />
-      <TodoItems
-        todos={list.todos}
-        onToggle={list.toggle}
-        onRename={list.rename}
-        onRemove={list.remove}
-      />
-    </TodoListSection>
-  );
+	const list = useTodoList();
+	return (
+		<TodoListSection>
+			<TodoInput onAdd={list.add} />
+			<TodoFilters filter={list.filter} onChange={list.setFilter} />
+			<TodoItems
+				todos={list.todos}
+				onToggle={list.toggle}
+				onRename={list.rename}
+				onRemove={list.remove}
+			/>
+		</TodoListSection>
+	);
 }

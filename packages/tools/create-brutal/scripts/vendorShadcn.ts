@@ -1,11 +1,11 @@
 import {
-  cpSync,
-  globSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
+	cpSync,
+	globSync,
+	mkdirSync,
+	mkdtempSync,
+	readFileSync,
+	rmSync,
+	writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -18,10 +18,10 @@ const target = join(overlay, 'third-party', 'shadcn');
 const work = mkdtempSync(join(tmpdir(), 'brutal-shadcn-'));
 
 const manifest = {
-  name: 'vendor-shadcn',
-  private: true,
-  type: 'module',
-  dependencies: { react: '19.3.1', tailwindcss: '4.3.3' },
+	name: 'vendor-shadcn',
+	private: true,
+	type: 'module',
+	dependencies: { react: '19.3.1', tailwindcss: '4.3.3' },
 };
 const tsconfig = { compilerOptions: { paths: { '@third-party/*': ['./third-party/*'] } } };
 writeFileSync(join(work, 'package.json'), `${JSON.stringify(manifest, null, 2)}\n`);
@@ -31,20 +31,20 @@ writeFileSync(join(work, 'src', 'app', 'globals.css'), "@import 'tailwindcss';\n
 cpSync(join(overlay, 'components.json'), join(work, 'components.json'));
 
 runCommand(
-  'npx',
-  ['--yes', `shadcn@${SHADCN_VERSION}`, 'add', ...SHADCN_PRIMITIVES, '--yes'],
-  work,
+	'npx',
+	['--yes', `shadcn@${SHADCN_VERSION}`, 'add', ...SHADCN_PRIMITIVES, '--yes'],
+	work,
 );
 
 rmSync(target, { recursive: true, force: true });
 mkdirSync(target, { recursive: true });
 for (const file of globSync('*.tsx', { cwd: join(work, 'third-party', 'shadcn') })) {
-  cpSync(join(work, 'third-party', 'shadcn', file), join(target, file));
+	cpSync(join(work, 'third-party', 'shadcn', file), join(target, file));
 }
 const installed: unknown = JSON.parse(readFileSync(join(work, 'package.json'), 'utf8'));
 const primitives = SHADCN_PRIMITIVES.join(', ');
 const installedJson = JSON.stringify(installed, null, 2);
 process.stdout.write(
-  `Vendored ${primitives} with shadcn ${SHADCN_VERSION}. package.json is now:\n${installedJson}\n`,
+	`Vendored ${primitives} with shadcn ${SHADCN_VERSION}. package.json is now:\n${installedJson}\n`,
 );
 rmSync(work, { recursive: true, force: true });

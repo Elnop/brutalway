@@ -5,5 +5,5 @@ import type { ParsedSource } from '#src/shared/graph-format/GraphTypes.ts';
 import { parseSource } from '#src/shared/graph-format/lib/parseSource.ts';
 
 export function useChangesSource(link: LinkBinding): ParsedSource {
-  return useMemo(() => parseSource(parseFragment(link.fragment).record), [link.fragment]);
+	return useMemo(() => parseSource(parseFragment(link.fragment).record), [link.fragment]);
 }

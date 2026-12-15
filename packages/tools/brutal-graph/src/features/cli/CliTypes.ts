@@ -13,37 +13,37 @@ export type CompareSpec = { base: string; head: string | null };
 export type TreeEntry = { path: string; oid: string; symlink: boolean };
 
 export type CompareInput = {
-  root: string;
-  refs: CompareSpec;
-  base: Side;
-  head: Side;
+	root: string;
+	refs: CompareSpec;
+	base: Side;
+	head: Side;
 };
 
 export type GitRun = {
-  args: string[];
-  cwd: string;
-  input?: string;
-  env?: NodeJS.ProcessEnv;
+	args: string[];
+	cwd: string;
+	input?: string;
+	env?: NodeJS.ProcessEnv;
 };
 
 export type CliArgs = {
-  dir: string;
-  port: number;
-  open: boolean;
-  json: string | null;
-  embedSources: boolean;
-  compare: CompareSpec | null;
-  ignoredWithCompare: string[];
+	dir: string;
+	port: number;
+	open: boolean;
+	json: string | null;
+	embedSources: boolean;
+	compare: CompareSpec | null;
+	ignoredWithCompare: string[];
 };
 
 export type ComparisonContext = { root: string; load: LoadSide };
 
 export type ServeOptions = {
-  graph: Graph;
-  fs: SourceFs;
-  uiDir: string;
-  port: number;
-  comparison?: ComparisonContext;
+	graph: Graph;
+	fs: SourceFs;
+	uiDir: string;
+	port: number;
+	comparison?: ComparisonContext;
 };
 
 export type Served = { hosts: string[] };

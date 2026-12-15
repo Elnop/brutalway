@@ -1,22 +1,22 @@
 {
-  "expo": {
-    "name": "template-react-native",
-    "slug": "template-react-native",
-    "version": "0.0.0",
-    "orientation": "portrait",
-    "scheme": "template-react-native",
-    "web": {
-      "output": "single"
-    },
-    "plugins": ["expo-router", "expo-font", "expo-dev-client"],
-    "updates": {
-      "enabled": false
-    },
-    "ios": {
-      "bundleIdentifier": "com.example.templatereactnative"
-    },
-    "android": {
-      "package": "com.example.templatereactnative"
-    }
-  }
+	"expo": {
+		"name": "template-react-native",
+		"slug": "template-react-native",
+		"version": "0.0.0",
+		"orientation": "portrait",
+		"scheme": "template-react-native",
+		"web": {
+			"output": "single"
+		},
+		"plugins": ["expo-router", "expo-font", "expo-dev-client"],
+		"updates": {
+			"enabled": false
+		},
+		"ios": {
+			"bundleIdentifier": "com.example.templatereactnative"
+		},
+		"android": {
+			"package": "com.example.templatereactnative"
+		}
+	}
 }

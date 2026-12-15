@@ -10,17 +10,17 @@ import { I18nProvider } from '@/app/I18nProvider.tsx';
 type RootLayoutProps = { children: ReactNode };
 
 export function generateMetadata(): Metadata {
-  const t = createI18n().getFixedT(null, 'app');
-  return { title: t('title') };
+	const t = createI18n().getFixedT(null, 'app');
+	return { title: t('title') };
 }
 
 export default async function RootLayout({ children }: RootLayoutProps) {
-  await connection();
-  return (
-    <html lang="en">
-      <body>
-        <I18nProvider>{children}</I18nProvider>
-      </body>
-    </html>
-  );
+	await connection();
+	return (
+		<html lang="en">
+			<body>
+				<I18nProvider>{children}</I18nProvider>
+			</body>
+		</html>
+	);
 }

@@ -3,11 +3,11 @@ import { LanguageList } from '@/features/language-switch/components/LanguageList
 import type { Language } from '@/shared/features/language/LanguagesTypes.ts';
 
 export function LanguageContainer() {
-  const { i18n } = useTranslation();
+	const { i18n } = useTranslation();
 
-  function choose(language: Language) {
-    void i18n.changeLanguage(language);
-  }
+	function choose(language: Language) {
+		void i18n.changeLanguage(language);
+	}
 
-  return <LanguageList current={i18n.resolvedLanguage} onChoose={choose} />;
+	return <LanguageList current={i18n.resolvedLanguage} onChoose={choose} />;
 }

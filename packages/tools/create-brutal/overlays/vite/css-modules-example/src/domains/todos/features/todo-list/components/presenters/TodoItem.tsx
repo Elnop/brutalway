@@ -6,32 +6,32 @@ import type { Todo } from '@/domains/todos/shared/features/todos/TodosTypes.ts';
 import styles from '@/domains/todos/features/todo-list/components/presenters/TodoItem.module.css';
 
 type TodoItemProps = {
-  todo: Todo;
-  onToggle: (id: Todo['id']) => void;
-  onRename: (id: Todo['id'], title: string) => void;
-  onRemove: (id: Todo['id']) => void;
+	todo: Todo;
+	onToggle: (id: Todo['id']) => void;
+	onRename: (id: Todo['id'], title: string) => void;
+	onRemove: (id: Todo['id']) => void;
 };
 
 export function TodoItem({ todo, onToggle, onRename, onRemove }: TodoItemProps) {
-  const [editing, setEditing] = useState(false);
+	const [editing, setEditing] = useState(false);
 
-  function save(title: string) {
-    onRename(todo.id, title);
-    setEditing(false);
-  }
+	function save(title: string) {
+		onRename(todo.id, title);
+		setEditing(false);
+	}
 
-  if (editing) {
-    return (
-      <li className={styles.item}>
-        <TodoEditor title={todo.title} onSave={save} onCancel={() => setEditing(false)} />
-      </li>
-    );
-  }
+	if (editing) {
+		return (
+			<li className={styles.item}>
+				<TodoEditor title={todo.title} onSave={save} onCancel={() => setEditing(false)} />
+			</li>
+		);
+	}
 
-  return (
-    <li className={styles.item}>
-      <TodoItemCheck todo={todo} onToggle={onToggle} />
-      <TodoItemActions todo={todo} onEdit={() => setEditing(true)} onRemove={onRemove} />
-    </li>
-  );
+	return (
+		<li className={styles.item}>
+			<TodoItemCheck todo={todo} onToggle={onToggle} />
+			<TodoItemActions todo={todo} onEdit={() => setEditing(true)} onRemove={onRemove} />
+		</li>
+	);
 }

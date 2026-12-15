@@ -6,15 +6,15 @@ import { codePathFindings } from '#src/features/local-checks/lib/codePathFinding
 import type { LocalFinding } from '#src/features/local-checks/LocalChecksTypes.ts';
 
 export function localFindings(
-  docs: MarkdownFile[],
-  cwd: string,
-  settings: DocLinksSettings,
+	docs: MarkdownFile[],
+	cwd: string,
+	settings: DocLinksSettings,
 ): LocalFinding[] {
-  return docs
-    .flatMap((doc) => [
-      ...relativeLinkFindings(doc, cwd),
-      ...fragmentFindings(doc, cwd),
-      ...codePathFindings(doc, cwd, settings.pathPrefixes),
-    ])
-    .filter(({ target }) => !settings.ignoreTargets.includes(target));
+	return docs
+		.flatMap((doc) => [
+			...relativeLinkFindings(doc, cwd),
+			...fragmentFindings(doc, cwd),
+			...codePathFindings(doc, cwd, settings.pathPrefixes),
+		])
+		.filter(({ target }) => !settings.ignoreTargets.includes(target));
 }

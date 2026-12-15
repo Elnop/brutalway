@@ -11,19 +11,19 @@ import { cycleOptions } from '#src/features/app/lib/cycleOptions.ts';
 const LEGEND_LABEL = 'dépendance circulaire (cycle, en pointillés)';
 
 export const cyclesLayer: LayerDeclaration = {
-  id: 'cycles',
-  name: 'Cycles',
-  description: 'Met en évidence les imports circulaires',
-  views: ['simple', 'changes'],
-  edgeDecoration: cycleEdgeDecoration,
-  folderBadge: cycleFolderBadge,
-  legend: (context) =>
-    cycleGroups(context.graph).groups.length === 0
-      ? []
-      : [{ label: LEGEND_LABEL, swatch: 'bg-swatch-cycle' }],
-  details: cycleDetails,
-  header: cycleHeader,
-  filter: cycleFilter,
-  controls: cycleControls,
-  options: cycleOptions,
+	id: 'cycles',
+	name: 'Cycles',
+	description: 'Met en évidence les imports circulaires',
+	views: ['simple', 'changes'],
+	edgeDecoration: cycleEdgeDecoration,
+	folderBadge: cycleFolderBadge,
+	legend: (context) =>
+		cycleGroups(context.graph).groups.length === 0
+			? []
+			: [{ label: LEGEND_LABEL, swatch: 'bg-swatch-cycle' }],
+	details: cycleDetails,
+	header: cycleHeader,
+	filter: cycleFilter,
+	controls: cycleControls,
+	options: cycleOptions,
 };

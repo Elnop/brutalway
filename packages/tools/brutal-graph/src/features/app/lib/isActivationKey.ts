@@ -1,3 +1,3 @@
 export function isActivationKey(key: string): boolean {
-  return key === 'Enter' || key === ' ';
+	return key === 'Enter' || key === ' ';
 }

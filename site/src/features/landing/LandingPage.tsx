@@ -11,19 +11,19 @@ import { TestsShape } from '@/features/landing/features/tests-shape/components/T
 import { useRevealOnScroll } from '@/features/landing/useRevealOnScroll.ts';
 
 export function LandingPage() {
-  useRevealOnScroll();
-  return (
-    <>
-      <Hero />
-      <NameOrigin />
-      <AxiomGrid />
-      <LayersDiagram />
-      <TestsShape />
-      <ErrorShowcase />
-      <RigorLevels />
-      <StackGrid />
-      <BeyondTemplate />
-      <AuthorsSection />
-    </>
-  );
+	useRevealOnScroll();
+	return (
+		<>
+			<Hero />
+			<NameOrigin />
+			<AxiomGrid />
+			<LayersDiagram />
+			<TestsShape />
+			<ErrorShowcase />
+			<RigorLevels />
+			<StackGrid />
+			<BeyondTemplate />
+			<AuthorsSection />
+		</>
+	);
 }

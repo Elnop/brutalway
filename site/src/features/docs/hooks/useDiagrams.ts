@@ -6,22 +6,22 @@ import { mermaidSources } from '@/features/docs/lib/mermaidSources.ts';
 import { renderDiagram } from '@/features/docs/lib/renderDiagram.ts';
 
 export function useDiagrams(markdown: string | undefined): Map<string, string> {
-  const sources = useMemo(
-    () => (markdown === undefined ? [] : mermaidSources(markdown)),
-    [markdown],
-  );
-  return useQueries({
-    queries: sources.map((source) => ({
-      queryKey: docsKeys.diagram(source),
-      queryFn: async () => renderDiagram(source),
-      ...QUERY_CACHE.session,
-    })),
-    combine: (results) =>
-      new Map(
-        results.flatMap((result, index) => {
-          const source = sources[index];
-          return source === undefined || result.data === undefined ? [] : [[source, result.data]];
-        }),
-      ),
-  });
+	const sources = useMemo(
+		() => (markdown === undefined ? [] : mermaidSources(markdown)),
+		[markdown],
+	);
+	return useQueries({
+		queries: sources.map((source) => ({
+			queryKey: docsKeys.diagram(source),
+			queryFn: async () => renderDiagram(source),
+			...QUERY_CACHE.session,
+		})),
+		combine: (results) =>
+			new Map(
+				results.flatMap((result, index) => {
+					const source = sources[index];
+					return source === undefined || result.data === undefined ? [] : [[source, result.data]];
+				}),
+			),
+	});
 }

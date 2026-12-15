@@ -29,9 +29,9 @@ analyzeRepo(fs, { label: 'demo', toolVersion: '0' }).then(
 `;
 
 const MIME_TYPES: Record<string, string> = {
-  '.html': 'text/html',
-  '.js': 'text/javascript',
-  '.wasm': 'application/wasm',
+	'.html': 'text/html',
+	'.js': 'text/javascript',
+	'.wasm': 'application/wasm',
 };
 
 let folder = '';
@@ -39,86 +39,86 @@ let outDir = '';
 let server: Server | null = null;
 
 async function bundledFiles(): Promise<string[]> {
-  const entries = await readdir(outDir, { recursive: true, withFileTypes: true });
-  return entries
-    .filter((entry) => entry.isFile() && entry.name.endsWith('.js'))
-    .map((entry) => join(entry.parentPath, entry.name));
+	const entries = await readdir(outDir, { recursive: true, withFileTypes: true });
+	return entries
+		.filter((entry) => entry.isFile() && entry.name.endsWith('.js'))
+		.map((entry) => join(entry.parentPath, entry.name));
 }
 
 function serveFolder(root: string): Promise<Server> {
-  const staticServer = createServer((request, response) => {
-    const path = new URL(request.url ?? '/', 'http://localhost').pathname;
-    const file = join(root, path === '/' ? 'index.html' : path);
-    readFile(file).then(
-      (body) => {
-        response.writeHead(200, {
-          'content-type': MIME_TYPES[extname(file)] ?? 'application/octet-stream',
-        });
-        response.end(body);
-      },
-      () => {
-        response.writeHead(404);
-        response.end();
-      },
-    );
-  });
-  return new Promise((resolve) => staticServer.listen(0, '127.0.0.1', () => resolve(staticServer)));
+	const staticServer = createServer((request, response) => {
+		const path = new URL(request.url ?? '/', 'http://localhost').pathname;
+		const file = join(root, path === '/' ? 'index.html' : path);
+		readFile(file).then(
+			(body) => {
+				response.writeHead(200, {
+					'content-type': MIME_TYPES[extname(file)] ?? 'application/octet-stream',
+				});
+				response.end(body);
+			},
+			() => {
+				response.writeHead(404);
+				response.end();
+			},
+		);
+	});
+	return new Promise((resolve) => staticServer.listen(0, '127.0.0.1', () => resolve(staticServer)));
 }
 
 before(async () => {
-  folder = await mkdtemp(join(tmpdir(), 'brutal-graph-bundle-'));
-  outDir = join(folder, 'out');
-  await writeFile(join(folder, 'main.js'), PAGE_SCRIPT);
-  await writeFile(
-    join(folder, 'index.html'),
-    '<!doctype html><html><body><script type="module" src="./main.js"></script></body></html>',
-  );
+	folder = await mkdtemp(join(tmpdir(), 'brutal-graph-bundle-'));
+	outDir = join(folder, 'out');
+	await writeFile(join(folder, 'main.js'), PAGE_SCRIPT);
+	await writeFile(
+		join(folder, 'index.html'),
+		'<!doctype html><html><body><script type="module" src="./main.js"></script></body></html>',
+	);
 });
 
 after(async () => {
-  await new Promise((done) => {
-    if (server === null) {
-      done(null);
-      return;
-    }
-    server.close(done);
-  });
-  await rm(folder, { recursive: true, force: true });
+	await new Promise((done) => {
+		if (server === null) {
+			done(null);
+			return;
+		}
+		server.close(done);
+	});
+	await rm(folder, { recursive: true, force: true });
 });
 
 describe('./analyze in a browser bundle', () => {
-  it('bundles with the browser condition without error', async () => {
-    await build({
-      root: folder,
-      logLevel: 'silent',
-      configFile: false,
-      resolve: { conditions: ['browser'] },
-      build: { outDir, target: 'esnext', emptyOutDir: true },
-    });
-    assert.ok((await bundledFiles()).length > 0);
-  });
+	it('bundles with the browser condition without error', async () => {
+		await build({
+			root: folder,
+			logLevel: 'silent',
+			configFile: false,
+			resolve: { conditions: ['browser'] },
+			build: { outDir, target: 'esnext', emptyOutDir: true },
+		});
+		assert.ok((await bundledFiles()).length > 0);
+	});
 
-  it('keeps every node: import out of the bundle', async () => {
-    const sources = await Promise.all((await bundledFiles()).map((file) => readFile(file, 'utf8')));
-    for (const source of sources) {
-      assert.doesNotMatch(source, /["']node:[a-z_/]+["']/u);
-    }
-  });
+	it('keeps every node: import out of the bundle', async () => {
+		const sources = await Promise.all((await bundledFiles()).map((file) => readFile(file, 'utf8')));
+		for (const source of sources) {
+			assert.doesNotMatch(source, /["']node:[a-z_/]+["']/u);
+		}
+	});
 
-  it('analyzes a memory repository in Chromium without cross-origin isolation', async () => {
-    server = await serveFolder(outDir);
-    const address = server.address();
-    assert.ok(address !== null && typeof address === 'object');
-    const { port } = address;
-    const browser = await chromium.launch();
-    try {
-      const page = await browser.newPage();
-      await page.goto(`http://127.0.0.1:${port}/`);
-      await page.waitForFunction(() => 'analyzed' in globalThis, undefined, { timeout: 30_000 });
-      const edges = await page.evaluate(() => Reflect.get(globalThis, 'analyzed') as unknown);
-      assert.deepEqual(edges, ['a.ts>b.ts:static', 'a.ts>c.js:require']);
-    } finally {
-      await browser.close();
-    }
-  });
+	it('analyzes a memory repository in Chromium without cross-origin isolation', async () => {
+		server = await serveFolder(outDir);
+		const address = server.address();
+		assert.ok(address !== null && typeof address === 'object');
+		const { port } = address;
+		const browser = await chromium.launch();
+		try {
+			const page = await browser.newPage();
+			await page.goto(`http://127.0.0.1:${port}/`);
+			await page.waitForFunction(() => 'analyzed' in globalThis, undefined, { timeout: 30_000 });
+			const edges = await page.evaluate(() => Reflect.get(globalThis, 'analyzed') as unknown);
+			assert.deepEqual(edges, ['a.ts>b.ts:static', 'a.ts>c.js:require']);
+		} finally {
+			await browser.close();
+		}
+	});
 });

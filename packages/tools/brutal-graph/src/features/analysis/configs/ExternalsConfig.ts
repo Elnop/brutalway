@@ -9,18 +9,18 @@ export const HTTP_KIND = 'http';
 
 const REQUEST_METHODS = ['get', 'post', 'put', 'patch', 'delete', 'head', 'options', 'request'];
 const NODE_HTTP: HttpClient = {
-  callable: ['get', 'request'],
-  methods: ['get', 'request'],
-  factories: [],
+	callable: ['get', 'request'],
+	methods: ['get', 'request'],
+	factories: [],
 };
 
 export const HTTP_CLIENTS: Record<string, HttpClient> = {
-  axios: { callable: ['default'], methods: REQUEST_METHODS, factories: ['create'] },
-  ky: { callable: ['default'], methods: REQUEST_METHODS, factories: ['create', 'extend'] },
-  got: { callable: ['default', 'got'], methods: REQUEST_METHODS, factories: ['extend'] },
-  ofetch: { callable: ['ofetch', '$fetch'], methods: ['raw'], factories: ['create'] },
-  http: NODE_HTTP,
-  https: NODE_HTTP,
+	axios: { callable: ['default'], methods: REQUEST_METHODS, factories: ['create'] },
+	ky: { callable: ['default'], methods: REQUEST_METHODS, factories: ['create', 'extend'] },
+	got: { callable: ['default', 'got'], methods: REQUEST_METHODS, factories: ['extend'] },
+	ofetch: { callable: ['ofetch', '$fetch'], methods: ['raw'], factories: ['create'] },
+	http: NODE_HTTP,
+	https: NODE_HTTP,
 };
 export const GLOBAL_FETCH_HOLDERS: string[] = ['globalThis', 'window', 'self'];
 export const URL_OPTION_KEY = 'url';

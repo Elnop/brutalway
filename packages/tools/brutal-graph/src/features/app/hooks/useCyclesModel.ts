@@ -10,11 +10,11 @@ import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 const CODEC = cyclesCodec();
 
 export function useCyclesModel(graph: Graph, link: LinkBinding): CyclesBinding {
-  const [state, update] = useCodecState(CODEC, graph, link);
-  const model = useMemo(() => cyclesModel(graph, state), [graph, state]);
-  const dispatch = useCallback(
-    (event: CyclesEvent) => update((current) => cyclesState(graph, current, event)),
-    [graph, update],
-  );
-  return { state, model, dispatch };
+	const [state, update] = useCodecState(CODEC, graph, link);
+	const model = useMemo(() => cyclesModel(graph, state), [graph, state]);
+	const dispatch = useCallback(
+		(event: CyclesEvent) => update((current) => cyclesState(graph, current, event)),
+		[graph, update],
+	);
+	return { state, model, dispatch };
 }

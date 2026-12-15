@@ -6,28 +6,28 @@ import { legacyRedirectTable } from '@/app/prerender/legacy/legacyRedirectTable.
 import type { SiteRoute } from '@/app/prerender/routes/SiteRouteTypes.ts';
 
 type RedirectStub = {
-  urlPath: string;
-  html: string;
+	urlPath: string;
+	html: string;
 };
 
 export function redirectStubs(content: SiteContent, routes: SiteRoute[]): RedirectStub[] {
-  const table = legacyRedirectTable(content, routes);
-  const pageUrls = new Set(routes.map((route) => route.urlPath));
-  const sectionRoots = [...new Set(content.sources.map((source) => source.route))].map((route) => ({
-    urlPath: `${route}/`,
-    target: sectionHomeRoute(route, pageUrls),
-  }));
-  const sourceRoots = content.sources.map((source) => ({
-    urlPath: `${source.route}/${source.key}/`,
-    target: table[`#${source.route}/${source.key}`],
-  }));
-  const movedPaths = content.sources.flatMap((source) =>
-    Object.keys(source.moved ?? {}).map((from) => ({
-      urlPath: docHref(source, from),
-      target: table[`#${source.route}/${source.key}/${from}`],
-    })),
-  );
-  return [...sectionRoots, ...sourceRoots, ...movedPaths].flatMap(({ urlPath, target }) =>
-    target === undefined || pageUrls.has(urlPath) ? [] : [{ urlPath, html: redirectPage(target) }],
-  );
+	const table = legacyRedirectTable(content, routes);
+	const pageUrls = new Set(routes.map((route) => route.urlPath));
+	const sectionRoots = [...new Set(content.sources.map((source) => source.route))].map((route) => ({
+		urlPath: `${route}/`,
+		target: sectionHomeRoute(route, pageUrls),
+	}));
+	const sourceRoots = content.sources.map((source) => ({
+		urlPath: `${source.route}/${source.key}/`,
+		target: table[`#${source.route}/${source.key}`],
+	}));
+	const movedPaths = content.sources.flatMap((source) =>
+		Object.keys(source.moved ?? {}).map((from) => ({
+			urlPath: docHref(source, from),
+			target: table[`#${source.route}/${source.key}/${from}`],
+		})),
+	);
+	return [...sectionRoots, ...sourceRoots, ...movedPaths].flatMap(({ urlPath, target }) =>
+		target === undefined || pageUrls.has(urlPath) ? [] : [{ urlPath, html: redirectPage(target) }],
+	);
 }

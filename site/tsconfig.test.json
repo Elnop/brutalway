@@ -1,11 +1,11 @@
 {
-  "extends": "./tsconfig.app.json",
-  "compilerOptions": {
-    "types": ["vite/client", "node"],
-    "paths": {
-      "@/*": ["./src/*"]
-    }
-  },
-  "include": ["src", "test", "vite.config.ts", "vitest.config.ts", "oxlint.config.ts"],
-  "exclude": []
+	"extends": "./tsconfig.app.json",
+	"compilerOptions": {
+		"types": ["vite/client", "node"],
+		"paths": {
+			"@/*": ["./src/*"]
+		}
+	},
+	"include": ["src", "test", "vite.config.ts", "vitest.config.ts", "oxlint.config.ts"],
+	"exclude": []
 }

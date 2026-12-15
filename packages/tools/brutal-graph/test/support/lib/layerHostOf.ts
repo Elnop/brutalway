@@ -4,9 +4,9 @@ import { NO_LAYERS } from '#src/features/app/configs/AppConfig.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 
 export function layerHostOf(
-  graph: Graph,
-  state: ViewState,
-  scope: LayerScope = NO_LAYERS,
+	graph: Graph,
+	state: ViewState,
+	scope: LayerScope = NO_LAYERS,
 ): LayerHost {
-  return layerHost(scope, graph, state, () => undefined);
+	return layerHost(scope, graph, state, () => undefined);
 }

@@ -12,40 +12,40 @@ const EMPTY_MEMORY = { revision: null, last: null, appliedOver: null };
 type Reported = { items: string[]; cleaned: string }[];
 
 function bindingFor(fragment: string, reported: Reported): LinkBinding {
-  return {
-    view: 'simple',
-    fragment,
-    revision: 0,
-    onWrite: () => assert.fail('no write expected'),
-    onIgnored: (items, cleaned) => reported.push({ items, cleaned }),
-  };
+	return {
+		view: 'simple',
+		fragment,
+		revision: 0,
+		onWrite: () => assert.fail('no write expected'),
+		onIgnored: (items, cleaned) => reported.push({ items, cleaned }),
+	};
 }
 
 describe('nextMemory', () => {
-  it('reports ignored values at mount with the fragment the view would write', () => {
-    const reported: Reported = [];
-    const state = viewStateOf({ budget: DEFAULT_BUDGET });
-    const link = bindingFor('#simple?sel=gone.ts&foo=1', reported);
-    nextMemory(EMPTY_MEMORY, link, {
-      link,
-      graph: GRAPH,
-      scope: NO_LAYERS,
-      state,
-      dispatch: () => assert.fail('no dispatch expected'),
-    });
-    assert.deepEqual(reported, [{ items: ['sel=gone.ts', 'foo=1'], cleaned: '#simple' }]);
-  });
+	it('reports ignored values at mount with the fragment the view would write', () => {
+		const reported: Reported = [];
+		const state = viewStateOf({ budget: DEFAULT_BUDGET });
+		const link = bindingFor('#simple?sel=gone.ts&foo=1', reported);
+		nextMemory(EMPTY_MEMORY, link, {
+			link,
+			graph: GRAPH,
+			scope: NO_LAYERS,
+			state,
+			dispatch: () => assert.fail('no dispatch expected'),
+		});
+		assert.deepEqual(reported, [{ items: ['sel=gone.ts', 'foo=1'], cleaned: '#simple' }]);
+	});
 
-  it('reports nothing for a clean fragment', () => {
-    const reported: Reported = [];
-    const link = bindingFor('#simple', reported);
-    nextMemory(EMPTY_MEMORY, link, {
-      link,
-      graph: GRAPH,
-      scope: NO_LAYERS,
-      state: viewStateOf({ budget: DEFAULT_BUDGET }),
-      dispatch: () => assert.fail('no dispatch expected'),
-    });
-    assert.deepEqual(reported, []);
-  });
+	it('reports nothing for a clean fragment', () => {
+		const reported: Reported = [];
+		const link = bindingFor('#simple', reported);
+		nextMemory(EMPTY_MEMORY, link, {
+			link,
+			graph: GRAPH,
+			scope: NO_LAYERS,
+			state: viewStateOf({ budget: DEFAULT_BUDGET }),
+			dispatch: () => assert.fail('no dispatch expected'),
+		});
+		assert.deepEqual(reported, []);
+	});
 });

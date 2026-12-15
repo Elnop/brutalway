@@ -4,14 +4,14 @@ import type { SourceProvider } from '#src/shared/source-provider/SourceProviderT
 import '#src/features/app/app.css';
 import type { Capabilities } from '#src/features/root/RootTypes.ts';
 import {
-  fetchGraph,
-  fetchSource,
-  requestOpen,
+	fetchGraph,
+	fetchSource,
+	requestOpen,
 } from '#src/features/app/clients/GraphServerClient.ts';
 import {
-  fetchCommits,
-  fetchComparison,
-  fetchComparisonOffer,
+	fetchCommits,
+	fetchComparison,
+	fetchComparisonOffer,
 } from '#src/features/app/clients/ComparisonClient.ts';
 import { GraphRoot } from '#src/GraphRoot.tsx';
 
@@ -21,23 +21,23 @@ const container = document.querySelector('#root');
 const parsed = await fetchGraph();
 const comparisonOffered = await fetchComparisonOffer();
 const capabilities: Capabilities = comparisonOffered
-  ? { loadComparison: fetchComparison, listCommits: fetchCommits }
-  : {};
+	? { loadComparison: fetchComparison, listCommits: fetchCommits }
+	: {};
 
 if (container !== null) {
-  const root = createRoot(container);
-  if ('error' in parsed) {
-    root.render(<p className="bg-load-error">{parsed.error}</p>);
-  } else {
-    root.render(
-      <StrictMode>
-        <GraphRoot
-          graph={parsed.graph}
-          sources={sources}
-          linkScope="local"
-          capabilities={capabilities}
-        />
-      </StrictMode>,
-    );
-  }
+	const root = createRoot(container);
+	if ('error' in parsed) {
+		root.render(<p className="bg-load-error">{parsed.error}</p>);
+	} else {
+		root.render(
+			<StrictMode>
+				<GraphRoot
+					graph={parsed.graph}
+					sources={sources}
+					linkScope="local"
+					capabilities={capabilities}
+				/>
+			</StrictMode>,
+		);
+	}
 }

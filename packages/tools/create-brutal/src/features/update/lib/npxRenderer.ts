@@ -7,28 +7,28 @@ import type { BrutalwayState } from '#src/shared/features/stack/StackTypes.ts';
 const run = promisify(execFile);
 
 function optionFlags(state: BrutalwayState): string[] {
-  return Object.entries(state.options).flatMap(([id, value]) => {
-    if (value === true) return [`--${id}`];
-    if (value === false) return [`--no-${id}`];
-    return [`--${id}`, value];
-  });
+	return Object.entries(state.options).flatMap(([id, value]) => {
+		if (value === true) return [`--${id}`];
+		if (value === false) return [`--no-${id}`];
+		return [`--${id}`, value];
+	});
 }
 
 export async function npxRenderer(state: BrutalwayState, dir: string): Promise<void> {
-  mkdirSync(dirname(dir), { recursive: true });
-  await run(
-    'npx',
-    [
-      '--yes',
-      `create-brutal@${state.createBrutal}`,
-      dir,
-      '--stack',
-      state.stack,
-      ...optionFlags(state),
-      '--no-git',
-      '--no-install',
-      '--yes',
-    ],
-    { cwd: dirname(dir), shell: process.platform === 'win32' },
-  );
+	mkdirSync(dirname(dir), { recursive: true });
+	await run(
+		'npx',
+		[
+			'--yes',
+			`create-brutal@${state.createBrutal}`,
+			dir,
+			'--stack',
+			state.stack,
+			...optionFlags(state),
+			'--no-git',
+			'--no-install',
+			'--yes',
+		],
+		{ cwd: dirname(dir), shell: process.platform === 'win32' },
+	);
 }

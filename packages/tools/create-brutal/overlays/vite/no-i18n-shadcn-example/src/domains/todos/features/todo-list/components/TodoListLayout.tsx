@@ -5,32 +5,32 @@ import { TodoItems } from '@/domains/todos/features/todo-list/components/present
 import { useTodoList } from '@/domains/todos/features/todo-list/useTodoList.ts';
 
 function TodoListTitle() {
-  return (
-    <CardHeader>
-      <h2 id="todo-list-title" className="font-display text-2xl leading-none font-bold uppercase">
-        Tasks
-      </h2>
-    </CardHeader>
-  );
+	return (
+		<CardHeader>
+			<h2 id="todo-list-title" className="font-display text-2xl leading-none font-bold uppercase">
+				Tasks
+			</h2>
+		</CardHeader>
+	);
 }
 
 export function TodoListLayout() {
-  const list = useTodoList();
-  return (
-    <section aria-labelledby="todo-list-title">
-      <Card className="bg-yellow text-on-accent shadow-hard">
-        <TodoListTitle />
-        <CardContent>
-          <TodoInput onAdd={list.add} />
-          <TodoFilters filter={list.filter} onChange={list.setFilter} />
-          <TodoItems
-            todos={list.todos}
-            onToggle={list.toggle}
-            onRename={list.rename}
-            onRemove={list.remove}
-          />
-        </CardContent>
-      </Card>
-    </section>
-  );
+	const list = useTodoList();
+	return (
+		<section aria-labelledby="todo-list-title">
+			<Card className="bg-yellow text-on-accent shadow-hard">
+				<TodoListTitle />
+				<CardContent>
+					<TodoInput onAdd={list.add} />
+					<TodoFilters filter={list.filter} onChange={list.setFilter} />
+					<TodoItems
+						todos={list.todos}
+						onToggle={list.toggle}
+						onRename={list.rename}
+						onRemove={list.remove}
+					/>
+				</CardContent>
+			</Card>
+		</section>
+	);
 }

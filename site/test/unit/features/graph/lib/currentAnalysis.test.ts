@@ -9,23 +9,23 @@ const FAILED: AnalysisState = { status: 'error', message: 'x', cliHint: false };
 const LOADING: AnalysisState = { status: 'loading', done: 0, total: 0 };
 
 describe('currentAnalysis', () => {
-  it('is idle without a repository', () => {
-    expect(currentAnalysis(null, 0, { ref: REF, attempt: 0, state: FAILED })).toStrictEqual({
-      status: 'idle',
-    });
-  });
+	it('is idle without a repository', () => {
+		expect(currentAnalysis(null, 0, { ref: REF, attempt: 0, state: FAILED })).toStrictEqual({
+			status: 'idle',
+		});
+	});
 
-  it('returns the stored state of the same run', () => {
-    expect(currentAnalysis(REF, 0, { ref: REF, attempt: 0, state: FAILED })).toBe(FAILED);
-  });
+	it('returns the stored state of the same run', () => {
+		expect(currentAnalysis(REF, 0, { ref: REF, attempt: 0, state: FAILED })).toBe(FAILED);
+	});
 
-  it('is loading while the stored state belongs to another repository', () => {
-    expect(currentAnalysis(OTHER, 0, { ref: REF, attempt: 0, state: FAILED })).toStrictEqual(
-      LOADING,
-    );
-  });
+	it('is loading while the stored state belongs to another repository', () => {
+		expect(currentAnalysis(OTHER, 0, { ref: REF, attempt: 0, state: FAILED })).toStrictEqual(
+			LOADING,
+		);
+	});
 
-  it('is loading while the stored state belongs to a previous attempt', () => {
-    expect(currentAnalysis(REF, 1, { ref: REF, attempt: 0, state: FAILED })).toStrictEqual(LOADING);
-  });
+	it('is loading while the stored state belongs to a previous attempt', () => {
+		expect(currentAnalysis(REF, 1, { ref: REF, attempt: 0, state: FAILED })).toStrictEqual(LOADING);
+	});
 });

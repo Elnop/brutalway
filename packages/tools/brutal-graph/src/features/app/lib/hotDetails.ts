@@ -7,15 +7,15 @@ const SECTION_LABEL = 'Top fichiers';
 const LINK_LABEL = 'Ouvrir la vue Points chauds';
 
 function viewLink(context: LayerContext): ListLink {
-  const measure = hotMeasureOf(context.layerState);
-  return { label: LINK_LABEL, href: hotViewLink(measure, context.state.hideTests) };
+	const measure = hotMeasureOf(context.layerState);
+	return { label: LINK_LABEL, href: hotViewLink(measure, context.state.hideTests) };
 }
 
 export function hotDetails(context: LayerContext): DetailsSection[] {
-  const { ranking } = hotValues(context);
-  if (ranking.length === 0) {
-    return [];
-  }
-  const link = isSimpleView(context) ? { link: viewLink(context) } : {};
-  return [{ label: SECTION_LABEL, items: ranking.map((entry) => entry.item), ...link }];
+	const { ranking } = hotValues(context);
+	if (ranking.length === 0) {
+		return [];
+	}
+	const link = isSimpleView(context) ? { link: viewLink(context) } : {};
+	return [{ label: SECTION_LABEL, items: ranking.map((entry) => entry.item), ...link }];
 }

@@ -3,6 +3,6 @@ import { validationInSchema } from '#src/features/validation-in-schema/validatio
 import { zodResolver } from '#src/features/zod-resolver/zodResolver.ts';
 
 export default definePlugin({
-  meta: { name: 'form-conventions' },
-  rules: { 'zod-resolver': zodResolver, 'validation-in-schema': validationInSchema },
+	meta: { name: 'form-conventions' },
+	rules: { 'zod-resolver': zodResolver, 'validation-in-schema': validationInSchema },
 });

@@ -1,12 +1,12 @@
 import { NO_SEARCH_RESULT } from '#src/features/app/configs/AppConfig.ts';
 import type {
-  AppChrome,
-  ChromeShell,
-  LayerScope,
-  SceneView,
-  SettingsModel,
-  TreeModel,
-  ViewState,
+	AppChrome,
+	ChromeShell,
+	LayerScope,
+	SceneView,
+	SettingsModel,
+	TreeModel,
+	ViewState,
 } from '#src/features/app/AppTypes.ts';
 import { budgetControl } from '#src/features/app/lib/budgetControl.ts';
 import { crumbsOf } from '#src/features/app/lib/crumbsOf.ts';
@@ -26,44 +26,44 @@ import { treeRows } from '#src/features/app/lib/treeRows.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 
 function treeModel(graph: Graph, state: ViewState): TreeModel {
-  const rows = treeRows(graph, state, folderIndex(graph, state.hideTests));
-  const noMatch = rows.length === 0 && state.query.trim() !== '';
-  return {
-    label: 'Arborescence',
-    query: state.query,
-    entries: treeEntries(graph, rows),
-    emptyText: noMatch ? NO_SEARCH_RESULT : null,
-  };
+	const rows = treeRows(graph, state, folderIndex(graph, state.hideTests));
+	const noMatch = rows.length === 0 && state.query.trim() !== '';
+	return {
+		label: 'Arborescence',
+		query: state.query,
+		entries: treeEntries(graph, rows),
+		emptyText: noMatch ? NO_SEARCH_RESULT : null,
+	};
 }
 
 function settingsModel(state: ViewState, scope: LayerScope): SettingsModel {
-  return {
-    open: state.showSettings,
-    hideInactive: state.hideInactive,
-    inactiveText: inactiveText(scope),
-    hideTests: state.hideTests,
-    externals: externalsControl(state.ext),
-  };
+	return {
+		open: state.showSettings,
+		hideInactive: state.hideInactive,
+		inactiveText: inactiveText(scope),
+		hideTests: state.hideTests,
+		externals: externalsControl(state.ext),
+	};
 }
 
 export function appChrome(
-  graph: Graph,
-  state: ViewState,
-  view: Pick<SceneView, 'structure' | 'focus'>,
-  shell: ChromeShell,
+	graph: Graph,
+	state: ViewState,
+	view: Pick<SceneView, 'structure' | 'focus'>,
+	shell: ChromeShell,
 ): AppChrome {
-  return {
-    header: {
-      stats: headerStats(graph, state.hideTests),
-      figures: layerHeader(shell.layers.composed),
-    },
-    settings: settingsModel(state, shell.layers.scope),
-    trail: { crumbs: crumbsOf(state.cwd, shell.title) },
-    tree: treeModel(graph, state),
-    info: infoPanel(graph, view, state, layerDetails(shell.layers.composed)),
-    depth: view.focus === null ? null : depthBar(view.focus, state.depth),
-    budget: budgetControl(graph, state),
-    legend: [...legendEntries(graph, view.structure), ...layerLegend(shell.layers.composed)],
-    layers: layerChoices(shell.layers),
-  };
+	return {
+		header: {
+			stats: headerStats(graph, state.hideTests),
+			figures: layerHeader(shell.layers.composed),
+		},
+		settings: settingsModel(state, shell.layers.scope),
+		trail: { crumbs: crumbsOf(state.cwd, shell.title) },
+		tree: treeModel(graph, state),
+		info: infoPanel(graph, view, state, layerDetails(shell.layers.composed)),
+		depth: view.focus === null ? null : depthBar(view.focus, state.depth),
+		budget: budgetControl(graph, state),
+		legend: [...legendEntries(graph, view.structure), ...layerLegend(shell.layers.composed)],
+		layers: layerChoices(shell.layers),
+	};
 }

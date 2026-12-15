@@ -8,16 +8,16 @@ import { monorepoGraph } from '#test/support/lib/monorepoGraph.ts';
 const STATE = { anchor: null, selected: null, showTests: false };
 
 describe('cyclesRows', () => {
-  it('numbers each cycle with its label and file count', () => {
-    const rows = cyclesRows(cyclesModelOf(monorepoGraph(), STATE));
-    assert.deepEqual(rows, [
-      { position: '1', label: 'src', value: '3 fichiers' },
-      { position: '2', label: 'x.ts ↔ y.ts', value: '2 fichiers' },
-    ]);
-  });
+	it('numbers each cycle with its label and file count', () => {
+		const rows = cyclesRows(cyclesModelOf(monorepoGraph(), STATE));
+		assert.deepEqual(rows, [
+			{ position: '1', label: 'src', value: '3 fichiers' },
+			{ position: '2', label: 'x.ts ↔ y.ts', value: '2 fichiers' },
+		]);
+	});
 
-  it('says 1 fichier for a file importing itself', () => {
-    const rows = cyclesRows(cyclesModelOf(selfLoop(), STATE));
-    assert.equal(rows[0]?.value, '1 fichier');
-  });
+	it('says 1 fichier for a file importing itself', () => {
+		const rows = cyclesRows(cyclesModelOf(selfLoop(), STATE));
+		assert.equal(rows[0]?.value, '1 fichier');
+	});
 });

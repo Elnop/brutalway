@@ -4,15 +4,15 @@ import { isNodeTestContext } from '#src/shared/features/mock-calls/lib/isNodeTes
 import { memberName } from '#src/shared/features/mock-calls/lib/memberName.ts';
 import { outerOf } from '#src/shared/features/mock-calls/lib/outerOf.ts';
 import type {
-  MockBindings,
-  MockCallHandlers,
+	MockBindings,
+	MockCallHandlers,
 } from '#src/shared/features/mock-calls/mockCallTypes.ts';
 
 export function readContextMock(
-  member: ESTree.MemberExpression,
-  bindings: MockBindings,
-  handlers: MockCallHandlers,
+	member: ESTree.MemberExpression,
+	bindings: MockBindings,
+	handlers: MockCallHandlers,
 ): void {
-  if (memberName(member) !== 'mock' || !isNodeTestContext(member.object, bindings)) return;
-  if (!isHeldBinding(outerOf(member))) handlers.onIndirectMock?.(member, 'mock');
+	if (memberName(member) !== 'mock' || !isNodeTestContext(member.object, bindings)) return;
+	if (!isHeldBinding(outerOf(member))) handlers.onIndirectMock?.(member, 'mock');
 }

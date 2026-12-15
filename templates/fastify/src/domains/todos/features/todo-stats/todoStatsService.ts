@@ -2,13 +2,13 @@ import type { TodoStatsService } from '#src/domains/todos/features/todo-stats/To
 import { createTodosQueries } from '#src/domains/todos/shared/features/todos/todosQueries.ts';
 
 export function createTodoStatsService(
-  database: Parameters<typeof createTodosQueries>[0],
+	database: Parameters<typeof createTodosQueries>[0],
 ): TodoStatsService {
-  const todos = createTodosQueries(database);
-  return {
-    stats: () => {
-      const { total, completed } = todos.count();
-      return { total, completed, remaining: total - completed };
-    },
-  };
+	const todos = createTodosQueries(database);
+	return {
+		stats: () => {
+			const { total, completed } = todos.count();
+			return { total, completed, remaining: total - completed };
+		},
+	};
 }

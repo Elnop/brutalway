@@ -9,20 +9,20 @@ import { viewStateOf } from '#test/support/lib/viewStateOf.ts';
 const GRAPH = syntheticGraph(['main.ts'], []);
 
 function controlsOf(layer: string | null): ReturnType<typeof layerControls> {
-  return layerControls(layerHostOf(GRAPH, viewStateOf({ layer }), fakeScope()).active);
+	return layerControls(layerHostOf(GRAPH, viewStateOf({ layer }), fakeScope()).active);
 }
 
 describe('layerControls', () => {
-  it('is empty without an active layer or when the layer has none', () => {
-    assert.deepEqual(layerControls(null), []);
-    assert.deepEqual(controlsOf(null), []);
-    assert.deepEqual(controlsOf('b'), []);
-  });
+	it('is empty without an active layer or when the layer has none', () => {
+		assert.deepEqual(layerControls(null), []);
+		assert.deepEqual(controlsOf(null), []);
+		assert.deepEqual(controlsOf('b'), []);
+	});
 
-  it('lists the controls of the active layer', () => {
-    assert.deepEqual(
-      controlsOf('a').map((control) => control.id),
-      ['a.only'],
-    );
-  });
+	it('lists the controls of the active layer', () => {
+		assert.deepEqual(
+			controlsOf('a').map((control) => control.id),
+			['a.only'],
+		);
+	});
 });

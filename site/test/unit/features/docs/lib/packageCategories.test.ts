@@ -20,39 +20,39 @@ Intro with a [link](../README.md).
 | [\`@brutalway/agent-hook\`](tools/agent-hook) | hook |`;
 
 describe('packageCategories', () => {
-  it('nests the headings from level 2 down, with the package of each row first link', () => {
-    expect(packageCategories(INDEX)).toStrictEqual([
-      {
-        title: 'Configs',
-        slug: 'configs',
-        depth: 2,
-        packages: [],
-        children: [
-          {
-            title: 'Oxlint',
-            slug: 'oxlint',
-            depth: 3,
-            packages: [],
-            children: [
-              {
-                title: 'Base',
-                slug: 'base',
-                depth: 4,
-                packages: ['configs/oxlint-config-typescript', 'configs/oxlint-config-node'],
-                children: [],
-              },
-            ],
-          },
-          {
-            title: 'TypeScript',
-            slug: 'typescript',
-            depth: 3,
-            packages: ['configs/tsconfig'],
-            children: [],
-          },
-        ],
-      },
-      { title: 'AI', slug: 'ai', depth: 2, packages: ['tools/agent-hook'], children: [] },
-    ]);
-  });
+	it('nests the headings from level 2 down, with the package of each row first link', () => {
+		expect(packageCategories(INDEX)).toStrictEqual([
+			{
+				title: 'Configs',
+				slug: 'configs',
+				depth: 2,
+				packages: [],
+				children: [
+					{
+						title: 'Oxlint',
+						slug: 'oxlint',
+						depth: 3,
+						packages: [],
+						children: [
+							{
+								title: 'Base',
+								slug: 'base',
+								depth: 4,
+								packages: ['configs/oxlint-config-typescript', 'configs/oxlint-config-node'],
+								children: [],
+							},
+						],
+					},
+					{
+						title: 'TypeScript',
+						slug: 'typescript',
+						depth: 3,
+						packages: ['configs/tsconfig'],
+						children: [],
+					},
+				],
+			},
+			{ title: 'AI', slug: 'ai', depth: 2, packages: ['tools/agent-hook'], children: [] },
+		]);
+	});
 });

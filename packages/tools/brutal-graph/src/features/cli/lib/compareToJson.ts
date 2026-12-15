@@ -8,22 +8,22 @@ import { writeJsonDiff } from '#src/features/cli/lib/writeJsonDiff.ts';
 type JsonCompare = CliArgs & { compare: CompareSpec; json: string };
 
 export async function compareToJson(
-  root: string,
-  args: JsonCompare,
-  analyze: Analyze,
+	root: string,
+	args: JsonCompare,
+	analyze: Analyze,
 ): Promise<number> {
-  const compared = await compareStates(root, args.compare, sideLoader(root, analyze));
-  if ('error' in compared) {
-    reportFailure(compared.error);
-    return 2;
-  }
-  if (args.ignoredWithCompare.length > 0) {
-    reportFailure(`${args.ignoredWithCompare.join(', ')} ignored with --compare`);
-  }
-  try {
-    await writeJsonDiff(compared.diff, args.json);
-    return 0;
-  } catch (error) {
-    return reportFailure(`cannot write ${args.json}: ${errorMessage(error)}`);
-  }
+	const compared = await compareStates(root, args.compare, sideLoader(root, analyze));
+	if ('error' in compared) {
+		reportFailure(compared.error);
+		return 2;
+	}
+	if (args.ignoredWithCompare.length > 0) {
+		reportFailure(`${args.ignoredWithCompare.join(', ')} ignored with --compare`);
+	}
+	try {
+		await writeJsonDiff(compared.diff, args.json);
+		return 0;
+	} catch (error) {
+		return reportFailure(`cannot write ${args.json}: ${errorMessage(error)}`);
+	}
 }

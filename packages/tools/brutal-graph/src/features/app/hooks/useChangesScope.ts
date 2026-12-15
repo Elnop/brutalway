@@ -13,19 +13,19 @@ import type { ParsedSource } from '#src/shared/graph-format/GraphTypes.ts';
 type ChangesScope = { scope: LayerScope; link: LinkBinding; sources: SourceProvider | undefined };
 
 export function useChangesScope(
-  app: ChangesContainerProps,
-  model: ChangesModel,
-  parsed: ParsedSource,
+	app: ChangesContainerProps,
+	model: ChangesModel,
+	parsed: ParsedSource,
 ): ChangesScope {
-  const opening = useMemo(() => initialOpening(model), [model]);
-  const scope = useMemo(
-    () => ({ view: CHANGES_VIEW_ID, layers: app.layers.layers, overlay: changesOverlay(model) }),
-    [app.layers, model],
-  );
-  const link = useMemo(
-    () => changesLink(app.link, { ...parsed, opening }),
-    [app.link, parsed, opening],
-  );
-  const sources = useSourceProvider(app, model);
-  return { scope, link, sources };
+	const opening = useMemo(() => initialOpening(model), [model]);
+	const scope = useMemo(
+		() => ({ view: CHANGES_VIEW_ID, layers: app.layers.layers, overlay: changesOverlay(model) }),
+		[app.layers, model],
+	);
+	const link = useMemo(
+		() => changesLink(app.link, { ...parsed, opening }),
+		[app.link, parsed, opening],
+	);
+	const sources = useSourceProvider(app, model);
+	return { scope, link, sources };
 }

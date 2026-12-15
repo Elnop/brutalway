@@ -3,17 +3,17 @@ import { TodoListLayout } from '@/domains/todos/features/todo-list/components/To
 import { TodoStatsContainer } from '@/domains/todos/features/todo-stats/components/TodoStatsContainer.tsx';
 
 export function App() {
-  const { t } = useTranslation('app');
-  return (
-    <div className="page">
-      <header className="page-header">
-        <h1>{t('title')}</h1>
-        <p>{t('tagline')}</p>
-      </header>
-      <main className="page-body">
-        <TodoListLayout />
-        <TodoStatsContainer />
-      </main>
-    </div>
-  );
+	const { t } = useTranslation('app');
+	return (
+		<div className="page">
+			<header className="page-header">
+				<h1>{t('title')}</h1>
+				<p>{t('tagline')}</p>
+			</header>
+			<main className="page-body">
+				<TodoListLayout />
+				<TodoStatsContainer />
+			</main>
+		</div>
+	);
 }

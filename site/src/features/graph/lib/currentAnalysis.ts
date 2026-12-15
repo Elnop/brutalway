@@ -4,10 +4,10 @@ import type { AnalysisState, StoredAnalysis } from '@/features/graph/GraphTypes.
 const LOADING: AnalysisState = { status: 'loading', done: 0, total: 0 };
 
 export function currentAnalysis(
-  ref: GithubRepoRef | null,
-  attempt: number,
-  stored: StoredAnalysis,
+	ref: GithubRepoRef | null,
+	attempt: number,
+	stored: StoredAnalysis,
 ): AnalysisState {
-  if (ref === null) return { status: 'idle' };
-  return stored.ref === ref && stored.attempt === attempt ? stored.state : LOADING;
+	if (ref === null) return { status: 'idle' };
+	return stored.ref === ref && stored.attempt === attempt ? stored.state : LOADING;
 }

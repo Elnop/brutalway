@@ -4,17 +4,17 @@ import { TodoStatsContainer } from '@/domains/todos/features/todo-stats/componen
 import styles from '@/app/App.module.css';
 
 export function App() {
-  const { t } = useTranslation('app');
-  return (
-    <div className={styles.page}>
-      <header className={styles.header}>
-        <h1>{t('title')}</h1>
-        <p>{t('tagline')}</p>
-      </header>
-      <main className={styles.body}>
-        <TodoListLayout />
-        <TodoStatsContainer />
-      </main>
-    </div>
-  );
+	const { t } = useTranslation('app');
+	return (
+		<div className={styles.page}>
+			<header className={styles.header}>
+				<h1>{t('title')}</h1>
+				<p>{t('tagline')}</p>
+			</header>
+			<main className={styles.body}>
+				<TodoListLayout />
+				<TodoStatsContainer />
+			</main>
+		</div>
+	);
 }

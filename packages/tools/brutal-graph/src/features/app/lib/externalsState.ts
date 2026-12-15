@@ -4,5 +4,5 @@ import { keepVisibleSelection } from '#src/features/app/lib/keepVisibleSelection
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 
 export function externalsState(graph: Graph, state: ViewState, kinds: string[]): ViewState {
-  return keepVisibleSelection(graph, { ...state, ext: canonicalKinds(kinds) });
+	return keepVisibleSelection(graph, { ...state, ext: canonicalKinds(kinds) });
 }

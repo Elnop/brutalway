@@ -8,13 +8,13 @@ import { withBase } from '#src/features/analysis/lib/withBase.ts';
 import type { RawCall } from '#src/features/analysis/types/ImportsTypes.ts';
 
 export function findNetworkCalls(program: Program, module: EcmaScriptModule): RawCall[] {
-  const scope = callScopeOf(program, module);
-  return findNodes(program, (node) => {
-    const callee = node.type === 'CallExpression' ? networkCalleeOf(node.callee, scope) : null;
-    if (node.type !== 'CallExpression' || callee === null) {
-      return null;
-    }
-    const text = withBase(urlTextOfArgument(node.arguments[0]), callee);
-    return { offset: node.start, target: networkTargetOf(text) };
-  });
+	const scope = callScopeOf(program, module);
+	return findNodes(program, (node) => {
+		const callee = node.type === 'CallExpression' ? networkCalleeOf(node.callee, scope) : null;
+		if (node.type !== 'CallExpression' || callee === null) {
+			return null;
+		}
+		const text = withBase(urlTextOfArgument(node.arguments[0]), callee);
+		return { offset: node.start, target: networkTargetOf(text) };
+	});
 }

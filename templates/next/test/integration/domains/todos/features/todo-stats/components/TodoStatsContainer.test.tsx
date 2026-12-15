@@ -5,19 +5,19 @@ import { STARTER_TODOS } from '@/domains/todos/shared/features/todos/TodosConfig
 import { todosStore } from '@/domains/todos/shared/features/todos/todosStore.ts';
 
 describe('TodoStatsContainer with its real store', () => {
-  beforeEach(() => {
-    todosStore.setState({ todos: STARTER_TODOS, filter: 'all' });
-  });
+	beforeEach(() => {
+		todosStore.setState({ todos: STARTER_TODOS, filter: 'all' });
+	});
 
-  it('counts the todos of the store and clears the done ones', async () => {
-    const screen = await render(<TodoStatsContainer />);
-    await expect.element(screen.getByText('2 tasks left')).toBeVisible();
-    await expect.element(screen.getByText('1 done')).toBeVisible();
-    await screen.getByRole('button', { name: 'Clear done' }).click();
-    await expect.element(screen.getByText('0 done')).toBeVisible();
-    expect(todosStore.getState().todos.map((todo) => todo.id)).toStrictEqual([
-      'run-the-checks',
-      'write-a-feature',
-    ]);
-  });
+	it('counts the todos of the store and clears the done ones', async () => {
+		const screen = await render(<TodoStatsContainer />);
+		await expect.element(screen.getByText('2 tasks left')).toBeVisible();
+		await expect.element(screen.getByText('1 done')).toBeVisible();
+		await screen.getByRole('button', { name: 'Clear done' }).click();
+		await expect.element(screen.getByText('0 done')).toBeVisible();
+		expect(todosStore.getState().todos.map((todo) => todo.id)).toStrictEqual([
+			'run-the-checks',
+			'write-a-feature',
+		]);
+	});
 });

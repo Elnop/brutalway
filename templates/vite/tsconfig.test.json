@@ -1,24 +1,24 @@
 {
-  "extends": "./tsconfig.app.json",
-  "compilerOptions": {
-    "types": ["vite/client", "node", "@vitest/browser-playwright"],
-    "paths": {
-      "@/*": ["./src/*"],
-      "@test-e2e/*": ["./test/e2e/*"],
-      "@test-support/*": ["./test/support/*"]
-    }
-  },
-  "include": [
-    "src",
-    "test",
-    "node_modules/.cache/i18next",
-    "vite.config.ts",
-    "securityHeaders.ts",
-    "vitest.config.ts",
-    "vitest.setup.ts",
-    "oxlint.config.ts",
-    "playwright.config.ts",
-    "i18next.config.ts"
-  ],
-  "exclude": []
+	"extends": "./tsconfig.app.json",
+	"compilerOptions": {
+		"types": ["vite/client", "node", "@vitest/browser-playwright"],
+		"paths": {
+			"@/*": ["./src/*"],
+			"@test-e2e/*": ["./test/e2e/*"],
+			"@test-support/*": ["./test/support/*"]
+		}
+	},
+	"include": [
+		"src",
+		"test",
+		"node_modules/.cache/i18next",
+		"vite.config.ts",
+		"securityHeaders.ts",
+		"vitest.config.ts",
+		"vitest.setup.ts",
+		"oxlint.config.ts",
+		"playwright.config.ts",
+		"i18next.config.ts"
+	],
+	"exclude": []
 }

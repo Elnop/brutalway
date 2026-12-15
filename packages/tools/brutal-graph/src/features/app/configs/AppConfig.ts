@@ -1,20 +1,20 @@
 import type {
-  Depth,
-  ExportFormat,
-  ExportFraming,
-  ExportState,
-  ExportStatus,
-  LayerDeclaration,
-  LayerScope,
-  RoleLabels,
-  View,
+	Depth,
+	ExportFormat,
+	ExportFraming,
+	ExportState,
+	ExportStatus,
+	LayerDeclaration,
+	LayerScope,
+	RoleLabels,
+	View,
 } from '#src/features/app/AppTypes.ts';
 import { cyclesLayer } from '#src/features/app/lib/cyclesLayer.ts';
 import { hotLayer } from '#src/features/app/lib/hotLayer.ts';
 import {
-  CYCLES_VIEW_ID,
-  HOT_VIEW_ID,
-  SIMPLE_VIEW_ID,
+	CYCLES_VIEW_ID,
+	HOT_VIEW_ID,
+	SIMPLE_VIEW_ID,
 } from '#src/features/app/configs/ViewsConfig.ts';
 
 export { CYCLES_VIEW_ID, HOT_VIEW_ID, SIMPLE_VIEW_ID };
@@ -30,17 +30,17 @@ export const DEFAULT_DEPTH: Depth = 2;
 export const DEPTHS: Depth[] = [1, 2, 3, 'all'];
 export const EXTERNAL_KINDS: readonly string[] = ['package', 'builtin', 'http'];
 export const EXTERNAL_FILTERS: Record<string, { label: string; hint: string }> = {
-  package: { label: 'Paquets', hint: 'Paquets npm importés' },
-  builtin: { label: 'Modules Node', hint: 'Modules intégrés de Node.js' },
-  http: { label: 'Origines HTTP', hint: 'Cibles des appels réseau, groupées par origine' },
+	package: { label: 'Paquets', hint: 'Paquets npm importés' },
+	builtin: { label: 'Modules Node', hint: 'Modules intégrés de Node.js' },
+	http: { label: 'Origines HTTP', hint: 'Cibles des appels réseau, groupées par origine' },
 };
 export const EXTERNALS_SWITCH = {
-  label: 'Dépendances externes',
-  hint: 'Affiche les paquets, les modules Node et les origines HTTP utilisés par les fichiers',
+	label: 'Dépendances externes',
+	hint: 'Affiche les paquets, les modules Node et les origines HTTP utilisés par les fichiers',
 };
 export const USE_SECTIONS = [
-  { label: 'Paquets importés', kinds: ['package', 'builtin'] },
-  { label: 'Appels réseau', kinds: ['http'] },
+	{ label: 'Paquets importés', kinds: ['package', 'builtin'] },
+	{ label: 'Appels réseau', kinds: ['http'] },
 ];
 export const LAYERS: LayerDeclaration[] = [cyclesLayer, hotLayer];
 export const NO_LAYERS: LayerScope = { view: SIMPLE_VIEW_ID, layers: [] };
@@ -55,10 +55,10 @@ export const HEADER = 30;
 export const BOX_TOP = 12;
 export const BOX_PAD = 14;
 export const SIZE = {
-  file: { w: 210, h: 30 },
-  dir: { w: 240, h: 58 },
-  ext: { w: 240, h: 46 },
-  dep: { w: 240, h: 46 },
+	file: { w: 210, h: 30 },
+	dir: { w: 240, h: 58 },
+	ext: { w: 240, h: 46 },
+	dep: { w: 240, h: 46 },
 } as const;
 export const ASPECT = 1.6;
 export const TARGET_HEIGHTS = [1, 1.4, 2, 2.8, 4];
@@ -86,58 +86,58 @@ export const DOT_MIN = 9;
 export const BOX_FILLS = 4;
 export const CARET_INSET = 32;
 export const ROLE_LABELS: RoleLabels = {
-  entry: 'entrée · page · route',
-  component: 'composant',
-  hook: 'hook',
-  module: 'logique',
-  types: 'types',
-  config: 'config',
-  style: 'styles',
-  content: 'contenu',
-  test: 'test',
+	entry: 'entrée · page · route',
+	component: 'composant',
+	hook: 'hook',
+	module: 'logique',
+	types: 'types',
+	config: 'config',
+	style: 'styles',
+	content: 'contenu',
+	test: 'test',
 };
 export const UNRESOLVED_LABEL = 'Imports non résolus';
 export const NO_SEARCH_RESULT = 'Aucun résultat';
 export const EMPTY_TEXTS: Record<string, string> = {
-  'Importe ↓': 'N’importe aucun fichier du projet.',
-  'Importé par ↑': 'Aucun fichier ne l’importe.',
-  'Utilise (à ce niveau)': 'Rien à ce niveau.',
-  'Utilisé par (à ce niveau)': 'Rien à ce niveau.',
-  'Sous-dossiers': 'Aucun sous-dossier.',
-  'Dépendances extérieures': 'Aucune.',
-  'Fichiers qui l’utilisent': 'Aucun.',
-  'Utilisé depuis l’extérieur par': 'Personne.',
-  Cycle: 'Ce fichier n’est dans aucun cycle.',
+	'Importe ↓': 'N’importe aucun fichier du projet.',
+	'Importé par ↑': 'Aucun fichier ne l’importe.',
+	'Utilise (à ce niveau)': 'Rien à ce niveau.',
+	'Utilisé par (à ce niveau)': 'Rien à ce niveau.',
+	'Sous-dossiers': 'Aucun sous-dossier.',
+	'Dépendances extérieures': 'Aucune.',
+	'Fichiers qui l’utilisent': 'Aucun.',
+	'Utilisé depuis l’extérieur par': 'Personne.',
+	Cycle: 'Ce fichier n’est dans aucun cycle.',
 };
 export const PATH_TITLE = 'Chemin d’import';
 export const PICK_MESSAGE = 'Cliquez sur le fichier cible, dans le graphe ou dans l’arborescence.';
 export const CHANGES_VIEW_ID = 'changes';
 export const INACTIVE_TEXTS = {
-  focus: {
-    label: 'Masquer les dossiers inactifs',
-    hint: 'Pendant un focus, n’affiche que les éléments reliés à la sélection',
-  },
-  changes: {
-    label: 'Masquer les fichiers inchangés',
-    hint: 'Garde les fichiers modifiés et ceux au bout d’un import changé, avec leurs dossiers',
-  },
+	focus: {
+		label: 'Masquer les dossiers inactifs',
+		hint: 'Pendant un focus, n’affiche que les éléments reliés à la sélection',
+	},
+	changes: {
+		label: 'Masquer les fichiers inchangés',
+		hint: 'Garde les fichiers modifiés et ceux au bout d’un import changé, avec leurs dossiers',
+	},
 };
 export const CHANGES_TEXTS = {
-  region: 'Changements',
-  previous: 'Commit précédent',
-  next: 'Commit suivant',
-  list: 'Liste des commits',
-  choose: 'Choisir un commit…',
-  loading: 'Chargement des changements…',
-  truncated:
-    'Liste des fichiers tronquée par GitHub (300 fichiers) : des changements manquent peut-être.',
-  home: 'Accueil',
-  homeHint: 'Retour à l’accueil',
-  onlyTests: 'Seuls des tests ont changé',
-  showTests: 'Afficher les tests',
+	region: 'Changements',
+	previous: 'Commit précédent',
+	next: 'Commit suivant',
+	list: 'Liste des commits',
+	choose: 'Choisir un commit…',
+	loading: 'Chargement des changements…',
+	truncated:
+		'Liste des fichiers tronquée par GitHub (300 fichiers) : des changements manquent peut-être.',
+	home: 'Accueil',
+	homeHint: 'Retour à l’accueil',
+	onlyTests: 'Seuls des tests ont changé',
+	showTests: 'Afficher les tests',
 };
 export const UNREACHABLE =
-  'Serveur brutal-graph injoignable : relancez brutal-graph, puis rechargez la page.';
+	'Serveur brutal-graph injoignable : relancez brutal-graph, puis rechargez la page.';
 export const COMMIT_PAGES = 25;
 export const EXPORT_MARGIN = 24;
 export const EXPORT_TITLE_HEIGHT = 44;
@@ -155,29 +155,29 @@ export const PNG_TOO_LARGE = 'Trop grand pour un PNG, utilisez SVG';
 export const EXPORT_DEFAULT_FILE = 'graph';
 export const EXPORT_MIME = { svg: 'image/svg+xml', png: 'image/png' };
 export const EXPORT_LABELS = {
-  button: 'Exporter',
-  formats: [
-    { id: 'svg', label: 'SVG' },
-    { id: 'png', label: 'PNG' },
-  ] satisfies Array<{ id: ExportFormat; label: string }>,
-  framings: [
-    { id: 'view', label: 'Ce que je vois' },
-    { id: 'all', label: 'Tout' },
-  ] satisfies Array<{ id: ExportFraming; label: string }>,
-  download: 'Télécharger',
-  copy: 'Copier',
-  format: 'Format',
-  framing: 'Cadrage',
-  copied: 'PNG copié dans le presse-papiers',
-  downloaded: 'Fichier téléchargé',
-  failed: 'Échec de l’export',
+	button: 'Exporter',
+	formats: [
+		{ id: 'svg', label: 'SVG' },
+		{ id: 'png', label: 'PNG' },
+	] satisfies Array<{ id: ExportFormat; label: string }>,
+	framings: [
+		{ id: 'view', label: 'Ce que je vois' },
+		{ id: 'all', label: 'Tout' },
+	] satisfies Array<{ id: ExportFraming; label: string }>,
+	download: 'Télécharger',
+	copy: 'Copier',
+	format: 'Format',
+	framing: 'Cadrage',
+	copied: 'PNG copié dans le presse-papiers',
+	downloaded: 'Fichier téléchargé',
+	failed: 'Échec de l’export',
 };
 export const IDLE_STATUS: ExportStatus = { kind: 'idle', message: '' };
 export const INITIAL_EXPORT_STATE: ExportState = {
-  open: false,
-  format: 'svg',
-  framing: 'view',
-  status: IDLE_STATUS,
+	open: false,
+	format: 'svg',
+	framing: 'view',
+	status: IDLE_STATUS,
 };
 export const START_VIEW: View = { zoom: 1, panX: 0, panY: 0 };
 export const RING_MAX_NAMED = 16;
@@ -191,25 +191,25 @@ export const RING_ARROW_LENGTH = 10;
 export const RING_ARROW_HALF_WIDTH = 4;
 export const RING_LOOP_RADIUS = 14;
 export const CYCLES_TEXTS = {
-  title: 'Cycles',
-  list: 'Cycles',
-  choose: 'Choisir un cycle',
-  previous: 'Cycle précédent',
-  next: 'Cycle suivant',
-  jump: "Voir dans l'arborescence",
-  empty: 'Aucun cycle',
-  emptyHint: 'Aucun groupe de fichiers ne s’importe en boucle.',
-  home: 'Accueil',
-  homeHint: 'Retour à l’accueil',
-  withTests: 'avec les tests',
-  withTestsHint: 'Afficher les cycles qui ne se ferment que par un fichier de test',
-  testsShown: 'inclus',
-  testsShownHint: 'Masquer les fichiers de test',
-  testsLabel: 'Tests',
+	title: 'Cycles',
+	list: 'Cycles',
+	choose: 'Choisir un cycle',
+	previous: 'Cycle précédent',
+	next: 'Cycle suivant',
+	jump: "Voir dans l'arborescence",
+	empty: 'Aucun cycle',
+	emptyHint: 'Aucun groupe de fichiers ne s’importe en boucle.',
+	home: 'Accueil',
+	homeHint: 'Retour à l’accueil',
+	withTests: 'avec les tests',
+	withTestsHint: 'Afficher les cycles qui ne se ferment que par un fichier de test',
+	testsShown: 'inclus',
+	testsShownHint: 'Masquer les fichiers de test',
+	testsLabel: 'Tests',
 };
 export const RING_EDGE_ENTRIES = [
-  { label: 'import de type', swatch: 'bg-swatch-ring-dashed' },
-  { label: 'import dynamique', swatch: 'bg-swatch-ring-dotted' },
+	{ label: 'import de type', swatch: 'bg-swatch-ring-dashed' },
+	{ label: 'import dynamique', swatch: 'bg-swatch-ring-dotted' },
 ];
 export const RING_TEXT_GAP = 14;
 export const RING_FOLDER_GAP = 14;
@@ -238,42 +238,42 @@ export const HOT_MARGIN = 24;
 export const HOT_STROKE_MIN = 1.5;
 export const HOT_STROKE_RANGE = 6;
 export const HOT_TEXTS = {
-  title: 'Points chauds',
-  list: 'Points chauds',
-  choose: 'Choisir un fichier',
-  previous: 'Fichier précédent',
-  next: 'Fichier suivant',
-  jump: "Voir dans l'arborescence",
-  empty: 'Aucun import',
-  emptyHint: 'Aucun fichier n’en importe un autre.',
-  home: 'Accueil',
-  more: 'Voir plus',
-  measure: 'Mesure',
-  importedBy: 'Importé par',
-  imports: 'Importe',
-  both: 'Les deux',
-  open: 'Ouvrir',
-  close: 'Fermer',
-  edgeWidth: 'nombre de fichiers (épaisseur)',
-  typeBorder: 'imports de type seulement (bordure)',
-  ranked: 'fichiers classés',
-  rankedOne: 'fichier classé',
-  excluding: 'hors',
-  testsLabel: 'Tests',
-  testsShown: 'inclus',
-  testsShownHint: 'Masquer les fichiers de test',
-  testsHidden: 'masqués',
-  testsHiddenHint: 'Afficher les fichiers de test',
+	title: 'Points chauds',
+	list: 'Points chauds',
+	choose: 'Choisir un fichier',
+	previous: 'Fichier précédent',
+	next: 'Fichier suivant',
+	jump: "Voir dans l'arborescence",
+	empty: 'Aucun import',
+	emptyHint: 'Aucun fichier n’en importe un autre.',
+	home: 'Accueil',
+	more: 'Voir plus',
+	measure: 'Mesure',
+	importedBy: 'Importé par',
+	imports: 'Importe',
+	both: 'Les deux',
+	open: 'Ouvrir',
+	close: 'Fermer',
+	edgeWidth: 'nombre de fichiers (épaisseur)',
+	typeBorder: 'imports de type seulement (bordure)',
+	ranked: 'fichiers classés',
+	rankedOne: 'fichier classé',
+	excluding: 'hors',
+	testsLabel: 'Tests',
+	testsShown: 'inclus',
+	testsShownHint: 'Masquer les fichiers de test',
+	testsHidden: 'masqués',
+	testsHiddenHint: 'Afficher les fichiers de test',
 };
 export const HOT_MEASURE_CHOICES = [
-  { id: 'in', label: HOT_TEXTS.importedBy },
-  { id: 'out', label: HOT_TEXTS.imports },
-  { id: 'both', label: HOT_TEXTS.both },
+	{ id: 'in', label: HOT_TEXTS.importedBy },
+	{ id: 'out', label: HOT_TEXTS.imports },
+	{ id: 'both', label: HOT_TEXTS.both },
 ] as const;
 export const HOT_EXPORT_SIDES = {
-  in: 'importé par',
-  out: 'importe',
-  both: 'importé par et importe',
+	in: 'importé par',
+	out: 'importe',
+	both: 'importé par et importe',
 };
 export const HOT_CHAR_WIDTH = 8;
 export const HOT_TEXT_PAD = 10;

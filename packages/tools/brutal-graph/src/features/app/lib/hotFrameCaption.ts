@@ -4,6 +4,6 @@ import { boxCount } from '#src/features/app/lib/hotSize.ts';
 import { charsFor, clipStart } from '#src/features/app/lib/hotText.ts';
 
 export function hotFrameCaption(box: OpenSideBox, width: number): string {
-  const suffix = ` · ${boxCount(box)}`;
-  return `${clipStart(box.label, charsFor(width, HOT_CHEVRON_SPACE) - suffix.length)}${suffix}`;
+	const suffix = ` · ${boxCount(box)}`;
+	return `${clipStart(box.label, charsFor(width, HOT_CHEVRON_SPACE) - suffix.length)}${suffix}`;
 }

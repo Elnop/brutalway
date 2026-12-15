@@ -6,10 +6,10 @@ import { suppressionCounts } from '#src/features/counts/lib/suppressionCounts.ts
 import type { Snapshot } from '#src/shared/features/snapshot/SnapshotTypes.ts';
 
 export function exceptionCounts(snapshot: Snapshot): Map<string, number> {
-  return countBy([
-    ...listFileCounts(snapshot),
-    ...suppressionCounts(snapshot),
-    ...packageSettingCounts(snapshot),
-    ...directiveCounts(snapshot.directives()),
-  ]);
+	return countBy([
+		...listFileCounts(snapshot),
+		...suppressionCounts(snapshot),
+		...packageSettingCounts(snapshot),
+		...directiveCounts(snapshot.directives()),
+	]);
 }

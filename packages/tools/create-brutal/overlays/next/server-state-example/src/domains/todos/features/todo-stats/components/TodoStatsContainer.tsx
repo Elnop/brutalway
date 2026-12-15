@@ -5,13 +5,13 @@ import { useTodoMutations } from '@/domains/todos/shared/features/todos/useTodoM
 import { useTodoStatsQuery } from '@/domains/todos/features/todo-stats/useTodoStatsQuery.ts';
 
 export function TodoStatsContainer() {
-  const stats = useTodoStatsQuery().data;
-  const { clearCompleted } = useTodoMutations();
-  return (
-    <TodoStats
-      remaining={stats?.remaining ?? 0}
-      completed={stats?.completed ?? 0}
-      onClearCompleted={() => clearCompleted()}
-    />
-  );
+	const stats = useTodoStatsQuery().data;
+	const { clearCompleted } = useTodoMutations();
+	return (
+		<TodoStats
+			remaining={stats?.remaining ?? 0}
+			completed={stats?.completed ?? 0}
+			onClearCompleted={() => clearCompleted()}
+		/>
+	);
 }

@@ -7,9 +7,9 @@ import { App } from '@/app/App.tsx';
 import { QueryProvider } from '@/features/query-client/QueryProvider.tsx';
 
 createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <QueryProvider>
-      <App />
-    </QueryProvider>
-  </StrictMode>,
+	<StrictMode>
+		<QueryProvider>
+			<App />
+		</QueryProvider>
+	</StrictMode>,
 );

@@ -5,10 +5,10 @@ import { sideLoader } from '#src/features/cli/lib/sideLoader.ts';
 import { requireGitRepository } from '#src/features/cli/lib/requireGitRepository.ts';
 
 export async function comparisonContext(
-  root: string,
-  analyze: Analyze,
+	root: string,
+	analyze: Analyze,
 ): Promise<ComparisonContext | undefined> {
-  return (await requireGitRepository(root)) === null
-    ? { root, load: cachedSides(sideLoader(root, analyze), CACHED_COMMITS) }
-    : undefined;
+	return (await requireGitRepository(root)) === null
+		? { root, load: cachedSides(sideLoader(root, analyze), CACHED_COMMITS) }
+		: undefined;
 }

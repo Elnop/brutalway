@@ -1,12 +1,12 @@
 import {
-  cpSync,
-  globSync,
-  mkdirSync,
-  readFileSync,
-  readdirSync,
-  rmSync,
-  statSync,
-  writeFileSync,
+	cpSync,
+	globSync,
+	mkdirSync,
+	readFileSync,
+	readdirSync,
+	rmSync,
+	statSync,
+	writeFileSync,
 } from 'node:fs';
 import { join } from 'node:path';
 import { changeApplies } from '#src/features/scaffolding/lib/changeApplies.ts';
@@ -20,59 +20,59 @@ import { fillProjectTokens } from '#src/features/scaffolding/lib/fillProjectToke
 import type { ScaffoldPlan } from '#src/features/scaffolding/ScaffoldTypes.ts';
 
 function removePaths(dir: string, patterns: string[]): void {
-  for (const pattern of patterns) {
-    const found = globSync(pattern, { cwd: dir });
-    if (found.length === 0) throw new Error(`nothing matches ${pattern}`);
-    for (const path of found) {
-      for (const test of mirroredTests(dir, path)) rmSync(join(dir, test), { recursive: true });
-      rmSync(join(dir, path), { recursive: true, force: true });
-    }
-  }
+	for (const pattern of patterns) {
+		const found = globSync(pattern, { cwd: dir });
+		if (found.length === 0) throw new Error(`nothing matches ${pattern}`);
+		for (const path of found) {
+			for (const test of mirroredTests(dir, path)) rmSync(join(dir, test), { recursive: true });
+			rmSync(join(dir, path), { recursive: true, force: true });
+		}
+	}
 }
 
 function discardPaths(dir: string, patterns: string[]): void {
-  for (const pattern of patterns) {
-    for (const path of globSync(pattern, { cwd: dir })) {
-      rmSync(join(dir, path), { recursive: true, force: true });
-    }
-  }
+	for (const pattern of patterns) {
+		for (const path of globSync(pattern, { cwd: dir })) {
+			rmSync(join(dir, path), { recursive: true, force: true });
+		}
+	}
 }
 
 function copyOverlay(from: string, to: string, projectName: string): void {
-  for (const entry of readdirSync(from)) {
-    const source = join(from, entry);
-    const target = join(to, entry);
-    if (statSync(source).isDirectory()) {
-      mkdirSync(target, { recursive: true });
-      copyOverlay(source, target, projectName);
-    } else {
-      cpSync(source, target);
-      writeFileSync(target, fillProjectTokens(readFileSync(target, 'utf8'), projectName));
-    }
-  }
+	for (const entry of readdirSync(from)) {
+		const source = join(from, entry);
+		const target = join(to, entry);
+		if (statSync(source).isDirectory()) {
+			mkdirSync(target, { recursive: true });
+			copyOverlay(source, target, projectName);
+		} else {
+			cpSync(source, target);
+			writeFileSync(target, fillProjectTokens(readFileSync(target, 'utf8'), projectName));
+		}
+	}
 }
 
 type StackTarget = Pick<ScaffoldPlan, 'dir' | 'stack' | 'answers' | 'projectName'>;
 
 export function applyStackChanges(target: StackTarget, overlaysRoot: string): void {
-  const changes = target.stack.changes.filter((change) => changeApplies(change, target.answers));
-  for (const change of changes) {
-    movePaths(target.dir, change.move ?? {});
-    removePaths(target.dir, change.remove ?? []);
-    discardPaths(target.dir, change.discard ?? []);
-    editFiles(target.dir, change.edits ?? [], target.projectName);
-    updatePackage(target.dir, change);
-    if (change.overlay !== undefined) {
-      copyOverlay(
-        join(overlaysRoot, target.stack.id, change.overlay),
-        target.dir,
-        target.projectName,
-      );
-    }
-  }
-  removeKnipEntries(
-    target.dir,
-    changes.flatMap((change) => change.removeKnipEntries ?? []),
-  );
-  finishProject(target);
+	const changes = target.stack.changes.filter((change) => changeApplies(change, target.answers));
+	for (const change of changes) {
+		movePaths(target.dir, change.move ?? {});
+		removePaths(target.dir, change.remove ?? []);
+		discardPaths(target.dir, change.discard ?? []);
+		editFiles(target.dir, change.edits ?? [], target.projectName);
+		updatePackage(target.dir, change);
+		if (change.overlay !== undefined) {
+			copyOverlay(
+				join(overlaysRoot, target.stack.id, change.overlay),
+				target.dir,
+				target.projectName,
+			);
+		}
+	}
+	removeKnipEntries(
+		target.dir,
+		changes.flatMap((change) => change.removeKnipEntries ?? []),
+	);
+	finishProject(target);
 }

@@ -4,14 +4,14 @@ import { ThemeSwitch } from '@/features/site/features/theme-switch/ThemeSwitch.t
 import '@/features/site/orchestrators/site-screen-layout.css';
 
 type SiteScreenLayoutProps = {
-  children: ReactNode;
+	children: ReactNode;
 };
 
 export function SiteScreenLayout({ children }: SiteScreenLayoutProps) {
-  return (
-    <div className="site-screen">
-      <SiteHeader actions={<ThemeSwitch />} />
-      {children}
-    </div>
-  );
+	return (
+		<div className="site-screen">
+			<SiteHeader actions={<ThemeSwitch />} />
+			{children}
+		</div>
+	);
 }

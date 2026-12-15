@@ -5,15 +5,15 @@ import { ChangesFrame } from '#src/features/app/components/presenters/ChangesFra
 import { ChangesMessage } from '#src/features/app/components/presenters/ChangesMessage.tsx';
 
 type ChangesNoticeProps = ComponentProps<typeof ChangesMessage> & {
-  onHome: () => void;
-  bar: ChangesBarModel;
+	onHome: () => void;
+	bar: ChangesBarModel;
 };
 
 export function ChangesNotice({ onHome, bar, ...message }: ChangesNoticeProps): ReactElement {
-  return (
-    <ChangesFrame onHome={onHome}>
-      <ChangesBar bar={bar} />
-      <ChangesMessage {...message} />
-    </ChangesFrame>
-  );
+	return (
+		<ChangesFrame onHome={onHome}>
+			<ChangesBar bar={bar} />
+			<ChangesMessage {...message} />
+		</ChangesFrame>
+	);
 }

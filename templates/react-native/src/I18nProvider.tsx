@@ -7,5 +7,5 @@ const i18n = createI18n();
 type I18nProviderProps = { children: ReactNode };
 
 export function I18nProvider({ children }: I18nProviderProps) {
-  return <I18nextProvider i18n={i18n}>{children}</I18nextProvider>;
+	return <I18nextProvider i18n={i18n}>{children}</I18nextProvider>;
 }

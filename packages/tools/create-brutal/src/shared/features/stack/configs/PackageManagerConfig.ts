@@ -9,12 +9,12 @@ export const SETUP_NODE = /^( *)- uses: actions\/setup-node@/gmu;
 export const DLX_PACKAGES = ['eas-cli'];
 
 export const PACKAGE_MANAGER_OPTION: StackOption = {
-  id: 'package-manager',
-  message: 'Which package manager should the project use?',
-  default: 'npm',
-  values: [
-    { id: 'npm', label: 'npm' },
-    { id: PNPM, label: 'pnpm' },
-  ],
-  independent: true,
+	id: 'package-manager',
+	message: 'Which package manager should the project use?',
+	default: 'npm',
+	values: [
+		{ id: 'npm', label: 'npm' },
+		{ id: PNPM, label: 'pnpm' },
+	],
+	independent: true,
 };

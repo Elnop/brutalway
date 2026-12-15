@@ -7,37 +7,37 @@ import { Button } from '@/domains/todos/shared/features/button/Button.tsx';
 import { THEME } from '@/shared/features/theme/ThemeConfig.ts';
 
 type TodoInputProps = {
-  onAdd: (title: string) => void;
+	onAdd: (title: string) => void;
 };
 
 export function TodoInput({ onAdd }: TodoInputProps) {
-  const { t } = useTranslation('todoList');
-  const { field, error, submit } = useTitleForm({
-    initialTitle: '',
-    clearOnSubmit: true,
-    onSubmit: onAdd,
-  });
+	const { t } = useTranslation('todoList');
+	const { field, error, submit } = useTitleForm({
+		initialTitle: '',
+		clearOnSubmit: true,
+		onSubmit: onAdd,
+	});
 
-  return (
-    <View style={styles.form}>
-      <TitleInput
-        label={t('newTask')}
-        error={error}
-        placeholder={t('placeholder')}
-        autoComplete="off"
-        {...field}
-      />
-      <Button label={t('add')} tone="yellow" onPress={submit} />
-      <TitleError error={error} />
-    </View>
-  );
+	return (
+		<View style={styles.form}>
+			<TitleInput
+				label={t('newTask')}
+				error={error}
+				placeholder={t('placeholder')}
+				autoComplete="off"
+				{...field}
+			/>
+			<Button label={t('add')} tone="yellow" onPress={submit} />
+			<TitleError error={error} />
+		</View>
+	);
 }
 
 const styles = StyleSheet.create({
-  form: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: THEME.spacing.m,
-    marginBottom: THEME.spacing.l,
-  },
+	form: {
+		flexDirection: 'row',
+		flexWrap: 'wrap',
+		gap: THEME.spacing.m,
+		marginBottom: THEME.spacing.l,
+	},
 });

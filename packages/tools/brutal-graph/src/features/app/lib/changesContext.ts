@@ -4,12 +4,12 @@ import type { Comparison, ComparisonSource } from '#src/shared/graph-format/Grap
 const WORKTREE = 'worktree';
 
 function side(repo: Comparison['head']['repo']): string {
-  return repo.commit === null ? WORKTREE : stateLabel(repo);
+	return repo.commit === null ? WORKTREE : stateLabel(repo);
 }
 
 export function changesContext(source: ComparisonSource, comparison: Comparison): string {
-  if (source.kind === 'pr') {
-    return `PR #${source.number}`;
-  }
-  return `${side(comparison.base.repo)}..${side(comparison.head.repo)}`;
+	if (source.kind === 'pr') {
+		return `PR #${source.number}`;
+	}
+	return `${side(comparison.base.repo)}..${side(comparison.head.repo)}`;
 }

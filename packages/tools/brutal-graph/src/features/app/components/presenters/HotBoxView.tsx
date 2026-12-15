@@ -12,29 +12,29 @@ type HotBoxViewProps = { view: HotView; item: HotBox };
 type HotOpenBoxProps = { view: HotView; item: HotBox; box: OpenSideBox };
 
 function HotOpenBox({ view, item, box }: HotOpenBoxProps): ReactElement {
-  return (
-    <HotFrame item={item} box={box} onClose={() => view.handlers.onClose(item.side, box.key)}>
-      {hotChildren(item).map((child) => (
-        <HotBoxView key={hotBoxKey(child)} view={view} item={child} />
-      ))}
-    </HotFrame>
-  );
+	return (
+		<HotFrame item={item} box={box} onClose={() => view.handlers.onClose(item.side, box.key)}>
+			{hotChildren(item).map((child) => (
+				<HotBoxView key={hotBoxKey(child)} view={view} item={child} />
+			))}
+		</HotFrame>
+	);
 }
 
 export function HotBoxView({ view, item }: HotBoxViewProps): ReactElement {
-  const { box } = item;
-  if (box.kind === 'file') {
-    return <HotFileBox view={view} item={item} box={box} />;
-  }
-  if (box.kind === 'open') {
-    return <HotOpenBox view={view} item={item} box={box} />;
-  }
-  return (
-    <HotGroupBox
-      item={item}
-      box={box}
-      held={isHeld(box, view.selected)}
-      onOpen={() => view.handlers.onOpen(item.side, box.key)}
-    />
-  );
+	const { box } = item;
+	if (box.kind === 'file') {
+		return <HotFileBox view={view} item={item} box={box} />;
+	}
+	if (box.kind === 'open') {
+		return <HotOpenBox view={view} item={item} box={box} />;
+	}
+	return (
+		<HotGroupBox
+			item={item}
+			box={box}
+			held={isHeld(box, view.selected)}
+			onOpen={() => view.handlers.onOpen(item.side, box.key)}
+		/>
+	);
 }

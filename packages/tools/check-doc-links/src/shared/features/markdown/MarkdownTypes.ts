@@ -1,4 +1,4 @@
 export type MarkdownFile = {
-  path: string;
-  content: string;
+	path: string;
+	content: string;
 };

@@ -6,14 +6,14 @@ import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 const FOLDER_ENTRIES: LegendEntry[] = [{ label: 'extérieur', swatch: 'bg-swatch-ext' }];
 
 export function legendEntries(graph: Graph, structure: Structure): LegendEntry[] {
-  const present = new Set<string>(
-    [...structure.leafOf.keys()].flatMap((file) => graph.files[file]?.role ?? []),
-  );
-  return [
-    ...FOLDER_ENTRIES,
-    ...depLegend(structure),
-    ...Object.entries(ROLE_LABELS)
-      .filter(([role]) => present.has(role))
-      .map(([role, label]) => ({ label, swatch: `bg-role-${role}` })),
-  ];
+	const present = new Set<string>(
+		[...structure.leafOf.keys()].flatMap((file) => graph.files[file]?.role ?? []),
+	);
+	return [
+		...FOLDER_ENTRIES,
+		...depLegend(structure),
+		...Object.entries(ROLE_LABELS)
+			.filter(([role]) => present.has(role))
+			.map(([role, label]) => ({ label, swatch: `bg-role-${role}` })),
+	];
 }

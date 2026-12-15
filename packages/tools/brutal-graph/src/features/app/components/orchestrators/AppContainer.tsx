@@ -15,48 +15,48 @@ const graphKeys = new WeakMap<Graph, number>();
 const graphCount = { last: 0 };
 
 function keyOf(graph: Graph): string {
-  const known = graphKeys.get(graph);
-  if (known !== undefined) {
-    return String(known);
-  }
-  graphCount.last += 1;
-  graphKeys.set(graph, graphCount.last);
-  return String(graphCount.last);
+	const known = graphKeys.get(graph);
+	if (known !== undefined) {
+		return String(known);
+	}
+	graphCount.last += 1;
+	graphKeys.set(graph, graphCount.last);
+	return String(graphCount.last);
 }
 
 type GraphViewProps = { app: AppContainerProps };
 
 function appInput(app: AppContainerProps): AppInput {
-  return {
-    graph: app.graph,
-    title: app.title ?? app.graph.repo.label,
-    scope: app.layers ?? NO_LAYERS,
-    ...(app.exportContext === undefined ? {} : { exportContext: app.exportContext }),
-    ...(app.link === undefined ? {} : { link: app.link }),
-  };
+	return {
+		graph: app.graph,
+		title: app.title ?? app.graph.repo.label,
+		scope: app.layers ?? NO_LAYERS,
+		...(app.exportContext === undefined ? {} : { exportContext: app.exportContext }),
+		...(app.link === undefined ? {} : { link: app.link }),
+	};
 }
 
 function GraphView({ app }: GraphViewProps): ReactElement {
-  const input = appInput(app);
-  const view = useGraphView(input);
-  const exportRoot = useRef<HTMLDivElement>(null);
-  const exporter = useExportMenu({ root: exportRoot, content: viewExport(input, view) });
-  useTargetEscape(view.state, view.dispatch);
-  return (
-    <div className="bg-app">
-      <AppHeader
-        header={view.chrome.header}
-        trail={view.chrome.trail}
-        slots={app}
-        exporter={{ menu: exporter, root: exportRoot }}
-        onAction={view.dispatch}
-      />
-      {app.banner}
-      <GraphBody view={view} sources={app.sources} />
-    </div>
-  );
+	const input = appInput(app);
+	const view = useGraphView(input);
+	const exportRoot = useRef<HTMLDivElement>(null);
+	const exporter = useExportMenu({ root: exportRoot, content: viewExport(input, view) });
+	useTargetEscape(view.state, view.dispatch);
+	return (
+		<div className="bg-app">
+			<AppHeader
+				header={view.chrome.header}
+				trail={view.chrome.trail}
+				slots={app}
+				exporter={{ menu: exporter, root: exportRoot }}
+				onAction={view.dispatch}
+			/>
+			{app.banner}
+			<GraphBody view={view} sources={app.sources} />
+		</div>
+	);
 }
 
 export function AppContainer(props: AppContainerProps): ReactElement {
-  return <GraphView key={keyOf(props.graph)} app={props} />;
+	return <GraphView key={keyOf(props.graph)} app={props} />;
 }

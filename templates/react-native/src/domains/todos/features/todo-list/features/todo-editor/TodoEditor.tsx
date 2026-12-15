@@ -7,30 +7,30 @@ import { Button } from '@/domains/todos/shared/features/button/Button.tsx';
 import { THEME } from '@/shared/features/theme/ThemeConfig.ts';
 
 type TodoEditorProps = {
-  title: string;
-  onSave: (title: string) => void;
-  onCancel: () => void;
+	title: string;
+	onSave: (title: string) => void;
+	onCancel: () => void;
 };
 
 export function TodoEditor({ title, onSave, onCancel }: TodoEditorProps) {
-  const { t } = useTranslation('todoList');
-  const form = useTitleForm({ initialTitle: title, clearOnSubmit: false, onSubmit: onSave });
+	const { t } = useTranslation('todoList');
+	const form = useTitleForm({ initialTitle: title, clearOnSubmit: false, onSubmit: onSave });
 
-  return (
-    <View style={styles.editor}>
-      <TitleInput label={t('rename', { title })} error={form.error} autoFocus {...form.field} />
-      <Button label={t('save')} tone="blue" small onPress={form.submit} />
-      <Button label={t('cancel')} small onPress={onCancel} />
-      <TitleError error={form.error} />
-    </View>
-  );
+	return (
+		<View style={styles.editor}>
+			<TitleInput label={t('rename', { title })} error={form.error} autoFocus {...form.field} />
+			<Button label={t('save')} tone="blue" small onPress={form.submit} />
+			<Button label={t('cancel')} small onPress={onCancel} />
+			<TitleError error={form.error} />
+		</View>
+	);
 }
 
 const styles = StyleSheet.create({
-  editor: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    flexGrow: 1,
-    gap: THEME.spacing.s,
-  },
+	editor: {
+		flexDirection: 'row',
+		flexWrap: 'wrap',
+		flexGrow: 1,
+		gap: THEME.spacing.s,
+	},
 });

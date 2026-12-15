@@ -4,20 +4,20 @@ import { upgradeLegacyGraph } from '#src/shared/graph-format/lib/upgradeLegacyGr
 import { withEnumFallbacks } from '#src/shared/graph-format/lib/withEnumFallbacks.ts';
 
 function isLegacy(version: string): boolean {
-  const found = readFormatVersion(version);
-  return found !== null && found.major < 2;
+	const found = readFormatVersion(version);
+	return found !== null && found.major < 2;
 }
 
 export function prepareDocument(
-  document: JsonObject,
-  version: string,
-  newerMinor: boolean,
+	document: JsonObject,
+	version: string,
+	newerMinor: boolean,
 ): JsonObject {
-  const current = isLegacy(version) ? upgradeLegacyGraph(document) : document;
-  const checked = newerMinor ? withEnumFallbacks(current) : current;
-  return {
-    ...checked,
-    unresolvedImports: checked.unresolvedImports ?? [],
-    externalEdges: checked.externalEdges ?? [],
-  };
+	const current = isLegacy(version) ? upgradeLegacyGraph(document) : document;
+	const checked = newerMinor ? withEnumFallbacks(current) : current;
+	return {
+		...checked,
+		unresolvedImports: checked.unresolvedImports ?? [],
+		externalEdges: checked.externalEdges ?? [],
+	};
 }

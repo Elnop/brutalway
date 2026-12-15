@@ -10,21 +10,21 @@ import type { MockBindings, MockKind } from '#src/shared/features/mock-calls/moc
 const { globalObjects, objectNames } = mockVocabularyConfig;
 
 function kindOfIdentifier(identifier: ESTree.Node, bindings: MockBindings): MockKind | undefined {
-  const key = keyOf(identifier, bindings);
-  if (typeof key !== 'string') return key === undefined ? undefined : bindings.kinds.get(key);
-  const name = key.slice('global:'.length);
-  if (globalObjects.has(name)) return 'namespace';
-  return objectNames.has(name) && isMockObject(name) ? name : undefined;
+	const key = keyOf(identifier, bindings);
+	if (typeof key !== 'string') return key === undefined ? undefined : bindings.kinds.get(key);
+	const name = key.slice('global:'.length);
+	if (globalObjects.has(name)) return 'namespace';
+	return objectNames.has(name) && isMockObject(name) ? name : undefined;
 }
 
 export function mockObject(node: ESTree.Node, bindings: MockBindings): MockKind | undefined {
-  const target = stripWrappers(node);
-  if (target.type === 'Identifier') return kindOfIdentifier(target, bindings);
-  if (loadsRunner(target)) return 'namespace';
-  if (target.type !== 'MemberExpression') return undefined;
-  const name = memberName(target);
-  const owner = mockObject(target.object, bindings);
-  if (name !== undefined && isMockObject(name) && owner === 'namespace') return name;
-  if (name === 'mock' && owner !== 'jest' && owner !== 'vi') return 'mock';
-  return undefined;
+	const target = stripWrappers(node);
+	if (target.type === 'Identifier') return kindOfIdentifier(target, bindings);
+	if (loadsRunner(target)) return 'namespace';
+	if (target.type !== 'MemberExpression') return undefined;
+	const name = memberName(target);
+	const owner = mockObject(target.object, bindings);
+	if (name !== undefined && isMockObject(name) && owner === 'namespace') return name;
+	if (name === 'mock' && owner !== 'jest' && owner !== 'vi') return 'mock';
+	return undefined;
 }

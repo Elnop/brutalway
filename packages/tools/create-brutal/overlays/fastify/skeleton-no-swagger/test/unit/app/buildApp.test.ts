@@ -6,9 +6,9 @@ mock.module('#src/features/database/openDatabase.ts', { exports: { ...openDataba
 const { buildApp } = await import('#src/app/buildApp.ts');
 
 describe('buildApp', () => {
-  it('answers 404 on a route nobody registered', async () => {
-    const app = await buildApp({ databasePath: '/missing/todos.db', logLevel: 'silent' });
-    assert.equal((await app.inject({ method: 'GET', url: '/' })).statusCode, 404);
-    await app.close();
-  });
+	it('answers 404 on a route nobody registered', async () => {
+		const app = await buildApp({ databasePath: '/missing/todos.db', logLevel: 'silent' });
+		assert.equal((await app.inject({ method: 'GET', url: '/' })).statusCode, 404);
+		await app.close();
+	});
 });

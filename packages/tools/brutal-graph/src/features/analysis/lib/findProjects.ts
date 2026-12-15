@@ -7,24 +7,24 @@ import { folderOf } from '#src/features/analysis/lib/folderOf.ts';
 import { readPackageJson } from '#src/features/analysis/lib/readPackageJson.ts';
 
 function projectFolders(fs: SourceFs): string[] {
-  const folders = fs.paths
-    .filter((path) => baseName(path) === 'package.json')
-    .map((path) => folderOf(path))
-    .filter((folder) => !folder.split('/').some((segment) => IGNORED_FOLDERS.includes(segment)));
-  return [...new Set(['', ...folders])].toSorted();
+	const folders = fs.paths
+		.filter((path) => baseName(path) === 'package.json')
+		.map((path) => folderOf(path))
+		.filter((folder) => !folder.split('/').some((segment) => IGNORED_FOLDERS.includes(segment)));
+	return [...new Set(['', ...folders])].toSorted();
 }
 
 export async function findProjects(fs: SourceFs): Promise<Project[]> {
-  const projects: Project[] = [];
-  for (const folder of projectFolders(fs)) {
-    const packageJson = await readPackageJson(fs, folder);
-    const name = packageJson?.['name'];
-    projects.push({
-      path: folder,
-      name: typeof name === 'string' ? name : null,
-      tsconfigPath: await chooseTsconfig(fs, folder),
-      packageJson,
-    });
-  }
-  return projects;
+	const projects: Project[] = [];
+	for (const folder of projectFolders(fs)) {
+		const packageJson = await readPackageJson(fs, folder);
+		const name = packageJson?.['name'];
+		projects.push({
+			path: folder,
+			name: typeof name === 'string' ? name : null,
+			tsconfigPath: await chooseTsconfig(fs, folder),
+			packageJson,
+		});
+	}
+	return projects;
 }

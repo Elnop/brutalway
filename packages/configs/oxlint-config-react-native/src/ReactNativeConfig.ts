@@ -9,57 +9,57 @@ import { routerFilesOverrides } from '#src/features/router-files/RouterFilesConf
 import { storageOverrides, storageRules } from '#src/features/storage/StorageConfig.ts';
 import { themeColorsRules } from '#src/features/theme-colors/configs/ThemeColorsConfig.ts';
 import {
-  themeStylesOverrides,
-  themeStylesRules,
+	themeStylesOverrides,
+	themeStylesRules,
 } from '#src/features/theme-styles/ThemeStylesConfig.ts';
 
 export const reactNativeConfig: OxlintConfig = defineConfig({
-  extends: [reactConfig, zustandConfig],
-  plugins: ['typescript', 'react', 'import', 'oxc', 'unicorn', 'jest'],
-  jsPlugins: [
-    {
-      name: 'theme-styles',
-      specifier: fileURLToPath(new URL('./themeStylesPlugin.js', import.meta.url)),
-    },
-    {
-      name: 'theme-colors',
-      specifier: fileURLToPath(new URL('./themeColorsPlugin.js', import.meta.url)),
-    },
-    {
-      name: 'storage-placement',
-      specifier: fileURLToPath(new URL('./storagePlacementPlugin.js', import.meta.url)),
-    },
-    {
-      name: 'react-native',
-      specifier: fileURLToPath(import.meta.resolve('eslint-plugin-react-native')),
-    },
-  ],
-  env: { browser: true, es2024: true },
-  ignorePatterns: ['.expo', 'android', 'ios', 'dist', 'expo-env.d.ts'],
-  rules: {
-    ...themeStylesRules,
-    ...themeColorsRules,
-    ...storageRules,
-    ...reactNativePluginRules,
-    ...jestRules,
-    'no-restricted-imports': [
-      'error',
-      {
-        patterns: [
-          {
-            regex: '^\\.\\.?/',
-            message: 'Relative imports are not allowed: import through an alias.',
-          },
-        ],
-      },
-    ],
-    'import/default': 'off',
-    'typescript/no-non-null-assertion': 'off',
-  },
-  overrides: [
-    ...routerFilesOverrides,
-    ...themeStylesOverrides,
-    ...storageOverrides,
-    { files: ['**/*.config.ts', '**/*.config.js', 'jest.setup.ts'], env: { node: true } },
-  ],
+	extends: [reactConfig, zustandConfig],
+	plugins: ['typescript', 'react', 'import', 'oxc', 'unicorn', 'jest'],
+	jsPlugins: [
+		{
+			name: 'theme-styles',
+			specifier: fileURLToPath(new URL('./themeStylesPlugin.js', import.meta.url)),
+		},
+		{
+			name: 'theme-colors',
+			specifier: fileURLToPath(new URL('./themeColorsPlugin.js', import.meta.url)),
+		},
+		{
+			name: 'storage-placement',
+			specifier: fileURLToPath(new URL('./storagePlacementPlugin.js', import.meta.url)),
+		},
+		{
+			name: 'react-native',
+			specifier: fileURLToPath(import.meta.resolve('eslint-plugin-react-native')),
+		},
+	],
+	env: { browser: true, es2024: true },
+	ignorePatterns: ['.expo', 'android', 'ios', 'dist', 'expo-env.d.ts'],
+	rules: {
+		...themeStylesRules,
+		...themeColorsRules,
+		...storageRules,
+		...reactNativePluginRules,
+		...jestRules,
+		'no-restricted-imports': [
+			'error',
+			{
+				patterns: [
+					{
+						regex: '^\\.\\.?/',
+						message: 'Relative imports are not allowed: import through an alias.',
+					},
+				],
+			},
+		],
+		'import/default': 'off',
+		'typescript/no-non-null-assertion': 'off',
+	},
+	overrides: [
+		...routerFilesOverrides,
+		...themeStylesOverrides,
+		...storageOverrides,
+		{ files: ['**/*.config.ts', '**/*.config.js', 'jest.setup.ts'], env: { node: true } },
+	],
 });

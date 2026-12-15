@@ -7,46 +7,46 @@ import { THEME } from '@/shared/features/theme/ThemeConfig.ts';
 import type { Todo } from '@/domains/todos/shared/features/todos/TodosTypes.ts';
 
 type TodoItemProps = {
-  todo: Todo;
-  onToggle: (id: Todo['id']) => void;
-  onRename: (id: Todo['id'], title: string) => void;
-  onRemove: (id: Todo['id']) => void;
+	todo: Todo;
+	onToggle: (id: Todo['id']) => void;
+	onRename: (id: Todo['id'], title: string) => void;
+	onRemove: (id: Todo['id']) => void;
 };
 
 export function TodoItem({ todo, onToggle, onRename, onRemove }: TodoItemProps) {
-  const [editing, setEditing] = useState(false);
+	const [editing, setEditing] = useState(false);
 
-  function save(title: string) {
-    onRename(todo.id, title);
-    setEditing(false);
-  }
+	function save(title: string) {
+		onRename(todo.id, title);
+		setEditing(false);
+	}
 
-  if (editing) {
-    return (
-      <View role="listitem" style={styles.item}>
-        <TodoEditor title={todo.title} onSave={save} onCancel={() => setEditing(false)} />
-      </View>
-    );
-  }
+	if (editing) {
+		return (
+			<View role="listitem" style={styles.item}>
+				<TodoEditor title={todo.title} onSave={save} onCancel={() => setEditing(false)} />
+			</View>
+		);
+	}
 
-  return (
-    <View role="listitem" style={styles.item}>
-      <TodoItemCheck todo={todo} onToggle={onToggle} />
-      <TodoItemActions todo={todo} onEdit={() => setEditing(true)} onRemove={onRemove} />
-    </View>
-  );
+	return (
+		<View role="listitem" style={styles.item}>
+			<TodoItemCheck todo={todo} onToggle={onToggle} />
+			<TodoItemActions todo={todo} onEdit={() => setEditing(true)} onRemove={onRemove} />
+		</View>
+	);
 }
 
 const styles = StyleSheet.create({
-  item: {
-    ...THEME.border,
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: THEME.spacing.s,
-    alignItems: 'center',
-    paddingVertical: THEME.spacing.s,
-    paddingHorizontal: THEME.spacing.m,
-    backgroundColor: THEME.colors.paper,
-    boxShadow: THEME.shadows.small,
-  },
+	item: {
+		...THEME.border,
+		flexDirection: 'row',
+		flexWrap: 'wrap',
+		gap: THEME.spacing.s,
+		alignItems: 'center',
+		paddingVertical: THEME.spacing.s,
+		paddingHorizontal: THEME.spacing.m,
+		backgroundColor: THEME.colors.paper,
+		boxShadow: THEME.shadows.small,
+	},
 });

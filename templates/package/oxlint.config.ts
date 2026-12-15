@@ -5,5 +5,5 @@ import { typescriptConfig } from '@brutalway/oxlint-config-typescript';
 import { defineConfig } from 'oxlint';
 
 export default defineConfig({
-  extends: [typescriptConfig(), nodeConfig, nodeTestConfig, testingConfig],
+	extends: [typescriptConfig(), nodeConfig, nodeTestConfig, testingConfig],
 });

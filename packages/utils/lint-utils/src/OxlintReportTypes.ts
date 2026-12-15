@@ -1,4 +1,4 @@
 export type {
-  OxlintDiagnostic,
-  OxlintReport,
+	OxlintDiagnostic,
+	OxlintReport,
 } from '#src/shared/features/oxlint-report/OxlintReportTypes.ts';

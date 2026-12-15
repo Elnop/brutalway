@@ -9,24 +9,24 @@ import { mirrorViolations } from '#src/features/test-mirror/lib/mirrorViolations
 import type { Violation } from '#src/shared/features/violations/ViolationTypes.ts';
 
 export function testMirrorViolations(
-  sourceRoot: string,
-  platforms?: readonly string[],
-  packageNames: readonly string[] = [],
+	sourceRoot: string,
+	platforms?: readonly string[],
+	packageNames: readonly string[] = [],
 ): Violation[] {
-  const base = dirname(sourceRoot);
-  const unit = `${TEST_FOLDER}/${UNIT_FOLDER}`;
-  const source = basename(sourceRoot);
-  const sources = treeEntries(sourceRoot);
-  return [
-    ...testInSourceViolations(source, unit, sources.files),
-    ...testFolderViolations(base, source),
-    ...mockViolations(base, { source, mirror: unit, sources, platforms }, packageNames),
-    ...MIRRORED_FOLDERS.flatMap((folder) => {
-      const mirror = `${TEST_FOLDER}/${folder}`;
-      return mirrorViolations(
-        { source, mirror, sources, platforms },
-        treeEntries(join(base, mirror)),
-      );
-    }),
-  ];
+	const base = dirname(sourceRoot);
+	const unit = `${TEST_FOLDER}/${UNIT_FOLDER}`;
+	const source = basename(sourceRoot);
+	const sources = treeEntries(sourceRoot);
+	return [
+		...testInSourceViolations(source, unit, sources.files),
+		...testFolderViolations(base, source),
+		...mockViolations(base, { source, mirror: unit, sources, platforms }, packageNames),
+		...MIRRORED_FOLDERS.flatMap((folder) => {
+			const mirror = `${TEST_FOLDER}/${folder}`;
+			return mirrorViolations(
+				{ source, mirror, sources, platforms },
+				treeEntries(join(base, mirror)),
+			);
+		}),
+	];
 }

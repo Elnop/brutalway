@@ -1,10 +1,10 @@
 {
-  "extends": "expo/tsconfig.base",
-  "files": [],
-  "compilerOptions": {
-    "paths": {
-      "@/*": ["./src/*"]
-    }
-  },
-  "references": [{ "path": "./tsconfig.app.json" }, { "path": "./tsconfig.test.json" }]
+	"extends": "expo/tsconfig.base",
+	"files": [],
+	"compilerOptions": {
+		"paths": {
+			"@/*": ["./src/*"]
+		}
+	},
+	"references": [{ "path": "./tsconfig.app.json" }, { "path": "./tsconfig.test.json" }]
 }

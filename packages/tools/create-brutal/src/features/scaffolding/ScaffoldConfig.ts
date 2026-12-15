@@ -16,6 +16,6 @@ export const UNCONVERTED_FOLDERS = ['node_modules', '.git'];
 export const NODE_LINKER_BY_STACK: Record<string, string> = { 'react-native': 'hoisted' };
 export const NPM_ONLY_FILES = ['package-lock.json', '.npmrc'];
 export const PNPM_DENIED_BUILDS: Record<string, boolean> = {
-  'core-js': false,
-  '@parcel/watcher': false,
+	'core-js': false,
+	'@parcel/watcher': false,
 };

@@ -1,62 +1,62 @@
 {
-  "name": "@brutalway/dependency-cruiser-config",
-  "version": "0.18.4",
-  "description": "dependency-cruiser rules for a layered app: app, features, states and shared, with pure presenters and stores in their folder.",
-  "keywords": [
-    "dependency-cruiser",
-    "architecture",
-    "layers"
-  ],
-  "homepage": "https://github.com/Elnop/brutalway/tree/main/packages/configs/dependency-cruiser-config#readme",
-  "bugs": "https://github.com/Elnop/brutalway/issues",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/Elnop/brutalway.git",
-    "directory": "packages/configs/dependency-cruiser-config"
-  },
-  "license": "MIT",
-  "author": "elnop",
-  "type": "module",
-  "engines": {
-    "node": ">=26"
-  },
-  "files": [
-    "layers.cjs",
-    "layersDepth.cjs",
-    "lib/scopes.cjs",
-    "lib/domainRules.cjs",
-    "server.cjs",
-    "shadcn.cjs",
-    "library.cjs",
-    "messages.json"
-  ],
-  "exports": {
-    "./layers": "./layers.cjs",
-    "./server": "./server.cjs",
-    "./shadcn": "./shadcn.cjs",
-    "./library": "./library.cjs"
-  },
-  "scripts": {
-    "test": "node --test '**/*.test.ts'",
-    "format": "prettier --write .",
-    "lint": "oxlint .",
-    "unused": "knip",
-    "check": "prettier --check . && npm run lint && npm run unused"
-  },
-  "peerDependencies": {
-    "dependency-cruiser": "^18.7.2"
-  },
-  "devDependencies": {
-    "@brutalway/oxlint-config-typescript": "0.16.0",
-    "@brutalway/prettier-config": "0.4.0",
-    "@swc/core": "1.16.22",
-    "dependency-cruiser": "18.9.0",
-    "knip": "6.51.0",
-    "oxlint": "1.96.0",
-    "prettier": "3.10.2"
-  },
-  "prettier": "@brutalway/prettier-config",
-  "allowScripts": {
-    "@swc/core": false
-  }
+	"name": "@brutalway/dependency-cruiser-config",
+	"version": "0.18.4",
+	"description": "dependency-cruiser rules for a layered app: app, features, states and shared, with pure presenters and stores in their folder.",
+	"keywords": [
+		"dependency-cruiser",
+		"architecture",
+		"layers"
+	],
+	"homepage": "https://github.com/Elnop/brutalway/tree/main/packages/configs/dependency-cruiser-config#readme",
+	"bugs": "https://github.com/Elnop/brutalway/issues",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/Elnop/brutalway.git",
+		"directory": "packages/configs/dependency-cruiser-config"
+	},
+	"license": "MIT",
+	"author": "elnop",
+	"type": "module",
+	"engines": {
+		"node": ">=26"
+	},
+	"files": [
+		"layers.cjs",
+		"layersDepth.cjs",
+		"lib/scopes.cjs",
+		"lib/domainRules.cjs",
+		"server.cjs",
+		"shadcn.cjs",
+		"library.cjs",
+		"messages.json"
+	],
+	"exports": {
+		"./layers": "./layers.cjs",
+		"./server": "./server.cjs",
+		"./shadcn": "./shadcn.cjs",
+		"./library": "./library.cjs"
+	},
+	"scripts": {
+		"test": "node --test '**/*.test.ts'",
+		"format": "prettier --write .",
+		"lint": "oxlint .",
+		"unused": "knip",
+		"check": "prettier --check . && npm run lint && npm run unused"
+	},
+	"peerDependencies": {
+		"dependency-cruiser": "^18.7.2"
+	},
+	"devDependencies": {
+		"@brutalway/oxlint-config-typescript": "0.16.0",
+		"@brutalway/prettier-config": "0.4.0",
+		"@swc/core": "1.16.22",
+		"dependency-cruiser": "18.9.0",
+		"knip": "6.51.0",
+		"oxlint": "1.96.0",
+		"prettier": "3.10.2"
+	},
+	"prettier": "@brutalway/prettier-config",
+	"allowScripts": {
+		"@swc/core": false
+	}
 }

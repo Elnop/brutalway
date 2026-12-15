@@ -10,27 +10,27 @@ import { userCacheFolder } from '#src/features/binary/lib/userCacheFolder.ts';
 import { releaseClient } from '#src/features/binary/releaseClient.ts';
 
 async function install({ name, sha256 }: ReleaseAsset, target: string, binary: string) {
-  const bytes = await releaseClient.verifiedDownload(`${RELEASE_URL}/${name}`, sha256);
-  mkdirSync(join(target, '..'), { recursive: true });
-  const work = mkdtempSync(`${target}-`);
-  try {
-    writeFileSync(join(work, name), bytes);
-    const { status } = spawnSync('tar', ['-xf', name], { cwd: work, stdio: 'ignore' });
-    if (status !== 0) throw new Error(`check-secrets: tar could not extract ${name}`);
-    publishFolder(work, target, binary);
-  } finally {
-    rmSync(work, { recursive: true, force: true });
-  }
+	const bytes = await releaseClient.verifiedDownload(`${RELEASE_URL}/${name}`, sha256);
+	mkdirSync(join(target, '..'), { recursive: true });
+	const work = mkdtempSync(`${target}-`);
+	try {
+		writeFileSync(join(work, name), bytes);
+		const { status } = spawnSync('tar', ['-xf', name], { cwd: work, stdio: 'ignore' });
+		if (status !== 0) throw new Error(`check-secrets: tar could not extract ${name}`);
+		publishFolder(work, target, binary);
+	} finally {
+		rmSync(work, { recursive: true, force: true });
+	}
 }
 
 export async function gitleaksBinary(): Promise<string> {
-  const given = process.env['GITLEAKS_BIN'];
-  if (given !== undefined && given !== '') return given;
-  const cache = userCacheFolder(process.platform, process.env, homedir());
-  const target = join(cache, GITLEAKS_VERSION);
-  const binaryName = process.platform === 'win32' ? 'gitleaks.exe' : 'gitleaks';
-  if (!existsSync(join(target, binaryName))) {
-    await install(releaseAsset(process.platform, process.arch), target, binaryName);
-  }
-  return join(target, binaryName);
+	const given = process.env['GITLEAKS_BIN'];
+	if (given !== undefined && given !== '') return given;
+	const cache = userCacheFolder(process.platform, process.env, homedir());
+	const target = join(cache, GITLEAKS_VERSION);
+	const binaryName = process.platform === 'win32' ? 'gitleaks.exe' : 'gitleaks';
+	if (!existsSync(join(target, binaryName))) {
+		await install(releaseAsset(process.platform, process.arch), target, binaryName);
+	}
+	return join(target, binaryName);
 }

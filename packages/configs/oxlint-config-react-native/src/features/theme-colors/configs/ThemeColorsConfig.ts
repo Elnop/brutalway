@@ -12,16 +12,16 @@ const COLOR_NAME = `Literal[value=/^(${CSS_COLOR_NAMES.join('|')})$/u]`;
 const MESSAGE = messages.color;
 
 export const themeColorsRules: DummyRuleMap = {
-  'theme-colors/no-restricted-syntax': [
-    'error',
-    { selector: `Literal[value=${COLOR_VALUE}]`, message: MESSAGE },
-    {
-      selector: `${PLAIN_TEMPLATE} > TemplateElement[value.raw=${COLOR_TEMPLATE}]`,
-      message: MESSAGE,
-    },
-    {
-      selector: `${COLOR_PROPERTY} > ${COLOR_NAME}`,
-      message: MESSAGE,
-    },
-  ],
+	'theme-colors/no-restricted-syntax': [
+		'error',
+		{ selector: `Literal[value=${COLOR_VALUE}]`, message: MESSAGE },
+		{
+			selector: `${PLAIN_TEMPLATE} > TemplateElement[value.raw=${COLOR_TEMPLATE}]`,
+			message: MESSAGE,
+		},
+		{
+			selector: `${COLOR_PROPERTY} > ${COLOR_NAME}`,
+			message: MESSAGE,
+		},
+	],
 };

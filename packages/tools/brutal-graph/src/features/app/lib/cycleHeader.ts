@@ -8,24 +8,24 @@ const NEXT_HINT = 'Sélectionner le cycle suivant';
 const OPEN_HINT = 'Ouvrir la vue Cycles';
 
 function nextCycleAction(groups: number[][], selected: string | null): HeaderFigure['action'] {
-  const file = selectedFileOf(selected);
-  const current = groups.findIndex((group) => file !== null && group.includes(file));
-  const target = groups[(current + 1) % groups.length]?.[0];
-  return target === undefined ? undefined : { type: 'revealFile', file: target };
+	const file = selectedFileOf(selected);
+	const current = groups.findIndex((group) => file !== null && group.includes(file));
+	const target = groups[(current + 1) % groups.length]?.[0];
+	return target === undefined ? undefined : { type: 'revealFile', file: target };
 }
 
 export function cycleHeader(context: LayerContext): HeaderFigure[] {
-  const groups = visibleCycles(context);
-  if (groups.length === 0) {
-    return [];
-  }
-  const value = String(groups.length);
-  if (isSimpleView(context)) {
-    const href = cyclesViewLink(context.state.hideTests);
-    return [{ label: FIGURE_LABEL, value, hint: OPEN_HINT, href }];
-  }
-  const action = nextCycleAction(groups, context.state.selected);
-  return [
-    { label: FIGURE_LABEL, value, hint: NEXT_HINT, ...(action === undefined ? {} : { action }) },
-  ];
+	const groups = visibleCycles(context);
+	if (groups.length === 0) {
+		return [];
+	}
+	const value = String(groups.length);
+	if (isSimpleView(context)) {
+		const href = cyclesViewLink(context.state.hideTests);
+		return [{ label: FIGURE_LABEL, value, hint: OPEN_HINT, href }];
+	}
+	const action = nextCycleAction(groups, context.state.selected);
+	return [
+		{ label: FIGURE_LABEL, value, hint: NEXT_HINT, ...(action === undefined ? {} : { action }) },
+	];
 }

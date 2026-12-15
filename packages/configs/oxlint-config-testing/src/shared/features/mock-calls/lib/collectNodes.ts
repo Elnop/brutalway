@@ -4,5 +4,5 @@ import { collectExpressions } from '#src/shared/features/mock-calls/lib/collectE
 import type { MockCollection } from '#src/shared/features/mock-calls/mockCallTypes.ts';
 
 export function collectNodes(collection: MockCollection): Visitor {
-  return { ...collectExpressions(collection), ...collectDeclarations(collection) };
+	return { ...collectExpressions(collection), ...collectDeclarations(collection) };
 }

@@ -13,67 +13,67 @@ const DEFAULT_STYLESHEET = 'src/app/globals.css';
 const SUGGESTIONS = 3;
 
 function closestTokens(tokens: ColorToken[], color: Oklab | undefined): ColorToken[] {
-  if (color === undefined) return tokens.slice(0, SUGGESTIONS);
-  return tokens
-    .filter((token) => token.color !== undefined)
-    .toSorted(
-      (left, right) =>
-        oklabDistance(left.color ?? color, color) - oklabDistance(right.color ?? color, color),
-    )
-    .slice(0, SUGGESTIONS);
+	if (color === undefined) return tokens.slice(0, SUGGESTIONS);
+	return tokens
+		.filter((token) => token.color !== undefined)
+		.toSorted(
+			(left, right) =>
+				oklabDistance(left.color ?? color, color) - oklabDistance(right.color ?? color, color),
+		)
+		.slice(0, SUGGESTIONS);
 }
 
 function stylesheetOption(option: unknown): string {
-  return typeof option === 'object' &&
-    option !== null &&
-    'stylesheet' in option &&
-    typeof option.stylesheet === 'string'
-    ? option.stylesheet
-    : DEFAULT_STYLESHEET;
+	return typeof option === 'object' &&
+		option !== null &&
+		'stylesheet' in option &&
+		typeof option.stylesheet === 'string'
+		? option.stylesheet
+		: DEFAULT_STYLESHEET;
 }
 
 function offenseReport(tokens: ColorToken[], offense: Offense, stylesheet: string) {
-  const closest = closestTokens(tokens, offense.color).map((token) => offense.format(token.name));
-  if (closest.length === 0) {
-    return { messageId: 'noTokens' as const, data: { text: offense.text, stylesheet } };
-  }
-  return {
-    messageId: 'notToken' as const,
-    data: { text: offense.text, stylesheet, closest: closest.join(', ') },
-  };
+	const closest = closestTokens(tokens, offense.color).map((token) => offense.format(token.name));
+	if (closest.length === 0) {
+		return { messageId: 'noTokens' as const, data: { text: offense.text, stylesheet } };
+	}
+	return {
+		messageId: 'notToken' as const,
+		data: { text: offense.text, stylesheet, closest: closest.join(', ') },
+	};
 }
 
 export const colorTokens = defineRule({
-  meta: {
-    type: 'problem',
-    docs: {
-      description: messages.description,
-    },
-    messages: {
-      notToken: messages.notToken,
-      noTokens: messages.noTokens,
-    },
-    schema: [
-      {
-        type: 'object',
-        properties: { stylesheet: { type: 'string' } },
-        additionalProperties: false,
-      },
-    ],
-  },
-  create(context) {
-    const stylesheet = stylesheetOption(context.options[0]);
-    const tokens = readColorTokens(stylesheet, context.cwd);
-    function report(node: ESTree.Node, offense: Offense) {
-      context.report({ node, ...offenseReport(tokens, offense, stylesheet) });
-    }
-    return {
-      JSXAttribute(attribute) {
-        if (attribute.name.type !== 'JSXIdentifier') return;
-        if (isClassAttribute(attribute)) {
-          reportClassOffenses(attribute, readPalette(context.cwd), report);
-        } else reportLiteralOffenses(attribute, attribute.name.name, report);
-      },
-    };
-  },
+	meta: {
+		type: 'problem',
+		docs: {
+			description: messages.description,
+		},
+		messages: {
+			notToken: messages.notToken,
+			noTokens: messages.noTokens,
+		},
+		schema: [
+			{
+				type: 'object',
+				properties: { stylesheet: { type: 'string' } },
+				additionalProperties: false,
+			},
+		],
+	},
+	create(context) {
+		const stylesheet = stylesheetOption(context.options[0]);
+		const tokens = readColorTokens(stylesheet, context.cwd);
+		function report(node: ESTree.Node, offense: Offense) {
+			context.report({ node, ...offenseReport(tokens, offense, stylesheet) });
+		}
+		return {
+			JSXAttribute(attribute) {
+				if (attribute.name.type !== 'JSXIdentifier') return;
+				if (isClassAttribute(attribute)) {
+					reportClassOffenses(attribute, readPalette(context.cwd), report);
+				} else reportLiteralOffenses(attribute, attribute.name.name, report);
+			},
+		};
+	},
 });

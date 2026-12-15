@@ -1,54 +1,54 @@
 {
-  "checkTree": {
-    "projectRoot": "{folder} holds src/: check-tree takes the source folder, not the project root, run check-tree src",
-    "bothKnownFlags": "pass either --write-known-violations, which writes every current violation, or --shrink-known-violations, which only removes the fixed ones"
-  },
-  "knownViolations": {
-    "staleEntry": "{file} lists {rule} for {path}, which no longer happens: delete the entry or {hint}",
-    "staleCount": "{file} lists {rule} for {path} with a count of {written}, which is now {count}: lower it or {hint}",
-    "invalidFile": "{file} holds a JSON array of { \"rule\", \"path\", \"count\" } objects, count being optional: run check-tree with --write-known-violations to write it in this format"
-  },
-  "cruiseImports": {
-    "noConfig": "check-tree reads the dependency-cruiser config to resolve imports, and the current folder has none of {files}"
-  },
-  "treeSettings": {
-    "invalid": "the \"check-tree\" key of {file} holds an object with categories (a list of strings), rootEntries (a boolean) and platforms (a list of strings), all optional"
-  },
-  "sharedConsumers": {
-    "ownerOnly": "{path} is only used by {owner} outside its sub-features: move it out of shared/ into the kind folders of {owner}, its test following it under test/unit or test/integration",
-    "slotOnly": "{path} is only used by {slot}: move it into {slot}, its test following it under test/unit or test/integration",
-    "domainOnly": "{path} is only used by the domain {slot}: move it into {slot}/shared/features/, its test following it under test/unit or test/integration",
-    "groups": "{path} holds {count} groups of files that never import each other {listed}: split it into one shared feature per group"
-  },
-  "integrationBound": {
-    "outOfBound": "{path} imports {imported}, which {entry} does not import at runtime: an integration test only imports its entry, what the entry imports and the stores (xStore.ts), split the test, or move it to unit/ with a double"
-  },
-  "testMirror": {
-    "notTestFolder": "{path} is not a folder of {testFolder}/, which holds {folders} only: unit/ and integration/ mirror {source}/, e2e/ holds the end-to-end tests and support/ the helpers they share",
-    "orphanTestFolder": "{path} has no counterpart {counterpart}: move its tests to the mirror of their sources, or delete it",
-    "notATest": "{path} is not a test: {mirror} only holds the tests of {source}, move it into test/support",
-    "orphanNoSource": "a test sits at the path of its source, under {mirror}, move it there or delete it",
-    "notADouble": "{path} is not a double: {mocks} holds .ts and .tsx files only",
-    "orphanMock": "{path} has no source at {counterpart}: a double lives under {mocks} at the path of its source, move it there or delete it",
-    "orphanPackageMock": "{path} doubles {package}, which package.json does not list: install {package}, or delete the double",
-    "scopeWrittenAsFile": "{path} is a scope folder written as a file: a scoped package is {folder}/{scope}/<name>.ts, so put the double in a {scope}/ folder or delete the file",
-    "nestedPackageMock": "{path} is nested too deep: {folder}/ holds one file per package, {folder}/<name>.ts or {folder}/@scope/<name>.ts for a scoped one",
-    "emptyScopeFolder": "{path} holds no double: put {folder}/@scope/<name>.ts in it or delete it"
-  },
-  "layout": {
-    "notALayer": "{path} is not a layer: {folder}/ holds app/, features/, shared/ and domains/ next to its entry points, move it into one of them",
-    "notInDomain": "{path} is not a layer: a domain holds features/, shared/ and domains/ only, move it into the features/ of the domain, or into one of its members",
-    "notInShared": "{path} is not a layer: a shared/ holds features/ and domains/ only, move it into shared/features/ as a shared feature, or into shared/domains/ as a domain",
-    "featureKindReason": "a feature or a shared feature holds kind folders, features/ for its sub-features and shared/ for the shared features they have in common, move it into features/ as a sub-feature, into shared/features/ as a shared feature, or spread its files into kind folders; a feature that groups sub-features in domains is a domain",
-    "looseKindFiles": "{name} holds {count} {folder} files ({listed}): move them into {folder}/",
-    "sharedRootFiles": "{name} holds {listed}: shared/ holds features/ and domains/ and no file, move each file into the shared feature of its concept",
-    "layerRootFiles": "{name} holds {listed}: a domain, a features/ and a domains/ hold folders only, move each file into a feature or a shared feature",
-    "localesRootFile": "{name} holds {file}: {locales}/ holds one folder per language, move it into one",
-    "notALanguageFolder": "{path} is not a language folder: {locales}/ holds one folder per language, named like en or fr-CA"
-  },
-  "kindFolderContent": {
-    "styles": "A styles/ folder only holds stylesheets: move this file next to its code.",
-    "types": "A types/ folder only holds XTypes.ts files: move this file or rename it after its domain.",
-    "configs": "A configs/ folder only holds XConfig.ts files and their tests: move this file next to its code, and JSX into a component."
-  }
+	"checkTree": {
+		"projectRoot": "{folder} holds src/: check-tree takes the source folder, not the project root, run check-tree src",
+		"bothKnownFlags": "pass either --write-known-violations, which writes every current violation, or --shrink-known-violations, which only removes the fixed ones"
+	},
+	"knownViolations": {
+		"staleEntry": "{file} lists {rule} for {path}, which no longer happens: delete the entry or {hint}",
+		"staleCount": "{file} lists {rule} for {path} with a count of {written}, which is now {count}: lower it or {hint}",
+		"invalidFile": "{file} holds a JSON array of { \"rule\", \"path\", \"count\" } objects, count being optional: run check-tree with --write-known-violations to write it in this format"
+	},
+	"cruiseImports": {
+		"noConfig": "check-tree reads the dependency-cruiser config to resolve imports, and the current folder has none of {files}"
+	},
+	"treeSettings": {
+		"invalid": "the \"check-tree\" key of {file} holds an object with categories (a list of strings), rootEntries (a boolean) and platforms (a list of strings), all optional"
+	},
+	"sharedConsumers": {
+		"ownerOnly": "{path} is only used by {owner} outside its sub-features: move it out of shared/ into the kind folders of {owner}, its test following it under test/unit or test/integration",
+		"slotOnly": "{path} is only used by {slot}: move it into {slot}, its test following it under test/unit or test/integration",
+		"domainOnly": "{path} is only used by the domain {slot}: move it into {slot}/shared/features/, its test following it under test/unit or test/integration",
+		"groups": "{path} holds {count} groups of files that never import each other {listed}: split it into one shared feature per group"
+	},
+	"integrationBound": {
+		"outOfBound": "{path} imports {imported}, which {entry} does not import at runtime: an integration test only imports its entry, what the entry imports and the stores (xStore.ts), split the test, or move it to unit/ with a double"
+	},
+	"testMirror": {
+		"notTestFolder": "{path} is not a folder of {testFolder}/, which holds {folders} only: unit/ and integration/ mirror {source}/, e2e/ holds the end-to-end tests and support/ the helpers they share",
+		"orphanTestFolder": "{path} has no counterpart {counterpart}: move its tests to the mirror of their sources, or delete it",
+		"notATest": "{path} is not a test: {mirror} only holds the tests of {source}, move it into test/support",
+		"orphanNoSource": "a test sits at the path of its source, under {mirror}, move it there or delete it",
+		"notADouble": "{path} is not a double: {mocks} holds .ts and .tsx files only",
+		"orphanMock": "{path} has no source at {counterpart}: a double lives under {mocks} at the path of its source, move it there or delete it",
+		"orphanPackageMock": "{path} doubles {package}, which package.json does not list: install {package}, or delete the double",
+		"scopeWrittenAsFile": "{path} is a scope folder written as a file: a scoped package is {folder}/{scope}/<name>.ts, so put the double in a {scope}/ folder or delete the file",
+		"nestedPackageMock": "{path} is nested too deep: {folder}/ holds one file per package, {folder}/<name>.ts or {folder}/@scope/<name>.ts for a scoped one",
+		"emptyScopeFolder": "{path} holds no double: put {folder}/@scope/<name>.ts in it or delete it"
+	},
+	"layout": {
+		"notALayer": "{path} is not a layer: {folder}/ holds app/, features/, shared/ and domains/ next to its entry points, move it into one of them",
+		"notInDomain": "{path} is not a layer: a domain holds features/, shared/ and domains/ only, move it into the features/ of the domain, or into one of its members",
+		"notInShared": "{path} is not a layer: a shared/ holds features/ and domains/ only, move it into shared/features/ as a shared feature, or into shared/domains/ as a domain",
+		"featureKindReason": "a feature or a shared feature holds kind folders, features/ for its sub-features and shared/ for the shared features they have in common, move it into features/ as a sub-feature, into shared/features/ as a shared feature, or spread its files into kind folders; a feature that groups sub-features in domains is a domain",
+		"looseKindFiles": "{name} holds {count} {folder} files ({listed}): move them into {folder}/",
+		"sharedRootFiles": "{name} holds {listed}: shared/ holds features/ and domains/ and no file, move each file into the shared feature of its concept",
+		"layerRootFiles": "{name} holds {listed}: a domain, a features/ and a domains/ hold folders only, move each file into a feature or a shared feature",
+		"localesRootFile": "{name} holds {file}: {locales}/ holds one folder per language, move it into one",
+		"notALanguageFolder": "{path} is not a language folder: {locales}/ holds one folder per language, named like en or fr-CA"
+	},
+	"kindFolderContent": {
+		"styles": "A styles/ folder only holds stylesheets: move this file next to its code.",
+		"types": "A types/ folder only holds XTypes.ts files: move this file or rename it after its domain.",
+		"configs": "A configs/ folder only holds XConfig.ts files and their tests: move this file next to its code, and JSX into a component."
+	}
 }

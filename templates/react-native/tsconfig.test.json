@@ -1,20 +1,20 @@
 {
-  "extends": "./tsconfig.app.json",
-  "compilerOptions": {
-    "types": ["expo/types", "node", "jest"],
-    "paths": {
-      "@/*": ["./src/*"],
-      "@test-support/*": ["./test/support/*"]
-    }
-  },
-  "include": [
-    "src",
-    "test",
-    "node_modules/.cache/i18next",
-    "jest.setup.ts",
-    "scripts",
-    "oxlint.config.ts",
-    "i18next.config.ts"
-  ],
-  "exclude": []
+	"extends": "./tsconfig.app.json",
+	"compilerOptions": {
+		"types": ["expo/types", "node", "jest"],
+		"paths": {
+			"@/*": ["./src/*"],
+			"@test-support/*": ["./test/support/*"]
+		}
+	},
+	"include": [
+		"src",
+		"test",
+		"node_modules/.cache/i18next",
+		"jest.setup.ts",
+		"scripts",
+		"oxlint.config.ts",
+		"i18next.config.ts"
+	],
+	"exclude": []
 }

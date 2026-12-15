@@ -1,130 +1,130 @@
 {
-  "name": "template-react-native",
-  "version": "0.15.0",
-  "private": true,
-  "type": "module",
-  "engines": {
-    "node": ">=26"
-  },
-  "prettier": "@brutalway/prettier-config",
-  "docLinks": {
-    "pathPrefixes": [
-      "src/",
-      "scripts/",
-      "docs/",
-      ".github/",
-      ".claude/"
-    ]
-  },
-  "scripts": {
-    "start": "expo start",
-    "start:go": "expo start --go",
-    "android": "expo run:android",
-    "ios": "expo run:ios",
-    "phone": "node scripts/phone.ts",
-    "web": "expo start --web",
-    "build": "expo export --platform web",
-    "typecheck": "i18next-cli types --quiet && tsc -p tsconfig.app.json && tsc -p tsconfig.test.json",
-    "lint": "oxlint --type-aware src test scripts oxlint.config.ts jest.setup.ts i18next.config.ts",
-    "deps": "depcruise --output-type err-long src \"@(test)\"",
-    "tree": "check-tree src",
-    "duplicates": "jscpd src",
-    "docs": "check-doc-length && check-doc-sources && check-doc-links",
-    "messages": "i18next-cli status && i18next-cli status --unused",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "repo": "check-repo",
-    "unused": "knip && knip --production",
-    "secrets": "check-secrets",
-    "exceptions": "check-exceptions",
-    "check": "brutal-check",
-    "test": "jest",
-    "test:watch": "jest --watch",
-    "prepare": "git config core.hooksPath .githooks && i18next-cli types --quiet"
-  },
-  "dependencies": {
-    "@expo-google-fonts/space-grotesk": "0.4.1",
-    "@react-native-async-storage/async-storage": "3.1.1",
-    "expo": "58.1.1",
-    "expo-constants": "58.0.16",
-    "expo-crypto": "58.0.9",
-    "expo-font": "58.0.12",
-    "expo-linking": "58.0.17",
-    "expo-router": "58.0.34",
-    "i18next": "27.2.10",
-    "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "react-i18next": "18.0.3",
-    "react-native": "0.88.1",
-    "react-native-safe-area-context": "5.11.1",
-    "react-native-screens": "4.30.1",
-    "react-native-web": "0.21.4",
-    "zustand": "5.1.0"
-  },
-  "devDependencies": {
-    "@brutalway/agent-hook": "0.6.1",
-    "@brutalway/check": "0.4.2",
-    "@brutalway/check-doc-length": "0.2.3",
-    "@brutalway/check-doc-links": "0.3.2",
-    "@brutalway/check-doc-sources": "0.2.3",
-    "@brutalway/check-exceptions": "0.3.1",
-    "@brutalway/check-repo": "0.1.4",
-    "@brutalway/check-secrets": "0.2.0",
-    "@brutalway/check-tree": "0.21.0",
-    "@brutalway/dependency-cruiser-config": "0.18.0",
-    "@brutalway/oxlint-config-i18next": "0.4.3",
-    "@brutalway/oxlint-config-react-native": "0.4.7",
-    "@brutalway/oxlint-config-testing": "0.3.1",
-    "@brutalway/oxlint-config-typescript": "0.16.0",
-    "@brutalway/prettier-config": "0.4.0",
-    "@brutalway/tsconfig": "0.4.0",
-    "@jest/globals": "30.5.2",
-    "@swc/core": "1.16.22",
-    "@testing-library/react-native": "14.1.1",
-    "@types/jest": "30.0.0",
-    "@types/node": "26.6.11",
-    "@types/react": "19.3.3",
-    "dependency-cruiser": "18.9.0",
-    "expo-dev-client": "58.0.22",
-    "i18next-cli": "1.96.1",
-    "jest": "30.5.2",
-    "jest-expo": "58.0.16",
-    "jscpd": "5.4.3",
-    "knip": "6.51.0",
-    "oxlint": "1.96.0",
-    "oxlint-tsgolint": "7.0.2009",
-    "prettier": "3.10.2",
-    "typescript": "7.0.2"
-  },
-  "allowScripts": {
-    "@swc/core": false
-  },
-  "overrides": {
-    "eslint-plugin-no-comments": {
-      "minimatch": "^11.0.1"
-    }
-  },
-  "main": "expo-router/entry",
-  "jest": {
-    "preset": "jest-expo",
-    "clearMocks": true,
-    "testMatch": [
-      "<rootDir>/test/{unit,integration}/**/*.test.{ts,tsx}"
-    ],
-    "setupFiles": [
-      "<rootDir>/jest.setup.ts"
-    ],
-    "moduleNameMapper": {
-      "^@/(.*)$": "<rootDir>/src/$1",
-      "^@test-support/(.*)$": "<rootDir>/test/support/$1"
-    }
-  },
-  "expo": {
-    "install": {
-      "exclude": [
-        "typescript",
-        "@types/jest"
-      ]
-    }
-  }
+	"name": "template-react-native",
+	"version": "0.15.0",
+	"private": true,
+	"type": "module",
+	"engines": {
+		"node": ">=26"
+	},
+	"prettier": "@brutalway/prettier-config",
+	"docLinks": {
+		"pathPrefixes": [
+			"src/",
+			"scripts/",
+			"docs/",
+			".github/",
+			".claude/"
+		]
+	},
+	"scripts": {
+		"start": "expo start",
+		"start:go": "expo start --go",
+		"android": "expo run:android",
+		"ios": "expo run:ios",
+		"phone": "node scripts/phone.ts",
+		"web": "expo start --web",
+		"build": "expo export --platform web",
+		"typecheck": "i18next-cli types --quiet && tsc -p tsconfig.app.json && tsc -p tsconfig.test.json",
+		"lint": "oxlint --type-aware src test scripts oxlint.config.ts jest.setup.ts i18next.config.ts",
+		"deps": "depcruise --output-type err-long src \"@(test)\"",
+		"tree": "check-tree src",
+		"duplicates": "jscpd src",
+		"docs": "check-doc-length && check-doc-sources && check-doc-links",
+		"messages": "i18next-cli status && i18next-cli status --unused",
+		"format": "prettier --write .",
+		"format:check": "prettier --check .",
+		"repo": "check-repo",
+		"unused": "knip && knip --production",
+		"secrets": "check-secrets",
+		"exceptions": "check-exceptions",
+		"check": "brutal-check",
+		"test": "jest",
+		"test:watch": "jest --watch",
+		"prepare": "git config core.hooksPath .githooks && i18next-cli types --quiet"
+	},
+	"dependencies": {
+		"@expo-google-fonts/space-grotesk": "0.4.1",
+		"@react-native-async-storage/async-storage": "3.1.1",
+		"expo": "58.1.1",
+		"expo-constants": "58.0.16",
+		"expo-crypto": "58.0.9",
+		"expo-font": "58.0.12",
+		"expo-linking": "58.0.17",
+		"expo-router": "58.0.34",
+		"i18next": "27.2.10",
+		"react": "19.3.1",
+		"react-dom": "19.3.1",
+		"react-i18next": "18.0.3",
+		"react-native": "0.88.1",
+		"react-native-safe-area-context": "5.11.1",
+		"react-native-screens": "4.30.1",
+		"react-native-web": "0.21.4",
+		"zustand": "5.1.0"
+	},
+	"devDependencies": {
+		"@brutalway/agent-hook": "0.6.1",
+		"@brutalway/check": "0.4.2",
+		"@brutalway/check-doc-length": "0.2.3",
+		"@brutalway/check-doc-links": "0.3.2",
+		"@brutalway/check-doc-sources": "0.2.3",
+		"@brutalway/check-exceptions": "0.3.1",
+		"@brutalway/check-repo": "0.1.4",
+		"@brutalway/check-secrets": "0.2.0",
+		"@brutalway/check-tree": "0.21.0",
+		"@brutalway/dependency-cruiser-config": "0.18.0",
+		"@brutalway/oxlint-config-i18next": "0.4.3",
+		"@brutalway/oxlint-config-react-native": "0.4.7",
+		"@brutalway/oxlint-config-testing": "0.3.1",
+		"@brutalway/oxlint-config-typescript": "0.16.0",
+		"@brutalway/prettier-config": "0.4.0",
+		"@brutalway/tsconfig": "0.4.0",
+		"@jest/globals": "30.5.2",
+		"@swc/core": "1.16.22",
+		"@testing-library/react-native": "14.1.1",
+		"@types/jest": "30.0.0",
+		"@types/node": "26.6.11",
+		"@types/react": "19.3.3",
+		"dependency-cruiser": "18.9.0",
+		"expo-dev-client": "58.0.22",
+		"i18next-cli": "1.96.1",
+		"jest": "30.5.2",
+		"jest-expo": "58.0.16",
+		"jscpd": "5.4.3",
+		"knip": "6.51.0",
+		"oxlint": "1.96.0",
+		"oxlint-tsgolint": "7.0.2009",
+		"prettier": "3.10.2",
+		"typescript": "7.0.2"
+	},
+	"allowScripts": {
+		"@swc/core": false
+	},
+	"overrides": {
+		"eslint-plugin-no-comments": {
+			"minimatch": "^11.0.1"
+		}
+	},
+	"main": "expo-router/entry",
+	"jest": {
+		"preset": "jest-expo",
+		"clearMocks": true,
+		"testMatch": [
+			"<rootDir>/test/{unit,integration}/**/*.test.{ts,tsx}"
+		],
+		"setupFiles": [
+			"<rootDir>/jest.setup.ts"
+		],
+		"moduleNameMapper": {
+			"^@/(.*)$": "<rootDir>/src/$1",
+			"^@test-support/(.*)$": "<rootDir>/test/support/$1"
+		}
+	},
+	"expo": {
+		"install": {
+			"exclude": [
+				"typescript",
+				"@types/jest"
+			]
+		}
+	}
 }

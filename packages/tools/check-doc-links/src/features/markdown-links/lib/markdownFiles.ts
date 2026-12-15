@@ -5,10 +5,10 @@ import type { MarkdownFile } from '#src/shared/features/markdown/MarkdownTypes.t
 import type { DocLinksSettings } from '#src/shared/features/settings/SettingsTypes.ts';
 
 export function markdownFiles(cwd: string, settings: DocLinksSettings): MarkdownFile[] {
-  const paths = new Set(
-    settings.include.flatMap((pattern) => globSync(pattern, { cwd, exclude: settings.ignore })),
-  );
-  return withoutGitIgnored(cwd, [...paths])
-    .toSorted()
-    .map((path) => ({ path, content: readFileSync(join(cwd, path), 'utf8') }));
+	const paths = new Set(
+		settings.include.flatMap((pattern) => globSync(pattern, { cwd, exclude: settings.ignore })),
+	);
+	return withoutGitIgnored(cwd, [...paths])
+		.toSorted()
+		.map((path) => ({ path, content: readFileSync(join(cwd, path), 'utf8') }));
 }

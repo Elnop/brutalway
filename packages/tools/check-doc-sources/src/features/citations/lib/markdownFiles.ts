@@ -4,10 +4,10 @@ import { withoutGitIgnored } from '#src/features/citations/lib/withoutGitIgnored
 import type { DocSourcesSettings, MarkdownFile } from '#src/features/citations/DocSourcesTypes.ts';
 
 export function markdownFiles(cwd: string, settings: DocSourcesSettings): MarkdownFile[] {
-  const paths = new Set(
-    settings.include.flatMap((pattern) => globSync(pattern, { cwd, exclude: settings.ignore })),
-  );
-  return withoutGitIgnored(cwd, [...paths])
-    .toSorted()
-    .map((path) => ({ path, content: readFileSync(join(cwd, path), 'utf8') }));
+	const paths = new Set(
+		settings.include.flatMap((pattern) => globSync(pattern, { cwd, exclude: settings.ignore })),
+	);
+	return withoutGitIgnored(cwd, [...paths])
+		.toSorted()
+		.map((path) => ({ path, content: readFileSync(join(cwd, path), 'utf8') }));
 }

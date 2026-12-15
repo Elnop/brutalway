@@ -9,20 +9,20 @@ import { sceneCarets } from '#src/features/app/lib/sceneCarets.ts';
 import { sceneNode } from '#src/features/app/lib/sceneNode.ts';
 
 export function sceneModel(input: SceneInput): SceneModel {
-  const context: SceneContext = {
-    ...input,
-    held: heldKeys(input.scene, input.focus),
-    matched: searchMatches(input.head, input.structure, input.query),
-    degrees: fileDegrees(input.head),
-    unknownCallers: unknownCallers(input.structure),
-  };
-  const { items, width, height } = input.scene;
-  return {
-    width,
-    height,
-    boxes: items.filter((item) => item.open).map((item) => sceneBox(context, item)),
-    nodes: items.filter((item) => !item.open).map((item) => sceneNode(context, item)),
-    carets: items.flatMap((item) => sceneCarets(context, item)),
-    ...edgeLines(context),
-  };
+	const context: SceneContext = {
+		...input,
+		held: heldKeys(input.scene, input.focus),
+		matched: searchMatches(input.head, input.structure, input.query),
+		degrees: fileDegrees(input.head),
+		unknownCallers: unknownCallers(input.structure),
+	};
+	const { items, width, height } = input.scene;
+	return {
+		width,
+		height,
+		boxes: items.filter((item) => item.open).map((item) => sceneBox(context, item)),
+		nodes: items.filter((item) => !item.open).map((item) => sceneNode(context, item)),
+		carets: items.flatMap((item) => sceneCarets(context, item)),
+		...edgeLines(context),
+	};
 }

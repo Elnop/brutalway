@@ -3,9 +3,9 @@ import { formatFragment } from '#src/shared/fragment-format/lib/formatFragment.t
 import { parseFragment } from '#src/shared/fragment-format/lib/parseFragment.ts';
 
 export function fragmentOf(view: string, record: FragmentRecord): string {
-  return formatFragment(view, record);
+	return formatFragment(view, record);
 }
 
 export function recordOf(fragment: string): FragmentRecord {
-  return parseFragment(fragment).record;
+	return parseFragment(fragment).record;
 }

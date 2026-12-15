@@ -5,16 +5,16 @@ import 'brutal-graph/app.css';
 import '@/features/graph/graph-page.css';
 
 type GraphPageProps = {
-  layout: ComponentType<{ children: ReactNode }>;
-  screenLayout: ComponentType<{ children: ReactNode }>;
+	layout: ComponentType<{ children: ReactNode }>;
+	screenLayout: ComponentType<{ children: ReactNode }>;
 };
 
 export function GraphPage({ layout, screenLayout }: GraphPageProps) {
-  const page = useGraphPage();
-  const Frame = page.screen === 'form' ? layout : screenLayout;
-  return (
-    <Frame>
-      <GraphScreenPage page={page} />
-    </Frame>
-  );
+	const page = useGraphPage();
+	const Frame = page.screen === 'form' ? layout : screenLayout;
+	return (
+		<Frame>
+			<GraphScreenPage page={page} />
+		</Frame>
+	);
 }

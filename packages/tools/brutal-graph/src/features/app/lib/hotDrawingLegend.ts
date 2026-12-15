@@ -10,10 +10,10 @@ const WIDTH_ENTRY: LegendEntry = { label: HOT_TEXTS.edgeWidth, swatch: 'bg-swatc
 const TYPE_ENTRY: LegendEntry = { label: HOT_TEXTS.typeBorder, swatch: 'bg-swatch-ring-dashed' };
 
 function hasTypeBox(box: SideBox): boolean {
-  return box.kind === 'open' ? box.children.some(hasTypeBox) : isTypeBox(box);
+	return box.kind === 'open' ? box.children.some(hasTypeBox) : isTypeBox(box);
 }
 
 export function hotDrawingLegend(graph: Graph, model: HotModel): LegendEntry[] {
-  const typed = [...model.left, ...model.right].some(hasTypeBox);
-  return [...roleLegend(graph, hotDrawnFiles(model)), WIDTH_ENTRY, ...(typed ? [TYPE_ENTRY] : [])];
+	const typed = [...model.left, ...model.right].some(hasTypeBox);
+	return [...roleLegend(graph, hotDrawnFiles(model)), WIDTH_ENTRY, ...(typed ? [TYPE_ENTRY] : [])];
 }

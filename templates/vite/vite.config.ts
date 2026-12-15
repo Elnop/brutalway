@@ -4,8 +4,8 @@ import react from '@vitejs/plugin-react';
 import { securityHeaders } from './securityHeaders.ts';
 
 export default defineConfig({
-  plugins: [react(), securityHeaders()],
-  resolve: {
-    alias: [{ find: /^@\//u, replacement: fileURLToPath(new URL('./src/', import.meta.url)) }],
-  },
+	plugins: [react(), securityHeaders()],
+	resolve: {
+		alias: [{ find: /^@\//u, replacement: fileURLToPath(new URL('./src/', import.meta.url)) }],
+	},
 });

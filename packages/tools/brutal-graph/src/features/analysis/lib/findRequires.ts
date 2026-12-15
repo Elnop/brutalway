@@ -4,8 +4,8 @@ import { requiredSpecifier } from '#src/features/analysis/lib/requiredSpecifier.
 import type { RawImport } from '#src/features/analysis/types/ImportsTypes.ts';
 
 export function findRequires(program: Program): RawImport[] {
-  return findNodes(program, (node) => {
-    const specifier = requiredSpecifier(node);
-    return specifier === null ? null : { specifier, kind: 'require' as const, offset: node.start };
-  });
+	return findNodes(program, (node) => {
+		const specifier = requiredSpecifier(node);
+		return specifier === null ? null : { specifier, kind: 'require' as const, offset: node.start };
+	});
 }

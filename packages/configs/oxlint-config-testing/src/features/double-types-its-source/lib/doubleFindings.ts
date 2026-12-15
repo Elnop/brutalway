@@ -1,8 +1,8 @@
 import type { ESTree } from '@oxlint/plugins';
 import type {
-  ExpectedSource,
-  ExportContext,
-  Finding,
+	ExpectedSource,
+	ExportContext,
+	Finding,
 } from '#src/features/double-types-its-source/doubleFindingTypes.ts';
 import { mockCallFinding } from '#src/features/double-types-its-source/lib/mockCallFinding.ts';
 import { realNamespaceOf } from '#src/features/double-types-its-source/lib/realNamespaceOf.ts';
@@ -11,18 +11,18 @@ import { satisfiedNames } from '#src/features/double-types-its-source/lib/satisf
 import { statementFindings } from '#src/features/double-types-its-source/lib/statementFindings.ts';
 
 export function doubleFindings(
-  program: ESTree.Program,
-  source: ExpectedSource,
-  calls: ESTree.CallExpression[],
+	program: ESTree.Program,
+	source: ExpectedSource,
+	calls: ESTree.CallExpression[],
 ): Finding[] {
-  const real = realNamespaceOf(program, source.accepted);
-  if (real === undefined) {
-    return [{ node: program, messageId: 'missingTypeImport', data: { source: source.display } }];
-  }
-  const runners = runnerImports(program);
-  const context: ExportContext = { real, satisfied: satisfiedNames(program), runners };
-  return [
-    ...program.body.flatMap((statement) => statementFindings(statement, context)),
-    ...calls.flatMap((call) => mockCallFinding(call, runners) ?? []),
-  ];
+	const real = realNamespaceOf(program, source.accepted);
+	if (real === undefined) {
+		return [{ node: program, messageId: 'missingTypeImport', data: { source: source.display } }];
+	}
+	const runners = runnerImports(program);
+	const context: ExportContext = { real, satisfied: satisfiedNames(program), runners };
+	return [
+		...program.body.flatMap((statement) => statementFindings(statement, context)),
+		...calls.flatMap((call) => mockCallFinding(call, runners) ?? []),
+	];
 }

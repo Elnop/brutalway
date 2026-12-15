@@ -1,4 +1,4 @@
 export type LongDoc = {
-  path: string;
-  lines: number;
+	path: string;
+	lines: number;
 };

@@ -10,18 +10,18 @@ const ASYNC_STORAGE_MOCK = `jest.mock('@react-native-async-storage/async-storage
 `;
 
 export const WITHOUT_ASYNC_STORAGE: FileEdit[] = [
-  { file: 'jest.setup.ts', replace: ASYNC_STORAGE_MOCK, with: '' },
-  { file: 'jest.setup.ts', replace: "import { jest } from '@jest/globals';\n", with: '' },
-  {
-    file: 'docs/reference/verifications.md',
-    replace: ', and swaps AsyncStorage for the in-memory mock of the package.',
-    with: '.',
-  },
-  {
-    file: 'AGENTS.md',
-    replace: ', and mocks AsyncStorage with the module of the package.',
-    with: '.',
-  },
+	{ file: 'jest.setup.ts', replace: ASYNC_STORAGE_MOCK, with: '' },
+	{ file: 'jest.setup.ts', replace: "import { jest } from '@jest/globals';\n", with: '' },
+	{
+		file: 'docs/reference/verifications.md',
+		replace: ', and swaps AsyncStorage for the in-memory mock of the package.',
+		with: '.',
+	},
+	{
+		file: 'AGENTS.md',
+		replace: ', and mocks AsyncStorage with the module of the package.',
+		with: '.',
+	},
 ];
 
 export const SERVER_STATE_LAYOUT = `    <I18nProvider>

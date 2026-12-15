@@ -1,4 +1,4 @@
 {
-  "extends": "./packages/configs/tsconfig/node.json",
-  "include": ["scripts"]
+	"extends": "./packages/configs/tsconfig/node.json",
+	"include": ["scripts"]
 }

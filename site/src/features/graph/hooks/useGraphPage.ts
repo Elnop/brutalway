@@ -8,19 +8,19 @@ import { graphView } from '@/features/graph/lib/graphView.ts';
 import { useLocation } from '@/shared/features/location/useLocation.ts';
 
 export function useGraphPage() {
-  const screen = graphScreenOfSearch(useLocation().search);
-  const source = useRepositoryInput();
-  const jsonGraph = useJsonGraph();
-  const fileReload = useFileReload(screen, jsonGraph.json !== null);
-  const lastRepository = useLastRepository(source.repository);
-  return {
-    screen: fileReload.reload ? 'form' : screen,
-    repository: source.repository,
-    lastRepository,
-    fileName: jsonGraph.json?.name ?? '',
-    fileLost: fileReload.lost,
-    retry: source.retry,
-    ...graphView(source.input, source.github, jsonGraph.json),
-    ...useGraphActions(source, jsonGraph, fileReload.dismiss),
-  };
+	const screen = graphScreenOfSearch(useLocation().search);
+	const source = useRepositoryInput();
+	const jsonGraph = useJsonGraph();
+	const fileReload = useFileReload(screen, jsonGraph.json !== null);
+	const lastRepository = useLastRepository(source.repository);
+	return {
+		screen: fileReload.reload ? 'form' : screen,
+		repository: source.repository,
+		lastRepository,
+		fileName: jsonGraph.json?.name ?? '',
+		fileLost: fileReload.lost,
+		retry: source.retry,
+		...graphView(source.input, source.github, jsonGraph.json),
+		...useGraphActions(source, jsonGraph, fileReload.dismiss),
+	};
 }

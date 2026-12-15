@@ -1,16 +1,16 @@
 import type { Node } from 'oxc-parser';
 import type {
-  ExternalLocation,
-  GraphExternal,
-  GraphExternalEdge,
+	ExternalLocation,
+	GraphExternal,
+	GraphExternalEdge,
 } from '#src/shared/graph-format/GraphTypes.ts';
 
 export type ExternalUse = {
-  kind: string;
-  name: string;
-  edgeKind: string;
-  scope?: string;
-  location: ExternalLocation;
+	kind: string;
+	name: string;
+	edgeKind: string;
+	scope?: string;
+	location: ExternalLocation;
 };
 
 export type ExternalsResult = { externals: GraphExternal[]; externalEdges: GraphExternalEdge[] };

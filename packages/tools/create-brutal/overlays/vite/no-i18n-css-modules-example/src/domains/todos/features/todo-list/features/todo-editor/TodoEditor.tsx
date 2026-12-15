@@ -6,50 +6,50 @@ import { useTitleForm } from '@/domains/todos/features/todo-list/shared/features
 import styles from '@/domains/todos/features/todo-list/features/todo-editor/TodoEditor.module.css';
 
 type TodoEditorProps = {
-  title: string;
-  onSave: (title: string) => void;
-  onCancel: () => void;
+	title: string;
+	onSave: (title: string) => void;
+	onCancel: () => void;
 };
 
 function cancelOnEscape(onCancel: () => void) {
-  return (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === 'Escape') onCancel();
-  };
+	return (event: KeyboardEvent<HTMLInputElement>) => {
+		if (event.key === 'Escape') onCancel();
+	};
 }
 
 type TodoEditorActionsProps = {
-  onCancel: () => void;
+	onCancel: () => void;
 };
 
 function TodoEditorActions({ onCancel }: TodoEditorActionsProps) {
-  return (
-    <>
-      <button type="submit" className="button button-small button-blue">
-        Save
-      </button>
-      <button type="button" className="button button-small" onClick={onCancel}>
-        Cancel
-      </button>
-    </>
-  );
+	return (
+		<>
+			<button type="submit" className="button button-small button-blue">
+				Save
+			</button>
+			<button type="button" className="button button-small" onClick={onCancel}>
+				Cancel
+			</button>
+		</>
+	);
 }
 
 export function TodoEditor({ title, onSave, onCancel }: TodoEditorProps) {
-  const id = useId();
-  const form = useTitleForm({ initialTitle: title, clearOnSubmit: false, onSubmit: onSave });
+	const id = useId();
+	const form = useTitleForm({ initialTitle: title, clearOnSubmit: false, onSubmit: onSave });
 
-  return (
-    <form className={styles.editor} onSubmit={form.submit}>
-      <TitleInput
-        id={id}
-        label={`Rename ${title}`}
-        error={form.error}
-        autoFocus
-        {...form.field}
-        onKeyDown={cancelOnEscape(onCancel)}
-      />
-      <TodoEditorActions onCancel={onCancel} />
-      <TitleError id={id} error={form.error} />
-    </form>
-  );
+	return (
+		<form className={styles.editor} onSubmit={form.submit}>
+			<TitleInput
+				id={id}
+				label={`Rename ${title}`}
+				error={form.error}
+				autoFocus
+				{...form.field}
+				onKeyDown={cancelOnEscape(onCancel)}
+			/>
+			<TodoEditorActions onCancel={onCancel} />
+			<TitleError id={id} error={form.error} />
+		</form>
+	);
 }

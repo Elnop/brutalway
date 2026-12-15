@@ -1,9 +1,9 @@
 {
-  "extends": "@brutalway/tsconfig/react-vite.json",
-  "compilerOptions": {
-    "paths": {
-      "@/*": ["./src/*"]
-    }
-  },
-  "include": ["src", "node_modules/.cache/i18next"]
+	"extends": "@brutalway/tsconfig/react-vite.json",
+	"compilerOptions": {
+		"paths": {
+			"@/*": ["./src/*"]
+		}
+	},
+	"include": ["src", "node_modules/.cache/i18next"]
 }

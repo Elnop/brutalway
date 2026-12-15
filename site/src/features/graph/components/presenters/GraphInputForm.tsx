@@ -5,34 +5,34 @@ import { GraphUrlRow } from '@/features/graph/components/presenters/GraphUrlRow.
 import { graphInput } from '@/features/graph/lib/graphInput.ts';
 
 type GraphInputFormProps = {
-  initialUrl: string;
-  onRepository: (url: string) => void;
-  onJsonFile: (file: File) => void;
+	initialUrl: string;
+	onRepository: (url: string) => void;
+	onJsonFile: (file: File) => void;
 };
 
 export function GraphInputForm({ initialUrl, onRepository, onJsonFile }: GraphInputFormProps) {
-  const [url, setUrl] = useState(initialUrl);
-  const [message, setMessage] = useState('');
+	const [url, setUrl] = useState(initialUrl);
+	const [message, setMessage] = useState('');
 
-  function submit(event: SyntheticEvent) {
-    event.preventDefault();
-    const input = graphInput(url);
-    setMessage(input.kind === 'error' ? input.message : '');
-    if (input.kind === 'github') onRepository(url.trim());
-  }
+	function submit(event: SyntheticEvent) {
+		event.preventDefault();
+		const input = graphInput(url);
+		setMessage(input.kind === 'error' ? input.message : '');
+		if (input.kind === 'github') onRepository(url.trim());
+	}
 
-  return (
-    <div className="graph-input">
-      <form className="graph-input-form" onSubmit={submit}>
-        <label htmlFor="graph-url">GitHub repository URL</label>
-        <GraphUrlRow url={url} hasError={message !== ''} onUrlChange={setUrl} />
-        {message !== '' && (
-          <p id="graph-url-error" role="alert">
-            {message}
-          </p>
-        )}
-      </form>
-      <GraphDropZone onJsonFile={onJsonFile} />
-    </div>
-  );
+	return (
+		<div className="graph-input">
+			<form className="graph-input-form" onSubmit={submit}>
+				<label htmlFor="graph-url">GitHub repository URL</label>
+				<GraphUrlRow url={url} hasError={message !== ''} onUrlChange={setUrl} />
+				{message !== '' && (
+					<p id="graph-url-error" role="alert">
+						{message}
+					</p>
+				)}
+			</form>
+			<GraphDropZone onJsonFile={onJsonFile} />
+		</div>
+	);
 }

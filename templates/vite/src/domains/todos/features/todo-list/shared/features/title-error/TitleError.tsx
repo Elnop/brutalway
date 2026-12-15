@@ -1,13 +1,13 @@
 type TitleErrorProps = {
-  id: string;
-  error: string | undefined;
+	id: string;
+	error: string | undefined;
 };
 
 export function TitleError({ id, error }: TitleErrorProps) {
-  if (error === undefined) return null;
-  return (
-    <p id={`${id}-error`} role="alert" className="field-error">
-      {error}
-    </p>
-  );
+	if (error === undefined) return null;
+	return (
+		<p id={`${id}-error`} role="alert" className="field-error">
+			{error}
+		</p>
+	);
 }

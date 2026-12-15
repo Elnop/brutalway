@@ -4,10 +4,10 @@ import type { ImportContext } from '#src/features/analysis/types/ResolutionTypes
 import { fixtureProjects } from '#test/support/lib/fixtureProjects.ts';
 
 export async function fixtureImportContext(): Promise<ImportContext> {
-  const { fs, projects } = await fixtureProjects();
-  return {
-    resolver: await createResolver(fs, projects),
-    packages: internalPackages(projects),
-    projects,
-  };
+	const { fs, projects } = await fixtureProjects();
+	return {
+		resolver: await createResolver(fs, projects),
+		packages: internalPackages(projects),
+		projects,
+	};
 }

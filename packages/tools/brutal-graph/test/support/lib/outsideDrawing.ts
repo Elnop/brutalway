@@ -4,7 +4,7 @@ import type { Page } from 'playwright';
 const RING_PARTS = '.bg-ring-node, .bg-ring-name, .bg-ring-folder';
 
 function measureOf(parts: string): string {
-  return `() => {
+	return `() => {
   const area = document.querySelector('.bg-drawing').getBoundingClientRect();
   const parts = document.querySelectorAll('.bg-drawing :is(${parts})');
   const outside = (box) =>
@@ -19,7 +19,7 @@ function measureOf(parts: string): string {
 }
 
 export async function outsideDrawing(page: Page, parts = RING_PARTS): Promise<string[]> {
-  const outside: unknown = await page.evaluate(`(${measureOf(parts)})()`);
-  assert.ok(Array.isArray(outside));
-  return outside.map(String);
+	const outside: unknown = await page.evaluate(`(${measureOf(parts)})()`);
+	assert.ok(Array.isArray(outside));
+	return outside.map(String);
 }
