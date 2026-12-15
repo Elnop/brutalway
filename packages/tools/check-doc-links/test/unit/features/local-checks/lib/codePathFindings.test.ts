@@ -68,10 +68,14 @@ describe('codePathFindings', () => {
       project([]),
       PREFIXES,
     );
-    const message = finding?.message ?? '';
-    const start =
-      'docs/a.md:1 mentions src/a.ts, which does not exist in the project: fix the path';
-    assert.ok(message.startsWith(start));
-    assert.ok(message.includes('is written as a pattern'));
+    assert.equal(
+      finding?.message,
+      [
+        'docs/a.md:1 mentions src/a.ts, which does not exist in the project: ',
+        'fix the path or remove it. ',
+        'A path that states a convention is written as a pattern,',
+        ' such as `dir/*.ts` or `dir/<feature>/X.test.ts`, which is not checked.',
+      ].join(''),
+    );
   });
 });

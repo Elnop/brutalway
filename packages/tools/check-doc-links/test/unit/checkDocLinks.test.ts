@@ -165,12 +165,15 @@ describe('check-doc-links', () => {
     const missingRun = run(project(files), OFFLINE, ['--local']);
     assert.equal(missingRun.status, 1);
     assert.equal(missingRun.lines.length, 1);
-    assert.ok(
-      missingRun.lines[0]?.startsWith(
-        'README.md:1 mentions src/x.ts, which does not exist in the project: fix the path',
-      ),
+    assert.equal(
+      missingRun.lines[0],
+      [
+        'README.md:1 mentions src/x.ts, which does not exist in the project: ',
+        'fix the path or remove it. ',
+        'A path that states a convention is written as a pattern,',
+        ' such as `dir/*.ts` or `dir/<feature>/X.test.ts`, which is not checked.',
+      ].join(''),
     );
-    assert.ok(missingRun.lines[0]?.includes('is written as a pattern'));
     const present = project({ ...files, 'src/x.ts': '' });
     assert.deepEqual(run(present, OFFLINE, ['--local']), { status: 0, lines: [] });
   });
