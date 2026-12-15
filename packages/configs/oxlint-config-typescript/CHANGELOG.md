@@ -1,5 +1,11 @@
 # @brutalkit/oxlint-config-typescript
 
+## 0.16.0
+
+### Minor Changes
+
+- 8486013: Count a tab as `tabWidth` columns in `line-width/max-len`, 2 by default, and add a `tabWidth` option to `typescriptConfig()`.
+
 ## 0.15.3
 
 ### Patch Changes

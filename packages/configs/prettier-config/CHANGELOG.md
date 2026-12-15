@@ -1,5 +1,11 @@
 # @brutalkit/prettier-config
 
+## 0.4.0
+
+### Minor Changes
+
+- 16ed7c4: Indent with tabs (`useTabs: true`, `tabWidth: 2`), and keep Markdown and YAML in spaces.
+
 ## 0.3.0
 
 ### Minor Changes

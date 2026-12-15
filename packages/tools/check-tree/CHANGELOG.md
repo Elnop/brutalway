@@ -1,5 +1,11 @@
 # @brutalkit/check-tree
 
+## 0.21.0
+
+### Minor Changes
+
+- 84c1ce5: Bound an integration test with a platform suffix to the graph of its platform: the entry is the platform variant when it exists, and each import counts as its platform variant.
+
 ## 0.20.2
 
 ### Patch Changes
