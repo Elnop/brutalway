@@ -83,6 +83,78 @@ describe('integrationBoundViolations', () => {
     assert.deepEqual(messagesOf(modules, ['native', 'web']), []);
   });
 
+  describe('a test with a platform suffix', () => {
+    const PLATFORMS = ['native', 'web'];
+    const WEB_TEST = 'test/integration/features/player/Player.web.test.tsx';
+    const PLAIN_TEST = 'test/integration/features/player/Player.test.tsx';
+    const PLAYER = 'src/features/player/Player.tsx';
+    const PLAYER_WEB = 'src/features/player/Player.web.tsx';
+    const PLAYER_NATIVE = 'src/features/player/Player.native.tsx';
+    const CONTROLS = 'src/features/player/Controls.tsx';
+    const CONTROLS_WEB = 'src/features/player/Controls.web.tsx';
+    const CONTROLS_NATIVE = 'src/features/player/Controls.native.tsx';
+    const variants = {
+      [PLAYER]: { runtime: [CONTROLS] },
+      [CONTROLS]: { runtime: [] },
+      [CONTROLS_WEB]: { runtime: [] },
+      [CONTROLS_NATIVE]: { runtime: [] },
+    };
+
+    function reported(imported: string, entry: string, test = WEB_TEST): string {
+      const reason = `does not import at runtime: ${BOUND}, ${WAY_OUT}`;
+      return `${test} imports ${imported}, which ${entry} ${reason}`;
+    }
+
+    it('the explicit web variant of an import of the entry is allowed', () => {
+      const modules = graph({ ...variants, [WEB_TEST]: { runtime: [PLAYER, CONTROLS_WEB] } });
+      assert.deepEqual(messagesOf(modules, PLATFORMS), []);
+    });
+
+    it('the unsuffixed path of an import that has a web variant is allowed', () => {
+      const modules = graph({ ...variants, [WEB_TEST]: { runtime: [PLAYER, CONTROLS] } });
+      assert.deepEqual(messagesOf(modules, PLATFORMS), []);
+    });
+
+    it('a native variant of an import of the entry is reported with the entry used', () => {
+      const modules = graph({ ...variants, [WEB_TEST]: { runtime: [PLAYER, CONTROLS_NATIVE] } });
+      assert.deepEqual(messagesOf(modules, PLATFORMS), [reported(CONTROLS_NATIVE, PLAYER)]);
+    });
+
+    it('another variant of the unit of the test is reported', () => {
+      const modules = graph({
+        ...variants,
+        [PLAYER_NATIVE]: { runtime: [] },
+        [WEB_TEST]: { runtime: [PLAYER, PLAYER_NATIVE] },
+      });
+      assert.equal(messagesOf(modules, PLATFORMS).length, 1);
+    });
+
+    it('the web variant of the entry is the only entry when it exists', () => {
+      const modules = graph({
+        ...variants,
+        [PLAYER_WEB]: { runtime: ['src/features/player/Seek.tsx'] },
+        'src/features/player/Seek.web.tsx': { runtime: [] },
+        [WEB_TEST]: {
+          runtime: [PLAYER_WEB, 'src/features/player/Seek.tsx', CONTROLS],
+        },
+      });
+      assert.deepEqual(messagesOf(modules, PLATFORMS), [reported(CONTROLS, PLAYER_WEB)]);
+    });
+
+    it('a test without platform suffix keeps exact paths and every variant as entry', () => {
+      const modules = graph({
+        ...variants,
+        [PLAYER_WEB]: { runtime: [] },
+        [PLAIN_TEST]: {
+          runtime: [PLAYER, PLAYER_WEB, CONTROLS_WEB],
+        },
+      });
+      assert.deepEqual(messagesOf(modules, PLATFORMS), [
+        reported(CONTROLS_WEB, PLAYER, PLAIN_TEST),
+      ]);
+    });
+  });
+
   it('a same-named file in a subfolder or in another folder is not the entry', () => {
     const modules = graph({
       [TEST]: { runtime: [ENTRY, TAX] },

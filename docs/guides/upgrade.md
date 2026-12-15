@@ -169,6 +169,7 @@ What the checkers say about such a test, verified on a copy of `templates/react-
 
 - check-tree, oxlint, `tsc` and knip accept the `*.web.test.tsx` file and the double of `vibrate.ts`. `Banner.test.tsx` wires the double at `test/support/mocks/shared/features/vibration/vibrate.ts` for `vibrate.ts`; `Banner.web.test.tsx` has none.
 - `unit-test-own-source` reads the platform suffix of a test name since dependency-cruiser-config 0.18.1: `Banner.web.test.tsx` is the test of `Banner.tsx`, and it may import `Banner.tsx` and its platform variants. With an earlier version the rule reports that import.
+- `integration-bound` bounds a `*.web.test.tsx` in `test/integration/` to the graph that the web Jest project runs: the entry is `Player.web.tsx` when it exists and `Player.tsx` otherwise, and the entry, its imports and the imports of the test are each read as their `.web` variant when there is one. The test may import `@/player/Controls` or `@/player/Controls.web`, and `Controls.native.tsx` or `Player.native.tsx` is reported.
 
 ### Order of work
 
