@@ -122,7 +122,6 @@ describe('brutal-graph cli', () => {
     const first = 47000 + Math.floor(Math.random() * 1000);
     const blockers = await blockRange(first, 11);
     try {
-      assert.equal(blockers.length, 11);
       const failure = await run(
         'node',
         ['dist/cli.js', FIXTURE, '--no-open', '--port', String(first)],

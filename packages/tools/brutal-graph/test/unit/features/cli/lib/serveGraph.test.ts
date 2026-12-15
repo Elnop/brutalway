@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, afterEach, before, describe, it } from 'node:test';
 import { serveGraph } from '#src/features/cli/lib/serveGraph.ts';
+import { isPortTaken } from '#test/support/lib/isPortTaken.ts';
 import { stubSourceFs } from '#test/support/lib/stubSourceFs.ts';
 import { syntheticGraph } from '#test/support/lib/syntheticGraph.ts';
 
@@ -260,8 +261,13 @@ describe('serveGraph', () => {
     const address = blocker.address();
     assert.ok(address !== null && typeof address === 'object');
     try {
-      const url = await start(address.port);
-      assert.equal(new URL(url).port, String(address.port + 1));
+      const asked = address.port;
+      const url = await start(asked);
+      const bound = Number(new URL(url).port);
+      assert.ok(bound > asked && bound <= asked + 10);
+      for (let skipped = asked + 1; skipped < bound; skipped += 1) {
+        assert.equal(await isPortTaken(skipped), true);
+      }
     } finally {
       await new Promise((resolve) => blocker.close(resolve));
     }
