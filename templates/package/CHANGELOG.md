@@ -1,5 +1,11 @@
 # template-package
 
+## 0.15.0
+
+### Minor Changes
+
+- f59b506: Indent with tabs: bump `@brutalway/prettier-config` to 0.4.0, `@brutalway/oxlint-config-typescript` to 0.16.0 and `@brutalway/check-tree` to 0.21.0, reformat the sources with tabs and ship an `.editorconfig`.
+
 ## 0.14.2
 
 ### Patch Changes

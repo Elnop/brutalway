@@ -1,5 +1,11 @@
 # create-brutal
 
+## 0.25.3
+
+### Patch Changes
+
+- f59b506: Pin `@brutalway/prettier-config` 0.4.0 in the Tailwind stack.
+
 ## 0.25.2
 
 ### Patch Changes
