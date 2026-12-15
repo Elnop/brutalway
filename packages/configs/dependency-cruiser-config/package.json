@@ -47,8 +47,8 @@
     "dependency-cruiser": "^18.7.2"
   },
   "devDependencies": {
-    "@brutalway/oxlint-config-typescript": "0.12.3",
-    "@brutalway/prettier-config": "0.3.0",
+    "@brutalway/oxlint-config-typescript": "0.16.0",
+    "@brutalway/prettier-config": "0.4.0",
     "@swc/core": "1.16.22",
     "dependency-cruiser": "18.9.0",
     "knip": "6.51.0",

@@ -504,7 +504,7 @@ export const FRONTEND_TAILWIND: StackChange[] = [
     removeDependencies: ['stylelint', '@brutalway/stylelint-config'],
     addDevDependencies: {
       '@brutalway/oxlint-config-tailwind': '0.1.7',
-      '@brutalway/prettier-config': '0.3.0',
+      '@brutalway/prettier-config': '0.4.0',
       'prettier-plugin-tailwindcss': '0.8.1',
       tailwindcss: '4.3.5',
     },
