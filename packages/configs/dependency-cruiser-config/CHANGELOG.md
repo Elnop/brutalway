@@ -1,5 +1,11 @@
 # @brutalkit/dependency-cruiser-config
 
+## 0.18.3
+
+### Patch Changes
+
+- 0ed9871: The `no-cross-shared` and `no-cross-sub-shared` messages propose nesting before merging: a shared domain whose private `shared/features/` holds the concept it depends on, or a sub-feature or a member that imports the `shared/features/` of its parent. Merging stays for two shared features that are one concept.
+
 ## 0.18.2
 
 ### Patch Changes
