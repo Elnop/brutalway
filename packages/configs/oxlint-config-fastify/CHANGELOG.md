@@ -1,5 +1,13 @@
 # @brutalkit/oxlint-config-fastify
 
+## 0.4.7
+
+### Patch Changes
+
+- 3effc2b: Accept `@brutalway/oxlint-config-typescript` 0.16.x in the peer range.
+- Updated dependencies [3effc2b]
+  - @brutalway/oxlint-config-node@0.4.6
+
 ## 0.4.6
 
 ### Patch Changes

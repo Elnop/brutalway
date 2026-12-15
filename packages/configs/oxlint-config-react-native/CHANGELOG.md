@@ -1,5 +1,14 @@
 # @brutalway/oxlint-config-react-native
 
+## 0.4.7
+
+### Patch Changes
+
+- 3effc2b: Accept `@brutalway/oxlint-config-typescript` 0.16.x in the peer range.
+- Updated dependencies [3effc2b]
+  - @brutalway/oxlint-config-react@0.7.7
+  - @brutalway/oxlint-config-zustand@0.4.9
+
 ## 0.4.6
 
 ### Patch Changes
