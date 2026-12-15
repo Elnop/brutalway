@@ -1,6 +1,6 @@
 # @brutalway/prettier-config
 
-Prettier config: single quotes, trailing commas everywhere, 100 columns. Everything else is Prettier's default.
+Prettier config: single quotes, trailing commas everywhere, 100 columns, indentation with tabs. Everything else is Prettier's default.
 
 ## Install
 
@@ -37,10 +37,16 @@ npm install --save-dev @brutalway/prettier-config prettier-plugin-tailwindcss
 | `singleQuote`        | `true`                                        |
 | `trailingComma`      | `all`                                         |
 | `printWidth`         | `100`                                         |
+| `useTabs`            | `true`, `false` for `*.md`, `*.yml`, `*.yaml` |
+| `tabWidth`           | `2`, the width `max-len` counts a tab for     |
 | `plugins`            | `prettier-plugin-tailwindcss`, `tailwind` only |
 | `tailwindStylesheet` | `./src/app/globals.css`, `tailwind` only       |
 
 The Tailwind variant reads the theme from `src/app/globals.css`, relative to the `package.json`, so custom tokens like `bg-ink` are sorted with the built-in classes.
+
+## Tabs
+
+Code is indented with tabs, so each reader sets the width in their editor. `tabWidth` is 2, the same value `max-len` of `@brutalway/oxlint-config-typescript` counts a tab for. Markdown and YAML stay in spaces: YAML forbids tabs, and tabs change the meaning of Markdown lists and code blocks. Pair it with an `.editorconfig` that sets `indent_style = tab` and `tab_width = 2`.
 
 ## Why 100 columns
 

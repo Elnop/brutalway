@@ -62,9 +62,20 @@ describe('@brutalway/prettier-config', () => {
 
   it('breaks a line over 100 columns and puts a trailing comma after the last argument', () => {
     const root = project('@brutalway/prettier-config', { 'main.ts': TOO_LONG_CALL });
-    const expected = `register(\n${TOO_LONG_ARGUMENTS.map((name) => `  ${name},\n`).join('')});\n`;
+    const expected = `register(\n${TOO_LONG_ARGUMENTS.map((name) => `\t${name},\n`).join('')});\n`;
     assert.ok(TOO_LONG_CALL.length > 100);
     assert.equal(format(root, 'main.ts'), expected);
+  });
+
+  it('indents code with tabs and Markdown and YAML with spaces', () => {
+    const root = project('@brutalway/prettier-config', {
+      'main.ts': 'if (ready) {\n  start();\n}\n',
+      'list.md': '- item\n  - nested\n',
+      'workflow.yml': 'jobs:\n  build:\n    steps: []\n',
+    });
+    assert.equal(format(root, 'main.ts'), 'if (ready) {\n\tstart();\n}\n');
+    assert.equal(format(root, 'list.md'), '- item\n  - nested\n');
+    assert.equal(format(root, 'workflow.yml'), 'jobs:\n  build:\n    steps: []\n');
   });
 
   it('leaves Tailwind classes in their order without the tailwind variant', () => {
