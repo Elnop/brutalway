@@ -1,5 +1,13 @@
 # @brutalkit/oxlint-config-zustand
 
+## 0.4.7
+
+### Patch Changes
+
+- ddaa349: The `export-placement` message of a store file says that a type describing a class goes in the types file as an interface of its shape, which the class implements.
+- Updated dependencies [ddaa349]
+  - @brutalway/oxlint-config-typescript@0.15.2
+
 ## 0.4.6
 
 ### Patch Changes

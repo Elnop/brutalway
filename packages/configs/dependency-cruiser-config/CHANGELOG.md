@@ -1,5 +1,11 @@
 # @brutalkit/dependency-cruiser-config
 
+## 0.18.2
+
+### Patch Changes
+
+- ab00310: The README explains the harmless `missing-tsc-transpiler` warning printed with `parser: 'swc'` and TypeScript 7.0.
+
 ## 0.18.1
 
 ### Patch Changes

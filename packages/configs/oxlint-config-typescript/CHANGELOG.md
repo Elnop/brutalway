@@ -1,5 +1,11 @@
 # @brutalkit/oxlint-config-typescript
 
+## 0.15.2
+
+### Patch Changes
+
+- ddaa349: The `export-placement` message for an exported type says that a type describing a class goes in the types file as an interface of its shape, which the class implements.
+
 ## 0.15.1
 
 ### Patch Changes

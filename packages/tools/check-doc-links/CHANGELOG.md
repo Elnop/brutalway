@@ -1,5 +1,11 @@
 # @brutalway/check-doc-links
 
+## 0.3.3
+
+### Patch Changes
+
+- dc39f91: The message of a missing code path says that a path stating a convention is written as a pattern, such as `dir/*.ts`, which the check skips.
+
 ## 0.3.2
 
 ### Patch Changes

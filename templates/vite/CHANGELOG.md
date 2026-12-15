@@ -1,5 +1,11 @@
 # template-vite
 
+## 0.19.1
+
+### Patch Changes
+
+- bb62040: Pin `playwright` at the version of `@playwright/test`, so a regenerated lockfile installs the browser that `npx playwright install` fetches.
+
 ## 0.19.0
 
 ### Minor Changes

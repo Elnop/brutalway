@@ -1,5 +1,11 @@
 # @brutalway/oxlint-config-testing
 
+## 0.3.2
+
+### Patch Changes
+
+- b450f45: The message of `double-types-its-source` for an untyped export shows the constant form, `export const x = value satisfies typeof Real.x`, next to the function forms.
+
 ## 0.3.1
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # create-brutal
 
+## 0.25.2
+
+### Patch Changes
+
+- bb62040: Remove the `playwright` dev dependency of the frontend templates when component tests are turned off.
+
 ## 0.25.1
 
 ### Patch Changes
