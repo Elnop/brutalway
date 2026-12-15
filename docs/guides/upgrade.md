@@ -237,6 +237,19 @@ check-secrets keeps gitleaks in the user cache folder, `<cache>/brutalway/check-
 5. Remove `@asamarts/alint` and `@brutalway/alint-config` from the dependencies, and the `@asamarts/alint` entry of `allowScripts`.
 6. Run `npm run check`.
 
+## Indent with tabs: prettier-config 0.4.0 and oxlint-config-typescript 0.16.0
+
+`@brutalway/prettier-config` 0.4.0 indents with tabs and counts a tab as 2 columns. `@brutalway/oxlint-config-typescript` 0.16.0 counts a tab as 2 columns in `line-width/max-len`. The reasons are in [Tabs](../concepts/tabs.md). To move an existing project:
+
+1. Bump `@brutalway/prettier-config` to 0.4.0 and `@brutalway/oxlint-config-typescript` to 0.16.0, and run `npm install`. A project whose Prettier uses another tab width passes it to `typescriptConfig('brutal', { tabWidth })` as well.
+2. Add the [`.editorconfig`](../../.editorconfig) of the repository to the root of the project: tabs of 2 columns, and spaces for `md`, `yml` and `yaml`.
+3. Run `npx prettier --write .` and commit the result alone, with no other change in it.
+4. Write the full hash of that commit in `.git-blame-ignore-revs`, one hash per line, and commit the file.
+5. Run `git config blame.ignoreRevsFile .git-blame-ignore-revs` in each clone. GitHub reads the file on its own.
+6. Run `npm run check`. A string that held indentation of the old width, such as a fixture with column numbers, or a line that Prettier now wraps differently, shows up here.
+
+A project made with create-brutal after this release starts with the `.editorconfig` and the new pins.
+
 ## Take the changes of a template
 
 This section is for a project made with `npm create brutal`. A project that installed the packages by hand only has the bumps above.
