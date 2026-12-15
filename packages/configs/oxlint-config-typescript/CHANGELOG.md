@@ -1,5 +1,11 @@
 # @brutalkit/oxlint-config-typescript
 
+## 0.15.3
+
+### Patch Changes
+
+- bb3d370: Say that a type describing a class is an object `type` it implements, not an `interface`, which the config refuses.
+
 ## 0.15.2
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # @brutalkit/dependency-cruiser-config
 
+## 0.18.4
+
+### Patch Changes
+
+- 0742d4f: Cite the nested domain and the owning concept in the no-cross-shared and no-cross-sub-shared messages.
+
 ## 0.18.3
 
 ### Patch Changes
