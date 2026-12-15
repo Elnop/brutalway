@@ -221,7 +221,7 @@ export const fastifyStack: Stack = {
 				{
 					file: TODOS_QUERIES_TEST,
 					replace: "\treturn createTodosQueries(new DatabaseSync(':memory:'));\n",
-					with: `${EMPTY_MEMORY_STORE}  return todos;\n`,
+					with: `${EMPTY_MEMORY_STORE}\treturn todos;\n`,
 				},
 				{
 					file: TODO_LIST_SERVICE_TEST,

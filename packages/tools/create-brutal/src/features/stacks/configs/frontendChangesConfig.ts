@@ -155,7 +155,7 @@ const COVERAGE_CONFIG = `\t\t\tcoverage: {
 				reporter: ['text'],
 				include: ['src/**/*.{ts,tsx}'],
 				exclude: [
-{{coverageEntries}}          'src/app/**',
+{{coverageEntries}}\t\t\t\t\t'src/app/**',
 					'**/*{Container,Layout,Page,Provider}.tsx',
 					'**/use[A-Z]*.ts',
 					'**/*{Client,Tracker,Keys,Types,Config,Schemas,Storage}.ts',
@@ -662,7 +662,7 @@ export const FRONTEND_UI_AND_STYLING: StackChange[] = [
 			{
 				file: '.claude/settings.json',
 				replace: '"hooks": {\n\t\t"PostToolUse": [',
-				with: `"hooks": {\n${VENDORED_PRE_TOOL_USE}    "PostToolUse": [`,
+				with: `"hooks": {\n${VENDORED_PRE_TOOL_USE}\t\t"PostToolUse": [`,
 			},
 			{
 				file: '.claude/settings.json',
