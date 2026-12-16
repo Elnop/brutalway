@@ -30,14 +30,9 @@ const HAS_FUNCTION_MEMBER = `:has(Property[method=true], ${FUNCTION_VALUE}, ${MO
 const WRAPPED_INIT = ':matches(TSAsExpression, TSSatisfiesExpression).init';
 const WRAPPED_OBJECT = `${EXPORTED_VARIABLE} > ${WRAPPED_INIT}`;
 const FUNCTION_INIT = ':matches(ArrowFunctionExpression, FunctionExpression).init';
-const NON_CONSTANT_DECLARATIONS =
-	'FunctionDeclaration, ClassDeclaration, TSTypeAliasDeclaration, TSInterfaceDeclaration';
-const CONFIG_FILE_DECLARATIONS = [
-	'FunctionDeclaration[id.name!=/Config$/]',
-	'ClassDeclaration',
-	'TSTypeAliasDeclaration',
-	'TSInterfaceDeclaration',
-].join(', ');
+const TYPE_DECLARATIONS = 'ClassDeclaration, TSTypeAliasDeclaration, TSInterfaceDeclaration';
+const NON_CONSTANT_DECLARATIONS = `FunctionDeclaration, ${TYPE_DECLARATIONS}`;
+const CONFIG_FILE_DECLARATIONS = `FunctionDeclaration[id.name!=/Config$/], ${TYPE_DECLARATIONS}`;
 const TYPE_DECLARATION = '/^TS(TypeAlias|Interface)Declaration$/';
 const GLOBAL_INTERFACE = 'TSModuleDeclaration[global=true] TSInterfaceDeclaration';
 const MODULE_INTERFACE = "TSModuleDeclaration[id.type='Literal'] TSInterfaceDeclaration";
