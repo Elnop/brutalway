@@ -109,6 +109,9 @@ describe('typescriptConfig levels', () => {
 		assert.deepEqual(lintAtLevel('rigorous'), [
 			'bug.ts:2 eslint(no-console)',
 			'deep5.ts:6 eslint(max-depth)',
+			'joined.ts:3 line-width(no-restricted-syntax)',
+			'joined.ts:4 line-width(no-restricted-syntax)',
+			'joined.ts:5 line-width(no-restricted-syntax)',
 			'long60.ts:1 eslint(max-lines-per-function)',
 			'wide130.ts:2 line-width(max-len)',
 		]);
@@ -120,6 +123,9 @@ describe('typescriptConfig levels', () => {
 			'deep4.ts:5 eslint(max-depth)',
 			'deep5.ts:5 eslint(max-depth)',
 			'deep5.ts:6 eslint(max-depth)',
+			'joined.ts:3 line-width(no-restricted-syntax)',
+			'joined.ts:4 line-width(no-restricted-syntax)',
+			'joined.ts:5 line-width(no-restricted-syntax)',
 			'long30.ts:1 eslint(max-lines-per-function)',
 			'long60.ts:1 eslint(max-lines-per-function)',
 			'six.ts:21 function-size(max-functions)',
