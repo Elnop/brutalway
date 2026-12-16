@@ -14,6 +14,9 @@ function diagnostics(name: string, folder: string): string[] {
 describe('reactNativeConfig', () => {
 	it('takes styles from the theme and keeps them out of JSX', () => {
 		assert.deepEqual(diagnostics('rules', 'src/features/'), [
+			'src/features/hermes/sortItems.ts:9 hermes-builtins(no-restricted-syntax)',
+			'src/features/hermes/sortItems.ts:10 hermes-builtins(no-restricted-syntax)',
+			'src/features/hermes/sortItems.ts:11 hermes-builtins(no-restricted-syntax)',
 			'src/features/i18n/I18nProvider.tsx:5 file-named-after-export(file-named-after-export)',
 			'src/features/i18n/I18nProvider.tsx:5 import(no-default-export)',
 			'src/features/profile/Avatar.test.tsx:5 jest(prefer-strict-equal)',
@@ -40,6 +43,14 @@ describe('reactNativeConfig', () => {
 		]);
 	});
 
+	it('forbids toSorted and Array.fromAsync, which Hermes lacks, not sort', () => {
+		assert.deepEqual(diagnostics('rules', 'src/features/hermes/'), [
+			'src/features/hermes/sortItems.ts:9 hermes-builtins(no-restricted-syntax)',
+			'src/features/hermes/sortItems.ts:10 hermes-builtins(no-restricted-syntax)',
+			'src/features/hermes/sortItems.ts:11 hermes-builtins(no-restricted-syntax)',
+		]);
+	});
+
 	it('checks a route of src/app/ against the rules that are not about names or props', () => {
 		assert.deepEqual(diagnostics('rules', 'src/app/'), [
 			'src/app/todos.tsx:2 eslint(no-restricted-imports)',
@@ -50,6 +61,7 @@ describe('reactNativeConfig', () => {
 			'src/app/todos.tsx:8 eslint(no-nested-ternary)',
 			'src/app/todos.tsx:9 eslint(no-console)',
 			'src/app/todos.tsx:10 component-roles(no-restricted-syntax)',
+			'src/app/todos.tsx:10 hermes-builtins(no-restricted-syntax)',
 			'src/app/todos.tsx:12 react-native(no-raw-text)',
 			'src/app/todos.tsx:12 theme-styles(no-restricted-syntax)',
 		]);

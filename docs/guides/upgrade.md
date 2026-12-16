@@ -289,7 +289,8 @@ A changeset that adds a rule, makes a rule stricter or changes a default says so
 
 ## React Native 0.87: oxlint-config-react-native 0.5.0
 
-`@brutalway/oxlint-config-react-native` 0.5.0 declares `react-native` `>=0.87.0` as a peer dependency. The `suspicious` category of oxlint-config-typescript enables `unicorn/no-array-sort`, which pushes `toSorted` over `sort`, and the classic Hermes engine has no `Array.prototype.toSorted`: an app on it crashes at startup with `toSorted is not a function` while Jest passes. React Native 0.87 is the first version where Hermes V1, which has it, is always enabled.
+`@brutalway/oxlint-config-react-native` 0.5.0 declares `react-native` `>=0.87.0` as a peer dependency: brutalway follows the current React Native and Expo SDK 58. It also reports `.toSorted(` and `Array.fromAsync(`, which Hermes lacks (measured on React Native 0.88.2, Hermes 260318099.0.5): an app that calls them crashes at startup while Jest, on Node, passes. `unicorn/no-array-sort` is off, since it pushed `sort` toward `toSorted`.
 
 1. A project on React Native 0.86 or earlier, or on Expo SDK 57 or earlier, upgrades to React Native 0.87 or later (Expo SDK 58 or later) first: `npm install` reports `ERESOLVE` otherwise.
 2. Bump `@brutalway/oxlint-config-react-native` to 0.5.0 and run `npm install`, then `npm run check`.
+3. Replace each `.toSorted(compare)` the check reports by `[...items].sort(compare)`, and each `Array.fromAsync(source)` by a `for await...of` loop that collects the items.

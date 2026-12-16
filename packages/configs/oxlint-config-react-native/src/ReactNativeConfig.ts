@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'oxlint';
 import type { OxlintConfig } from 'oxlint';
 import { jestRules } from '#src/features/jest/JestConfig.ts';
+import { hermesRules } from '#src/features/hermes/HermesConfig.ts';
 import { reactNativePluginRules } from '#src/features/native-plugin/ReactNativePluginConfig.ts';
 import { routerFilesOverrides } from '#src/features/router-files/RouterFilesConfig.ts';
 import { storageOverrides, storageRules } from '#src/features/storage/StorageConfig.ts';
@@ -33,6 +34,10 @@ export const reactNativeConfig: OxlintConfig = defineConfig({
 			name: 'react-native',
 			specifier: fileURLToPath(import.meta.resolve('eslint-plugin-react-native')),
 		},
+		{
+			name: 'hermes-builtins',
+			specifier: fileURLToPath(new URL('./hermesBuiltinsPlugin.js', import.meta.url)),
+		},
 	],
 	env: { browser: true, es2024: true },
 	ignorePatterns: ['.expo', 'android', 'ios', 'dist', 'expo-env.d.ts'],
@@ -42,6 +47,7 @@ export const reactNativeConfig: OxlintConfig = defineConfig({
 		...storageRules,
 		...reactNativePluginRules,
 		...jestRules,
+		...hermesRules,
 		'no-restricted-imports': [
 			'error',
 			{

@@ -22,7 +22,13 @@ export default defineConfig({
 
 ## Requirements
 
-`react-native` 0.87 or later, declared as a peer dependency: Expo SDK 58 or later. `@brutalway/oxlint-config-typescript` turns on the `suspicious` category of oxlint, which includes `unicorn/no-array-sort` and so pushes `toSorted` over `sort`. The classic Hermes engine has no `Array.prototype.toSorted`, so an app on it crashes at startup with `toSorted is not a function`, while Jest, which runs on Node, passes. Hermes V1 has it. React Native 0.87 is the first version where Hermes V1 is always on, on Android and on iOS (0.86 still lets a project opt out), and Expo SDK 58 is the first SDK on React Native 0.87 or later (SDK 57 ships 0.86).
+`react-native` 0.87 or later, declared as a peer dependency: this preset follows the current React Native, and Expo SDK 58 or later, the first SDK on React Native 0.87 or later (SDK 57 ships 0.86).
+
+## Hermes builtins
+
+Jest runs on Node, which has every recent builtin, so a call to a method Hermes lacks passes the tests and crashes the app. Measured on a Pixel 9 Pro XL, with React Native 0.88.2, Expo 58.1.3 and Hermes 260318099.0.5 (Static Hermes on, debug and release), `typeof` is `undefined` for `Array.prototype.toSorted`, `%TypedArray%.prototype.toSorted` and `Array.fromAsync`, and the app crashes at startup on `.toSorted(`. `toReversed`, `toSpliced`, `with`, `findLast`, `Object.groupBy`, `Map.groupBy`, `Promise.withResolvers` and `structuredClone` are there.
+
+So this preset reports any `.toSorted(` call, on an array or a typed array, and `Array.fromAsync(`. Copy then sort instead, `[...items].sort(compare)`, and collect an async iterable with a `for await...of` loop. It also turns off `unicorn/no-array-sort`, which the `suspicious` category of `@brutalway/oxlint-config-typescript` enables and which pushes `sort` toward `toSorted`.
 
 ## Usage
 
@@ -73,6 +79,7 @@ When a rule fires:
 - the files of `src/app/`, the routes of Expo Router, are left out of the rules on file names, exports and props: Expo Router picks the file name (`_layout.tsx`, `index.tsx`, `+not-found.tsx`, `hello+api.ts`, `[id].tsx`, a kebab-case route that becomes its URL), the default or named exports (`GET`, `ErrorBoundary`, `unstable_settings`, `generateStaticParams`, `redirectSystemPath`) and the props. The other rules, styles and raw text included, still apply to them. Expo Router reads its routes from `src/app/` by default, and the application code lives in `features/` and `shared/`
 - no relative imports: import through the aliases of `tsconfig.json`
 - `@react-native-async-storage/async-storage` is only imported in an `xStorage.ts` file, which the rest of the code calls, and in tests, which seed or clear it
+- no `.toSorted(` and no `Array.fromAsync(`, which Hermes lacks, and `unicorn/no-array-sort` off
 - `import/default` and `typescript/no-non-null-assertion` off
 - `.expo`, `android`, `ios`, `dist` and `expo-env.d.ts` ignored, and the `node` env for `*.config.ts`, `*.config.js` and `jest.setup.ts`
 

@@ -6,5 +6,7 @@
 	"size": "A size or a spacing comes from the theme: replace the literal with a token of the theme object, and add the token there if it is missing. 0 and percentages stay literal.",
 	"fontFamily": "A font comes from the theme: replace the literal with a token of the theme object, and add the token there if it is missing.",
 	"shadow": "A shadow comes from the theme: replace the literal with a token of the theme object, and add the token there if it is missing.",
-	"inlineStyle": "No inline style object: declare the style in the StyleSheet.create of this file and pass it as styles.x. A style that depends on a prop picks one of several styles of the sheet."
+	"inlineStyle": "No inline style object: declare the style in the StyleSheet.create of this file and pass it as styles.x. A style that depends on a prop picks one of several styles of the sheet.",
+	"toSorted": "The Hermes engine of React Native has no toSorted: copy then sort, [...items].sort(compare).",
+	"arrayFromAsync": "The Hermes engine of React Native has no Array.fromAsync: collect with a for await...of loop."
 }

@@ -5,6 +5,7 @@ export default defineConfig({
 		'src/ReactNativeConfig.ts',
 		'src/themeStylesPlugin.ts',
 		'src/storagePlacementPlugin.ts',
+		'src/hermesBuiltinsPlugin.ts',
 		'src/designSystemPrimitives.ts',
 		'src/designSystemPlugin.ts',
 		'src/themeColorsPlugin.ts',
