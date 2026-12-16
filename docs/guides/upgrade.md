@@ -286,3 +286,10 @@ To find the version, take the date of the first commit (`git log --reverse --for
 ## For maintainers
 
 A changeset that adds a rule, makes a rule stricter or changes a default says so in its first sentence, and says what a project does about it: fix the code, run a command, or add an entry under `newRules`. The release notes are built from these texts, so they are the only place a project learns about the change. [CONTRIBUTING.md](../../CONTRIBUTING.md#release) has the rest of the release process.
+
+## React Native 0.87: oxlint-config-react-native 0.5.0
+
+`@brutalway/oxlint-config-react-native` 0.5.0 declares `react-native` `>=0.87.0` as a peer dependency. The `suspicious` category of oxlint-config-typescript enables `unicorn/no-array-sort`, which pushes `toSorted` over `sort`, and the classic Hermes engine has no `Array.prototype.toSorted`: an app on it crashes at startup with `toSorted is not a function` while Jest passes. React Native 0.87 is the first version where Hermes V1, which has it, is always enabled.
+
+1. A project on React Native 0.86 or earlier, or on Expo SDK 57 or earlier, upgrades to React Native 0.87 or later (Expo SDK 58 or later) first: `npm install` reports `ERESOLVE` otherwise.
+2. Bump `@brutalway/oxlint-config-react-native` to 0.5.0 and run `npm install`, then `npm run check`.

@@ -20,6 +20,10 @@ export default defineConfig({
 });
 ```
 
+## Requirements
+
+`react-native` 0.87 or later, declared as a peer dependency: Expo SDK 58 or later. `@brutalway/oxlint-config-typescript` turns on the `suspicious` category of oxlint, which includes `unicorn/no-array-sort` and so pushes `toSorted` over `sort`. The classic Hermes engine has no `Array.prototype.toSorted`, so an app on it crashes at startup with `toSorted is not a function`, while Jest, which runs on Node, passes. Hermes V1 has it. React Native 0.87 is the first version where Hermes V1 is always on, on Android and on iOS (0.86 still lets a project opt out), and Expo SDK 58 is the first SDK on React Native 0.87 or later (SDK 57 ships 0.86).
+
 ## Usage
 
 Sizes, fonts and shadows are only rejected inside `StyleSheet.create`. Colors are rejected anywhere, so the theme lives in a file whose name ends with `ThemeConfig.ts`, where they are allowed, like a `THEME` constant in `ThemeConfig.ts`:
