@@ -1,5 +1,11 @@
 # @brutalway/oxlint-config-node
 
+## 0.4.7
+
+### Patch Changes
+
+- Accept `@brutalway/oxlint-config-typescript` 0.17.x in the peer range.
+
 ## 0.4.6
 
 ### Patch Changes

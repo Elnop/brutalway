@@ -1,5 +1,11 @@
 # create-brutal
 
+## 0.25.4
+
+### Patch Changes
+
+- afae28d: Format the fastify server file whatever the project name: the title now sits in its own constant, so the substituted line cannot make the other lines overflow
+
 ## 0.25.3
 
 ### Patch Changes

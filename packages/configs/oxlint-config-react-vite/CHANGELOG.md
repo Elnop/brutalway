@@ -1,5 +1,14 @@
 # @brutalkit/oxlint-config-react-vite
 
+## 0.7.8
+
+### Patch Changes
+
+- Accept `@brutalway/oxlint-config-typescript` 0.17.x in the peer range.
+- Updated dependencies
+  - @brutalway/oxlint-config-react@0.7.8
+  - @brutalway/oxlint-config-zustand@0.4.10
+
 ## 0.7.7
 
 ### Patch Changes

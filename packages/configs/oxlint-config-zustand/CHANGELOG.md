@@ -1,5 +1,11 @@
 # @brutalkit/oxlint-config-zustand
 
+## 0.4.10
+
+### Patch Changes
+
+- Accept `@brutalway/oxlint-config-typescript` 0.17.x in the peer range.
+
 ## 0.4.9
 
 ### Patch Changes

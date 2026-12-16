@@ -1,5 +1,11 @@
 # @brutalkit/dependency-cruiser-config
 
+## 0.18.5
+
+### Patch Changes
+
+- 7f665ed: The `no-cross-shared` message points to `src/app/` for a bridge between two features that a shared feature cannot hold: a pure function adapts one model into the other, each side declaring its own.
+
 ## 0.18.4
 
 ### Patch Changes

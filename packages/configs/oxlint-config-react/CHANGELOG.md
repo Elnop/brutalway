@@ -1,5 +1,11 @@
 # @brutalkit/oxlint-config-react
 
+## 0.7.8
+
+### Patch Changes
+
+- Accept `@brutalway/oxlint-config-typescript` 0.17.x in the peer range.
+
 ## 0.7.7
 
 ### Patch Changes

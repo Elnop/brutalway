@@ -1,5 +1,11 @@
 # @brutalkit/oxlint-config-typescript
 
+## 0.17.0
+
+### Minor Changes
+
+- From `rigorous` on, an array made only of string literals and joined, such as `['a b', 'c d'].join(' ')`, is reported like two literals joined with `+`: the text goes in a `.json` or `.md` file, or is shortened.
+
 ## 0.16.0
 
 ### Minor Changes

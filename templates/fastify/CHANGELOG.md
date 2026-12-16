@@ -1,5 +1,11 @@
 # template-fastify
 
+## 0.18.0
+
+### Minor Changes
+
+- afae28d: Hold the API title in a constant used by the OpenAPI and Swagger UI options
+
 ## 0.17.0
 
 ### Minor Changes
