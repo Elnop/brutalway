@@ -12,6 +12,8 @@ Node 26 is required, like the templates.
 
 `npx` can reuse an old create-brutal from its cache. At startup the CLI reads the `latest` version from the registry (`npm_config_registry`, else `https://registry.npmjs.org`, with a 1.5 s timeout). When it is newer than the running one, the CLI says so and runs `npx --yes create-brutal@<latest>` with the same arguments, then exits with its code. The check is silent and skipped when the network is down, with `--local`, outside an installed package (a checkout), and when `BRUTALWAY_SKIP_SELF_UPDATE=1` is set, which `update` sets itself when it runs an older version.
 
+The CLI asks for the project folder first. A folder that is not empty, an existing file or a name that is not a valid package name is explained and asked again, with what you typed still in the field. With `--yes` it stops with the same message instead.
+
 Besides the stack and its options, the CLI asks whether to run `git init` and `npm install`. Without git, the `prepare` script that installs the pre-commit hook is removed. The next steps tell you how to set it up later.
 
 ## Usage

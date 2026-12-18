@@ -211,6 +211,10 @@ describe('create-brutal', () => {
 			writeFileSync(join(cwd, 'app', 'file'), '');
 		});
 		assert.deepEqual(outcome(notEmpty), failure('app is not empty.'));
+		const aFile = run(['app', '--stack', 'fastify', '-y'], (cwd) =>
+			writeFileSync(join(cwd, 'app'), ''),
+		);
+		assert.deepEqual(outcome(aFile), failure('app is a file, not a folder.'));
 	});
 
 	it('refuses an unknown stack or flag, a choice without value and conflicting options', () => {
