@@ -5,7 +5,7 @@ import type {
 	OptionRules,
 	StackOption,
 } from '#src/shared/features/stack/StackTypes.ts';
-import { isChoice } from '#src/shared/features/stack/lib/optionValues.ts';
+import { candidateValues, isChoice } from '#src/shared/features/stack/lib/optionValues.ts';
 
 function rulesFor(option: StackOption, value: AnswerValue | undefined): OptionRules {
 	if (isChoice(option)) return option.values.find((candidate) => candidate.id === value) ?? {};
@@ -40,6 +40,16 @@ export function blockerOf(
 		}
 	}
 	return undefined;
+}
+
+export function allowedValues(
+	option: StackOption,
+	options: StackOption[],
+	answers: Answers,
+): AnswerValue[] {
+	return candidateValues(option).filter(
+		(value) => blockerOf(option, value, options, answers) === undefined,
+	);
 }
 
 export function satisfiesRules(options: StackOption[], answers: Answers): boolean {

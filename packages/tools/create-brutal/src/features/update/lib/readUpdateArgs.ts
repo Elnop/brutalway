@@ -18,6 +18,7 @@ export function readUpdateArgs(argv: string[]): UpdateArgs {
 			stack: { type: 'string' },
 			set: { type: 'string', multiple: true },
 			local: { type: 'boolean' },
+			yes: { type: 'boolean', short: 'y' },
 		},
 	});
 	return {
@@ -26,5 +27,6 @@ export function readUpdateArgs(argv: string[]): UpdateArgs {
 		stack: values.stack,
 		set: Object.fromEntries((values.set ?? []).map(answerOf)),
 		local: values.local === true,
+		yes: values.yes === true,
 	};
 }

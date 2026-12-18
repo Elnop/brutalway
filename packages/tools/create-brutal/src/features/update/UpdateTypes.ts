@@ -27,6 +27,7 @@ export type UpdateArgs = {
 	stack: string | undefined;
 	set: Answers;
 	local: boolean;
+	yes: boolean;
 };
 
 export type StartState = { state: BrutalwayState; attach: boolean };
@@ -35,4 +36,5 @@ export type UpdateTools = {
 	version: string;
 	renderCurrent: (state: BrutalwayState, dir: string, local: boolean) => Promise<void>;
 	resolveOptions: (stack: string, given: Answers) => Promise<Answers>;
+	askChanges: (stack: string, recorded: Answers) => Promise<Answers>;
 };

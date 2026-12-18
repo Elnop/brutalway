@@ -1,6 +1,6 @@
 import type { Resolution } from '#src/features/answers/CliTypes.ts';
 import { forcedMessage } from '#src/features/answers/lib/forcedMessage.ts';
-import { blockerOf } from '#src/shared/features/stack/lib/optionRules.ts';
+import { allowedValues, blockerOf } from '#src/shared/features/stack/lib/optionRules.ts';
 import { candidateValues, withDefaultFrom } from '#src/shared/features/stack/lib/optionValues.ts';
 import type {
 	AnswerValue,
@@ -21,9 +21,7 @@ export async function pickedAnswer(
 	known: Answers,
 	resolution: Resolution,
 ): Promise<AnswerValue> {
-	const allowed = candidateValues(option).filter(
-		(value) => blockerOf(option, value, resolution.options, known) === undefined,
-	);
+	const allowed = allowedValues(option, resolution.options, known);
 	const withDefault = withDefaultFrom(option, known);
 	const [first] = allowed;
 	if (first === undefined) throw new Error(`No value of ${option.id} works with the other options`);

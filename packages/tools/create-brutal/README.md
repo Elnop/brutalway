@@ -68,8 +68,11 @@ npx create-brutal@latest update
 
 `update` generates the project as the recorded version made it and as this version makes it, both with the recorded answers, commits the two in a temporary repository and cherry-picks the second into the project without committing. git does a 3-way merge with the first generation as base: the project's own changes stay, a file the template renamed keeps them, and the lines both sides changed hold conflict markers. `package.json` is merged key by key instead, keeping the project's value when both sides changed a key, and the lockfile is left to `npm install`. It refuses a working tree with changes, and rewrites `.brutalway.json` once the merge is in the working tree. When the version, the stack and the answers are those of `.brutalway.json`, it stops before generating anything and says the project is up to date.
 
+In a terminal, `update` run without `--to`, `--set` or `--yes` first shows the answers recorded in `.brutalway.json` and asks which ones to change, with a multiple choice where selecting none makes a plain update. It then asks each chosen option, offering only the values that work with the other answers, and goes on as if you had passed the matching `--set` flags. Without a terminal, or with one of these flags, nothing is asked.
+
 | Flag | Effect |
 |---|---|
+| `--yes` | skips the questions, for a plain update |
 | `--to <version>` | merges up to that version instead of the one running |
 | `--set <option>=<value>` | changes an answer during the update, repeatable |
 | `--from <version> --stack <id>` | for a project without `.brutalway.json`: the version and the stack that made it. The command refuses when fewer than half of the files of that version exist in the project |

@@ -26,8 +26,9 @@ an option with several values takes --<option> <value>.
 
 In a project made with create-brutal:
 
-  npx create-brutal@latest update [--to <version>] [--set <option>=<value>]
-      merge what changed in the template since the project was made
+  npx create-brutal@latest update [--to <version>] [--set <option>=<value>] [--yes]
+      merge what changed in the template since the project was made; in a terminal,
+      without --to, --set or --yes, it asks which recorded answers to change
   npx create-brutal@latest update --from <version> --stack <id> [--set ...]
       the same for a project made before .brutalway.json existed
   npx create-brutal@latest check

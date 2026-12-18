@@ -1,4 +1,5 @@
 import { log } from '@clack/prompts';
+import { chosenAnswers } from '#src/features/update/lib/chosenAnswers.ts';
 import { isUpToDate } from '#src/features/update/lib/isUpToDate.ts';
 import { checkProject } from '#src/features/update/lib/checkProject.ts';
 import { npxRenderer } from '#src/features/update/lib/npxRenderer.ts';
@@ -26,16 +27,17 @@ async function planOf(
 	tools: UpdateTools,
 ): Promise<CommandPlan> {
 	const args = readUpdateArgs(argv);
-	const { state: from, attach } = startState(dir, args);
+	const start = startState(dir, args);
 	const version =
 		command === 'check'
 			? runCommand('npm', ['view', 'create-brutal', 'version'], dir, true).trim()
 			: (args.to ?? tools.version);
-	const options = await tools.resolveOptions(from.stack, { ...from.options, ...args.set });
+	const set = await chosenAnswers(command, args, start, tools);
+	const options = await tools.resolveOptions(start.state.stack, { ...start.state.options, ...set });
 	return {
-		from,
-		to: { ...from, createBrutal: version, options },
-		attach,
+		from: start.state,
+		to: { ...start.state, createBrutal: version, options },
+		attach: start.attach,
 		render: rendererOf(tools, args.local),
 	};
 }

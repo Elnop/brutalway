@@ -8,6 +8,7 @@ import type { CliArgs } from '#src/features/answers/CliTypes.ts';
 import { readArgs } from '#src/features/answers/lib/readArgs.ts';
 import { resolveAnswers } from '#src/features/answers/lib/resolveAnswers.ts';
 import { askOption } from '#src/features/prompts/lib/askOption.ts';
+import { askUpdateChanges } from '#src/features/prompts/lib/askUpdateChanges.ts';
 import { askYesNo } from '#src/features/prompts/lib/askYesNo.ts';
 import { pickDir } from '#src/features/prompts/lib/pickDir.ts';
 import { pickPresetAnswers } from '#src/features/prompts/lib/pickPresetAnswers.ts';
@@ -86,6 +87,7 @@ function updateTools(): UpdateTools {
 		},
 		resolveOptions: async (stack, given) =>
 			resolveAnswers(findStack(stack).options, given, undefined),
+		askChanges: async (stack, recorded) => askUpdateChanges(findStack(stack), recorded),
 	};
 }
 
