@@ -1,9 +1,9 @@
 # Options
 
-`npm create brutal` creates a project from this template and asks one question per option below. Each answer adds or removes files, dependencies and scripts, and edits the docs to match, so whatever you pick, the project passes `npm run check` on the first run.
+`npm create brutal@latest` creates a project from this template and asks one question per option below. Each answer adds or removes files, dependencies and scripts, and edits the docs to match, so whatever you pick, the project passes `npm run check` on the first run.
 
 ```sh
-npm create brutal my-api -- --stack fastify
+npm create brutal@latest my-api -- --stack fastify
 ```
 
 ## Create a project without questions
@@ -11,7 +11,7 @@ npm create brutal my-api -- --stack fastify
 A yes/no option takes `--<option>` or `--no-<option>`, and `--yes` takes the default of every question left:
 
 ```sh
-npm create brutal my-api -- --stack fastify --no-database --yes
+npm create brutal@latest my-api -- --stack fastify --no-database --yes
 ```
 
 A preset file holds the same answers, and flags override it:
@@ -21,7 +21,7 @@ A preset file holds the same answers, and flags override it:
 ```
 
 ```sh
-npm create brutal my-api -- --preset fastify.json --yes
+npm create brutal@latest my-api -- --preset fastify.json --yes
 ```
 
 ## Every option

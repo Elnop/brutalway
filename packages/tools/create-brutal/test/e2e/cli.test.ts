@@ -11,7 +11,7 @@ const PACKAGE_ROOT = join(import.meta.dirname, '..', '..');
 const SHOW_CURSOR = '\u001B[?25h';
 const HIDE_CURSOR = '\u001B[?25l';
 
-const USAGE = `Usage: npm create brutal [dir] -- [flags]
+const USAGE = `Usage: npm create brutal@latest [dir] -- [flags]
 
   --stack <id>       vite, next, react-native, fastify, package
   --preset <name>    recommended, minimal or complete, or a JSON file with stack,

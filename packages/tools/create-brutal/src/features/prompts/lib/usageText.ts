@@ -26,7 +26,7 @@ function optionUsage(option: StackOption): string {
 }
 
 export function usageText(stacks: Stack[]): string {
-	return `Usage: npm create brutal [dir] -- [flags]
+	return `Usage: npm create brutal@latest [dir] -- [flags]
 
   --stack <id>       ${stacks.map((stack) => stack.id).join(', ')}
   --preset <name>    recommended, minimal or complete, or a JSON file with stack,

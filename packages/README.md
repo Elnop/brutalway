@@ -1,6 +1,6 @@
 # Packages
 
-The rules and every shared config are published from this folder as `@brutalway/*`, next to `create-brutal`, the CLI behind `npm create brutal`. Each package has its own README. The templates use them through their configs, and each template README lists the tools it uses and how they map to the [common rules](../docs/reference/rules.md).
+The rules and every shared config are published from this folder as `@brutalway/*`, next to `create-brutal`, the CLI behind `npm create brutal@latest`. Each package has its own README. The templates use them through their configs, and each template README lists the tools it uses and how they map to the [common rules](../docs/reference/rules.md).
 
 Each one installs on its own, in a project that did not start from a template: `npm install --save-dev @brutalway/oxlint-config-typescript`, for example. Their npm pages are linked below, and all of them are listed under the [`@brutalway`](https://www.npmjs.com/org/brutalway) scope.
 
@@ -8,7 +8,7 @@ Each one installs on its own, in a project that did not start from a template: `
 
 | Package | What it does | npm |
 |---|---|---|
-| [`create-brutal`](tools/create-brutal) | the CLI behind `npm create brutal` | [npm](https://www.npmjs.com/package/create-brutal) |
+| [`create-brutal`](tools/create-brutal) | the CLI behind `npm create brutal@latest` | [npm](https://www.npmjs.com/package/create-brutal) |
 | [`@brutalway/check`](tools/check) | `brutal-check` runs every check of a project in order, from the scripts and tools it has, and names the ones that failed | [npm](https://www.npmjs.com/package/@brutalway/check) |
 | [`@brutalway/playwright-fixtures`](tools/playwright-fixtures) | fail a test when the page throws, axe-core violations as readable lines | [npm](https://www.npmjs.com/package/@brutalway/playwright-fixtures) |
 | [`brutal-graph`](tools/brutal-graph) | navigable graph of the imports between files of a JS/TS repository; CLI on a local folder, GitHub loader in the library | [npm](https://www.npmjs.com/package/brutal-graph) |

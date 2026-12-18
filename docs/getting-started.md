@@ -5,7 +5,7 @@ In this tutorial you create a front end with template-vite, add a small feature 
 ## Create the project
 
 ```sh
-npm create brutal my-app -- --stack vite --yes
+npm create brutal@latest my-app -- --stack vite --yes
 cd my-app
 npx playwright install --only-shell chromium
 npm run dev

@@ -19,4 +19,4 @@ export const RIGOR_LEVELS = [
 	},
 ];
 
-export const LEVEL_COMMAND = 'npm create brutal my-app -- --level rigorous';
+export const LEVEL_COMMAND = 'npm create brutal@latest my-app -- --level rigorous';

@@ -9,7 +9,7 @@ Part of [brutalway](https://github.com/Elnop/brutalway), which also publishes th
 ## Create a project from it
 
 ```sh
-npm create brutal my-app -- --stack next
+npm create brutal@latest my-app -- --stack next
 ```
 
 The CLI asks which parts to keep or add. [Options](docs/reference/options.md) lists them, with what each one changes and the flags to answer without questions.
@@ -38,7 +38,7 @@ npm run dev
 - [Working with an agent](docs/guides/work-with-an-agent.md): the Claude Code hook that sends the errors back to the agent
 - [Commands](docs/reference/commands.md): the npm scripts and what CI runs
 - [Layout](docs/reference/layout.md): the layers, the shared features and where each file goes
-- [Options](docs/reference/options.md): what each option of `npm create brutal` adds or removes
+- [Options](docs/reference/options.md): what each option of `npm create brutal@latest` adds or removes
 - [Verifications](docs/reference/verifications.md): every rule and the tool that enforces it
 - [Architecture](docs/concepts/architecture.md): the patterns this template borrows from, with what it takes and what it leaves out
 

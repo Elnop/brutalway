@@ -1,6 +1,6 @@
 # Checkers by stack
 
-Every tool `npm run check` runs, with `brutal-check` ([`@brutalway/check`](../../packages/tools/check)), in a project created with `npm create brutal`, the stacks that run it and what it rejects. The pre-commit hook and CI run the same command. The details and the messages are in each template's `verifications.md`: [vite](../../templates/vite/docs/reference/verifications.md), [next](../../templates/next/docs/reference/verifications.md), [react-native](../../templates/react-native/docs/reference/verifications.md), [fastify](../../templates/fastify/docs/reference/verifications.md), [package](../../templates/package/docs/reference/verifications.md). The rules themselves, grouped by theme, are in [Common rules](rules.md).
+Every tool `npm run check` runs, with `brutal-check` ([`@brutalway/check`](../../packages/tools/check)), in a project created with `npm create brutal@latest`, the stacks that run it and what it rejects. The pre-commit hook and CI run the same command. The details and the messages are in each template's `verifications.md`: [vite](../../templates/vite/docs/reference/verifications.md), [next](../../templates/next/docs/reference/verifications.md), [react-native](../../templates/react-native/docs/reference/verifications.md), [fastify](../../templates/fastify/docs/reference/verifications.md), [package](../../templates/package/docs/reference/verifications.md). The rules themselves, grouped by theme, are in [Common rules](rules.md).
 
 ```mermaid
 flowchart LR

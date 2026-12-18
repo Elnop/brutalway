@@ -4,7 +4,7 @@ The rules every template shares, the tool that enforces each one and the message
 
 The words feature, sub-feature, domain, member, shared feature, kind folder and consumer are defined in the [glossary](glossary.md).
 
-All of them run in `npm run check`, in the pre-commit hook and in CI. The messages below come from a project created with `npm create brutal`.
+All of them run in `npm run check`, in the pre-commit hook and in CI. The messages below come from a project created with `npm create brutal@latest`.
 
 template-react-native has no CSS, so stylelint does not run there. The colors, sizes and fonts come from the theme object of `src/shared/features/theme/ThemeConfig.ts`, and [`@brutalway/oxlint-config-react-native`](../../packages/configs/oxlint-config-react-native) rejects a literal in a `StyleSheet.create` and a style object written in JSX. The template extends it.
 
@@ -30,7 +30,7 @@ The same grouping applies inside a domain: when a shared feature of the domain d
 
 check-tree rejects a folder these layers do not name, so `src/shared/<x>/` is `not-a-layer` and moves to `src/shared/features/<x>/`, and a file at the root of a domain, of a `features/`, of a `domains/` or of a `shared/`. It also rejects a file of a shared feature that a single feature or a single domain uses, tests not counted, which moves into that consumer: a root shared feature used by one domain only moves into the `shared/features/` of that domain. It rejects a shared feature whose files, tests aside, form two groups that never import each other, which splits in two. A domain without a member is allowed.
 
-The folders of template-vite, as `npm create brutal` writes them. A solid arrow is an import that passes the check, a dotted one an import that fails it.
+The folders of template-vite, as `npm create brutal@latest` writes them. A solid arrow is an import that passes the check, a dotted one an import that fails it.
 
 ```mermaid
 flowchart TB

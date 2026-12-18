@@ -1,7 +1,7 @@
 import type { CopyStatus } from '@/shared/features/command-line/ClipboardTypes.ts';
 import { useCopyToClipboard } from '@/shared/features/command-line/useCopyToClipboard.ts';
 
-const DEFAULT_COMMAND = 'npm create brutal my-app';
+const DEFAULT_COMMAND = 'npm create brutal@latest my-app';
 
 const STATUS_LABELS: Record<CopyStatus, string> = {
 	idle: 'copy',

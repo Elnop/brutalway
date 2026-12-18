@@ -5,7 +5,7 @@ Creates a project from one of the [brutalway](https://github.com/Elnop/brutalway
 ## Install
 
 ```sh
-npm create brutal my-app
+npm create brutal@latest my-app
 ```
 
 Node 26 is required, like the templates.
@@ -23,7 +23,7 @@ After the stack, the CLI offers a preset of answers: Recommended, Minimal, Compl
 A yes/no option has the flags `--<option>` and `--no-<option>`, an option with several values takes `--<option> <value>`. `--yes` takes the default for every question left:
 
 ```sh
-npm create brutal my-app -- --stack vite --styling tailwind --no-e2e --yes
+npm create brutal@latest my-app -- --stack vite --styling tailwind --no-e2e --yes
 ```
 
 ### Pick a built-in preset
@@ -47,13 +47,13 @@ A preset file holds the same answers, and flags override it. A `--preset` value 
 ```
 
 ```sh
-npm create brutal my-app -- --preset minimal.json --yes
+npm create brutal@latest my-app -- --preset minimal.json --yes
 ```
 
 ### List the stacks and their options
 
 ```sh
-npm create brutal -- --help
+npm create brutal@latest -- --help
 ```
 
 It lists the stacks, their options, the values of each option and its default.

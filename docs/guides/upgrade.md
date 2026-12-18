@@ -24,7 +24,7 @@ Both packages bring explicit domains and a breaking move: a shared feature lives
 3. Rewrite the paths of `.check-tree-known-violations.json` and the globs of `.jscpd.json` and `knip.json` that name a moved folder, and update the baseline of dependency-cruiser the same way. Check in the diff that no entry was added and no count raised.
 4. Run `npm run check`. The new rules, `sub-feature-only-from-parent`, `domain-shared-private` and `domain-shared-not-to-features`, start at 0 for check-exceptions: a project that already imports sub-features from `src/app/` fixes them, or turns the parent into a domain.
 
-In a project made with `npm create brutal`, `npx create-brutal@latest update` does the moves. If it warns that `devDependencies.@brutalway/check-tree` or `devDependencies.@brutalway/dependency-cruiser-config` kept the project's value, because you changed the pins by hand, set them to 0.19.0 and 0.15.0 or later before `npm install`.
+In a project made with `npm create brutal@latest`, `npx create-brutal@latest update` does the moves. If it warns that `devDependencies.@brutalway/check-tree` or `devDependencies.@brutalway/dependency-cruiser-config` kept the project's value, because you changed the pins by hand, set them to 0.19.0 and 0.15.0 or later before `npm install`.
 
 ## dependency-cruiser-config 0.16.0: feature-shared-private
 
@@ -222,7 +222,7 @@ check-secrets keeps gitleaks in the user cache folder, `<cache>/brutalway/check-
 
 ## Moving off alint
 
-`@brutalway/alint-config` and `@asamarts/alint` are gone: [`check-repo`](../../packages/tools/check-repo) checks the pinned versions and the allowed subfolders, [`check-doc-links`](../../packages/tools/check-doc-links) the links, anchors and cited paths of the docs, and check-tree the content of kind folders (`kind-folder-content`). In a project made with `npm create brutal`, `npx create-brutal@latest update` brings the new configuration, and an existing `.alint-baseline.json` still has to be replaced with steps 3 and 4. For any other project:
+`@brutalway/alint-config` and `@asamarts/alint` are gone: [`check-repo`](../../packages/tools/check-repo) checks the pinned versions and the allowed subfolders, [`check-doc-links`](../../packages/tools/check-doc-links) the links, anchors and cited paths of the docs, and check-tree the content of kind folders (`kind-folder-content`). In a project made with `npm create brutal@latest`, `npx create-brutal@latest update` brings the new configuration, and an existing `.alint-baseline.json` still has to be replaced with steps 3 and 4. For any other project:
 
 1. Install `@brutalway/check-repo` and a `@brutalway/check-doc-links` that has `docLinks.pathPrefixes` (0.3.0 or later), and set `"repo": "check-repo"` in the scripts.
 2. Move the `prefixes` of the `doc-paths-resolve` rule into `docLinks.pathPrefixes` in `package.json`, and the rules that allowed the shadcn subfolders into `check-repo.allowedSubfolders` (`{ "third-party": ["shadcn"] }`). A published library sets `check-repo.dependencyTypes` to `["devDependencies"]`.
@@ -253,9 +253,9 @@ A project made with create-brutal after this release starts with the `.editorcon
 
 ## Take the changes of a template
 
-This section is for a project made with `npm create brutal`. A project that installed the packages by hand only has the bumps above.
+This section is for a project made with `npm create brutal@latest`. A project that installed the packages by hand only has the bumps above.
 
-A project made with `npm create brutal` does not follow its template on its own: once created, the code is yours. create-brutal records the version that made the project and the answers given in `.brutalway.json`, and merges what changed since then:
+A project made with `npm create brutal@latest` does not follow its template on its own: once created, the code is yours. create-brutal records the version that made the project and the answers given in `.brutalway.json`, and merges what changed since then:
 
 ```sh
 npx create-brutal@latest update

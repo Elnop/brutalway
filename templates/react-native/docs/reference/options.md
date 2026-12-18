@@ -1,9 +1,9 @@
 # Options
 
-`npm create brutal` creates a project from this template and asks one question per option below. Each answer adds or removes files, dependencies and scripts, and edits the docs to match, so whatever you pick, the project passes `npm run check` on the first run.
+`npm create brutal@latest` creates a project from this template and asks one question per option below. Each answer adds or removes files, dependencies and scripts, and edits the docs to match, so whatever you pick, the project passes `npm run check` on the first run.
 
 ```sh
-npm create brutal my-app -- --stack react-native
+npm create brutal@latest my-app -- --stack react-native
 ```
 
 `app.json` takes the name of the project, and the identifier of the app on the stores becomes `com.example.<name>`, without its dashes: change it before the first build.
@@ -13,7 +13,7 @@ npm create brutal my-app -- --stack react-native
 A yes/no option takes `--<option>` or `--no-<option>`, and `--yes` takes the default of every question left:
 
 ```sh
-npm create brutal my-app -- --stack react-native --expo-go --dark-theme --yes
+npm create brutal@latest my-app -- --stack react-native --expo-go --dark-theme --yes
 ```
 
 A preset file holds the same answers, and flags override it:
@@ -23,7 +23,7 @@ A preset file holds the same answers, and flags override it:
 ```
 
 ```sh
-npm create brutal my-app -- --preset react-native.json --yes
+npm create brutal@latest my-app -- --preset react-native.json --yes
 ```
 
 ## Every option

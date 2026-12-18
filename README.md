@@ -8,7 +8,7 @@
 Project templates where the conventions are enforced by deterministic checks. When several people or AI agents write in the same codebase, a convention that is only written down drifts within days. Here each one is a lint rule, an import rule or a tree rule, and `npm run check` fails with a message that says what to change.
 
 ```sh
-npm create brutal my-app
+npm create brutal@latest my-app
 ```
 
 The CLI asks for a stack, then for the parts to keep. Every combination passes `npm run check`. Each lint config, plugin and check is also published on its own under [`@brutalway`](https://www.npmjs.com/org/brutalway), for a project that did not start from a template: the [packages](packages/README.md) page lists them.
