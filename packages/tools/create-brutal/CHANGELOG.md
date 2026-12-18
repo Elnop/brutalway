@@ -1,5 +1,18 @@
 # create-brutal
 
+## 0.26.0
+
+### Minor Changes
+
+- f9f62f9: Say which answer a rule imposes: when an interactive question is skipped because the other options leave one value, the CLI prints that value and the option behind it
+- 8e740a1: Ask what to change when `update` runs in a terminal without `--to`, `--set` or the new `--yes`: the CLI lists the recorded answers, asks which ones to change and their new values, then updates as if they were passed with `--set`
+- 7d70ea7: Offer the Recommended, Minimal and Complete presets after the stack question, next to the step by step questions, and accept `--preset recommended|minimal|complete` as well as a JSON file
+
+### Patch Changes
+
+- dc8f4dd: Ask the project folder again, with the reason, when the one given on the command line is invalid or not empty, and refuse a path that is a file with a clear message instead of a raw ENOTDIR
+- e2049a2: List every limit of the rigor levels in the level question: nesting depth, parameters and variables per function next to the lengths
+
 ## 0.25.4
 
 ### Patch Changes
