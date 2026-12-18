@@ -1,13 +1,9 @@
+import { pickedAnswer } from '#src/features/answers/lib/pickedAnswer.ts';
+import type { AskOption, Notify, Resolution } from '#src/features/answers/CliTypes.ts';
 import { flag } from '#src/features/answers/lib/flag.ts';
 import { blockerOf } from '#src/shared/features/stack/lib/optionRules.ts';
-import {
-	candidateValues,
-	isChoice,
-	withDefaultFrom,
-} from '#src/shared/features/stack/lib/optionValues.ts';
+import { candidateValues, isChoice } from '#src/shared/features/stack/lib/optionValues.ts';
 import type { AnswerValue, Answers, StackOption } from '#src/shared/features/stack/StackTypes.ts';
-
-type AskOption = (option: StackOption, allowed: AnswerValue[]) => Promise<AnswerValue>;
 
 function checkGiven(option: StackOption, value: AnswerValue): void {
 	if (candidateValues(option).includes(value)) return;
@@ -33,25 +29,6 @@ function givenAnswer(
 	return chosen;
 }
 
-async function pickedAnswer(
-	option: StackOption,
-	options: StackOption[],
-	known: Answers,
-	ask: AskOption | undefined,
-): Promise<AnswerValue> {
-	const allowed = candidateValues(option).filter(
-		(value) => blockerOf(option, value, options, known) === undefined,
-	);
-	const withDefault = withDefaultFrom(option, known);
-	const [first] = allowed;
-	if (first === undefined) throw new Error(`No value of ${option.id} works with the other options`);
-	if (allowed.length === 1) return first;
-	if (ask === undefined) {
-		return allowed.includes(withDefault.default) ? withDefault.default : first;
-	}
-	return ask(withDefault, allowed);
-}
-
 function checkAllGiven(options: StackOption[], given: Answers): void {
 	for (const option of options) {
 		const value = given[option.id];
@@ -63,7 +40,9 @@ export async function resolveAnswers(
 	options: StackOption[],
 	given: Answers,
 	ask: AskOption | undefined,
+	notify?: Notify,
 ): Promise<Answers> {
+	const resolution: Resolution = { options, ask, notify };
 	checkAllGiven(options, given);
 	const answers: Answers = {};
 	for (const option of options) {
@@ -71,7 +50,7 @@ export async function resolveAnswers(
 		const chosen = given[option.id];
 		answers[option.id] =
 			chosen === undefined
-				? await pickedAnswer(option, options, known, ask)
+				? await pickedAnswer(option, known, resolution)
 				: givenAnswer(option, chosen, options, known);
 	}
 	return answers;

@@ -163,3 +163,17 @@ describe('resolveAnswers', () => {
 		);
 	});
 });
+
+describe('resolveAnswers forced answers', () => {
+	it('reports each question skipped because a rule leaves one value', async () => {
+		const messages: string[] = [];
+		await resolveAnswers(OPTIONS, { store: false }, undefined, (message) => messages.push(message));
+		assert.deepStrictEqual(messages, ['example is set to no because of store no']);
+	});
+
+	it('reports nothing when every answer was free', async () => {
+		const messages: string[] = [];
+		await resolveAnswers(OPTIONS.slice(2), {}, undefined, (message) => messages.push(message));
+		assert.deepStrictEqual(messages, []);
+	});
+});

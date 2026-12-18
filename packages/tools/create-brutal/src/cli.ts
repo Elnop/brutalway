@@ -51,6 +51,7 @@ async function askChoices(argv: string[], first: CliArgs): Promise<ProjectChoice
 		stack.options,
 		args.options,
 		args.yes ? undefined : askOption,
+		args.yes ? undefined : (message) => log.info(message),
 	);
 	return {
 		dir,

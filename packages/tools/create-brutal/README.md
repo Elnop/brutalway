@@ -114,7 +114,7 @@ Each stack is described in `src/features/stacks/lib/viteStack.ts`, `src/features
 
 A replacement or an anchor that cannot be found stops the CLI with the file name and the missing text, so a project is never left half edited.
 
-An option is yes/no with a `default` of `true` or `false`, or a choice between `values`. An option that defaults to `false` only adds things: an overlay, dependencies, doc lines. An option or a value can declare `requires` (other options are forced to these values) and `conflicts` (other options cannot take them). The CLI skips a question whose answer is already decided and only offers the values that still work.
+An option is yes/no with a `default` of `true` or `false`, or a choice between `values`. An option that defaults to `false` only adds things: an overlay, dependencies, doc lines. An option or a value can declare `requires` (other options are forced to these values) and `conflicts` (other options cannot take them). The CLI skips a question whose answer is already decided and only offers the values that still work. When it skips one in the interactive mode, it says so: `example is set to no because of zustand no`.
 
 The project gets no `version` in `package.json`, unless the stack sets `projectVersion`, as `package` does.
 

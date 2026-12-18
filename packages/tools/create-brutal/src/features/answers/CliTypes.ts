@@ -1,4 +1,4 @@
-import type { Answers } from '#src/shared/features/stack/StackTypes.ts';
+import type { AnswerValue, Answers, StackOption } from '#src/shared/features/stack/StackTypes.ts';
 
 export type CliArgs = {
 	dir: string | undefined;
@@ -12,3 +12,13 @@ export type CliArgs = {
 };
 
 export type Preset = { stack?: string; git?: boolean; install?: boolean; options: Answers };
+
+export type AskOption = (option: StackOption, allowed: AnswerValue[]) => Promise<AnswerValue>;
+
+export type Notify = (message: string) => void;
+
+export type Resolution = {
+	options: StackOption[];
+	ask: AskOption | undefined;
+	notify: Notify | undefined;
+};
