@@ -91,7 +91,7 @@ A combination that cannot work stops the CLI before anything is written, with a 
 | `claude-hook` | yes | the Claude Code hook that lints each edited file |
 | `ci` | yes | the GitHub Actions workflow that runs the checks |
 | `unit-tests` | yes | the unit tests, their runner and the `test` script |
-| `level` | `brutal` | the rigor of the lint: `permissive` (architecture, dead code and bug rules, no size limit), `rigorous` (50 lines per function, 300 per file, 120 columns) or `brutal` (25 lines per function, 5 functions per file, 100 columns) |
+| `level` | `brutal` | the rigor of the lint: `permissive` (architecture, dead code and bug rules, no size limit), `rigorous` (50 lines, 4 nesting levels and 4 parameters per function, 300 lines per file, 120 columns) or `brutal` (25 lines, 3 nesting levels, 4 parameters and 5 variables per function, 5 functions per file, 100 columns) |
 | `package-manager` | `npm` | npm, or pnpm with `--package-manager pnpm` |
 
 Without `example`, the todo list goes and the layers stay, with the least code the checks accept. The options page of each template says what remains.
