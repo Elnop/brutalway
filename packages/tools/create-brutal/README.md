@@ -14,7 +14,7 @@ Node 26 is required, like the templates.
 
 The CLI asks for the project folder first. A folder that is not empty, an existing file or a name that is not a valid package name is explained and asked again, with what you typed still in the field. With `--yes` it stops with the same message instead.
 
-Besides the stack and its options, the CLI asks whether to run `git init` and `npm install`. Without git, the `prepare` script that installs the pre-commit hook is removed. The next steps tell you how to set it up later.
+After the stack, the CLI offers a preset of answers: Recommended, Minimal, Complete or Step by step, which asks every option one by one. A preset never sets `package-manager`, so that question stays. Besides the stack and its options, the CLI asks whether to run `git init` and `npm install`. Without git, the `prepare` script that installs the pre-commit hook is removed. The next steps tell you how to set it up later.
 
 ## Usage
 
@@ -26,9 +26,21 @@ A yes/no option has the flags `--<option>` and `--no-<option>`, an option with s
 npm create brutal my-app -- --stack vite --styling tailwind --no-e2e --yes
 ```
 
+### Pick a built-in preset
+
+`--preset recommended|minimal|complete` sets the answers of the stack given by `--stack` or by the stack question, and flags override them. A preset leaves `package-manager` unset, so it takes its default with `--yes` and is asked otherwise.
+
+| Preset | What it sets |
+|---|---|
+| `recommended` | the default of every option, at the `brutal` level |
+| `minimal` | `brutal`, without the example and the extras: no zustand, plain CSS, no UI primitives, no dark theme, no server state, no forms, no i18n, no React Compiler, no analytics, no component tests, no coverage, no e2e, no Expo Go, no Swagger or database on fastify, no `bin` on package. Unit tests, the Claude Code hook and CI stay, and so does the release workflow of package |
+| `complete` | `brutal`, with every feature on: Tailwind, shadcn/ui, English and French, PostHog, every toggle the stack offers |
+
+A test of this package checks that each preset of each stack follows the rules of its options.
+
 ### Reuse the same answers
 
-A preset file holds the same answers, and flags override it:
+A preset file holds the same answers, and flags override it. A `--preset` value that is not one of the three names above is read as a file path:
 
 ```json
 { "stack": "vite", "git": true, "install": true, "options": { "styling": "tailwind", "e2e": false } }

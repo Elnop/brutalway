@@ -1,4 +1,5 @@
 import { LEVEL_CHANGES } from '#src/features/stacks/configs/levelChangesConfig.ts';
+import { PRESETS } from '#src/features/stacks/configs/presetsConfig.ts';
 import { LEVEL_OPTION } from '#src/features/stacks/configs/LevelConfig.ts';
 import { PACKAGE_MANAGER_OPTION } from '#src/shared/features/stack/configs/PackageManagerConfig.ts';
 import {
@@ -48,6 +49,7 @@ export const packageStack: Stack = {
 		},
 		PACKAGE_MANAGER_OPTION,
 	],
+	presets: PRESETS.package,
 	changes: [
 		...LEVEL_CHANGES,
 		{

@@ -1,4 +1,5 @@
 import { LEVEL_CHANGES } from '#src/features/stacks/configs/levelChangesConfig.ts';
+import { PRESETS } from '#src/features/stacks/configs/presetsConfig.ts';
 import { LEVEL_OPTION } from '#src/features/stacks/configs/LevelConfig.ts';
 import { PACKAGE_MANAGER_OPTION } from '#src/shared/features/stack/configs/PackageManagerConfig.ts';
 import {
@@ -102,6 +103,7 @@ export const nextStack: Stack = {
 		...FRONTEND_FEATURE_OPTIONS,
 		PACKAGE_MANAGER_OPTION,
 	],
+	presets: PRESETS.next,
 	changes: fillAnchors(
 		[
 			...LEVEL_CHANGES,

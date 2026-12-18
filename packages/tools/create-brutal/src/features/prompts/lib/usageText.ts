@@ -29,7 +29,8 @@ export function usageText(stacks: Stack[]): string {
 	return `Usage: npm create brutal [dir] -- [flags]
 
   --stack <id>       ${stacks.map((stack) => stack.id).join(', ')}
-  --preset <file>    JSON file with stack, options, git and install
+  --preset <name>    recommended, minimal or complete, or a JSON file with stack,
+                     options, git and install
   --yes, -y          take the default of every question left
   --no-git           skip git init (the pre-commit hook is dropped)
   --no-install       skip npm install

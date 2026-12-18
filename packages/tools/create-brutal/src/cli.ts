@@ -10,6 +10,7 @@ import { resolveAnswers } from '#src/features/answers/lib/resolveAnswers.ts';
 import { askOption } from '#src/features/prompts/lib/askOption.ts';
 import { askYesNo } from '#src/features/prompts/lib/askYesNo.ts';
 import { pickDir } from '#src/features/prompts/lib/pickDir.ts';
+import { pickPresetAnswers } from '#src/features/prompts/lib/pickPresetAnswers.ts';
 import { pickStack } from '#src/features/prompts/lib/pickStack.ts';
 import { usageText } from '#src/features/prompts/lib/usageText.ts';
 import { scaffoldProject } from '#src/features/scaffolding/lib/scaffoldProject.ts';
@@ -47,9 +48,10 @@ async function askChoices(argv: string[], first: CliArgs): Promise<ProjectChoice
 	const dir = await pickDir(first.dir, first.yes);
 	const stack = await pickStack(stacks, first.stack, first.yes);
 	const args = readArgs(argv, stack);
+	const presetOptions = await pickPresetAnswers(args.preset, args.yes, stack);
 	const answers = await resolveAnswers(
 		stack.options,
-		args.options,
+		{ ...presetOptions, ...args.options },
 		args.yes ? undefined : askOption,
 		args.yes ? undefined : (message) => log.info(message),
 	);

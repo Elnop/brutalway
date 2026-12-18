@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import type { ParseArgsOptionsConfig } from 'node:util';
 import type { CliArgs, Preset } from '#src/features/answers/CliTypes.ts';
+import { isPresetName } from '#src/features/answers/lib/isPresetName.ts';
 import { isRecord } from '#src/shared/features/is-record/isRecord.ts';
 import { stackAnswers, stackOptionsConfig } from '#src/features/answers/lib/stackOptionArgs.ts';
 import type { AnswerValue, Answers, Stack } from '#src/shared/features/stack/StackTypes.ts';
@@ -26,8 +27,9 @@ function answerEntries(value: unknown): Answers {
 	);
 }
 
-function readPreset(path: unknown): Preset {
+function readPreset(path: unknown, chosen: Stack | undefined): Preset {
 	if (typeof path !== 'string') return { options: {} };
+	if (isPresetName(path)) return { options: chosen?.presets[path] ?? {} };
 	const parsed: unknown = JSON.parse(readFileSync(path, 'utf8'));
 	if (!isRecord(parsed)) throw new Error(`${path} is not a JSON object`);
 	const { stack, git, install } = parsed;
@@ -51,10 +53,12 @@ export function readArgs(argv: string[], stack: Stack | undefined): CliArgs {
 		allowNegative: true,
 		strict: stack !== undefined,
 	});
-	const preset = readPreset(values['preset']);
+	const preset = readPreset(values['preset'], stack);
 	const stackId = values['stack'];
+	const presetGiven = values['preset'];
 	return {
 		dir: positionals[0],
+		preset: typeof presetGiven === 'string' ? presetGiven : undefined,
 		stack: typeof stackId === 'string' ? stackId : preset.stack,
 		yes: values['yes'] === true,
 		local: values['local'] === true,

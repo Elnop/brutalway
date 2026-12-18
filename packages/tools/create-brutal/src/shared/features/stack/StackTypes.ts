@@ -58,12 +58,17 @@ export type StackChange = {
 	overlay?: string;
 };
 
+export type PresetName = 'recommended' | 'minimal' | 'complete';
+
+export type StackPresets = Record<PresetName, Answers>;
+
 export type Stack = {
 	id: string;
 	label: string;
 	directory: string;
 	projectVersion?: string;
 	options: StackOption[];
+	presets: StackPresets;
 	changes: StackChange[];
 	nextSteps: (answers: Answers) => string[];
 };

@@ -14,7 +14,8 @@ const HIDE_CURSOR = '\u001B[?25l';
 const USAGE = `Usage: npm create brutal [dir] -- [flags]
 
   --stack <id>       vite, next, react-native, fastify, package
-  --preset <file>    JSON file with stack, options, git and install
+  --preset <name>    recommended, minimal or complete, or a JSON file with stack,
+                     options, git and install
   --yes, -y          take the default of every question left
   --no-git           skip git init (the pre-commit hook is dropped)
   --no-install       skip npm install
@@ -235,6 +236,24 @@ describe('create-brutal', () => {
 			),
 			failure('--styling css cannot be used with --ui shadcn'),
 		);
+	});
+
+	it('applies a built-in preset by name, and a flag overrides it', () => {
+		const result = run([
+			'app',
+			'--stack',
+			'package',
+			'--preset',
+			'minimal',
+			'--bin',
+			'-y',
+			...OFFLINE,
+		]);
+		assert.equal(result.status, 0);
+		const state = JSON.parse(readFileSync(join(result.cwd, 'app', '.brutalway.json'), 'utf8'));
+		assert.equal(state.options.example, false);
+		assert.equal(state.options.bin, true);
+		assert.equal(state.options.release, true);
 	});
 
 	it('refuses a preset that is not a JSON object', () => {

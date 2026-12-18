@@ -3,6 +3,7 @@ import type { AnswerValue, Answers, StackOption } from '#src/shared/features/sta
 export type CliArgs = {
 	dir: string | undefined;
 	stack: string | undefined;
+	preset: string | undefined;
 	yes: boolean;
 	local: boolean;
 	help: boolean;
