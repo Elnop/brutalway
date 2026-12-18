@@ -10,6 +10,8 @@ npm create brutal my-app
 
 Node 26 is required, like the templates.
 
+`npx` can reuse an old create-brutal from its cache. At startup the CLI reads the `latest` version from the registry (`npm_config_registry`, else `https://registry.npmjs.org`, with a 1.5 s timeout). When it is newer than the running one, the CLI says so and runs `npx --yes create-brutal@<latest>` with the same arguments, then exits with its code. The check is silent and skipped when the network is down, with `--local`, outside an installed package (a checkout), and when `BRUTALWAY_SKIP_SELF_UPDATE=1` is set, which `update` sets itself when it runs an older version.
+
 Besides the stack and its options, the CLI asks whether to run `git init` and `npm install`. Without git, the `prepare` script that installs the pre-commit hook is removed. The next steps tell you how to set it up later.
 
 ## Usage
@@ -61,7 +63,7 @@ npx create-brutal@latest update
 
 `npx create-brutal@latest check` exits with 1 when the latest version would change the project, and with 0 when it is up to date.
 
-A version older than the one running is generated with `npx create-brutal@<version>`, so `update` needs the network for it.
+A version older than the one running is generated with `npx create-brutal@<version>` with `BRUTALWAY_SKIP_SELF_UPDATE=1`, so that it does not switch back to the latest, and `update` needs the network for it.
 
 ## Reference
 

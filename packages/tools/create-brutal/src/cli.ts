@@ -17,6 +17,7 @@ import { templateSource } from '#src/features/scaffolding/lib/templateSource.ts'
 import type { ScaffoldPlan } from '#src/features/scaffolding/ScaffoldTypes.ts';
 import { stacks } from '#src/features/stacks/configs/stacksConfig.ts';
 import { findStack } from '#src/features/stacks/lib/findStack.ts';
+import { runSelfUpdate } from '#src/features/self-update/lib/runSelfUpdate.ts';
 import { runUpdateCommand } from '#src/features/update/lib/runUpdateCommand.ts';
 import type { UpdateTools } from '#src/features/update/UpdateTypes.ts';
 import { ownVersion } from '#src/features/scaffolding/lib/ownVersion.ts';
@@ -87,6 +88,7 @@ function updateTools(): UpdateTools {
 
 async function main(): Promise<void> {
 	const argv = process.argv.slice(2);
+	if (await runSelfUpdate(argv, ownVersion())) return;
 	const [command] = argv;
 	if (command === 'update' || command === 'check') {
 		process.exitCode = await runUpdateCommand(command, argv.slice(1), updateTools());

@@ -2,6 +2,7 @@ import { execFile } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { promisify } from 'node:util';
+import { SKIP_SELF_UPDATE_ENV } from '#src/shared/features/self-update/SelfUpdateConfig.ts';
 import type { BrutalwayState } from '#src/shared/features/stack/StackTypes.ts';
 
 const run = promisify(execFile);
@@ -29,6 +30,10 @@ export async function npxRenderer(state: BrutalwayState, dir: string): Promise<v
 			'--no-install',
 			'--yes',
 		],
-		{ cwd: dirname(dir), shell: process.platform === 'win32' },
+		{
+			cwd: dirname(dir),
+			env: { ...process.env, [SKIP_SELF_UPDATE_ENV]: '1' },
+			shell: process.platform === 'win32',
+		},
 	);
 }
