@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { fillTemplate } from '@/features/seo/lib/fillTemplate.ts';
 
 const TEMPLATE = readFileSync(
-	fileURLToPath(new URL('../../../../support/fixtures/template.html', import.meta.url)),
+	fileURLToPath(new URL('../../../../support/fixtures/template.txt', import.meta.url)),
 	'utf8',
 );
 
