@@ -1,12 +1,12 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { fillTemplate } from '@/features/seo/lib/fillTemplate.ts';
 
-const TEMPLATE = [
-	'<head><!--legacy-redirect--><!--head--></head>',
-	'<div id="root"><!--app--></div>',
-	'<!--page-data-->',
-	'<script src="/main.js"></script>',
-].join('');
+const TEMPLATE = readFileSync(
+	fileURLToPath(new URL('../../../../support/fixtures/template.html', import.meta.url)),
+	'utf8',
+);
 
 const DATA_SCRIPT = '<script type="application/json" id="page-data">{"a":1}</script>';
 const MAIN_SCRIPT = '<script src="/main.js"></script>';

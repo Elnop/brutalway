@@ -19,7 +19,7 @@ export function hazards(input: number, items: number[]): number {
       break;
   }
   for (const index in items) {
-    total += Number(index);
+    items.push(total + Number(index));
   }
   throw 'failed';
 }
