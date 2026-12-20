@@ -97,8 +97,8 @@ const APP_OPENED: FileEdit[] = [
 const ANCHORS = {
 	layoutWithDomain: readText('vite/layout-md-with-domain.txt'),
 	template: 'vite',
-	preset: 'reactViteConfig',
-	presetImport: "import { reactViteConfig } from '@brutalway/oxlint-config-react-vite';",
+	preset: 'reactVitePreset',
+	presetImport: "import { reactVitePreset } from '@brutalway/oxlint-config-react-vite';",
 	aliasFile: 'vite.config.ts',
 	ignorePatterns: "'dist'",
 	cspFile: 'securityHeaders.ts',
@@ -218,7 +218,7 @@ export const viteStack: Stack = {
 			},
 			...FRONTEND_FORMS_SERVER_STATE,
 			...normalizeTitleChanges(['docs/reference/verifications.md']),
-			...serverStateExtends({ preset: 'reactViteConfig', serverState: ['tanstackQueryConfig'] }),
+			...serverStateExtends({ preset: 'reactVitePreset', serverState: ['tanstackQueryPreset'] }),
 			{
 				when: { i18n: 'en-fr' },
 				overlay: 'i18n',

@@ -27,7 +27,7 @@ describe('the level changes', () => {
 		it(`write the rigorous level and its limits in the ${stack.id} template`, () => {
 			const config = editedFile(stack.directory, 'oxlint.config.ts', 'rigorous');
 			const docs = editedFile(stack.directory, 'docs/reference/verifications.md', 'rigorous');
-			assert.match(config, /typescriptConfig\('rigorous'\)/u);
+			assert.match(config, /typescriptPreset\('rigorous'\)/u);
 			assert.match(docs, /a function holds 50 lines at most/u);
 			assert.match(docs, /a line holds 120 columns at most/u);
 			assert.doesNotMatch(docs, /25 lines|100 columns/u);
@@ -36,7 +36,7 @@ describe('the level changes', () => {
 		it(`write the permissive level and drop the limits in the ${stack.id} template`, () => {
 			const config = editedFile(stack.directory, 'oxlint.config.ts', 'permissive');
 			const docs = editedFile(stack.directory, 'docs/reference/verifications.md', 'permissive');
-			assert.match(config, /typescriptConfig\('permissive'\)/u);
+			assert.match(config, /typescriptPreset\('permissive'\)/u);
 			assert.doesNotMatch(docs, /a function holds|a line holds|a file holds|a file declares/u);
 		});
 

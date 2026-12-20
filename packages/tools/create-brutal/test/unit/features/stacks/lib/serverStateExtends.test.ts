@@ -4,17 +4,17 @@ import { serverStateExtends } from '#src/features/stacks/lib/serverStateExtends.
 import type { StackChange } from '#src/shared/features/stack/StackTypes.ts';
 
 const PERMISSIVE_CONFIGS = [
-	"typescriptConfig('permissive')",
-	'reactViteConfig',
-	'shadcnConfig',
-	'tailwindConfig',
-	'i18nextConfig',
-	'testingConfig',
+	"typescriptPreset('permissive')",
+	'reactVitePreset',
+	'shadcnPreset',
+	'tailwindPreset',
+	'i18nextPreset',
+	'testingPreset',
 ];
 
 const CHANGES = serverStateExtends({
-	preset: 'reactViteConfig',
-	serverState: ['tanstackQueryConfig'],
+	preset: 'reactVitePreset',
+	serverState: ['tanstackQueryPreset'],
 });
 
 function changeFor(level: string, serverState: boolean, unitTests = true): StackChange | undefined {
@@ -38,12 +38,12 @@ describe('serverStateExtends', () => {
 				replace: `extends: [${PERMISSIVE_CONFIGS.join(', ')}],`,
 				with: [
 					'extends: [',
-					"\t\ttypescriptConfig('permissive'),",
-					'\t\treactViteConfig,',
-					'\t\tshadcnConfig,',
-					'\t\ttailwindConfig,',
-					'\t\ti18nextConfig,',
-					'\t\ttestingConfig,',
+					"\t\ttypescriptPreset('permissive'),",
+					'\t\treactVitePreset,',
+					'\t\tshadcnPreset,',
+					'\t\ttailwindPreset,',
+					'\t\ti18nextPreset,',
+					'\t\ttestingPreset,',
 					'\t],',
 				].join('\n'),
 			},
@@ -53,7 +53,7 @@ describe('serverStateExtends', () => {
 	it('adds the server state configs to the line when there is a server state', () => {
 		const replace = changeFor('brutal', true)?.edits?.[0];
 		assert.ok(replace !== undefined && 'replace' in replace);
-		assert.match(replace.replace, /reactViteConfig, tanstackQueryConfig, shadcnConfig/u);
+		assert.match(replace.replace, /reactVitePreset, tanstackQueryPreset, shadcnPreset/u);
 	});
 
 	it('leaves a line that fits as it is', () => {

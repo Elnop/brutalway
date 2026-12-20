@@ -18,7 +18,7 @@
 			"customType": "regex",
 			"description": "Version of the shadcn CLI that vendors the shadcn overlay",
 			"managerFilePatterns": [
-				"/^packages/tools/create-brutal/src/features/stacks/configs/shadcnConfig\\.ts$/"
+				"/^packages/tools/create-brutal/src/features/stacks/configs/shadcnPreset\\.ts$/"
 			],
 			"matchStrings": ["SHADCN_VERSION = '(?<currentValue>\\d+\\.\\d+\\.\\d+)'"],
 			"depNameTemplate": "shadcn",

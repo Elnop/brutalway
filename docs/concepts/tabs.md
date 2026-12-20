@@ -21,7 +21,7 @@ Prettier indents with tabs and aligns with spaces after them, where alignment is
 Prettier wraps at `printWidth: 100` and counts a tab as `tabWidth` columns, 2. `line-width/max-len` of `@brutalway/oxlint-config-typescript` counts a tab the same way, 2 columns by default, so the formatter and the check measure a line identically. A project that sets another `tabWidth` in Prettier passes the same value to the rule, which keeps the exemption for import lines:
 
 ```ts
-extends: [typescriptConfig('brutal', { tabWidth: 4 })],
+extends: [typescriptPreset('brutal', { tabWidth: 4 })],
 ```
 
 The option is described in the [README of the package](../../packages/configs/oxlint-config-typescript/README.md).

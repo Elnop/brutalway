@@ -475,12 +475,12 @@ export const FRONTEND_TAILWIND: StackChange[] = [
 			{
 				file: 'oxlint.config.ts',
 				after: '{{presetImport}}\n',
-				insert: "import { tailwindConfig } from '@brutalway/oxlint-config-tailwind';\n",
+				insert: "import { tailwindPreset } from '@brutalway/oxlint-config-tailwind';\n",
 			},
 			{
 				file: 'oxlint.config.ts',
 				replace: ', {{preset}}',
-				with: ', {{preset}}, tailwindConfig',
+				with: ', {{preset}}, tailwindPreset',
 			},
 			{
 				file: 'package.json',
@@ -607,12 +607,12 @@ export const FRONTEND_UI_AND_STYLING: StackChange[] = [
 			{
 				file: 'oxlint.config.ts',
 				after: '{{presetImport}}\n',
-				insert: "import { shadcnConfig } from '@brutalway/oxlint-config-shadcn';\n",
+				insert: "import { shadcnPreset } from '@brutalway/oxlint-config-shadcn';\n",
 			},
 			{
 				file: 'oxlint.config.ts',
 				replace: ', {{preset}}',
-				with: ', {{preset}}, shadcnConfig',
+				with: ', {{preset}}, shadcnPreset',
 			},
 			{
 				file: 'docs/reference/verifications.md',
@@ -734,12 +734,12 @@ export const FRONTEND_FORMS: StackChange[] = [
 			{
 				file: 'oxlint.config.ts',
 				after: '{{presetImport}}\n',
-				insert: "import { reactHookFormConfig } from '@brutalway/oxlint-config-react-hook-form';\n",
+				insert: "import { reactHookFormPreset } from '@brutalway/oxlint-config-react-hook-form';\n",
 			},
 			{
 				file: 'oxlint.config.ts',
 				replace: ', {{preset}}',
-				with: ', {{preset}}, reactHookFormConfig',
+				with: ', {{preset}}, reactHookFormPreset',
 			},
 			{
 				file: 'docs/reference/verifications.md',
@@ -1361,12 +1361,12 @@ export const FRONTEND_SERVER_STATE: StackChange[] = [
 			{
 				file: 'oxlint.config.ts',
 				after: '{{presetImport}}\n',
-				insert: "import { tanstackQueryConfig } from '@brutalway/oxlint-config-tanstack-query';\n",
+				insert: "import { tanstackQueryPreset } from '@brutalway/oxlint-config-tanstack-query';\n",
 			},
 			{
 				file: 'oxlint.config.ts',
 				replace: ', {{preset}}',
-				with: ', {{preset}}, tanstackQueryConfig',
+				with: ', {{preset}}, tanstackQueryPreset',
 			},
 			{
 				file: 'docs/reference/verifications.md',

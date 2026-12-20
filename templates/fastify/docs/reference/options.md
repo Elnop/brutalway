@@ -49,7 +49,7 @@ How strict the lint is. The checks of architecture and dead code, and the rules 
 - `rigorous`: 50 lines per function, blocks nested 4 levels deep at most, 4 parameters, a cognitive complexity of 15, 300 lines per file and 120 columns
 - `brutal`: 25 lines per function, blocks nested 3 levels deep at most, 4 parameters, a cognitive complexity of 15, 5 local variables per function, 5 functions per file and 100 columns
 
-The level is the argument of `typescriptConfig()` in `oxlint.config.ts`, and `docs/reference/verifications.md` lists the limits it applies. Moving up a level later means changing that argument.
+The level is the argument of `typescriptPreset()` in `oxlint.config.ts`, and `docs/reference/verifications.md` lists the limits it applies. Moving up a level later means changing that argument.
 
 ## swagger
 
@@ -61,7 +61,7 @@ Without it, `src/features/database/` and the `DATABASE_PATH` variable are remove
 
 ## unit-tests
 
-Without it, `test/` (the unit and integration tests, `test/support/` and its doubles), the `test` script, `@brutalway/oxlint-config-node-test` and `@brutalway/oxlint-config-testing` are removed, along with the test step of the CI workflow. `oxlint.config.ts` no longer extends `testingConfig`, `package.json` loses the `#test-support/*` entry of `imports`, and `knip.json` loses the entry that reads `test/support/mocks/`. check-tree still checks `test/unit/` and `test/integration/`, so a test added later goes at the path of its source.
+Without it, `test/` (the unit and integration tests, `test/support/` and its doubles), the `test` script, `@brutalway/oxlint-config-node-test` and `@brutalway/oxlint-config-testing` are removed, along with the test step of the CI workflow. `oxlint.config.ts` no longer extends `testingPreset`, `package.json` loses the `#test-support/*` entry of `imports`, and `knip.json` loses the entry that reads `test/support/mocks/`. check-tree still checks `test/unit/` and `test/integration/`, so a test added later goes at the path of its source.
 
 ## package-manager
 

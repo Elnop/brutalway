@@ -76,8 +76,8 @@ const KNIP_WITH_COMPILER =
 const ANCHORS = {
 	layoutWithDomain: readText('next/layout-md-with-domain.txt'),
 	template: 'next',
-	preset: 'nextConfig',
-	presetImport: "import { nextConfig } from '@brutalway/oxlint-config-next';",
+	preset: 'nextPreset',
+	presetImport: "import { nextPreset } from '@brutalway/oxlint-config-next';",
 	aliasFile: 'vitest.config.ts',
 	ignorePatterns: "'.next', 'next-env.d.ts'",
 	cspFile: 'src/proxy.ts',
@@ -154,8 +154,8 @@ export const nextStack: Stack = {
 					},
 					{
 						file: 'oxlint.config.ts',
-						replace: ', {{preset}}, tanstackQueryConfig',
-						with: ', {{preset}}, noServerFunctionsConfig, tanstackQueryConfig',
+						replace: ', {{preset}}, tanstackQueryPreset',
+						with: ', {{preset}}, noServerFunctionsPreset, tanstackQueryPreset',
 					},
 					{
 						file: 'docs/concepts/architecture.md',
@@ -241,8 +241,8 @@ export const nextStack: Stack = {
 			...FRONTEND_FORMS_SERVER_STATE,
 			...normalizeTitleChanges(['docs/reference/verifications.md']),
 			...serverStateExtends({
-				preset: 'nextConfig',
-				serverState: ['noServerFunctionsConfig', 'tanstackQueryConfig'],
+				preset: 'nextPreset',
+				serverState: ['noServerFunctionsPreset', 'tanstackQueryPreset'],
 			}),
 			{
 				when: { i18n: 'en-fr' },

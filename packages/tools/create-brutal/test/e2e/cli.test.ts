@@ -363,7 +363,7 @@ describe('create-brutal', () => {
 			true,
 		);
 		assert.match(readFileSync(join(project, 'knip.json'), 'utf8'), /test\/support\/mocks/u);
-		assert.match(readFileSync(join(project, 'oxlint.config.ts'), 'utf8'), /testingConfig\]/u);
+		assert.match(readFileSync(join(project, 'oxlint.config.ts'), 'utf8'), /testingPreset\]/u);
 	});
 
 	it('empties appFeatures.ts and drops the example tests without the fastify example', () => {
@@ -412,7 +412,7 @@ describe('create-brutal', () => {
 				assert.equal(existsSync(join(project, folder)), false, `${stack} ${folder}`);
 			}
 			const config = readFileSync(join(project, 'oxlint.config.ts'), 'utf8');
-			assert.doesNotMatch(config, /testingConfig|oxlint-config-testing/u);
+			assert.doesNotMatch(config, /testingPreset|oxlint-config-testing/u);
 			assert.equal(
 				manifest(project).devDependencies?.['@brutalway/oxlint-config-testing'],
 				undefined,
@@ -456,7 +456,7 @@ describe('create-brutal', () => {
 			const bareProject = join(bare.cwd, 'app');
 			assert.doesNotMatch(
 				readFileSync(join(bareProject, 'oxlint.config.ts'), 'utf8'),
-				/testingConfig/u,
+				/testingPreset/u,
 			);
 			assert.doesNotMatch(readFileSync(join(bareProject, 'knip.json'), 'utf8'), /mocks/u);
 			assert.equal(existsSync(join(bareProject, 'test/integration')), false, stack);

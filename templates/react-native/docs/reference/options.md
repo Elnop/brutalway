@@ -61,7 +61,7 @@ How strict the lint is. The checks of architecture and dead code, and the rules 
 - `rigorous`: 50 lines per function, blocks nested 4 levels deep at most, 4 parameters, a cognitive complexity of 15, 300 lines per file and 120 columns
 - `brutal`: 25 lines per function, blocks nested 3 levels deep at most, 4 parameters, a cognitive complexity of 15, 5 local variables per function, 5 functions per file and 100 columns
 
-The level is the argument of `typescriptConfig()` in `oxlint.config.ts`, and `docs/reference/verifications.md` lists the limits it applies. Moving up a level later means changing that argument.
+The level is the argument of `typescriptPreset()` in `oxlint.config.ts`, and `docs/reference/verifications.md` lists the limits it applies. Moving up a level later means changing that argument.
 
 ## zustand
 
@@ -104,7 +104,7 @@ Both values add `analyticsTracker.ts` to an `analytics` shared feature in the `s
 
 ## unit-tests
 
-Without it, `test/` (the unit and integration tests, `test/support/` and its doubles), `jest.setup.ts`, Jest and its config in `package.json`, `@brutalway/oxlint-config-testing` (and `testingConfig` in `oxlint.config.ts`) and the `test` and `test:watch` scripts are removed, along with the entry of `knip.json` that reads `test/support/mocks/` and the test step of the CI workflow. `--component-tests` and `--coverage` need it. check-tree still checks `test/unit/`, so a test added later goes at the path of its source.
+Without it, `test/` (the unit and integration tests, `test/support/` and its doubles), `jest.setup.ts`, Jest and its config in `package.json`, `@brutalway/oxlint-config-testing` (and `testingPreset` in `oxlint.config.ts`) and the `test` and `test:watch` scripts are removed, along with the entry of `knip.json` that reads `test/support/mocks/` and the test step of the CI workflow. `--component-tests` and `--coverage` need it. check-tree still checks `test/unit/`, so a test added later goes at the path of its source.
 
 ## component-tests
 

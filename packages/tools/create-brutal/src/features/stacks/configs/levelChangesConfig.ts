@@ -11,8 +11,8 @@ export const LEVEL_CHANGES: StackChange[] = [
 		edits: [
 			{
 				file: 'oxlint.config.ts',
-				replace: 'typescriptConfig()',
-				with: "typescriptConfig('rigorous')",
+				replace: 'typescriptPreset()',
+				with: "typescriptPreset('rigorous')",
 			},
 			{ file: VERIFICATIONS, replace: BRUTAL_LIMITS, with: RIGOROUS_LIMITS },
 		],
@@ -22,8 +22,8 @@ export const LEVEL_CHANGES: StackChange[] = [
 		edits: [
 			{
 				file: 'oxlint.config.ts',
-				replace: 'typescriptConfig()',
-				with: "typescriptConfig('permissive')",
+				replace: 'typescriptPreset()',
+				with: "typescriptPreset('permissive')",
 			},
 			{ file: VERIFICATIONS, replace: BRUTAL_LIMITS, with: '' },
 		],

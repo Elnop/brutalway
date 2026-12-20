@@ -1,11 +1,11 @@
-import { i18nextConfig } from '@brutalway/oxlint-config-i18next';
-import { reactNativeConfig } from '@brutalway/oxlint-config-react-native';
-import { testingConfig } from '@brutalway/oxlint-config-testing';
-import { typescriptConfig } from '@brutalway/oxlint-config-typescript';
+import { i18nextPreset } from '@brutalway/oxlint-config-i18next';
+import { reactNativePreset } from '@brutalway/oxlint-config-react-native';
+import { testingPreset } from '@brutalway/oxlint-config-testing';
+import { typescriptPreset } from '@brutalway/oxlint-config-typescript';
 import { defineConfig } from 'oxlint';
 
 export default defineConfig({
-	extends: [typescriptConfig(), reactNativeConfig, i18nextConfig, testingConfig],
+	extends: [typescriptPreset(), reactNativePreset, i18nextPreset, testingPreset],
 	rules: {
 		'no-restricted-imports': [
 			'error',

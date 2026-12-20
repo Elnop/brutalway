@@ -1,1 +1,1 @@
-import { noServerFunctionsConfig } from '@brutalway/oxlint-config-next/no-server-functions';
+import { noServerFunctionsPreset } from '@brutalway/oxlint-config-next/no-server-functions';

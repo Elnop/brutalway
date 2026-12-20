@@ -1,11 +1,11 @@
-import { i18nextConfig } from '@brutalway/oxlint-config-i18next';
-import { nextConfig } from '@brutalway/oxlint-config-next';
-import { testingConfig } from '@brutalway/oxlint-config-testing';
-import { typescriptConfig } from '@brutalway/oxlint-config-typescript';
+import { i18nextPreset } from '@brutalway/oxlint-config-i18next';
+import { nextPreset } from '@brutalway/oxlint-config-next';
+import { testingPreset } from '@brutalway/oxlint-config-testing';
+import { typescriptPreset } from '@brutalway/oxlint-config-typescript';
 import { defineConfig } from 'oxlint';
 
 export default defineConfig({
-	extends: [typescriptConfig(), nextConfig, i18nextConfig, testingConfig],
+	extends: [typescriptPreset(), nextPreset, i18nextPreset, testingPreset],
 	ignorePatterns: ['.next', 'next-env.d.ts'],
 	rules: {
 		'no-restricted-imports': [

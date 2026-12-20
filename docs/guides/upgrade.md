@@ -216,6 +216,10 @@ A type-only import (`import type`, a `type` specifier) now counts for every rule
 4. `oxlint-config-typescript`: an exported object whose members are typed mocks (`{ send: jest.fn<typeof Real.api.send>() } satisfies typeof Real.api`, `vi.fn` too) counts as having a function member, so it passes `export-placement`. An object of untyped `jest.fn()` is still rejected.
 5. Run `npm run check`. The new rules start at 0 for check-exceptions.
 
+## oxlint-config-* presets: xConfig is now xPreset
+
+Each `@brutalway/oxlint-config-*` entry is renamed from `xConfig` to `xPreset`, with no alias: `typescriptConfig` is `typescriptPreset`, `nodeConfig` is `nodePreset`, and so on for `nodeTest`, `react`, `reactVite`, `reactNative`, `next`, `fastify`, `i18next`, `reactHookForm`, `shadcn`, `tailwind`, `tanstackQuery`, `testing`, `vitest` and `zustand`; `@brutalway/oxlint-config-next/no-server-functions` exports `noServerFunctionsPreset`. The releases are typescript 0.18.0, node 0.5.1, node-test 0.2.0, react 0.8.1, react-vite 0.8.1, react-native 0.6.1, next 0.7.1, fastify 0.5.1, i18next 0.5.0, react-hook-form 0.3.0, shadcn 0.3.0, tailwind 0.2.0, tanstack-query 0.3.0, testing 0.4.0, vitest 0.3.0 and zustand 0.5.1. Bump the ones you use together, rename the imports and the `extends` of `oxlint.config.ts`, then run `npm run check`.
+
 ## check-secrets 0.2.0: gitleaks cache
 
 check-secrets keeps gitleaks in the user cache folder, `<cache>/brutalway/check-secrets/<version>`, instead of `node_modules/.cache/check-secrets/`, so `deps` no longer fails when it walks `node_modules`. Nothing to change: the old `node_modules/.cache/check-secrets/` can be deleted.

@@ -23,18 +23,18 @@ Pick the config of your stack: [`oxlint-config-typescript`](../../packages/confi
 npm install --save-dev oxlint oxlint-tsgolint @brutalway/oxlint-config-typescript
 ```
 
-`oxlint.config.ts`, with `reactViteConfig` from `@brutalway/oxlint-config-react-vite` on a React front end:
+`oxlint.config.ts`, with `reactVitePreset` from `@brutalway/oxlint-config-react-vite` on a React front end:
 
 ```ts
-import { typescriptConfig } from '@brutalway/oxlint-config-typescript';
+import { typescriptPreset } from '@brutalway/oxlint-config-typescript';
 import { defineConfig } from 'oxlint';
 
 export default defineConfig({
-  extends: [typescriptConfig()],
+  extends: [typescriptPreset()],
 });
 ```
 
-`typescriptConfig()` is the `brutal` level. An existing project can start with `typescriptConfig('permissive')`, which has no size limit, or `typescriptConfig('rigorous')`, then move up. List it first in `extends`, before the config of a framework.
+`typescriptPreset()` is the `brutal` level. An existing project can start with `typescriptPreset('permissive')`, which has no size limit, or `typescriptPreset('rigorous')`, then move up. List it first in `extends`, before the config of a framework.
 
 Oxlint reads a single config: delete the `.oxlintrc.json` that Vite and other starters create.
 

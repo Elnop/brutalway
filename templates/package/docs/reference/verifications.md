@@ -8,7 +8,7 @@ Everything below runs locally, in the pre-commit hook and in CI. `npm run check`
 
 ## Lint
 
-`oxlint.config.ts` extends `typescriptConfig()` from `@brutalway/oxlint-config-typescript` (the TypeScript base and the size limits of the rigor level), `@brutalway/oxlint-config-node`, `@brutalway/oxlint-config-node-test` and `@brutalway/oxlint-config-testing`. Each package README details its rules. The main ones:
+`oxlint.config.ts` extends `typescriptPreset()` from `@brutalway/oxlint-config-typescript` (the TypeScript base and the size limits of the rigor level), `@brutalway/oxlint-config-node`, `@brutalway/oxlint-config-node-test` and `@brutalway/oxlint-config-testing`. Each package README details its rules. The main ones:
 
 - no comments (a `@ts-expect-error` says why, `@ts-ignore` and `@ts-nocheck` are refused), no `eval` or `new Function`, no relative imports (use `#src/`, and `#test-support/` in `test/support/`), no `index.ts`, no `export *`
 - a file with a single export is named after it, an exported type lives in an `XTypes.ts`, an exported constant in an `XConfig.ts`

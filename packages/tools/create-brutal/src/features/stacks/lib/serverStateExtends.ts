@@ -5,19 +5,19 @@ const PRINT_WIDTH = 100;
 const LOOKS = [
 	{ when: { styling: 'css' }, configs: [] },
 	{ when: { styling: 'css-modules' }, configs: [] },
-	{ when: { styling: 'tailwind', ui: 'none' }, configs: ['tailwindConfig'] },
-	{ when: { styling: 'tailwind', ui: 'shadcn' }, configs: ['shadcnConfig', 'tailwindConfig'] },
+	{ when: { styling: 'tailwind', ui: 'none' }, configs: ['tailwindPreset'] },
+	{ when: { styling: 'tailwind', ui: 'shadcn' }, configs: ['shadcnPreset', 'tailwindPreset'] },
 ];
 
 const LANGUAGES = [
-	{ when: { i18n: ['en', 'en-fr'] }, configs: ['i18nextConfig'] },
+	{ when: { i18n: ['en', 'en-fr'] }, configs: ['i18nextPreset'] },
 	{ when: { i18n: 'none' }, configs: [] },
 ];
 
 const LEVELS = [
-	{ when: { level: 'brutal' }, configs: ['typescriptConfig()'] },
-	{ when: { level: 'rigorous' }, configs: ["typescriptConfig('rigorous')"] },
-	{ when: { level: 'permissive' }, configs: ["typescriptConfig('permissive')"] },
+	{ when: { level: 'brutal' }, configs: ['typescriptPreset()'] },
+	{ when: { level: 'rigorous' }, configs: ["typescriptPreset('rigorous')"] },
+	{ when: { level: 'permissive' }, configs: ["typescriptPreset('permissive')"] },
 ];
 
 type Variant = { when: StackChange['when']; configs: string[] };
@@ -39,11 +39,11 @@ function configsOf(head: Head, choice: Choice): string[] {
 	return [
 		...level.configs,
 		head.preset,
-		...(forms ? ['reactHookFormConfig'] : []),
+		...(forms ? ['reactHookFormPreset'] : []),
 		...(choice.serverState ? head.serverState : []),
 		...look.configs,
 		...languages.configs,
-		...(choice.unitTests ? ['testingConfig'] : []),
+		...(choice.unitTests ? ['testingPreset'] : []),
 	];
 }
 

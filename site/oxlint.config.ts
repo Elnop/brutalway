@@ -1,10 +1,10 @@
-import { reactViteConfig } from '@brutalway/oxlint-config-react-vite';
-import { tanstackQueryConfig } from '@brutalway/oxlint-config-tanstack-query';
-import { typescriptConfig } from '@brutalway/oxlint-config-typescript';
+import { reactVitePreset } from '@brutalway/oxlint-config-react-vite';
+import { tanstackQueryPreset } from '@brutalway/oxlint-config-tanstack-query';
+import { typescriptPreset } from '@brutalway/oxlint-config-typescript';
 import { defineConfig } from 'oxlint';
 
 export default defineConfig({
-	extends: [typescriptConfig(), reactViteConfig, tanstackQueryConfig],
+	extends: [typescriptPreset(), reactVitePreset, tanstackQueryPreset],
 	ignorePatterns: ['dist', 'dist-server'],
 	overrides: [{ files: ['*.config.ts'], rules: { 'no-restricted-imports': 'off' } }],
 	rules: {

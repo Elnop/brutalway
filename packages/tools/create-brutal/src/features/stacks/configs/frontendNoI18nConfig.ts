@@ -9,7 +9,7 @@ export const FRONTEND_NO_I18N_LINT: StackChange[] = [
 		when: { i18n: 'none' },
 		edits: [
 			{ file: 'oxlint.config.ts', dropLines: '@brutalway/oxlint-config-i18next' },
-			{ file: 'oxlint.config.ts', replace: ', i18nextConfig', with: '' },
+			{ file: 'oxlint.config.ts', replace: ', i18nextPreset', with: '' },
 		],
 		removeDependencies: ['@brutalway/oxlint-config-i18next'],
 	},
@@ -20,7 +20,7 @@ export const FRONTEND_NO_TESTING_LINT: StackChange[] = [
 		when: { 'unit-tests': false },
 		edits: [
 			{ file: 'oxlint.config.ts', dropLines: '@brutalway/oxlint-config-testing' },
-			{ file: 'oxlint.config.ts', replace: ', testingConfig', with: '' },
+			{ file: 'oxlint.config.ts', replace: ', testingPreset', with: '' },
 		],
 		removeDependencies: ['@brutalway/oxlint-config-testing'],
 	},

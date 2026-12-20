@@ -122,8 +122,8 @@ const ANALYTICS_HOME_IMPORTS: FileEdit[] = [
 const ANCHORS = {
 	layoutWithDomain: readText('react-native/layout-md-with-domain.txt'),
 	template: 'react-native',
-	preset: 'reactNativeConfig',
-	presetImport: "import { reactNativeConfig } from '@brutalway/oxlint-config-react-native';",
+	preset: 'reactNativePreset',
+	presetImport: "import { reactNativePreset } from '@brutalway/oxlint-config-react-native';",
 	testsLintLine:
 		'- in tests, `it()` inside a `describe`, `toStrictEqual` over `toEqual`, `toBe` for primitives',
 };
@@ -518,8 +518,8 @@ export const reactNativeStack: Stack = {
 			},
 			...FRONTEND_FORMS_SERVER_STATE,
 			...serverStateExtends({
-				preset: 'reactNativeConfig',
-				serverState: ['tanstackQueryConfig'],
+				preset: 'reactNativePreset',
+				serverState: ['tanstackQueryPreset'],
 				looks: [{ when: {}, configs: [] }],
 			}),
 			...normalizeTitleChanges(['docs/reference/verifications.md']),

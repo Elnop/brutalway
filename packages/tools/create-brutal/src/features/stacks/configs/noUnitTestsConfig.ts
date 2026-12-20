@@ -143,15 +143,15 @@ export const SERVER_NO_UNIT_TESTS: StackChange[] = [
 			AGENTS_WITHOUT_NPM_TEST,
 			{
 				file: 'oxlint.config.ts',
-				replace: "import { nodeTestConfig } from '@brutalway/oxlint-config-node-test';\n",
+				replace: "import { nodeTestPreset } from '@brutalway/oxlint-config-node-test';\n",
 				with: '',
 			},
 			{
 				file: 'oxlint.config.ts',
-				replace: "import { testingConfig } from '@brutalway/oxlint-config-testing';\n",
+				replace: "import { testingPreset } from '@brutalway/oxlint-config-testing';\n",
 				with: '',
 			},
-			{ file: 'oxlint.config.ts', replace: ', nodeTestConfig, testingConfig]', with: ']' },
+			{ file: 'oxlint.config.ts', replace: ', nodeTestPreset, testingPreset]', with: ']' },
 			...WITHOUT_TEST_SUPPORT_ALIAS,
 			{ file: 'docs/reference/verifications.md', replace: NODE_TEST_AND_TESTING_IN_DOCS, with: '' },
 			{
