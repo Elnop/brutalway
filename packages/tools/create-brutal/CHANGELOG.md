@@ -1,5 +1,11 @@
 # create-brutal
 
+## 0.26.1
+
+### Patch Changes
+
+- 77a9767: The usage text and the docs now run the scaffolder as `npm create brutal@latest`, so that npx fetches the latest version instead of a stale copy in the cache.
+
 ## 0.26.0
 
 ### Minor Changes
