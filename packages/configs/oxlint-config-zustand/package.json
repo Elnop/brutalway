@@ -1,6 +1,6 @@
 {
 	"name": "@brutalway/oxlint-config-zustand",
-	"version": "0.5.0",
+	"version": "0.5.1",
 	"description": "Oxlint config for zustand stores: xStore.ts only exports xStore and xActions.",
 	"keywords": [
 		"oxlint",

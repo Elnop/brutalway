@@ -1,5 +1,13 @@
 # @brutalkit/oxlint-config-fastify
 
+## 0.5.1
+
+### Patch Changes
+
+- 482a9cb: The peer range on `@brutalway/oxlint-config-typescript` now accepts 0.18.0, and the dependencies on sibling presets point at the releases that export the `*Preset` names.
+- Updated dependencies [482a9cb]
+  - @brutalway/oxlint-config-node@0.5.1
+
 ## 0.5.0
 
 ### Minor Changes

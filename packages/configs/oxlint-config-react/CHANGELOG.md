@@ -1,5 +1,11 @@
 # @brutalkit/oxlint-config-react
 
+## 0.8.1
+
+### Patch Changes
+
+- 482a9cb: The peer range on `@brutalway/oxlint-config-typescript` now accepts 0.18.0.
+
 ## 0.8.0
 
 ### Minor Changes
