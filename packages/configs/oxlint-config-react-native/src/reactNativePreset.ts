@@ -1,5 +1,5 @@
-import { reactConfig } from '@brutalway/oxlint-config-react';
-import { zustandConfig } from '@brutalway/oxlint-config-zustand';
+import { reactPreset } from '@brutalway/oxlint-config-react';
+import { zustandPreset } from '@brutalway/oxlint-config-zustand';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'oxlint';
 import type { OxlintConfig } from 'oxlint';
@@ -15,7 +15,7 @@ import {
 } from '#src/features/theme-styles/ThemeStylesConfig.ts';
 
 export const reactNativePreset: OxlintConfig = defineConfig({
-	extends: [reactConfig, zustandConfig],
+	extends: [reactPreset, zustandPreset],
 	plugins: ['typescript', 'react', 'import', 'oxc', 'unicorn', 'jest'],
 	jsPlugins: [
 		{

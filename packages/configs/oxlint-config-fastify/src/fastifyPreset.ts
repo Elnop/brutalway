@@ -1,4 +1,4 @@
-import { nodeConfig } from '@brutalway/oxlint-config-node';
+import { nodePreset } from '@brutalway/oxlint-config-node';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'oxlint';
 import type { OxlintConfig } from 'oxlint';
@@ -25,7 +25,7 @@ const SERVER_CONVENTIONS = [
 ];
 
 export const fastifyPreset: OxlintConfig = defineConfig({
-	extends: [nodeConfig],
+	extends: [nodePreset],
 	jsPlugins: [
 		{
 			name: 'fastify-conventions',

@@ -1,6 +1,6 @@
-import { reactConfig } from '@brutalway/oxlint-config-react';
-import { vitestConfig } from '@brutalway/oxlint-config-vitest';
-import { zustandConfig } from '@brutalway/oxlint-config-zustand';
+import { reactPreset } from '@brutalway/oxlint-config-react';
+import { vitestPreset } from '@brutalway/oxlint-config-vitest';
+import { zustandPreset } from '@brutalway/oxlint-config-zustand';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'oxlint';
 import type { OxlintConfig } from 'oxlint';
@@ -10,7 +10,7 @@ import { routerFilesOverrides } from '#src/features/router-files/RouterFilesConf
 import { serverActionsOverrides } from '#src/features/server-actions/ServerActionsConfig.ts';
 
 export const nextPreset: OxlintConfig = defineConfig({
-	extends: [reactConfig, zustandConfig, vitestConfig],
+	extends: [reactPreset, zustandPreset, vitestPreset],
 	plugins: ['typescript', 'react', 'import', 'oxc', 'unicorn', 'nextjs'],
 	jsPlugins: [
 		{

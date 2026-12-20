@@ -1,11 +1,11 @@
-import { reactConfig } from '@brutalway/oxlint-config-react';
-import { vitestConfig } from '@brutalway/oxlint-config-vitest';
-import { zustandConfig } from '@brutalway/oxlint-config-zustand';
+import { reactPreset } from '@brutalway/oxlint-config-react';
+import { vitestPreset } from '@brutalway/oxlint-config-vitest';
+import { zustandPreset } from '@brutalway/oxlint-config-zustand';
 import { defineConfig } from 'oxlint';
 import type { OxlintConfig } from 'oxlint';
 
 export const reactVitePreset: OxlintConfig = defineConfig({
-	extends: [reactConfig, zustandConfig, vitestConfig],
+	extends: [reactPreset, zustandPreset, vitestPreset],
 	plugins: ['typescript', 'react', 'import', 'oxc', 'unicorn'],
 	env: { browser: true, es2024: true },
 	rules: {
