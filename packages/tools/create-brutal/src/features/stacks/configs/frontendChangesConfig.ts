@@ -503,7 +503,7 @@ export const FRONTEND_TAILWIND: StackChange[] = [
 		removeScripts: ['styles'],
 		removeDependencies: ['stylelint', '@brutalway/stylelint-config'],
 		addDevDependencies: {
-			'@brutalway/oxlint-config-tailwind': '0.1.7',
+			'@brutalway/oxlint-config-tailwind': '0.2.0',
 			'@brutalway/prettier-config': '0.4.0',
 			'prettier-plugin-tailwindcss': '0.8.1',
 			tailwindcss: '4.3.5',
@@ -627,7 +627,7 @@ export const FRONTEND_UI_AND_STYLING: StackChange[] = [
 		],
 		addDependencies: SHADCN_DEPENDENCIES,
 		addDevDependencies: {
-			'@brutalway/oxlint-config-shadcn': '0.2.4',
+			'@brutalway/oxlint-config-shadcn': '0.3.0',
 			'@brutalway/tsconfig': '0.4.0',
 			shadcn: SHADCN_VERSION,
 		},
@@ -752,7 +752,7 @@ export const FRONTEND_FORMS: StackChange[] = [
 			'react-hook-form': '7.93.0',
 			zod: '4.6.7',
 		},
-		addDevDependencies: { '@brutalway/oxlint-config-react-hook-form': '0.2.4' },
+		addDevDependencies: { '@brutalway/oxlint-config-react-hook-form': '0.3.0' },
 	},
 ];
 
@@ -1149,7 +1149,7 @@ export const FRONTEND_ANALYTICS: StackChange[] = [
 				with: `"connect-src 'self' https://*.posthog.com",`,
 			},
 		],
-		addDependencies: { 'posthog-js': '1.465.2' },
+		addDependencies: { 'posthog-js': '1.466.2' },
 	},
 ];
 
@@ -1385,8 +1385,8 @@ export const FRONTEND_SERVER_STATE: StackChange[] = [
 				insert: SERVER_STATE_ARCHITECTURE,
 			},
 		],
-		addDependencies: { '@tanstack/react-query': '5.108.7' },
-		addDevDependencies: { '@brutalway/oxlint-config-tanstack-query': '0.2.4' },
+		addDependencies: { '@tanstack/react-query': '5.108.8' },
+		addDevDependencies: { '@brutalway/oxlint-config-tanstack-query': '0.3.0' },
 	},
 ];
 
