@@ -1,5 +1,11 @@
 # create-brutal
 
+## 0.26.2
+
+### Patch Changes
+
+- e44f852: The generated `oxlint.config.ts` files import the `*Preset` exports of the oxlint configs, and the pins follow the templates.
+
 ## 0.26.1
 
 ### Patch Changes

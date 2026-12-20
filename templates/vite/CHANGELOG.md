@@ -1,5 +1,11 @@
 # template-vite
 
+## 0.20.1
+
+### Patch Changes
+
+- e44f852: Use the `*Preset` exports of the oxlint configs in `oxlint.config.ts` and bump the `@brutalway/oxlint-config-*` pins to the releases that export them.
+
 ## 0.20.0
 
 ### Minor Changes
