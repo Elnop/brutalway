@@ -49,11 +49,11 @@
 	"devDependencies": {
 		"@brutalway/oxlint-config-typescript": "0.16.0",
 		"@brutalway/prettier-config": "0.4.0",
-		"@swc/core": "1.16.22",
-		"dependency-cruiser": "18.9.0",
-		"knip": "6.51.0",
-		"oxlint": "1.96.0",
-		"prettier": "3.10.2"
+		"@swc/core": "1.16.31",
+		"dependency-cruiser": "18.9.1",
+		"knip": "6.56.2",
+		"oxlint": "1.98.0",
+		"prettier": "3.10.3"
 	},
 	"prettier": "@brutalway/prettier-config",
 	"allowScripts": {
