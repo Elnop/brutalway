@@ -9,18 +9,18 @@ npm install --save-dev oxlint @brutalway/oxlint-config-typescript @brutalway/oxl
 ```
 
 ```ts
-import { typescriptConfig } from '@brutalway/oxlint-config-typescript';
-import { vitestConfig } from '@brutalway/oxlint-config-vitest';
+import { typescriptPreset } from '@brutalway/oxlint-config-typescript';
+import { vitestPreset } from '@brutalway/oxlint-config-vitest';
 import { defineConfig } from 'oxlint';
 
 export default defineConfig({
-  extends: [typescriptConfig(), vitestConfig],
+  extends: [typescriptPreset(), vitestPreset],
 });
 ```
 
 ## Usage
 
-Since it extends nothing, it fits next to any of the `@brutalway/oxlint-config-*` presets, after `typescriptConfig()`. `@brutalway/oxlint-config-react-vite` already includes it.
+Since it extends nothing, it fits next to any of the `@brutalway/oxlint-config-*` presets, after `typescriptPreset()`. `@brutalway/oxlint-config-react-vite` already includes it.
 
 ## Rules
 

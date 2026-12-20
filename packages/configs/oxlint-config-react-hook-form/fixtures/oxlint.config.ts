@@ -1,3 +1,3 @@
-import { reactHookFormConfig } from '@brutalway/oxlint-config-react-hook-form';
+import { reactHookFormPreset } from '@brutalway/oxlint-config-react-hook-form';
 
-export default reactHookFormConfig;
+export default reactHookFormPreset;

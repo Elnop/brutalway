@@ -1,7 +1,7 @@
-import { typescriptConfig } from '@brutalway/oxlint-config-typescript';
+import { typescriptPreset } from '@brutalway/oxlint-config-typescript';
 import { defineConfig } from 'oxlint';
 
 export default defineConfig({
-  extends: [typescriptConfig()],
+  extends: [typescriptPreset()],
   ignorePatterns: ['levels/**', 'wide-imports/**', 'wide-mocks/**', 'tab-width/**'],
 });

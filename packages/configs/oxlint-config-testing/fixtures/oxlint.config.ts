@@ -1,3 +1,3 @@
-import { testingConfig } from '../dist/TestingConfig.js';
+import { testingPreset } from '../dist/testingPreset.js';
 
-export default testingConfig;
+export default testingPreset;

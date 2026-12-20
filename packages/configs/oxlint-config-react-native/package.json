@@ -31,7 +31,7 @@
 		"#src/*": "./src/*"
 	},
 	"exports": {
-		".": "./dist/ReactNativeConfig.js",
+		".": "./dist/reactNativePreset.js",
 		"./designSystemPrimitives": "./dist/designSystemPrimitives.js",
 		"./colorFiles": "./dist/colorFiles.js"
 	},

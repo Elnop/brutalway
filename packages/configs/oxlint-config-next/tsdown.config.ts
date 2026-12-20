@@ -2,8 +2,8 @@ import { defineConfig } from 'tsdown';
 
 export default defineConfig({
 	entry: [
-		'src/NextConfig.ts',
-		'src/NoServerFunctionsConfig.ts',
+		'src/nextPreset.ts',
+		'src/noServerFunctionsPreset.ts',
 		'src/clientBoundaryPlugin.ts',
 		'src/serverActionsPlugin.ts',
 	],

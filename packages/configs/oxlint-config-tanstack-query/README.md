@@ -9,13 +9,13 @@ npm install --save-dev oxlint @brutalway/oxlint-config-typescript @brutalway/oxl
 ```
 
 ```ts
-import { reactConfig } from '@brutalway/oxlint-config-react';
-import { tanstackQueryConfig } from '@brutalway/oxlint-config-tanstack-query';
-import { typescriptConfig } from '@brutalway/oxlint-config-typescript';
+import { reactPreset } from '@brutalway/oxlint-config-react';
+import { tanstackQueryPreset } from '@brutalway/oxlint-config-tanstack-query';
+import { typescriptPreset } from '@brutalway/oxlint-config-typescript';
 import { defineConfig } from 'oxlint';
 
 export default defineConfig({
-  extends: [typescriptConfig(), reactConfig, tanstackQueryConfig],
+  extends: [typescriptPreset(), reactPreset, tanstackQueryPreset],
 });
 ```
 

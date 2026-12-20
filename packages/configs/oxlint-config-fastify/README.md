@@ -1,6 +1,6 @@
 # @brutalway/oxlint-config-fastify
 
-Oxlint config for a Fastify API validated with Zod. It extends `@brutalway/oxlint-config-node` and expects `typescriptConfig()` from `@brutalway/oxlint-config-typescript` first in `extends`: neither includes it, and oxlint stops with `Plugin 'file-named-after-export' not found` without it.
+Oxlint config for a Fastify API validated with Zod. It extends `@brutalway/oxlint-config-node` and expects `typescriptPreset()` from `@brutalway/oxlint-config-typescript` first in `extends`: neither includes it, and oxlint stops with `Plugin 'file-named-after-export' not found` without it.
 
 ## Install
 
@@ -11,11 +11,11 @@ npm install --save-dev @brutalway/oxlint-config-typescript @brutalway/oxlint-con
 `oxlint.config.ts`:
 
 ```ts
-import { fastifyConfig } from '@brutalway/oxlint-config-fastify';
-import { typescriptConfig } from '@brutalway/oxlint-config-typescript';
+import { fastifyPreset } from '@brutalway/oxlint-config-fastify';
+import { typescriptPreset } from '@brutalway/oxlint-config-typescript';
 import { defineConfig } from 'oxlint';
 
-export default defineConfig({ extends: [typescriptConfig(), fastifyConfig] });
+export default defineConfig({ extends: [typescriptPreset(), fastifyPreset] });
 ```
 
 `package.json`:

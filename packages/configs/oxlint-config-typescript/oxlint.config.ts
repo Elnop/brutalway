@@ -1,9 +1,9 @@
 import { nodeTestConfig } from '@brutalway/oxlint-config-node-test';
 import { defineConfig } from 'oxlint';
-import { typescriptConfig } from '#src/TypescriptConfig.ts';
+import { typescriptPreset } from '#src/typescriptPreset.ts';
 
 export default defineConfig({
-	extends: [typescriptConfig(), nodeTestConfig],
+	extends: [typescriptPreset(), nodeTestConfig],
 	plugins: ['typescript', 'import', 'oxc', 'unicorn', 'node'],
 	env: { node: true, es2024: true },
 	rules: {

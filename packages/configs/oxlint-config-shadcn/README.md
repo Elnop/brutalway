@@ -9,13 +9,13 @@ npm install --save-dev oxlint @brutalway/oxlint-config-typescript @brutalway/oxl
 ```
 
 ```ts
-import { reactConfig } from '@brutalway/oxlint-config-react';
-import { shadcnConfig } from '@brutalway/oxlint-config-shadcn';
-import { typescriptConfig } from '@brutalway/oxlint-config-typescript';
+import { reactPreset } from '@brutalway/oxlint-config-react';
+import { shadcnPreset } from '@brutalway/oxlint-config-shadcn';
+import { typescriptPreset } from '@brutalway/oxlint-config-typescript';
 import { defineConfig } from 'oxlint';
 
 export default defineConfig({
-  extends: [typescriptConfig(), reactConfig, shadcnConfig],
+  extends: [typescriptPreset(), reactPreset, shadcnPreset],
   ignorePatterns: ['third-party'],
 });
 ```

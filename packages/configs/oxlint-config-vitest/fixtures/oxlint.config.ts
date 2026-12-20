@@ -1,3 +1,3 @@
-import { vitestConfig } from '@brutalway/oxlint-config-vitest';
+import { vitestPreset } from '@brutalway/oxlint-config-vitest';
 
-export default vitestConfig;
+export default vitestPreset;

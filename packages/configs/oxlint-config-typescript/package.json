@@ -28,7 +28,7 @@
 		"#src/*": "./src/*"
 	},
 	"exports": {
-		".": "./dist/TypescriptConfig.js"
+		".": "./dist/typescriptPreset.js"
 	},
 	"scripts": {
 		"build": "tsdown",

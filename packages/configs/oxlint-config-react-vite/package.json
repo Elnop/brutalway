@@ -26,7 +26,7 @@
 	"files": [
 		"dist"
 	],
-	"exports": "./dist/ReactViteConfig.js",
+	"exports": "./dist/reactVitePreset.js",
 	"scripts": {
 		"build": "tsdown",
 		"typecheck": "tsc -p .",

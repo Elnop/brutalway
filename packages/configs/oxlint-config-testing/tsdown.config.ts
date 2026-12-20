@@ -1,7 +1,7 @@
 import { defineConfig } from 'tsdown';
 
 export default defineConfig({
-	entry: ['src/TestingConfig.ts', 'src/plugin.ts'],
+	entry: ['src/testingPreset.ts', 'src/plugin.ts'],
 	format: 'esm',
 	platform: 'node',
 	dts: true,

@@ -27,7 +27,7 @@
 	"files": [
 		"dist"
 	],
-	"exports": "./dist/ZustandConfig.js",
+	"exports": "./dist/zustandPreset.js",
 	"scripts": {
 		"build": "tsdown",
 		"typecheck": "tsc -p .",

@@ -1,7 +1,7 @@
 import { defineConfig } from 'tsdown';
 
 export default defineConfig({
-	entry: ['src/ShadcnConfig.ts', 'src/plugin.ts'],
+	entry: ['src/shadcnPreset.ts', 'src/plugin.ts'],
 	format: 'esm',
 	platform: 'node',
 	dts: true,

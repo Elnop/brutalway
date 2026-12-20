@@ -1,3 +1,3 @@
-import { shadcnConfig } from '@brutalway/oxlint-config-shadcn';
+import { shadcnPreset } from '@brutalway/oxlint-config-shadcn';
 
-export default shadcnConfig;
+export default shadcnPreset;

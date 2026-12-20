@@ -11,11 +11,11 @@ npm install --save-dev @brutalway/oxlint-config-node @brutalway/oxlint-config-ty
 `oxlint.config.ts`:
 
 ```ts
-import { nodeConfig } from '@brutalway/oxlint-config-node';
-import { typescriptConfig } from '@brutalway/oxlint-config-typescript';
+import { nodePreset } from '@brutalway/oxlint-config-node';
+import { typescriptPreset } from '@brutalway/oxlint-config-typescript';
 import { defineConfig } from 'oxlint';
 
-export default defineConfig({ extends: [typescriptConfig(), nodeConfig] });
+export default defineConfig({ extends: [typescriptPreset(), nodePreset] });
 ```
 
 `package.json`:

@@ -2,7 +2,7 @@ import { defineConfig } from 'tsdown';
 
 export default defineConfig({
 	entry: [
-		'src/ReactNativeConfig.ts',
+		'src/reactNativePreset.ts',
 		'src/themeStylesPlugin.ts',
 		'src/storagePlacementPlugin.ts',
 		'src/hermesBuiltinsPlugin.ts',

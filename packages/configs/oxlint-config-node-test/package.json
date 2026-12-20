@@ -28,7 +28,7 @@
 	"imports": {
 		"#src/*": "./src/*"
 	},
-	"exports": "./dist/NodeTestConfig.js",
+	"exports": "./dist/nodeTestPreset.js",
 	"scripts": {
 		"build": "tsdown",
 		"typecheck": "tsc -p .",

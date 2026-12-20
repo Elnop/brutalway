@@ -1,3 +1,3 @@
-import { i18nextConfig } from '@brutalway/oxlint-config-i18next';
+import { i18nextPreset } from '@brutalway/oxlint-config-i18next';
 
-export default i18nextConfig;
+export default i18nextPreset;

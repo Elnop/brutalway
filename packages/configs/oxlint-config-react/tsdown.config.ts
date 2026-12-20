@@ -2,7 +2,7 @@ import { defineConfig } from 'tsdown';
 
 export default defineConfig({
 	entry: [
-		'src/ReactConfig.ts',
+		'src/reactPreset.ts',
 		'src/plugin.ts',
 		'src/hookNamingPlugin.ts',
 		'src/fetchPlugin.ts',

@@ -9,13 +9,13 @@ npm install --save-dev oxlint @brutalway/oxlint-config-typescript @brutalway/oxl
 ```
 
 ```ts
-import { reactConfig } from '@brutalway/oxlint-config-react';
-import { reactHookFormConfig } from '@brutalway/oxlint-config-react-hook-form';
-import { typescriptConfig } from '@brutalway/oxlint-config-typescript';
+import { reactPreset } from '@brutalway/oxlint-config-react';
+import { reactHookFormPreset } from '@brutalway/oxlint-config-react-hook-form';
+import { typescriptPreset } from '@brutalway/oxlint-config-typescript';
 import { defineConfig } from 'oxlint';
 
 export default defineConfig({
-  extends: [typescriptConfig(), reactConfig, reactHookFormConfig],
+  extends: [typescriptPreset(), reactPreset, reactHookFormPreset],
 });
 ```
 

@@ -1,3 +1,3 @@
-import { nodeTestConfig } from '@brutalway/oxlint-config-node-test';
+import { nodeTestPreset } from '@brutalway/oxlint-config-node-test';
 
-export default nodeTestConfig;
+export default nodeTestPreset;

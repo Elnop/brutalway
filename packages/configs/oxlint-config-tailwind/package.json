@@ -29,7 +29,7 @@
 	"imports": {
 		"#src/*": "./src/*"
 	},
-	"exports": "./dist/TailwindConfig.js",
+	"exports": "./dist/tailwindPreset.js",
 	"scripts": {
 		"build": "tsdown",
 		"typecheck": "tsc -p .",

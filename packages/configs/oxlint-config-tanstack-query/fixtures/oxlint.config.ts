@@ -1,3 +1,3 @@
-import { tanstackQueryConfig } from '@brutalway/oxlint-config-tanstack-query';
+import { tanstackQueryPreset } from '@brutalway/oxlint-config-tanstack-query';
 
-export default tanstackQueryConfig;
+export default tanstackQueryPreset;

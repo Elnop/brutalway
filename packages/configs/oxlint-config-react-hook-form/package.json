@@ -29,7 +29,7 @@
 	"imports": {
 		"#src/*": "./src/*"
 	},
-	"exports": "./dist/ReactHookFormConfig.js",
+	"exports": "./dist/reactHookFormPreset.js",
 	"scripts": {
 		"build": "tsdown",
 		"typecheck": "tsc -p .",

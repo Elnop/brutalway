@@ -1,3 +1,3 @@
-import { tailwindConfig } from '@brutalway/oxlint-config-tailwind';
+import { tailwindPreset } from '@brutalway/oxlint-config-tailwind';
 
-export default tailwindConfig;
+export default tailwindPreset;

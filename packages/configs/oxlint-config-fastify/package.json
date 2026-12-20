@@ -28,7 +28,7 @@
 	"files": [
 		"dist"
 	],
-	"exports": "./dist/FastifyConfig.js",
+	"exports": "./dist/fastifyPreset.js",
 	"scripts": {
 		"build": "tsdown",
 		"typecheck": "tsc -p .",

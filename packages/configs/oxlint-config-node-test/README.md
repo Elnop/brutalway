@@ -9,10 +9,10 @@ npm install --save-dev @brutalway/oxlint-config-node-test oxlint
 ```
 
 ```ts
-import { nodeTestConfig } from '@brutalway/oxlint-config-node-test';
+import { nodeTestPreset } from '@brutalway/oxlint-config-node-test';
 import { defineConfig } from 'oxlint';
 
-export default defineConfig({ extends: [nodeTestConfig] });
+export default defineConfig({ extends: [nodeTestPreset] });
 ```
 
 ## Usage

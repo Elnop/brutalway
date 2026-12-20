@@ -2,7 +2,7 @@
 
 Oxlint preset for React Native and Expo apps. It extends [@brutalway/oxlint-config-react](https://www.npmjs.com/package/@brutalway/oxlint-config-react) and [@brutalway/oxlint-config-zustand](https://www.npmjs.com/package/@brutalway/oxlint-config-zustand), and checks what stylelint checks on the web: every color, size, spacing, font and shadow of a style comes from a theme object. It also loads [eslint-plugin-react-native](https://github.com/Intellicode/eslint-plugin-react-native) as a JS plugin, turns on the `jest` plugin of oxlint, and leaves the files of Expo Router out of the rules on names and exports.
 
-Put `typescriptConfig()` from [@brutalway/oxlint-config-typescript](https://www.npmjs.com/package/@brutalway/oxlint-config-typescript) first in `extends`: this preset no longer includes it. Without it, oxlint stops with `Plugin 'export-placement' not found`.
+Put `typescriptPreset()` from [@brutalway/oxlint-config-typescript](https://www.npmjs.com/package/@brutalway/oxlint-config-typescript) first in `extends`: this preset no longer includes it. Without it, oxlint stops with `Plugin 'export-placement' not found`.
 
 ## Install
 
@@ -11,12 +11,12 @@ npm install --save-dev oxlint @brutalway/oxlint-config-typescript @brutalway/oxl
 ```
 
 ```ts
-import { reactNativeConfig } from '@brutalway/oxlint-config-react-native';
-import { typescriptConfig } from '@brutalway/oxlint-config-typescript';
+import { reactNativePreset } from '@brutalway/oxlint-config-react-native';
+import { typescriptPreset } from '@brutalway/oxlint-config-typescript';
 import { defineConfig } from 'oxlint';
 
 export default defineConfig({
-  extends: [typescriptConfig(), reactNativeConfig],
+  extends: [typescriptPreset(), reactNativePreset],
 });
 ```
 
@@ -88,15 +88,15 @@ When a rule fires:
 `designSystemPrimitives` reserves react-native components to the files of your design system, which wrap them with the font, the colors and the focus of the app. Elsewhere, importing them from `react-native` is reported:
 
 ```ts
-import { reactNativeConfig } from '@brutalway/oxlint-config-react-native';
+import { reactNativePreset } from '@brutalway/oxlint-config-react-native';
 import { designSystemPrimitives } from '@brutalway/oxlint-config-react-native/designSystemPrimitives';
-import { typescriptConfig } from '@brutalway/oxlint-config-typescript';
+import { typescriptPreset } from '@brutalway/oxlint-config-typescript';
 import { defineConfig } from 'oxlint';
 
 export default defineConfig({
   extends: [
-    typescriptConfig(),
-    reactNativeConfig,
+    typescriptPreset(),
+    reactNativePreset,
     designSystemPrimitives({
       components: ['Pressable', 'Text', 'TextInput'],
       files: ['src/shared/features/theme/**'],
@@ -115,7 +115,7 @@ A module that works on colors, such as a palette taken from an image or the pick
 import { colorFiles } from '@brutalway/oxlint-config-react-native/colorFiles';
 
 export default defineConfig({
-  extends: [typescriptConfig(), reactNativeConfig, colorFiles(['src/shared/features/image-colors/**'])],
+  extends: [typescriptPreset(), reactNativePreset, colorFiles(['src/shared/features/image-colors/**'])],
 });
 ```
 

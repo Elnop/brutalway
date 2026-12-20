@@ -1,7 +1,7 @@
 import { defineConfig } from 'tsdown';
 
 export default defineConfig({
-	entry: ['src/ReactViteConfig.ts'],
+	entry: ['src/reactVitePreset.ts'],
 	format: 'esm',
 	platform: 'node',
 	dts: true,

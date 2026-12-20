@@ -33,7 +33,7 @@
 		"#src/*": "./src/*",
 		"#test/*": "./test/*"
 	},
-	"exports": "./dist/TestingConfig.js",
+	"exports": "./dist/testingPreset.js",
 	"scripts": {
 		"build": "tsdown",
 		"typecheck": "tsc -p .",

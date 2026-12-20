@@ -25,7 +25,7 @@
 	"files": [
 		"dist"
 	],
-	"exports": "./dist/VitestConfig.js",
+	"exports": "./dist/vitestPreset.js",
 	"scripts": {
 		"build": "tsdown",
 		"typecheck": "tsc -p .",

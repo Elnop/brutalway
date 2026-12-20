@@ -30,8 +30,8 @@
 		"#src/*": "./src/*"
 	},
 	"exports": {
-		".": "./dist/NextConfig.js",
-		"./no-server-functions": "./dist/NoServerFunctionsConfig.js"
+		".": "./dist/nextPreset.js",
+		"./no-server-functions": "./dist/noServerFunctionsPreset.js"
 	},
 	"scripts": {
 		"build": "tsdown",

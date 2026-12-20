@@ -1,7 +1,7 @@
 import { defineConfig } from 'tsdown';
 
 export default defineConfig({
-	entry: ['src/VitestConfig.ts'],
+	entry: ['src/vitestPreset.ts'],
 	format: 'esm',
 	platform: 'node',
 	dts: true,

@@ -9,13 +9,13 @@ npm install --save-dev oxlint @brutalway/oxlint-config-typescript @brutalway/oxl
 ```
 
 ```ts
-import { reactConfig } from '@brutalway/oxlint-config-react';
-import { tailwindConfig } from '@brutalway/oxlint-config-tailwind';
-import { typescriptConfig } from '@brutalway/oxlint-config-typescript';
+import { reactPreset } from '@brutalway/oxlint-config-react';
+import { tailwindPreset } from '@brutalway/oxlint-config-tailwind';
+import { typescriptPreset } from '@brutalway/oxlint-config-typescript';
 import { defineConfig } from 'oxlint';
 
 export default defineConfig({
-  extends: [typescriptConfig(), reactConfig, tailwindConfig],
+  extends: [typescriptPreset(), reactPreset, tailwindPreset],
 });
 ```
 

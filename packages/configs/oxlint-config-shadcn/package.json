@@ -29,7 +29,7 @@
 	"imports": {
 		"#src/*": "./src/*"
 	},
-	"exports": "./dist/ShadcnConfig.js",
+	"exports": "./dist/shadcnPreset.js",
 	"scripts": {
 		"build": "tsdown",
 		"typecheck": "tsc -p .",

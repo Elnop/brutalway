@@ -1,4 +1,4 @@
-import { reactNativeConfig } from '@brutalway/oxlint-config-react-native';
+import { reactNativePreset } from '@brutalway/oxlint-config-react-native';
 import { colorFiles } from '@brutalway/oxlint-config-react-native/colorFiles';
 import { designSystemPrimitives } from '@brutalway/oxlint-config-react-native/designSystemPrimitives';
 import { typescriptConfig } from '@brutalway/oxlint-config-typescript';
@@ -8,7 +8,7 @@ export default defineConfig({
   ignorePatterns: ['oxlint.config.ts'],
   extends: [
     typescriptConfig(),
-    reactNativeConfig,
+    reactNativePreset,
     designSystemPrimitives({
       components: ['Pressable', 'Text', 'TextInput'],
       files: ['src/shared/features/theme/**'],
