@@ -1,5 +1,16 @@
 # @brutalkit/oxlint-config-zustand
 
+## 0.5.0
+
+### Minor Changes
+
+- 7a3f5fc: BREAKING: the exported entry `zustandConfig` is now `zustandPreset`, in `src/zustandPreset.ts`. Rename the import in your oxlint config; no alias is kept for the old name.
+
+### Patch Changes
+
+- Updated dependencies [7a3f5fc]
+  - @brutalway/oxlint-config-typescript@0.18.0
+
 ## 0.4.10
 
 ### Patch Changes

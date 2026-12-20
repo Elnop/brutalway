@@ -1,5 +1,11 @@
 # @brutalway/oxlint-config-testing
 
+## 0.4.0
+
+### Minor Changes
+
+- 7a3f5fc: BREAKING: the exported entry `testingConfig` is now `testingPreset`, in `src/testingPreset.ts`. Rename the import in your oxlint config; no alias is kept for the old name.
+
 ## 0.3.2
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # @brutalway/oxlint-config-react-hook-form
 
+## 0.3.0
+
+### Minor Changes
+
+- 7a3f5fc: BREAKING: the exported entry `reactHookFormConfig` is now `reactHookFormPreset`, in `src/reactHookFormPreset.ts`. Rename the import in your oxlint config; no alias is kept for the old name.
+
 ## 0.2.4
 
 ### Patch Changes

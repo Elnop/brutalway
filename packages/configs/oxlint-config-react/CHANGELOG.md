@@ -1,5 +1,16 @@
 # @brutalkit/oxlint-config-react
 
+## 0.8.0
+
+### Minor Changes
+
+- 7a3f5fc: BREAKING: the exported entry `reactConfig` is now `reactPreset`, in `src/reactPreset.ts`. Rename the import in your oxlint config; no alias is kept for the old name.
+
+### Patch Changes
+
+- Updated dependencies [7a3f5fc]
+  - @brutalway/oxlint-config-typescript@0.18.0
+
 ## 0.7.8
 
 ### Patch Changes

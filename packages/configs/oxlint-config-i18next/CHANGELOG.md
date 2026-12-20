@@ -1,5 +1,11 @@
 # @brutalway/oxlint-config-i18next
 
+## 0.5.0
+
+### Minor Changes
+
+- 7a3f5fc: BREAKING: the exported entry `i18nextConfig` is now `i18nextPreset`, in `src/i18nextPreset.ts`. Rename the import in your oxlint config; no alias is kept for the old name.
+
 ## 0.4.3
 
 ### Patch Changes

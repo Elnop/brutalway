@@ -1,5 +1,22 @@
 # @brutalkit/oxlint-config-react-vite
 
+## 0.8.0
+
+### Minor Changes
+
+- 7a3f5fc: BREAKING: the exported entry `reactViteConfig` is now `reactVitePreset`, in `src/reactVitePreset.ts`. Rename the import in your oxlint config; no alias is kept for the old name.
+
+### Patch Changes
+
+- Updated dependencies [7a3f5fc]
+- Updated dependencies [7a3f5fc]
+- Updated dependencies [7a3f5fc]
+- Updated dependencies [7a3f5fc]
+  - @brutalway/oxlint-config-react@0.8.0
+  - @brutalway/oxlint-config-typescript@0.18.0
+  - @brutalway/oxlint-config-vitest@0.3.0
+  - @brutalway/oxlint-config-zustand@0.5.0
+
 ## 0.7.8
 
 ### Patch Changes

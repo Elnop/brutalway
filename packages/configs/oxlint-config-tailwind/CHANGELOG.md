@@ -1,5 +1,11 @@
 # @brutalway/oxlint-config-tailwind
 
+## 0.2.0
+
+### Minor Changes
+
+- 7a3f5fc: BREAKING: the exported entry `tailwindConfig` is now `tailwindPreset`, in `src/tailwindPreset.ts`. Rename the import in your oxlint config; no alias is kept for the old name.
+
 ## 0.1.7
 
 ### Patch Changes

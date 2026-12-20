@@ -1,5 +1,11 @@
 # @brutalway/oxlint-config-tanstack-query
 
+## 0.3.0
+
+### Minor Changes
+
+- 7a3f5fc: BREAKING: the exported entry `tanstackQueryConfig` is now `tanstackQueryPreset`, in `src/tanstackQueryPreset.ts`. Rename the import in your oxlint config; no alias is kept for the old name.
+
 ## 0.2.4
 
 ### Patch Changes

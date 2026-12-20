@@ -1,5 +1,11 @@
 # @brutalkit/oxlint-config-vitest
 
+## 0.3.0
+
+### Minor Changes
+
+- 7a3f5fc: BREAKING: the exported entry `vitestConfig` is now `vitestPreset`, in `src/vitestPreset.ts`. Rename the import in your oxlint config; no alias is kept for the old name.
+
 ## 0.2.3
 
 ### Patch Changes

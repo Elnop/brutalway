@@ -1,5 +1,18 @@
 # @brutalkit/oxlint-config-fastify
 
+## 0.5.0
+
+### Minor Changes
+
+- 7a3f5fc: BREAKING: the exported entry `fastifyConfig` is now `fastifyPreset`, in `src/fastifyPreset.ts`. Rename the import in your oxlint config; no alias is kept for the old name.
+
+### Patch Changes
+
+- Updated dependencies [7a3f5fc]
+- Updated dependencies [7a3f5fc]
+  - @brutalway/oxlint-config-node@0.5.0
+  - @brutalway/oxlint-config-typescript@0.18.0
+
 ## 0.4.8
 
 ### Patch Changes

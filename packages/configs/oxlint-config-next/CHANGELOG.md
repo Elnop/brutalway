@@ -1,5 +1,22 @@
 # @brutalway/oxlint-config-next
 
+## 0.7.0
+
+### Minor Changes
+
+- 7a3f5fc: BREAKING: the entries are renamed, `nextConfig` is now `nextPreset` and `noServerFunctionsConfig` from `@brutalway/oxlint-config-next/no-server-functions` is now `noServerFunctionsPreset`. No alias is kept for the old names.
+
+### Patch Changes
+
+- Updated dependencies [7a3f5fc]
+- Updated dependencies [7a3f5fc]
+- Updated dependencies [7a3f5fc]
+- Updated dependencies [7a3f5fc]
+  - @brutalway/oxlint-config-react@0.8.0
+  - @brutalway/oxlint-config-typescript@0.18.0
+  - @brutalway/oxlint-config-vitest@0.3.0
+  - @brutalway/oxlint-config-zustand@0.5.0
+
 ## 0.6.8
 
 ### Patch Changes
