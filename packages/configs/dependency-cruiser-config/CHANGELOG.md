@@ -1,5 +1,11 @@
 # @brutalkit/dependency-cruiser-config
 
+## 0.18.6
+
+### Patch Changes
+
+- 63380c0: A value kind (`xConfig.ts`, `xTypes.ts`, `xKeys.ts`, `xError.ts`) may import `.md` files like `.json` ones, and a hook (a file named `use` followed by an uppercase letter, such as `useTabKeys.ts`) is no longer taken for a value kind.
+
 ## 0.18.5
 
 ### Patch Changes

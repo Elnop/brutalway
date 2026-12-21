@@ -1,5 +1,11 @@
 # brutal-graph
 
+## 0.3.2
+
+### Patch Changes
+
+- 1863e84: The git log format of `readCommits` is a single literal instead of a joined array.
+
 ## 0.3.1
 
 ### Patch Changes

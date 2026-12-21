@@ -1,5 +1,11 @@
 # @brutalway/check-exceptions
 
+## 0.3.2
+
+### Patch Changes
+
+- 1863e84: The bundled message texts move from `messages.json` at the package root into `src/`, so the published files list only `dist`.
+
 ## 0.3.1
 
 ### Patch Changes

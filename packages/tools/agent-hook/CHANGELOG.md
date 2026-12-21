@@ -1,5 +1,11 @@
 # @brutalkit/agent-hook
 
+## 0.6.2
+
+### Patch Changes
+
+- 1863e84: The bundled message texts move from `messages.json` at the package root into `src/`, so the published files list only `dist`.
+
 ## 0.6.1
 
 ### Patch Changes

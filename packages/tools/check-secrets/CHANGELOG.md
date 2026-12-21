@@ -1,5 +1,11 @@
 # @brutalway/check-secrets
 
+## 0.2.1
+
+### Patch Changes
+
+- 1863e84: The bundled message texts move from `messages.json` at the package root into `src/`, so the published files list only `dist`.
+
 ## 0.2.0
 
 ### Minor Changes
