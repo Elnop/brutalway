@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { serverStateExtends } from '#src/features/stacks/lib/serverStateExtends.ts';
 import type { StackChange } from '#src/shared/features/stack/StackTypes.ts';
+import TEXTS from '#test-support/fixtures/serverStateExtends.json' with { type: 'json' };
 
 const PERMISSIVE_CONFIGS = [
 	"typescriptPreset('permissive')",
@@ -36,16 +37,7 @@ describe('serverStateExtends', () => {
 			{
 				file: 'oxlint.config.ts',
 				replace: `extends: [${PERMISSIVE_CONFIGS.join(', ')}],`,
-				with: [
-					'extends: [',
-					"\t\ttypescriptPreset('permissive'),",
-					'\t\treactVitePreset,',
-					'\t\tshadcnPreset,',
-					'\t\ttailwindPreset,',
-					'\t\ti18nextPreset,',
-					'\t\ttestingPreset,',
-					'\t],',
-				].join('\n'),
+				with: TEXTS.wrappedExtends,
 			},
 		]);
 	});

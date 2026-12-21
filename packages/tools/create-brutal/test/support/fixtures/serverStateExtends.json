@@ -1,0 +1,3 @@
+{
+	"wrappedExtends": "extends: [\n\t\ttypescriptPreset('permissive'),\n\t\treactVitePreset,\n\t\tshadcnPreset,\n\t\ttailwindPreset,\n\t\ti18nextPreset,\n\t\ttestingPreset,\n\t],"
+}

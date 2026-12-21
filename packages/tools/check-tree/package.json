@@ -22,8 +22,7 @@
 		"node": ">=26"
 	},
 	"files": [
-		"dist",
-		"messages.json"
+		"dist"
 	],
 	"bin": {
 		"check-tree": "./dist/checkTree.js"
@@ -46,9 +45,9 @@
 	},
 	"devDependencies": {
 		"@brutalway/dependency-cruiser-config": "0.15.0",
-		"@brutalway/oxlint-config-node": "0.4.6",
-		"@brutalway/oxlint-config-node-test": "0.1.1",
-		"@brutalway/oxlint-config-typescript": "0.16.0",
+		"@brutalway/oxlint-config-node": "0.5.1",
+		"@brutalway/oxlint-config-node-test": "0.2.0",
+		"@brutalway/oxlint-config-typescript": "0.18.0",
 		"@brutalway/prettier-config": "0.4.0",
 		"@brutalway/tsconfig": "0.4.0",
 		"@swc/core": "1.16.31",
@@ -64,7 +63,8 @@
 	},
 	"imports": {
 		"#src/*": "./src/*",
-		"#messages.json": "./messages.json"
+		"#messages.json": "./src/shared/features/messages/fillMessage.json",
+		"#test/*": "./test/*"
 	},
 	"prettier": "@brutalway/prettier-config",
 	"check-tree": {

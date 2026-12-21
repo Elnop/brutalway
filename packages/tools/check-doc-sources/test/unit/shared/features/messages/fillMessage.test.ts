@@ -23,7 +23,7 @@ function sourceText(): string {
 		.join('\n');
 }
 
-describe('messages.json', () => {
+describe('fillMessage.json', () => {
 	it('has every key the source asks for, and the source uses every key', () => {
 		const source = sourceText();
 		const asked = [...source.matchAll(/fillMessage\(\s*'([\w.]+)'/gu)].map(([, key]) => key);

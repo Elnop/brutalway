@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { extractSource } from '#src/features/analysis/lib/extractSource.ts';
+import TEXTS from '#test/support/fixtures/extractSource.json' with { type: 'json' };
 
 function importsOf(path: string, code: string): { specifier: string; kind: string }[] {
 	return extractSource(path, code).imports.map(({ specifier, kind }) => ({ specifier, kind }));
@@ -8,15 +9,7 @@ function importsOf(path: string, code: string): { specifier: string; kind: strin
 
 describe('extractSource', () => {
 	it('finds static, type, reexport, dynamic and require', () => {
-		const code = [
-			"import a from './a';",
-			"import './side-effect';",
-			"import type { T } from './types';",
-			"export { x } from './reexported';",
-			"export * from './star';",
-			"const lazy = import('./lazy');",
-			"const legacy = require('./legacy');",
-		].join('\n');
+		const code = TEXTS.findsStaticTypeReexportDynamicAndCode;
 		assert.deepEqual(importsOf('src/main.ts', code), [
 			{ specifier: './a', kind: 'static' },
 			{ specifier: './side-effect', kind: 'static' },

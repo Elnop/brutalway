@@ -1,0 +1,3 @@
+{
+	"srcATs": "import { b } from './b.ts';\nimport type { T } from './Types.ts';\nexport const a = [b, {} as T];\n"
+}

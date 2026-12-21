@@ -1,0 +1,4 @@
+{
+	"srcOldTs": "import { a } from './a.ts';\nimport { readFile } from 'node:fs';\nexport const old = [a, readFile];\n",
+	"srcNewTs": "import { a } from './a.ts';\nimport React from 'react';\nexport const n = [a, React];\n"
+}

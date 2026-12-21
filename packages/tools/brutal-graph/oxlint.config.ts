@@ -1,8 +1,8 @@
 import { matchesGlob } from 'node:path';
-import { nodeConfig } from '@brutalway/oxlint-config-node';
-import { nodeTestConfig } from '@brutalway/oxlint-config-node-test';
-import { reactConfig } from '@brutalway/oxlint-config-react';
-import { typescriptConfig } from '@brutalway/oxlint-config-typescript';
+import { nodePreset } from '@brutalway/oxlint-config-node';
+import { nodeTestPreset } from '@brutalway/oxlint-config-node-test';
+import { reactPreset } from '@brutalway/oxlint-config-react';
+import { typescriptPreset } from '@brutalway/oxlint-config-typescript';
 import { defineConfig } from 'oxlint';
 
 const REACT_ROOT = 'src/features/app';
@@ -18,20 +18,20 @@ function inReactScope(pattern: string): string[] {
 }
 
 export default defineConfig({
-	extends: [typescriptConfig(), nodeConfig, nodeTestConfig],
+	extends: [typescriptPreset(), nodePreset, nodeTestPreset],
 	ignorePatterns: ['test/support/fixtures/**'],
 	overrides: [
 		{
 			files: inReactScope('**/*'),
-			plugins: reactConfig.plugins ?? [],
-			jsPlugins: reactConfig.jsPlugins ?? [],
-			env: reactConfig.env ?? {},
+			plugins: reactPreset.plugins ?? [],
+			jsPlugins: reactPreset.jsPlugins ?? [],
+			env: reactPreset.env ?? {},
 			rules: {
-				...reactConfig.rules,
+				...reactPreset.rules,
 				'import/no-unassigned-import': ['error', { allow: ['**/*.css'] }],
 			},
 		},
-		...(reactConfig.overrides ?? []).map((override) => ({
+		...(reactPreset.overrides ?? []).map((override) => ({
 			...override,
 			files: override.files.flatMap(inReactScope),
 		})),

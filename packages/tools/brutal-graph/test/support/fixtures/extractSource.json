@@ -1,0 +1,3 @@
+{
+	"findsStaticTypeReexportDynamicAndCode": "import a from './a';\nimport './side-effect';\nimport type { T } from './types';\nexport { x } from './reexported';\nexport * from './star';\nconst lazy = import('./lazy');\nconst legacy = require('./legacy');"
+}

@@ -10,7 +10,7 @@ function messageTemplate(key: string): string {
 				? Object.entries(node).find(([name]) => name === part)?.[1]
 				: undefined;
 	}
-	if (typeof node !== 'string') throw new Error(`no message "${key}" in messages.json`);
+	if (typeof node !== 'string') throw new Error(`no message "${key}" in fillMessage.json`);
 	return node;
 }
 

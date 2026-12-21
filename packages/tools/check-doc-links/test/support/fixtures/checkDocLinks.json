@@ -1,0 +1,3 @@
+{
+	"missingCodePath": "README.md:1 mentions src/x.ts, which does not exist in the project: fix the path or remove it. A path that states a convention is written as a pattern, such as `dir/*.ts` or `dir/<feature>/X.test.ts`, which is not checked."
+}

@@ -1,17 +1,11 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { extractCssImports } from '#src/features/analysis/lib/extractCssImports.ts';
+import TEXTS from '#test/support/fixtures/extractCssImports.json' with { type: 'json' };
 
 describe('extractCssImports', () => {
 	it('reads quoted and url() imports and skips remote ones', () => {
-		const code = [
-			'@import "./base.css";',
-			"@import './theme.css';",
-			'@import url(./plain.css);',
-			'@import url("./quoted.css") screen;',
-			'@import "https://example.com/remote.css";',
-			'@import url(//cdn.example.com/x.css);',
-		].join('\n');
+		const code = TEXTS.readsQuotedAndUrlImportsAndCode;
 		assert.deepEqual(
 			extractCssImports(code).map(({ specifier, kind }) => ({ specifier, kind })),
 			[

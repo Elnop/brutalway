@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 import { parseSync } from 'oxc-parser';
 import { findNetworkCalls } from '#src/features/analysis/lib/findNetworkCalls.ts';
 import type { NetworkTarget } from '#src/features/analysis/types/ImportsTypes.ts';
+import TEXTS from '#test/support/fixtures/findNetworkCalls.json' with { type: 'json' };
 
 function callsOf(code: string, path = 'src/api.ts'): (NetworkTarget | null)[] {
 	const { program, module } = parseSync(path, code, { lang: 'ts' });
@@ -36,10 +37,7 @@ describe('findNetworkCalls', () => {
 	});
 
 	it('turns template expressions into :param placeholders', () => {
-		const code = [
-			'fetch(`https://api.x.dev/users/${id}/posts/${post.slug}`);',
-			'fetch(`/api/items/${a + b}`);',
-		].join('\n');
+		const code = TEXTS.turnsTemplateExpressionsIntoParamPlaceholdersCode;
 		assert.deepEqual(targetsOf(code), [
 			{ name: 'api.x.dev', path: '/users/:id/posts/:slug' },
 			{ name: '/api', path: '/api/items/:param' },
@@ -57,15 +55,7 @@ describe('findNetworkCalls', () => {
 	});
 
 	it('gives an unknown target for a value that cannot be resolved', () => {
-		const code = [
-			'fetch(url);',
-			'fetch(`${BASE}/users`);',
-			'fetch(BASE + "/users");',
-			'fetch(`https://${host}/users`);',
-			'fetch("users.json");',
-			'fetch();',
-			'fetch(`/${segment}/users`);',
-		].join('\n');
+		const code = TEXTS.givesAnUnknownTargetForACode;
 		assert.deepEqual(targetsOf(code), [null, null, null, null, null, null, null]);
 	});
 
@@ -77,13 +67,7 @@ describe('findNetworkCalls', () => {
 	});
 
 	it('finds axios called directly, by method and with a url option', () => {
-		const code = [
-			"import axios from 'axios';",
-			"axios('https://a.dev/one');",
-			"axios.post('https://a.dev/two', body);",
-			"axios.request({ url: '/api/three', method: 'get' });",
-			'axios.get(dynamicUrl);',
-		].join('\n');
+		const code = TEXTS.findsAxiosCalledDirectlyByMethodCode;
 		assert.deepEqual(targetsOf(code), [
 			{ name: 'a.dev', path: '/one' },
 			{ name: 'a.dev', path: '/two' },
@@ -93,14 +77,7 @@ describe('findNetworkCalls', () => {
 	});
 
 	it('finds ky, got and ofetch under any local name', () => {
-		const code = [
-			"import client from 'ky';",
-			"import { got } from 'got';",
-			"import { ofetch } from 'ofetch';",
-			"client.get('https://k.dev/a');",
-			"got('https://g.dev/b');",
-			"ofetch('https://o.dev/c');",
-		].join('\n');
+		const code = TEXTS.findsKyGotAndOfetchUnderCode;
 		assert.deepEqual(targetsOf(code), [
 			{ name: 'k.dev', path: '/a' },
 			{ name: 'g.dev', path: '/b' },
@@ -109,14 +86,7 @@ describe('findNetworkCalls', () => {
 	});
 
 	it('finds node:http and node:https get and request', () => {
-		const code = [
-			"import http from 'node:http';",
-			"import * as https from 'https';",
-			"import { get } from 'node:https';",
-			"http.get('http://h.dev/a');",
-			"https.request('https://s.dev/b');",
-			"get('https://s.dev/c');",
-		].join('\n');
+		const code = TEXTS.findsNodeHttpAndNodeHttpsGetAndCode;
 		assert.deepEqual(targetsOf(code), [
 			{ name: 'h.dev', path: '/a' },
 			{ name: 's.dev', path: '/b' },
@@ -130,14 +100,7 @@ describe('findNetworkCalls', () => {
 	});
 
 	it('ignores same-named methods on values that are not an imported client', () => {
-		const code = [
-			"import axios from 'axios';",
-			"import { Router } from 'express';",
-			"cache.get('/api/a');",
-			"router.get('/api/b');",
-			"axios.interceptors.use('/api/c');",
-			"axios.create({ baseURL: '/api' });",
-		].join('\n');
+		const code = TEXTS.ignoresSameNamedMethodsOnValuesThatCode;
 		assert.deepEqual(targetsOf(code), []);
 	});
 
@@ -164,17 +127,7 @@ describe('findNetworkCalls', () => {
 	});
 
 	it('follows an axios instance and joins its literal baseURL', () => {
-		const code = [
-			"import axios from 'axios';",
-			"const api = axios.create({ baseURL: 'https://api.x.io/v1/' });",
-			"api.get('/users');",
-			"api.post('users/' + id);",
-			"api.get('https://other.io/a');",
-			'api.get(dynamic);',
-			'const bare = axios.create({ timeout: 5 });',
-			"bare.get('/api/a');",
-			"bare.get('relative');",
-		].join('\n');
+		const code = TEXTS.followsAnAxiosInstanceAndJoinsCode;
 		assert.deepEqual(targetsOf(code), [
 			{ name: 'api.x.io', path: '/v1/users' },
 			{ name: 'api.x.io', path: '/v1/users/:id' },
@@ -186,20 +139,7 @@ describe('findNetworkCalls', () => {
 	});
 
 	it('follows ky, got and ofetch instances with their own base option', () => {
-		const code = [
-			"import ky from 'ky';",
-			"import got from 'got';",
-			"import { ofetch } from 'ofetch';",
-			"const k = ky.create({ prefixUrl: 'https://k.dev/api' });",
-			"const k2 = k.extend({ prefixUrl: 'https://k2.dev' });",
-			"const g = got.extend({ prefixUrl: 'https://g.dev' });",
-			"const o = ofetch.create({ baseURL: 'https://o.dev/x' });",
-			"k.get('users');",
-			"k2('me');",
-			"g.post('items');",
-			"o('/list');",
-			'o.raw(`/list/${id}`);',
-		].join('\n');
+		const code = TEXTS.followsKyGotAndOfetchInstancesCode;
 		assert.deepEqual(targetsOf(code), [
 			{ name: 'k.dev', path: '/api/users' },
 			{ name: 'k2.dev', path: '/me' },
@@ -216,7 +156,7 @@ describe('findNetworkCalls', () => {
 	});
 
 	it('ignores fetch when the file declares its own', () => {
-		const declared = ['function fetch(url) { return url; }', "fetch('/api/a');"].join('\n');
+		const declared = TEXTS.ignoresFetchWhenTheFileDeclaresDeclared;
 		const parameter = "export const run = (fetch) => fetch('/api/b');";
 		const imported = "import { fetch } from './fetcher';\nfetch('/api/c');";
 		const variable = "const fetch = makeFetch();\nfetch('/api/d');";
@@ -237,13 +177,7 @@ describe('findNetworkCalls', () => {
 	});
 
 	it('reads node http options with hostname or host, port and path', () => {
-		const code = [
-			"import http from 'node:http';",
-			"http.request({ hostname: 'Api.Dev', path: '/v1/items?x=1', method: 'GET' });",
-			"http.get({ host: 'localhost', port: 8080 });",
-			'http.get({ hostname: host, path: "/a" });',
-			'http.request({ hostname: "h.dev", path: `/u/${id}` });',
-		].join('\n');
+		const code = TEXTS.readsNodeHttpOptionsWithHostnameCode;
 		assert.deepEqual(targetsOf(code), [
 			{ name: 'api.dev', path: '/v1/items' },
 			{ name: 'localhost:8080', path: '/' },
@@ -253,14 +187,7 @@ describe('findNetworkCalls', () => {
 	});
 
 	it('finds destructured requires and the default of a required module', () => {
-		const code = [
-			"const { ofetch } = require('ofetch');",
-			"const axios = require('axios').default;",
-			"const { get: fetchGet } = require('node:https');",
-			"ofetch('https://o.dev/a');",
-			"axios.get('https://a.dev/b');",
-			"fetchGet('https://s.dev/c');",
-		].join('\n');
+		const code = TEXTS.findsDestructuredRequiresAndTheDefaultCode;
 		assert.deepEqual(targetsOf(code, 'src/legacy.cjs'), [
 			{ name: 'o.dev', path: '/a' },
 			{ name: 'a.dev', path: '/b' },
@@ -269,20 +196,7 @@ describe('findNetworkCalls', () => {
 	});
 
 	it('gives an unknown target to relative calls on an instance whose base is not a literal', () => {
-		const code = [
-			"import axios from 'axios';",
-			"import ky from 'ky';",
-			'const env = axios.create({ baseURL: process.env.API_URL });',
-			'const viaVariable = axios.create({ baseURL: base });',
-			"const parent = ky.create({ prefixUrl: 'https://k.dev' });",
-			'const child = parent.extend({ prefixUrl: runtimeBase });',
-			'const inheriting = parent.extend({ headers: {} });',
-			"env.get('/users');",
-			"viaVariable.get('users');",
-			"child.get('users');",
-			"env.get('https://abs.dev/x');",
-			"inheriting.get('users');",
-		].join('\n');
+		const code = TEXTS.givesAnUnknownTargetToRelativeCode;
 		assert.deepEqual(targetsOf(code), [
 			null,
 			null,
@@ -314,11 +228,7 @@ describe('findNetworkCalls', () => {
 	});
 
 	it('gives an unknown target to a node http port that is not a literal', () => {
-		const code = [
-			"import http from 'node:http';",
-			"http.get({ hostname: 'h.dev', port: PORT });",
-			"http.get({ hostname: 'h.dev', port: '8080', path: '/a' });",
-		].join('\n');
+		const code = TEXTS.givesAnUnknownTargetToACode;
 		assert.deepEqual(targetsOf(code), [null, { name: 'h.dev:8080', path: '/a' }]);
 	});
 

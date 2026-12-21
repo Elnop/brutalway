@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import * as kindContent from '#src/features/kind-folder-content/lib/kindFolderContentViolations.ts';
+import TEXTS from '#test/support/fixtures/kindFolderContentViolations.json' with { type: 'json' };
 
 function tree(files: string[]): string {
 	const base = mkdtempSync(join(tmpdir(), 'kind-content-'));
@@ -17,10 +18,7 @@ function tree(files: string[]): string {
 const STYLES = 'A styles/ folder only holds stylesheets: move this file next to its code.';
 const TYPES =
 	'A types/ folder only holds XTypes.ts files: move this file or rename it after its domain.';
-const CONFIGS = [
-	'A configs/ folder only holds XConfig.ts files and their tests: ',
-	'move this file next to its code, and JSX into a component.',
-].join('');
+const CONFIGS = TEXTS.configs;
 
 function violation(path: string, message: string) {
 	return { rule: 'kind-folder-content', path, message: `${path}: ${message}` };

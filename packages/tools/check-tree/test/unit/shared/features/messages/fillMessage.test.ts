@@ -41,11 +41,11 @@ describe('fillMessage', () => {
 		);
 	});
 
-	it('refuses a key that messages.json lacks', () => {
+	it('refuses a key that fillMessage.json lacks', () => {
 		assert.throws(() => fillMessage('layout.missing'), /no message "layout\.missing"/u);
 	});
 
-	it('has a key in messages.json for each key the source asks for, and none unused', () => {
+	it('has a key in fillMessage.json for each key the source asks for, and none unused', () => {
 		assert.deepEqual([...askedKeys()].toSorted(), keysOf(messages).toSorted());
 	});
 });

@@ -4,7 +4,7 @@ import { parseCommitLog } from '#src/features/cli/lib/parseCommitLog.ts';
 import { runGit } from '#src/features/cli/lib/runGit.ts';
 import type { CommitInfo } from '#src/shared/graph-format/GraphTypes.ts';
 
-const FORMAT = `${['%H', '%P', '%cI', '%s'].join('%x1f')}%x1e`;
+const FORMAT = '%H%x1f%P%x1f%cI%x1f%s%x1e';
 
 async function startOf(root: string, from: string | null): Promise<string | { error: string }> {
 	return from === null ? 'HEAD' : commitOf(root, from);

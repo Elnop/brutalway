@@ -1,0 +1,5 @@
+{
+	"mainTs": "import { a } from './lib/a.ts';\nimport { b } from './lib/b.ts';\nimport { v } from './ui/v.ts';\nexport const main = [a, b, v];\n",
+	"libBTs": "import { a } from './a.ts';\nimport { w } from '../ui/w.ts';\nexport const b = [a, w];\n",
+	"uiVTs": "import { a } from '../lib/a.ts';\nimport { b } from '../lib/b.ts';\nexport const v = [a, b];\n"
+}

@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { codePathFindings } from '#src/features/local-checks/lib/codePathFindings.ts';
+import TEXTS from '#test/support/fixtures/codePathFindings.json' with { type: 'json' };
 
 const PREFIXES = ['src/', 'docs/'];
 
@@ -68,14 +69,6 @@ describe('codePathFindings', () => {
 			project([]),
 			PREFIXES,
 		);
-		assert.equal(
-			finding?.message,
-			[
-				'docs/a.md:1 mentions src/a.ts, which does not exist in the project: ',
-				'fix the path or remove it. ',
-				'A path that states a convention is written as a pattern,',
-				' such as `dir/*.ts` or `dir/<feature>/X.test.ts`, which is not checked.',
-			].join(''),
-		);
+		assert.equal(finding?.message, TEXTS.message);
 	});
 });

@@ -1,0 +1,3 @@
+{
+	"configs": "A configs/ folder only holds XConfig.ts files and their tests: move this file next to its code, and JSX into a component."
+}

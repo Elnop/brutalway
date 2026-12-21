@@ -9,7 +9,7 @@ function textOf(key: string): string {
 			(node, part) => (typeof node === 'object' && node !== null ? Reflect.get(node, part) : node),
 			MESSAGES,
 		);
-	if (typeof found !== 'string') throw new Error(`messages.json has no text for ${key}`);
+	if (typeof found !== 'string') throw new Error(`fillMessage.json has no text for ${key}`);
 	return found;
 }
 

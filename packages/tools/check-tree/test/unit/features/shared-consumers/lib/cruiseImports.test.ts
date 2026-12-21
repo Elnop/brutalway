@@ -4,15 +4,11 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { cruiseImports } from '#src/features/shared-consumers/lib/cruiseImports.ts';
+import TEXTS from '#test/support/fixtures/cruiseImports.json' with { type: 'json' };
 
 const FILES: Record<string, string> = {
 	'.dependency-cruiser.cjs': "module.exports = { options: { parser: 'swc' } };",
-	'src/a.ts': [
-		"import { b } from './b.ts';",
-		"import type { T } from './Types.ts';",
-		'export const a = [b, {} as T];',
-		'',
-	].join('\n'),
+	'src/a.ts': TEXTS.srcATs,
 	'src/b.ts': 'export const b = 1;\n',
 	'src/Types.ts': 'export type T = string;\n',
 	'test/integration/a.test.ts': "import { a } from '../../src/a.ts';\nexport const t = a;\n",
