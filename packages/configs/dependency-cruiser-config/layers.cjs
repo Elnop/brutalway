@@ -6,6 +6,7 @@ const {
 } = require('./lib/domainRules.cjs');
 const {
 	ANY_DOMAINS,
+	DATA_FILE,
 	FIRST_FEATURE,
 	FIRST_SHARED,
 	MAX_FEATURE_DEPTH,
@@ -124,7 +125,7 @@ module.exports = {
 			},
 			to: {
 				path: '^src/',
-				pathNot: [VALUE_KIND, '\\.json$', SCHEMAS],
+				pathNot: [VALUE_KIND, DATA_FILE, SCHEMAS],
 			},
 		},
 		{
@@ -148,7 +149,7 @@ module.exports = {
 			},
 			to: {
 				path: '^src/',
-				pathNot: [VALUE_KIND, '\\.json$'],
+				pathNot: [VALUE_KIND, DATA_FILE],
 				dependencyTypesNot: ['type-only'],
 			},
 		},

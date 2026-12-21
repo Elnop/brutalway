@@ -334,6 +334,26 @@ describe('dependency-cruiser-config', () => {
 		assert.deepEqual(violatedRules(project(error, 'layers.cjs')), []);
 	});
 
+	it('a value kind may import markdown files', () => {
+		const files = {
+			'src/x/intro.md': '# intro\n',
+			'src/x/NoteConfig.ts': source('NOTE_CONFIG', './intro.md'),
+		};
+		assert.deepEqual(violatedRules(project(files, 'layers.cjs')), []);
+	});
+
+	it('a hook is not a value kind, a plain Keys or Config file still is', () => {
+		const base = {
+			'src/x/other.ts': 'export const other = 1;\n',
+			'src/x/useTabKeys.ts': source('useTabKeys', './other.ts'),
+		};
+		assert.deepEqual(violatedRules(project(base, 'layers.cjs')), []);
+		const keys = { ...base, 'src/x/TabKeys.ts': source('TabKeys', './other.ts') };
+		assert.deepEqual(violatedRules(project(keys, 'layers.cjs')), ['value-kinds-are-leaves']);
+		const config = { ...base, 'src/x/TabConfig.ts': source('TabConfig', './other.ts') };
+		assert.deepEqual(violatedRules(project(config, 'layers.cjs')), ['value-kinds-are-leaves']);
+	});
+
 	it('a value kind imports a Schemas file only as a type', () => {
 		const files = {
 			...fakePackage('zod'),
@@ -433,8 +453,7 @@ describe('dependency-cruiser-config', () => {
 	});
 
 	it('the value kinds are the files ending in Config, Types, Keys or Error', () => {
-		assert.equal(VALUE_KIND, '(?:Config|Types|Keys|Error)\\.ts$');
-		const suffixes = /^\(\?:(.+)\)\\\.ts\$$/u.exec(VALUE_KIND)?.[1]?.split('|');
+		const suffixes = /\(\?:(Config\|[^)]+)\)\\\.ts\$$/u.exec(VALUE_KIND)?.[1]?.split('|');
 		assert.deepEqual(suffixes, ['Config', 'Types', 'Keys', 'Error']);
 	});
 

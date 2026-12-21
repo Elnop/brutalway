@@ -1,5 +1,6 @@
 const {
 	ANY_DOMAINS,
+	DATA_FILE,
 	FIRST_FEATURE,
 	FIRST_SHARED,
 	MAX_FEATURE_DEPTH,
@@ -27,6 +28,7 @@ function belowTheDeepest(build) {
 
 module.exports = {
 	ANY_DOMAINS,
+	DATA_FILE,
 	FIRST_FEATURE,
 	FIRST_SHARED,
 	MAX_FEATURE_DEPTH,

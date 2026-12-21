@@ -1,6 +1,7 @@
 const MAX_FEATURE_DEPTH = 10;
 const SOURCE_OR_MIRROR = '^(?:src|test/(?:unit|integration))/';
-const VALUE_KIND = '(?:Config|Types|Keys|Error)\\.ts$';
+const VALUE_KIND = '(?:^|/)(?!use[A-Z])[^/]*(?:Config|Types|Keys|Error)\\.ts$';
+const DATA_FILE = '\\.(?:json|md)$';
 const LEVEL = '(?:shared/)?(?:features|domains)/[^/]+';
 const FEATURE_LEVEL = '(?:shared/)?features/[^/]+';
 const DOMAIN = 'domains/[^/]+/';
@@ -31,6 +32,7 @@ function featureScopeAtDepth(depth) {
 
 module.exports = {
 	ANY_DOMAINS,
+	DATA_FILE,
 	FIRST_FEATURE,
 	FIRST_SHARED,
 	MAX_FEATURE_DEPTH,
