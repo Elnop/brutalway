@@ -63,29 +63,14 @@ const released = new Set(
 		run('gh', ['release', 'list', '--limit', '1000', '--json', 'tagName', '--jq', '.[].tagName']),
 	),
 );
-const tags = lines(
-	run('git', [
-		'tag',
-		'--list',
-		'@brutalway/*',
-		'create-brutal@*',
-		'template-*@*',
-		'--sort=creatordate',
-	]),
-)
+const known = lines(run('git', ['tag', '--list', '--sort=creatordate']))
 	.filter((tag) => !released.has(tag))
 	.map((tag): Tag => ({
 		tag,
 		name: tag.slice(0, tag.lastIndexOf('@')),
 		version: tag.slice(tag.lastIndexOf('@') + 1),
-	}));
-
-for (const { tag, name } of tags) {
-	if (!manifests.has(name)) {
-		process.stderr.write(`skipped ${tag}: no package of that name in packages/ or templates/\n`);
-	}
-}
-const known = tags.filter(({ name }) => manifests.has(name));
+	}))
+	.filter(({ name }) => manifests.has(name));
 const servedTags = new Set(
 	(await servedByNpm(known.filter(({ name }) => manifests.get(name)?.published === true))).map(
 		({ tag }) => tag,
