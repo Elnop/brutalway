@@ -354,6 +354,19 @@
 	border: var(--border);
 	background: var(--paper);
 	overflow-x: auto;
+	--mermaid-mainBkg: var(--paper);
+	--mermaid-nodeBorder: var(--ink);
+	--mermaid-clusterBkg: var(--page);
+	--mermaid-clusterBorder: var(--ink);
+	--mermaid-lineColor: var(--ink);
+	--mermaid-arrowheadColor: var(--ink);
+	--mermaid-textColor: var(--ink);
+	--mermaid-nodeTextColor: var(--ink);
+	--mermaid-titleColor: var(--ink);
+	--mermaid-edgeLabelBackground: var(--yellow);
+	--mermaid-flowchartEdgeLabelColor: var(--on-accent);
+	--mermaid-strokeWidth: 2px;
+	--mermaid-clusterStrokeWidth: 2px;
 }
 
 .docs-diagram svg {

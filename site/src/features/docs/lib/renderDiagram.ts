@@ -1,4 +1,4 @@
-import { DIAGRAM_FONT, DIAGRAM_THEME_CSS } from '@/features/docs/configs/DiagramConfig.ts';
+import { DIAGRAM_FONT } from '@/features/docs/configs/DiagramConfig.ts';
 
 function diagramId(source: string): string {
 	let hash = 0;
@@ -13,10 +13,8 @@ export async function renderDiagram(source: string): Promise<string> {
 		startOnLoad: false,
 		securityLevel: 'strict',
 		suppressErrorRendering: true,
-		theme: 'base',
-		look: 'classic',
+		theme: 'classic',
 		fontFamily: DIAGRAM_FONT,
-		themeCSS: DIAGRAM_THEME_CSS,
 	});
 	const { svg } = await mermaid.render(diagramId(source), source);
 	return svg;

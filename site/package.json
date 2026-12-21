@@ -41,7 +41,7 @@
 		"brutal-graph": "0.3.1",
 		"github-slugger": "2.0.0",
 		"mdast-util-to-string": "4.0.0",
-		"mermaid": "12.4.1",
+		"mermaid": "13.0.0",
 		"react": "19.3.1",
 		"react-dom": "19.3.1",
 		"react-markdown": "10.1.0",
