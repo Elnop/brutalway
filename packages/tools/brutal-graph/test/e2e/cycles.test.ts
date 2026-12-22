@@ -68,7 +68,7 @@ describe('brutal-graph cycles layer', () => {
 		const page = await newPage();
 		await page.goto(urlOf(cyclic));
 		const card = page.locator('.bg-card').filter({ hasText: 'Santé' });
-		assert.equal(await card.locator('.bg-card-figure').textContent(), '2 cycles');
+		assert.equal(await card.locator('.bg-cycles-headline').textContent(), '2 cycles');
 		await card.click();
 		await waitForHash(page, (hash) => hash.startsWith('#cycles'));
 		assert.match(pageHash(page), /^#cycles/u);

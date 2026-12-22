@@ -33,9 +33,9 @@ describe('landingFigures', () => {
 	it('counts files and imports with the tests hidden, as the views do, and says how many', () => {
 		assert.deepEqual(landingFigures(GRAPH), [
 			{ label: 'fichiers', value: '2', note: '+ 1 test' },
-			{ label: 'imports', value: '1' },
-			{ label: 'paquets externes', value: '2' },
-			{ label: 'origines HTTP', value: '1' },
+			{ label: 'import', value: '1' },
+			{ label: 'paquets', value: '2' },
+			{ label: 'origine HTTP', value: '1' },
 		]);
 	});
 
@@ -47,7 +47,7 @@ describe('landingFigures', () => {
 		};
 		assert.deepEqual(landingFigures(graph).slice(0, 2), [
 			{ label: 'fichiers', value: '2' },
-			{ label: 'imports', value: '1' },
+			{ label: 'import', value: '1' },
 		]);
 	});
 
@@ -63,8 +63,26 @@ describe('landingFigures', () => {
 			],
 		};
 		assert.deepEqual(landingFigures(graph).slice(2), [
-			{ label: 'paquets externes', value: '1' },
+			{ label: 'paquet', value: '1' },
 			{ label: 'origines HTTP', value: '3' },
+		]);
+	});
+
+	it('leaves out the packages and the origins when there are none', () => {
+		const graph: Graph = { ...GRAPH, externals: [] };
+		assert.deepEqual(landingFigures(graph).slice(2), []);
+	});
+
+	it('uses the singular for one file and handles an empty graph', () => {
+		const one: Graph = { ...GRAPH, files: GRAPH.files.slice(0, 1), edges: [], externals: [] };
+		assert.deepEqual(landingFigures(one), [
+			{ label: 'fichier', value: '1' },
+			{ label: 'import', value: '0' },
+		]);
+		const empty: Graph = { ...one, files: [] };
+		assert.deepEqual(landingFigures(empty), [
+			{ label: 'fichier', value: '0' },
+			{ label: 'import', value: '0' },
 		]);
 	});
 });

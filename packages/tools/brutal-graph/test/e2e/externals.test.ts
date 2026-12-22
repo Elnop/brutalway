@@ -225,10 +225,8 @@ describe('brutal-graph external dependencies', () => {
 	it('counts the packages and HTTP origins on the landing', async () => {
 		const page = await newPage();
 		await page.goto(urlOf());
-		await page.locator('.bg-figures').waitFor();
-		const figures = await page.locator('.bg-figure').allTextContents();
-		assert.ok(figures.includes('paquets externes1'));
-		assert.ok(figures.includes('origines HTTP2'));
+		const totals = await page.locator('.bg-landing-totals').textContent();
+		assert.match(totals ?? '', / · 1 paquet · 2 origines HTTP$/u);
 	});
 
 	it('is usable on a narrow screen', async () => {

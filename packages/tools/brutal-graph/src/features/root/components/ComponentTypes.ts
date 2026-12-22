@@ -1,9 +1,11 @@
 import type { Dispatch, ReactElement, ReactNode, SetStateAction } from 'react';
 import type {
+	Backdropped,
 	Capabilities,
 	EntryPoint,
 	LocationState,
 	Notice,
+	Previewable,
 	Route,
 	ViewRef,
 } from '#src/features/root/RootTypes.ts';
@@ -21,11 +23,13 @@ export type ViewRenderProps = {
 	capabilities: Capabilities;
 };
 
-export type ViewDeclaration = ViewRef & {
-	name: string;
-	layers: string[];
-	render: (props: ViewRenderProps) => ReactElement;
-};
+export type ViewDeclaration = ViewRef &
+	Previewable<ReactElement> &
+	Backdropped<ReactElement> & {
+		name: string;
+		layers: string[];
+		render: (props: ViewRenderProps) => ReactElement;
+	};
 
 export type RootOptions = {
 	linkScope?: 'public' | 'local';

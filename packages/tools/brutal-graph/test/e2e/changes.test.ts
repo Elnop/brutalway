@@ -105,6 +105,24 @@ describe('brutal-graph changes view', () => {
 		await page.getByText('Imports ajoutés 1').waitFor();
 	});
 
+	it('summarises the working tree on the card, then follows a new file', async () => {
+		assert.ok(repo !== null);
+		const page = await newPage();
+		const preview = page
+			.locator('.bg-card')
+			.filter({ hasText: 'Changements' })
+			.locator('.bg-changes-preview');
+		await page.goto(urlOf(plain));
+		await preview.filter({ hasText: 'Aucune modification en cours' }).waitFor();
+		await repo.write({ 'src/dirty.ts': 'export const dirty = 1;\n' });
+		try {
+			await page.reload();
+			await preview.filter({ hasText: '+1 ~0 −0' }).waitFor();
+		} finally {
+			await rm(join(repo.root, 'src/dirty.ts'), { force: true });
+		}
+	});
+
 	it('goes to the previous and next commits without reloading the page', async () => {
 		const page = await newPage();
 		await openChanges(page, `?commit=${shaOf('second')}`);

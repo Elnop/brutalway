@@ -53,3 +53,4 @@ export const IGNORED_NOTICE_TITLE = 'Certaines valeurs du lien ont été ignoré
 export const UNKNOWN_VIEW_NOTICE_TITLE = 'Ce lien pointe vers une vue inconnue';
 export const UNAVAILABLE_VIEW_NOTICE_TITLE = 'Cette vue n’est pas disponible ici';
 export const DISMISS_LABEL = 'Fermer';
+export const LANDING_WIDE_QUERY = '(min-width: 901px)';

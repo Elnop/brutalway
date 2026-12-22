@@ -1,54 +1,52 @@
 import type { ReactElement, ReactNode } from 'react';
 import { EntryCard } from '#src/features/root/components/presenters/EntryCard.tsx';
+import { LandingFigures } from '#src/features/root/components/presenters/LandingFigures.tsx';
 import type { EntryPoint, Figure } from '#src/features/root/RootTypes.ts';
 
 type LandingProps = {
 	name: string;
 	figures: Figure[];
 	entries: EntryPoint[];
-	cardFigures: Record<string, string>;
+	previews: Record<string, ReactElement>;
+	backdrop: ReactNode;
 	actions: ReactNode;
 	onOpen: (entry: EntryPoint) => void;
 };
 
-type LandingFiguresProps = { figures: Figure[] };
+type LandingHeadProps = Pick<LandingProps, 'name' | 'figures' | 'actions'>;
 
-function LandingFigures({ figures }: LandingFiguresProps): ReactElement {
+function LandingHead({ name, figures, actions }: LandingHeadProps): ReactElement {
 	return (
-		<dl className="bg-figures">
-			{figures.map((figure) => (
-				<div key={figure.label} className="bg-figure">
-					<dt>{figure.label}</dt>
-					<dd className="bg-mono">{figure.value}</dd>
-					{figure.note !== undefined && <dd className="bg-figure-note">{figure.note}</dd>}
-				</div>
-			))}
-		</dl>
+		<header className="bg-landing-head">
+			<div className="bg-landing-title">
+				<h1 className="bg-landing-name">{name}</h1>
+				<LandingFigures figures={figures} />
+			</div>
+			<div className="bg-landing-actions">{actions}</div>
+		</header>
 	);
 }
 
 export function Landing({
-	name,
-	figures,
 	entries,
-	cardFigures,
-	actions,
+	previews,
+	backdrop,
 	onOpen,
+	...head
 }: LandingProps): ReactElement {
 	return (
-		<main className="bg-app bg-landing">
-			<header className="bg-landing-head">
-				<h1 className="bg-landing-name">{name}</h1>
-				<div className="bg-landing-actions">{actions}</div>
-			</header>
-			<LandingFigures figures={figures} />
-			<ul className="bg-cards">
-				{entries.map((entry) => (
-					<li key={entry.id}>
-						<EntryCard entry={entry} figure={cardFigures[entry.id]} onOpen={onOpen} />
-					</li>
-				))}
-			</ul>
-		</main>
+		<div className="bg-app bg-landing">
+			{backdrop}
+			<main className="bg-landing-body">
+				<LandingHead {...head} />
+				<ul className="bg-cards">
+					{entries.map((entry) => (
+						<li key={entry.id}>
+							<EntryCard entry={entry} preview={previews[entry.id]} onOpen={onOpen} />
+						</li>
+					))}
+				</ul>
+			</main>
+		</div>
 	);
 }

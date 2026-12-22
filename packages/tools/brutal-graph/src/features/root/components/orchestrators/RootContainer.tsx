@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import type { ReactElement } from 'react';
 import type {
 	GraphRootContainerProps,
@@ -9,7 +10,9 @@ import { Landing } from '#src/features/root/components/presenters/Landing.tsx';
 import { LinkNotice } from '#src/features/root/components/presenters/LinkNotice.tsx';
 import { ViewHost } from '#src/features/root/components/presenters/ViewHost.tsx';
 import { useGraphRoot } from '#src/features/root/hooks/useGraphRoot.ts';
-import { cardFigures } from '#src/features/root/lib/cardFigures.ts';
+import { useWideViewport } from '#src/features/root/hooks/useWideViewport.ts';
+import { cardPreviews } from '#src/features/root/lib/cardPreviews.ts';
+import { landingBackdrop } from '#src/features/root/lib/landingBackdrop.ts';
 import { landingFigures } from '#src/features/root/lib/landingFigures.ts';
 
 type RootBodyProps = {
@@ -36,20 +39,29 @@ function ViewScreen({ props, root, copyButton }: RootBodyProps): ReactElement | 
 	);
 }
 
-function RootBody(body: RootBodyProps): ReactElement {
-	const { props, root, copyButton } = body;
-	return root.route.kind === 'view' ? (
-		<ViewScreen {...body} />
-	) : (
+function LandingScreen({ props, root, copyButton }: RootBodyProps): ReactElement {
+	const { graph, views } = props;
+	const capabilities = props.capabilities ?? NO_CAPABILITIES;
+	const wide = useWideViewport();
+	const previews = useMemo(
+		() => cardPreviews(root.entries, views, { graph, capabilities }),
+		[root.entries, views, graph, capabilities],
+	);
+	return (
 		<Landing
 			name={root.title}
-			figures={landingFigures(props.graph)}
+			figures={landingFigures(graph)}
 			entries={root.entries}
-			cardFigures={cardFigures(root.entries, props.views, props.graph)}
+			previews={previews}
+			backdrop={wide ? landingBackdrop(views, graph) : null}
 			actions={copyButton}
 			onOpen={root.openEntry}
 		/>
 	);
+}
+
+function RootBody(body: RootBodyProps): ReactElement {
+	return body.root.route.kind === 'view' ? <ViewScreen {...body} /> : <LandingScreen {...body} />;
 }
 
 export function RootContainer(props: GraphRootContainerProps): ReactElement {

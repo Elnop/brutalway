@@ -72,7 +72,8 @@ describe('brutal-graph hotspots layer', () => {
 		const page = await newPage();
 		await page.goto(urlOf());
 		const card = page.locator('.bg-card').filter({ hasText: 'Points chauds' });
-		assert.equal(await card.locator('.bg-card-figure').textContent(), 'a.ts · 5');
+		const first = card.locator('.bg-bar-row').first();
+		assert.match((await first.textContent()) ?? '', /^a\.ts.*5$/u);
 		await card.click();
 		await waitForHash(page, (hash) => hash.startsWith('#hot'));
 		assert.match(pageHash(page), /^#hot/u);

@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { after, afterEach, before, describe, it } from 'node:test';
 import { chromium } from 'playwright';
 import type { Browser, BrowserContext, Locator, Page } from 'playwright';
+import { cardBoxes } from '#test/support/lib/cardBoxes.ts';
 import { clipboardText } from '#test/support/lib/clipboardText.ts';
 import { enterApps } from '#test/support/lib/enterApps.ts';
 import { historyLength } from '#test/support/lib/historyLength.ts';
@@ -81,19 +82,19 @@ describe('brutal-graph root', () => {
 			'Changements',
 		]);
 		await simpleCard(page).click();
-		await page.locator('.bg-box').first().waitFor();
+		await page.locator('.bg-viewport .bg-box').first().waitFor();
 		assert.equal(pageHash(page), '#simple');
 	});
 
 	it('counts what the views count and says how many tests it left out', async () => {
 		const page = await newPage();
 		await openLanding(page);
-		const figures = await page.locator('.bg-figures .bg-figure').allTextContents();
-		const files = /^fichiers(\d+)\+ (\d+) tests?$/u.exec(figures[0] ?? '');
-		const imports = /^imports(\d+)$/u.exec(figures[1] ?? '');
-		assert.ok(files !== null && imports !== null, figures.join(' | '));
+		const totals = (await page.locator('.bg-landing-totals').textContent()) ?? '';
+		const files = /^(\d+) fichiers \(\+ (\d+) tests?\)/u.exec(totals);
+		const imports = /· (\d+) imports?/u.exec(totals);
+		assert.ok(files !== null && imports !== null, totals);
 		await simpleCard(page).click();
-		await page.locator('.bg-box').first().waitFor();
+		await page.locator('.bg-viewport .bg-box').first().waitFor();
 		assert.equal(
 			await page.locator('.bg-project').textContent(),
 			`${files[1]} fichiers · ${imports[1]} imports`,
@@ -104,14 +105,14 @@ describe('brutal-graph root', () => {
 		const page = await newPage();
 		await openLanding(page);
 		await simpleCard(page).click();
-		await page.locator('.bg-box').first().waitFor();
+		await page.locator('.bg-viewport .bg-box').first().waitFor();
 		await selectMain(page);
 		const state = pageHash(page);
 		await page.goBack();
 		await page.goBack();
 		await page.locator('.bg-card').first().waitFor();
 		await page.goForward();
-		await page.locator('.bg-box').first().waitFor();
+		await page.locator('.bg-viewport .bg-box').first().waitFor();
 		await page.goForward();
 		await waitForHash(page, (hash) => hash === state);
 		await page.locator('.bg-node.bg-selected').first().waitFor();
@@ -119,7 +120,7 @@ describe('brutal-graph root', () => {
 		await page.locator('.bg-card').first().waitFor();
 		assert.ok(page.url().endsWith('#'));
 		await page.goBack();
-		await page.locator('.bg-box').first().waitFor();
+		await page.locator('.bg-viewport .bg-box').first().waitFor();
 		assert.equal(pageHash(page), state);
 	});
 
@@ -131,7 +132,7 @@ describe('brutal-graph root', () => {
 		await page.reload();
 		await page.locator('.bg-card').first().waitFor();
 		assert.ok(page.url().endsWith('#'));
-		assert.equal(await page.locator('.bg-box').count(), 0);
+		assert.equal(await page.locator('.bg-viewport').count(), 0);
 	});
 
 	it('keeps selection, folder and depth in the hash and groups history steps', async () => {
@@ -169,7 +170,7 @@ describe('brutal-graph root', () => {
 		assert.equal(link, page.url());
 		const copy = await context.newPage();
 		await copy.goto(link);
-		await copy.locator('.bg-box').first().waitFor();
+		await copy.locator('.bg-viewport .bg-box').first().waitFor();
 		assert.equal(await lastCrumb(copy), await lastCrumb(page));
 		assert.equal(pageHash(copy), pageHash(page));
 		await openSettings(copy);
@@ -196,11 +197,11 @@ describe('brutal-graph root', () => {
 	it('keeps the folder of a deep link on reload without adding history entries', async () => {
 		const page = await newPage();
 		await page.goto(`${runningCli().url}#simple?cwd=apps`);
-		await page.locator('.bg-box').first().waitFor();
+		await page.locator('.bg-viewport .bg-box').first().waitFor();
 		const length = await historyLength(page);
 		assert.equal(await lastCrumb(page), 'apps');
 		await page.reload();
-		await page.locator('.bg-box').first().waitFor();
+		await page.locator('.bg-viewport .bg-box').first().waitFor();
 		assert.equal(await lastCrumb(page), 'apps');
 		assert.equal(await historyLength(page), length);
 	});
@@ -211,7 +212,7 @@ describe('brutal-graph root', () => {
 		const before = await historyLength(page);
 		const hash = `#simple?sel=${MAIN_PATH}&cwd=apps`;
 		await page.goto(`${runningCli().url}${hash}`);
-		await page.locator('.bg-box').first().waitFor();
+		await page.locator('.bg-viewport .bg-box').first().waitFor();
 		await page.waitForTimeout(300);
 		assert.equal(await historyLength(page), before + 1);
 		assert.equal(pageHash(page), hash);
@@ -222,7 +223,7 @@ describe('brutal-graph root', () => {
 	it('names an ignored link value in a notice, cleans the hash and can dismiss it', async () => {
 		const page = await newPage();
 		await page.goto(`${runningCli().url}#simple?sel=nowhere/missing.ts&cwd=apps`);
-		await page.locator('.bg-box').first().waitFor();
+		await page.locator('.bg-viewport .bg-box').first().waitFor();
 		const notice = page.locator('.bg-notice');
 		await notice.waitFor();
 		assert.match((await notice.textContent()) ?? '', /nowhere\/missing\.ts/u);
@@ -235,7 +236,7 @@ describe('brutal-graph root', () => {
 	it('ignores a link to an unknown layer and still offers the registered ones', async () => {
 		const page = await newPage();
 		await page.goto(`${runningCli().url}#simple?layer=x`);
-		await page.locator('.bg-box').first().waitFor();
+		await page.locator('.bg-viewport .bg-box').first().waitFor();
 		const notice = page.locator('.bg-notice');
 		await notice.waitFor();
 		assert.match((await notice.textContent()) ?? '', /layer=x/u);
@@ -271,7 +272,7 @@ describe('brutal-graph root', () => {
 		await input.blur();
 		await page.locator('.bg-home').click();
 		await simpleCard(page).click();
-		await page.locator('.bg-box').first().waitFor();
+		await page.locator('.bg-viewport .bg-box').first().waitFor();
 		assert.equal(pageHash(page), '#simple?items=7');
 		await openSettings(page);
 		assert.equal(await input.inputValue(), '7');
@@ -285,7 +286,7 @@ describe('brutal-graph root', () => {
 		const reopened = await fresh.newPage();
 		await openLanding(reopened);
 		await simpleCard(reopened).click();
-		await reopened.locator('.bg-box').first().waitFor();
+		await reopened.locator('.bg-viewport .bg-box').first().waitFor();
 		assert.equal(pageHash(reopened), '#simple?items=7');
 		await openSettings(reopened);
 		assert.equal(await input.inputValue(), '7');
@@ -299,7 +300,7 @@ describe('brutal-graph root', () => {
 		);
 		assert.equal(overflow, false);
 		await simpleCard(page).click();
-		await page.locator('.bg-box').first().waitFor();
+		await page.locator('.bg-viewport .bg-box').first().waitFor();
 		assert.equal(pageHash(page), '#simple');
 	});
 });
@@ -330,14 +331,16 @@ describe('brutal-graph landing cards of the focus views', () => {
 		return page.locator('.bg-card').filter({ hasText: name });
 	}
 
-	it('shows a figure on Santé and Points chauds and none on Vue simple', async () => {
+	it('previews the cycles as a ring and the hottest files as bars', async () => {
 		const page = await focusLanding();
-		assert.equal(await cardOf(page, 'Santé').locator('.bg-card-figure').textContent(), '2 cycles');
-		assert.equal(
-			await cardOf(page, 'Points chauds').locator('.bg-card-figure').textContent(),
-			'hub.ts · 41',
-		);
-		assert.equal(await cardOf(page, 'Vue simple').locator('.bg-card-figure').count(), 0);
+		const health = cardOf(page, 'Santé');
+		assert.equal(await health.locator('.bg-cycles-headline').textContent(), '2 cycles');
+		assert.equal(await health.locator('.bg-cycles-more').textContent(), '+1 autre');
+		assert.ok((await health.locator('.bg-thumbnail circle').count()) >= 2);
+		const hot = cardOf(page, 'Points chauds').locator('.bg-bar-row').first();
+		assert.match((await hot.textContent()) ?? '', /^hub\.ts.*41$/u);
+		const folders = cardOf(page, 'Vue simple').locator('.bg-bar-row');
+		assert.ok((await folders.count()) >= 3);
 	});
 
 	it('opens the dedicated views from Santé and Points chauds', async () => {
@@ -349,5 +352,51 @@ describe('brutal-graph landing cards of the focus views', () => {
 		await cardOf(page, 'Points chauds').click();
 		await waitForHash(page, (hash) => hash.startsWith('#hot'));
 		assert.match(pageHash(page), /^#hot/u);
+	});
+});
+
+describe('brutal-graph landing layout', () => {
+	async function wideLanding(width: number): Promise<Page> {
+		const page = await newPage(width, 900);
+		await openLanding(page);
+		return page;
+	}
+
+	it('shows the four cards with a preview and the same height', async () => {
+		const page = await wideLanding(1400);
+		assert.equal(await page.locator('.bg-card').count(), 4);
+		const previews = page.locator('.bg-card-preview');
+		await previews.last().waitFor();
+		const boxes = (await cardBoxes(page)).map((box) => Math.round(box.height));
+		assert.equal(new Set(boxes).size, 1, boxes.join(' '));
+		const figures = await page.locator('.bg-bar-row').count();
+		assert.ok(figures > 0);
+	});
+
+	it('draws the root-level graph behind the cards above 900 px, not below', async () => {
+		const wide = await wideLanding(1400);
+		await wide.locator('.bg-backdrop .bg-node').first().waitFor();
+		assert.equal(await wide.locator('.bg-backdrop').getAttribute('aria-hidden'), 'true');
+		assert.equal(
+			await wide.evaluate("getComputedStyle(document.querySelector('.bg-backdrop')).pointerEvents"),
+			'none',
+		);
+		const narrow = await wideLanding(880);
+		assert.equal(await narrow.locator('.bg-backdrop').count(), 0);
+	});
+
+	it('stacks the cards in one column on a narrow screen and keeps the previews', async () => {
+		const page = await wideLanding(390);
+		const lefts = (await cardBoxes(page)).map((box) => Math.round(box.x));
+		assert.equal(new Set(lefts).size, 1);
+		assert.ok((await page.locator('.bg-card-preview').count()) >= 3);
+	});
+
+	it('opens a card from the keyboard', async () => {
+		const page = await wideLanding(1400);
+		await page.locator('.bg-card').filter({ hasText: 'Santé' }).focus();
+		await page.keyboard.press('Enter');
+		await waitForHash(page, (hash) => hash.startsWith('#cycles'));
+		assert.match(pageHash(page), /^#cycles/u);
 	});
 });

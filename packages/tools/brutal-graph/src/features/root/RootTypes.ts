@@ -25,11 +25,19 @@ export type Capabilities = {
 	readSource?: (revision: string, path: string) => Promise<string | null>;
 };
 
+export type PreviewProps = { graph: Graph; capabilities: Capabilities };
+
+export type Previewable<Preview> = {
+	id: string;
+	preview?: (props: PreviewProps) => Preview;
+};
+
+export type Backdropped<Backdrop> = { backdrop?: (graph: Graph) => Backdrop };
+
 export type ViewRef = {
 	id: string;
 	requires?: string[];
 	layers?: string[];
-	figure?: (graph: Graph) => string;
 };
 
 export type Route<V extends { id: string }> =
