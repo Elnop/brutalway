@@ -56,6 +56,10 @@ On react-native, a file whose name carries a platform before its extension, next
 
 A file named `xConfig.ts`, `xTypes.ts`, `xKeys.ts` or `xError.ts`, a hook (`useXKeys.ts`) excepted: configuration values, types, query key factories, error classes. Any test may import it, and it imports from `src/` only other value kinds, `.json` and `.md` files (a type of a runtime file counts as an import, an `xSchemas.ts` imported as a type and the types of npm packages excepted), so it stays a leaf (`value-kinds-are-leaves`).
 
+## Builder
+
+A file of `test/support/builders/` that builds the input of a test by calling real pure code of `src/`, a graph structure built with `buildStructure` for instance. It is the only file of `test/support/` allowed to import the runtime of `src/` (`test-support-no-src-runtime`), and it imports local files only from `src/` and `test/`. A double stays in `test/support/mocks/` and keeps the strict limit.
+
 ## Double
 
 A fake of a `src/` module, in `test/support/mocks/` at the path of its source: the double of `src/features/cart/cartTotal.ts` is `test/support/mocks/features/cart/cartTotal.ts`. It starts with `import type * as Real` of its source and types every export against the export of the same name, so a changed signature breaks `tsc` (`testing/double-types-its-source`): a function declaration followed by `x satisfies typeof Real.x` for a fake with behaviour, or a typed mock function, `jest.fn<typeof Real.x>()` or `vi.fn<typeof Real.x>(implementation)`, that each test configures with `jest.mocked(x)` or `vi.mocked(x)` imported from `@test-support/mocks/<path>`. A mock of a `src/` module returns it and nothing else (`testing/mocked-source-uses-double`).

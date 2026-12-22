@@ -498,6 +498,63 @@ describe('dependency-cruiser-config', () => {
 		assert.deepEqual(violatedRules(project(double, 'layers.cjs')), []);
 	});
 
+	it('a builder of test/support/builders imports the runtime of src, nothing else does', () => {
+		const base = {
+			'src/x/notify.ts': 'export const notify = 1;\n',
+			'src/x/createI18n.ts': 'export const createI18n = 1;\n',
+		};
+		const builder = {
+			...base,
+			'test/support/builders/x/notifyBuilder.ts': source(
+				'notifyBuilder',
+				'../../../../src/x/notify.ts',
+			),
+		};
+		assert.deepEqual(violatedRules(project(builder, 'layers.cjs')), []);
+		const nestedBuilder = {
+			...base,
+			'test/support/builders/x/y/notifyBuilder.ts': source(
+				'notifyBuilder',
+				'../../../../../src/x/notify.ts',
+			),
+		};
+		assert.deepEqual(violatedRules(project(nestedBuilder, 'layers.cjs')), []);
+		const mock = {
+			...base,
+			'test/support/mocks/x/notify.ts': source('notify', '../../../../src/x/notify.ts'),
+		};
+		assert.deepEqual(violatedRules(project(mock, 'layers.cjs')), ['test-support-no-src-runtime']);
+		const otherSupport = {
+			...base,
+			'test/support/buildersHelper.ts': source('helper', '../../src/x/notify.ts'),
+		};
+		assert.deepEqual(violatedRules(project(otherSupport, 'layers.cjs')), [
+			'test-support-no-src-runtime',
+		]);
+		const setup = { ...base, 'jest.setup.ts': source('setup', './src/x/createI18n.ts') };
+		assert.deepEqual(violatedRules(project(setup, 'layers.cjs'), ['src', 'jest.setup.ts']), [
+			'test-support-no-src-runtime',
+		]);
+	});
+
+	it('a builder still imports local files only from src and test', () => {
+		const root = project(
+			{
+				'src/x/notify.ts': 'export const notify = 1;\n',
+				'tools/outside.ts': 'export const outside = 1;\n',
+				'test/support/builders/x/notifyBuilder.ts': lines(
+					"import '../../../../src/x/notify.ts';",
+					"import '../../../../tools/outside.ts';",
+					'export const notifyBuilder = 1;',
+				),
+			},
+			'layers.cjs',
+		);
+		assert.deepEqual(violatedRules(root, ['src', 'test', 'tools']), [
+			'test-imports-src-and-test-only',
+		]);
+	});
+
 	it('test/integration follows the layer rules of its source', () => {
 		const root = project({
 			'src/features/a/a.ts': 'export const a = 1;\n',

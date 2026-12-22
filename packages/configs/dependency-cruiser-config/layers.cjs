@@ -146,6 +146,7 @@ module.exports = {
 			comment: MESSAGES.layers['test-support-no-src-runtime'],
 			from: {
 				path: ['^test/support/', SETUP_FILES],
+				pathNot: '^test/support/builders/',
 			},
 			to: {
 				path: '^src/',
