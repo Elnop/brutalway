@@ -321,7 +321,7 @@ export const viteStack: Stack = {
 					},
 				],
 				addDevDependencies: {
-					'@babel/core': '8.1.8',
+					'@babel/core': '8.1.9',
 					'@rolldown/plugin-babel': '0.3.2',
 					'babel-plugin-react-compiler': '1.0.0',
 				},

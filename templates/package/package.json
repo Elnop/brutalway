@@ -71,16 +71,16 @@
 		}
 	},
 	"devDependencies": {
-		"@brutalway/agent-hook": "0.6.1",
+		"@brutalway/agent-hook": "0.6.2",
 		"@brutalway/check": "0.4.2",
-		"@brutalway/check-doc-length": "0.2.3",
-		"@brutalway/check-doc-links": "0.3.3",
-		"@brutalway/check-doc-sources": "0.2.3",
-		"@brutalway/check-exceptions": "0.3.1",
+		"@brutalway/check-doc-length": "0.2.4",
+		"@brutalway/check-doc-links": "0.3.4",
+		"@brutalway/check-doc-sources": "0.2.4",
+		"@brutalway/check-exceptions": "0.3.2",
 		"@brutalway/check-repo": "0.1.4",
-		"@brutalway/check-secrets": "0.2.0",
-		"@brutalway/check-tree": "0.21.0",
-		"@brutalway/dependency-cruiser-config": "0.18.5",
+		"@brutalway/check-secrets": "0.2.1",
+		"@brutalway/check-tree": "0.21.1",
+		"@brutalway/dependency-cruiser-config": "0.18.6",
 		"@brutalway/oxlint-config-node": "0.5.1",
 		"@brutalway/oxlint-config-node-test": "0.2.0",
 		"@brutalway/oxlint-config-testing": "0.4.0",
@@ -94,9 +94,9 @@
 		"jscpd": "5.4.4",
 		"knip": "6.56.2",
 		"oxlint": "1.98.0",
-		"oxlint-tsgolint": "7.0.2009",
+		"oxlint-tsgolint": "7.1.2000",
 		"prettier": "3.10.3",
-		"tsdown": "0.23.10",
+		"tsdown": "0.23.11",
 		"typescript": "7.1.2"
 	}
 }
