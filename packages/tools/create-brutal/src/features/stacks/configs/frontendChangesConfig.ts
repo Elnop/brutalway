@@ -749,7 +749,7 @@ export const FRONTEND_FORMS: StackChange[] = [
 		],
 		addDependencies: {
 			'@hookform/resolvers': '7.0.22',
-			'react-hook-form': '7.93.0',
+			'react-hook-form': '7.94.0',
 			zod: '4.6.7',
 		},
 		addDevDependencies: { '@brutalway/oxlint-config-react-hook-form': '0.3.0' },
@@ -1149,7 +1149,7 @@ export const FRONTEND_ANALYTICS: StackChange[] = [
 				with: `"connect-src 'self' https://*.posthog.com",`,
 			},
 		],
-		addDependencies: { 'posthog-js': '1.466.2' },
+		addDependencies: { 'posthog-js': '1.467.2' },
 	},
 ];
 
@@ -1385,7 +1385,7 @@ export const FRONTEND_SERVER_STATE: StackChange[] = [
 				insert: SERVER_STATE_ARCHITECTURE,
 			},
 		],
-		addDependencies: { '@tanstack/react-query': '5.108.8' },
+		addDependencies: { '@tanstack/react-query': '5.108.9' },
 		addDevDependencies: { '@brutalway/oxlint-config-tanstack-query': '0.3.0' },
 	},
 ];
