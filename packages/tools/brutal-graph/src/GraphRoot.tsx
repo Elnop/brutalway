@@ -9,14 +9,14 @@ import type { GraphRootProps } from '#src/features/root/components/ComponentType
 import { RootContainer } from '#src/features/root/components/orchestrators/RootContainer.tsx';
 
 export function GraphRoot({ sources, ...rest }: GraphRootProps): ReactElement {
-  const views = useMemo(
-    () => [
-      simpleDeclaration(sources),
-      changesDeclaration(sources),
-      cyclesDeclaration(sources),
-      hotDeclaration(sources),
-    ],
-    [sources],
-  );
-  return <RootContainer {...rest} views={views} preferredItems={preferredItems} />;
+	const views = useMemo(
+		() => [
+			simpleDeclaration(sources),
+			changesDeclaration(sources),
+			cyclesDeclaration(sources),
+			hotDeclaration(sources),
+		],
+		[sources],
+	);
+	return <RootContainer {...rest} views={views} preferredItems={preferredItems} />;
 }

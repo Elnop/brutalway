@@ -292,7 +292,7 @@ export const THUMBNAIL_NODE_SHARE = 0.07;
 export const THUMBNAIL_MARGIN_SHARE = 0.09;
 export const THUMBNAIL_CROWD_SHARE = 1.1;
 export const PREVIEW_TEXTS = {
-  none: 'Aucun cycle',
-  noChange: 'Aucune modification en cours',
-  loading: 'Lecture des modifications…',
+	none: 'Aucun cycle',
+	noChange: 'Aucune modification en cours',
+	loading: 'Lecture des modifications…',
 };

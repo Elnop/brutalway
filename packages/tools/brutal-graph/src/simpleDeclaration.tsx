@@ -12,18 +12,18 @@ import type { ViewDeclaration } from '#src/features/root/components/ComponentTyp
 const SIMPLE_LAYERS: LayerScope = { view: SIMPLE_VIEW_ID, layers: LAYERS };
 
 export function simpleDeclaration(sources: SourceProvider | undefined): ViewDeclaration {
-  return {
-    id: SIMPLE_VIEW_ID,
-    name: SIMPLE_VIEW_NAME,
-    layers: layerIdsOf(SIMPLE_VIEW_ID),
-    preview: ({ graph }) => <PreviewBars rows={folderPreview(graph)} />,
-    backdrop: (graph) => <SimpleBackdrop graph={graph} />,
-    render: (view) => (
-      <AppContainer
-        {...view}
-        layers={SIMPLE_LAYERS}
-        {...(sources === undefined ? {} : { sources })}
-      />
-    ),
-  };
+	return {
+		id: SIMPLE_VIEW_ID,
+		name: SIMPLE_VIEW_NAME,
+		layers: layerIdsOf(SIMPLE_VIEW_ID),
+		preview: ({ graph }) => <PreviewBars rows={folderPreview(graph)} />,
+		backdrop: (graph) => <SimpleBackdrop graph={graph} />,
+		render: (view) => (
+			<AppContainer
+				{...view}
+				layers={SIMPLE_LAYERS}
+				{...(sources === undefined ? {} : { sources })}
+			/>
+		),
+	};
 }

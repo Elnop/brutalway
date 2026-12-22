@@ -5,5 +5,5 @@ import { initialViewState } from '#src/features/app/lib/viewReducer.ts';
 import type { Graph } from '#src/shared/graph-format/GraphTypes.ts';
 
 export function backdropScene(graph: Graph): SceneView {
-  return sceneView(graph, { ...initialViewState(), budget: BACKDROP_BUDGET }, null);
+	return sceneView(graph, { ...initialViewState(), budget: BACKDROP_BUDGET }, null);
 }

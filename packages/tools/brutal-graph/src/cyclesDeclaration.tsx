@@ -6,11 +6,11 @@ import { CYCLES_VIEW_ID, CYCLES_VIEW_NAME } from '#src/features/root/RootConfig.
 import type { ViewDeclaration } from '#src/features/root/components/ComponentTypes.ts';
 
 export function cyclesDeclaration(sources: SourceProvider | undefined): ViewDeclaration {
-  return {
-    id: CYCLES_VIEW_ID,
-    name: CYCLES_VIEW_NAME,
-    layers: [],
-    preview: ({ graph }) => <CyclesPreview graph={graph} model={cyclesPreview(graph)} />,
-    render: (view) => <CyclesContainer {...view} {...(sources === undefined ? {} : { sources })} />,
-  };
+	return {
+		id: CYCLES_VIEW_ID,
+		name: CYCLES_VIEW_NAME,
+		layers: [],
+		preview: ({ graph }) => <CyclesPreview graph={graph} model={cyclesPreview(graph)} />,
+		render: (view) => <CyclesContainer {...view} {...(sources === undefined ? {} : { sources })} />,
+	};
 }

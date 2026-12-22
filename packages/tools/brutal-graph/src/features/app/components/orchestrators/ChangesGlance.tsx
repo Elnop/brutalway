@@ -6,5 +6,5 @@ import { useChangesPreview } from '#src/features/app/hooks/useChangesPreview.ts'
 type ChangesGlanceProps = { load: ComparisonCapabilities['loadComparison'] };
 
 export function ChangesGlance({ load }: ChangesGlanceProps): ReactElement | null {
-  return <ChangesPreview state={useChangesPreview(load)} />;
+	return <ChangesPreview state={useChangesPreview(load)} />;
 }
