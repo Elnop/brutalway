@@ -1,7 +1,9 @@
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { runCommand } from '#src/shared/features/command/runCommand.ts';
-import { stacks } from '#src/features/stacks/configs/stacksConfig.ts';
+import { allStacks } from '#src/features/stacks/lib/allStacks.ts';
+
+const stacks = allStacks();
 
 const root = fileURLToPath(new URL('../../../..', import.meta.url));
 const refs = Object.fromEntries(

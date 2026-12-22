@@ -12,12 +12,14 @@ import { packLocalPackages } from '#src/features/matrix/lib/packLocalPackages.ts
 import { runProcess } from '#src/features/matrix/lib/runProcess.ts';
 import { matrixCombinations } from '#src/features/matrix/lib/matrixCombinations.ts';
 import { scaffoldProject } from '#src/features/scaffolding/lib/scaffoldProject.ts';
-import { LOCAL_ROOT } from '#src/features/scaffolding/ScaffoldConfig.ts';
+import { localRoot } from '#src/features/scaffolding/lib/scaffoldPaths.ts';
 import { SHADCN_ADDED_AFTER_SCAFFOLD } from '#src/features/stacks/configs/shadcnConfig.ts';
 import type { Answers, Stack } from '#src/shared/features/stack/StackTypes.ts';
-import { stacks } from '#src/features/stacks/configs/stacksConfig.ts';
+import { allStacks } from '#src/features/stacks/lib/allStacks.ts';
 import { withLocalManifest } from '#src/features/matrix/lib/withLocalManifest.ts';
 import { packageManagerOf } from '#src/shared/features/stack/lib/packageManagerOf.ts';
+
+const stacks = allStacks();
 
 const { values } = parseArgs({
 	options: {
@@ -38,7 +40,7 @@ type Run = { stack: Stack; answers: Answers; name: string; port: number };
 
 const tarballs =
 	values['local-packages'] === true
-		? await packLocalPackages(LOCAL_ROOT, join(WORK_DIR, 'packages'))
+		? await packLocalPackages(localRoot(), join(WORK_DIR, 'packages'))
 		: undefined;
 
 const INSTALL_ARGS = {
@@ -49,7 +51,7 @@ const SHADCN_ARGS = ['shadcn', 'add', ...SHADCN_ADDED_AFTER_SCAFFOLD, '--yes'];
 const SHADCN_COMMAND = { npm: ['npx', ...SHADCN_ARGS], pnpm: ['pnpm', 'exec', ...SHADCN_ARGS] };
 
 const SCAFFOLD_DEFAULTS = {
-	source: { kind: 'local', root: LOCAL_ROOT },
+	source: { kind: 'local', root: localRoot() },
 	git: true,
 	install: false,
 } as const;

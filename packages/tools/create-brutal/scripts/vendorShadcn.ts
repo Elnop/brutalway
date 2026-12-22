@@ -10,10 +10,10 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { runCommand } from '#src/shared/features/command/runCommand.ts';
-import { OVERLAYS_ROOT } from '#src/features/scaffolding/ScaffoldConfig.ts';
+import { overlaysRoot } from '#src/features/scaffolding/lib/scaffoldPaths.ts';
 import { SHADCN_PRIMITIVES, SHADCN_VERSION } from '#src/features/stacks/configs/shadcnConfig.ts';
 
-const overlay = join(OVERLAYS_ROOT, 'vite', 'shadcn');
+const overlay = join(overlaysRoot(), 'vite', 'shadcn');
 const target = join(overlay, 'third-party', 'shadcn');
 const work = mkdtempSync(join(tmpdir(), 'brutal-shadcn-'));
 

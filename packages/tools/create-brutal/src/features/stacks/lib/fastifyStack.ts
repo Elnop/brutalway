@@ -11,6 +11,7 @@ import {
 import type { FileEdit, Stack } from '#src/shared/features/stack/StackTypes.ts';
 import { TEMPLATE_ONLY_DOCS } from '#src/features/stacks/configs/templateDocsConfig.ts';
 import { readText } from '#src/features/stacks/lib/readText.ts';
+import { resolveTexts } from '#src/features/stacks/lib/resolveTexts.ts';
 
 const NPM_TEST_ROW = readText('fastify/npm-test-row.txt');
 const ROW_ID_SENTENCE =
@@ -80,7 +81,7 @@ export const fastifyStack: Stack = {
 		PACKAGE_MANAGER_OPTION,
 	],
 	presets: PRESETS.fastify,
-	changes: [
+	changes: resolveTexts([
 		...LEVEL_CHANGES,
 		{
 			when: {},
@@ -409,6 +410,6 @@ export const fastifyStack: Stack = {
 			],
 		},
 		...SERVER_NO_UNIT_TESTS,
-	],
+	]),
 	nextSteps: () => ['npm run dev'],
 };

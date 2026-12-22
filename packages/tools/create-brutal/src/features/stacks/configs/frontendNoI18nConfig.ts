@@ -1,5 +1,4 @@
 import type { StackChange } from '#src/shared/features/stack/StackTypes.ts';
-import { readText } from '#src/features/stacks/lib/readText.ts';
 
 const I18N_SETUP = 'src/{,app/}{I18nConfig.ts,createI18n.ts,I18nProvider.tsx}';
 const I18N_ENTRY = 'i18next.config.ts';
@@ -76,7 +75,7 @@ export const FRONTEND_NO_I18N: StackChange[] = [
 			{ file: 'tsconfig.test.json', replace: ',\n\t\t"i18next.config.ts"', with: '' },
 			{
 				file: 'AGENTS.md',
-				replace: readText('frontend/agents-md-replace-2.txt'),
+				replace: '{{text:frontend/agents-md-replace-2.txt}}',
 				with: '- Visible text is written in English, in the components.',
 			},
 			{ file: 'README.md', dropLines: '(docs/guides/translations.md)' },
@@ -94,7 +93,7 @@ export const FRONTEND_NO_I18N: StackChange[] = [
 		edits: [
 			{
 				file: 'docs/guides/start-your-own-app.md',
-				replace: readText('frontend/start-your-own-app-md-replace-2.txt'),
+				replace: '{{text:frontend/start-your-own-app-md-replace-2.txt}}',
 				with: '',
 			},
 		],
@@ -117,7 +116,7 @@ export const WEB_NO_I18N: StackChange[] = [
 			{ file: 'AGENTS.md', dropLines: '- `vitest.setup.ts` follows the rules of `test/support/`' },
 			{
 				file: 'docs/reference/verifications.md',
-				replace: readText('frontend/verifications-md-replace-3.txt'),
+				replace: '{{text:frontend/verifications-md-replace-3.txt}}',
 				with: '',
 			},
 		],

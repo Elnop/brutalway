@@ -1,6 +1,5 @@
 import { PLAIN_LAYOUT } from '#src/features/stacks/configs/reactNativeChangesConfig.ts';
 import type { StackChange } from '#src/shared/features/stack/StackTypes.ts';
-import { readText } from '#src/features/stacks/lib/readText.ts';
 
 const LAYOUT = 'src/app/_layout.tsx';
 
@@ -31,7 +30,7 @@ export const NATIVE_NO_I18N_SERVER_STATE: StackChange[] = [
 			{
 				file: LAYOUT,
 				replace: PLAIN_STACK,
-				with: readText('native/with-32.txt'),
+				with: '{{text:native/with-32.txt}}',
 			},
 		],
 	},
@@ -66,7 +65,7 @@ export const NATIVE_NO_I18N: StackChange[] = [
 			},
 			{
 				file: 'docs/reference/layout.md',
-				replace: readText('native/layout-md-replace.txt'),
+				replace: '{{text:native/layout-md-replace.txt}}',
 				with: ', so it holds no other code.',
 			},
 			{
@@ -81,7 +80,7 @@ export const NATIVE_NO_I18N: StackChange[] = [
 		edits: [
 			{
 				file: 'jest.setup.ts',
-				replace: readText('native/jest-setup-ts-replace.txt'),
+				replace: '{{text:native/jest-setup-ts-replace.txt}}',
 				with: '',
 			},
 			{
@@ -92,7 +91,7 @@ export const NATIVE_NO_I18N: StackChange[] = [
 			},
 			{
 				file: 'docs/reference/verifications.md',
-				replace: readText('native/jest-setup-doc-replace.txt'),
+				replace: '{{text:native/jest-setup-doc-replace.txt}}',
 				with: 'swaps',
 			},
 			{
@@ -102,7 +101,7 @@ export const NATIVE_NO_I18N: StackChange[] = [
 			},
 			{
 				file: 'AGENTS.md',
-				replace: readText('native/agents-jest-setup-replace.txt'),
+				replace: '{{text:native/agents-jest-setup-replace.txt}}',
 				with: 'It mocks AsyncStorage',
 			},
 		],

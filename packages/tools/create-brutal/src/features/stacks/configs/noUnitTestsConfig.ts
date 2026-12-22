@@ -1,5 +1,4 @@
 import type { FileEdit, StackChange } from '#src/shared/features/stack/StackTypes.ts';
-import { readText } from '#src/features/stacks/lib/readText.ts';
 
 const UNIT_TESTS_OFF = { 'unit-tests': false };
 
@@ -34,7 +33,7 @@ const COMPILER_WITHOUT_VITEST: StackChange = {
 	edits: [
 		{
 			file: 'docs/reference/verifications.md',
-			replace: readText('no-unit-tests/verifications-md-replace.txt'),
+			replace: '{{text:no-unit-tests/verifications-md-replace.txt}}',
 			with: '',
 		},
 	],
@@ -65,7 +64,7 @@ export const FRONTEND_NO_UNIT_TESTS: StackChange[] = [
 			{ file: 'AGENTS.md', dropLines: '- `vitest.setup.ts` follows the rules of `test/support/`' },
 			{
 				file: 'docs/reference/verifications.md',
-				replace: readText('frontend/verifications-md-replace-3.txt'),
+				replace: '{{text:frontend/verifications-md-replace-3.txt}}',
 				with: '',
 			},
 		],
@@ -129,7 +128,7 @@ export const WITHOUT_TEST_SUPPORT_ALIAS: FileEdit[] = [
 ];
 export const SERVER_MOCKS_ENTRY = 'test/support/mocks/**/*.ts';
 
-export const SERVER_MOCKS_ADVICE = readText('no-unit-tests/mocks-entry-advice.txt');
+export const SERVER_MOCKS_ADVICE = '{{text:no-unit-tests/mocks-entry-advice.txt}}';
 
 const NODE_TEST_AND_TESTING_IN_DOCS =
 	', `@brutalway/oxlint-config-node-test` and `@brutalway/oxlint-config-testing`';

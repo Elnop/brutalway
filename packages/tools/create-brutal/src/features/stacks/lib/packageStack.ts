@@ -11,6 +11,7 @@ import {
 import type { Stack } from '#src/shared/features/stack/StackTypes.ts';
 import { TEMPLATE_ONLY_DOCS } from '#src/features/stacks/configs/templateDocsConfig.ts';
 import { readText } from '#src/features/stacks/lib/readText.ts';
+import { resolveTexts } from '#src/features/stacks/lib/resolveTexts.ts';
 
 const BIN_SENTENCE = readText('package/bin-sentence.txt');
 const EXPORT_SENTENCE = readText('package/export-sentence.txt');
@@ -50,7 +51,7 @@ export const packageStack: Stack = {
 		PACKAGE_MANAGER_OPTION,
 	],
 	presets: PRESETS.package,
-	changes: [
+	changes: resolveTexts([
 		...LEVEL_CHANGES,
 		{
 			when: {},
@@ -290,6 +291,6 @@ export const packageStack: Stack = {
 				},
 			],
 		},
-	],
+	]),
 	nextSteps: (answers) => [answers['unit-tests'] === false ? 'npm run check' : 'npm test'],
 };

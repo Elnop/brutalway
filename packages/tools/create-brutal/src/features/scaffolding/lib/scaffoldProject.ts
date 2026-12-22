@@ -3,7 +3,7 @@ import { applyStackChanges } from '#src/features/scaffolding/lib/applyStackChang
 import { updatePackageJson } from '#src/features/scaffolding/lib/updatePackageJson.ts';
 import { fetchTemplate } from '#src/features/scaffolding/lib/fetchTemplate.ts';
 import { runCommand } from '#src/shared/features/command/runCommand.ts';
-import { OVERLAYS_ROOT } from '#src/features/scaffolding/ScaffoldConfig.ts';
+import { overlaysRoot } from '#src/features/scaffolding/lib/scaffoldPaths.ts';
 import type { ScaffoldPlan } from '#src/features/scaffolding/ScaffoldTypes.ts';
 
 export async function scaffoldProject(
@@ -13,7 +13,7 @@ export async function scaffoldProject(
 	step(`Downloading ${plan.stack.directory}`);
 	await fetchTemplate(plan.stack, plan.dir, plan.source);
 	step('Applying the options');
-	applyStackChanges(plan, OVERLAYS_ROOT);
+	applyStackChanges(plan, overlaysRoot());
 	if (plan.git) {
 		step('Initializing git');
 		runCommand('git', ['init', '--quiet'], plan.dir);

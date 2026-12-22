@@ -100,6 +100,7 @@ const ANCHORS = {
 	preset: 'reactVitePreset',
 	presetImport: "import { reactVitePreset } from '@brutalway/oxlint-config-react-vite';",
 	aliasFile: 'vite.config.ts',
+	i18nConfig: WEB_I18N_CONFIG,
 	ignorePatterns: "'dist'",
 	cspFile: 'securityHeaders.ts',
 	lint: readText('vite/lint-111.txt'),

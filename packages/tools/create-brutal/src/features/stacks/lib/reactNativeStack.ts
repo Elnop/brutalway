@@ -19,7 +19,7 @@ import {
 	NATIVE_NO_I18N_SERVER_STATE,
 } from '#src/features/stacks/configs/nativeNoI18nConfig.ts';
 import { serverStateExtends } from '#src/features/stacks/lib/serverStateExtends.ts';
-import { frontendI18nLocales } from '#src/features/stacks/lib/frontendI18nLocales.ts';
+import { FRONTEND_I18N_LOCALES } from '#src/features/stacks/configs/frontendI18nLocalesConfig.ts';
 import { i18nLocaleEdits } from '#src/features/stacks/lib/i18nLocaleEdits.ts';
 import type {
 	FileEdit,
@@ -120,6 +120,7 @@ const ANALYTICS_HOME_IMPORTS: FileEdit[] = [
 ];
 
 const ANCHORS = {
+	i18nConfig: NATIVE_I18N_CONFIG,
 	layoutWithDomain: readText('react-native/layout-md-with-domain.txt'),
 	template: 'react-native',
 	preset: 'reactNativePreset',
@@ -546,7 +547,7 @@ export const reactNativeStack: Stack = {
 				],
 				addDependencies: { 'expo-localization': '58.0.5' },
 			},
-			...frontendI18nLocales(NATIVE_I18N_CONFIG),
+			...FRONTEND_I18N_LOCALES,
 			...FRONTEND_I18N_FORMS,
 			{
 				when: { i18n: 'en-fr', 'component-tests': true },

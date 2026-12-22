@@ -79,6 +79,7 @@ const ANCHORS = {
 	preset: 'nextPreset',
 	presetImport: "import { nextPreset } from '@brutalway/oxlint-config-next';",
 	aliasFile: 'vitest.config.ts',
+	i18nConfig: WEB_I18N_CONFIG,
 	ignorePatterns: "'.next', 'next-env.d.ts'",
 	cspFile: 'src/proxy.ts',
 	lint: readText('next/lint-83.txt'),

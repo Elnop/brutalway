@@ -1,8 +1,7 @@
-import { readText } from '#src/features/stacks/lib/readText.ts';
 import type { StackChange } from '#src/shared/features/stack/StackTypes.ts';
 
-const BRUTAL_LIMITS = readText('levels/limits-brutal.txt');
-const RIGOROUS_LIMITS = readText('levels/limits-rigorous.txt');
+const BRUTAL_LIMITS = '{{text:levels/limits-brutal.txt}}';
+const RIGOROUS_LIMITS = '{{text:levels/limits-rigorous.txt}}';
 const VERIFICATIONS = 'docs/reference/verifications.md';
 
 export const LEVEL_CHANGES: StackChange[] = [

@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { formatJson } from '#src/features/scaffolding/lib/formatJson.ts';
-import { LOCAL_ROOT } from '#src/features/scaffolding/ScaffoldConfig.ts';
+
+const LOCAL_ROOT = join(import.meta.dirname, ...Array<string>(8).fill('..'));
 
 describe('formatJson', () => {
 	it('leaves the JSON configs of the vite template as Prettier formats them', () => {

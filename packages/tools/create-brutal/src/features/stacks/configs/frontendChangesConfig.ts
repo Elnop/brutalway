@@ -1,10 +1,8 @@
 import type { FileEdit, StackChange, StackOption } from '#src/shared/features/stack/StackTypes.ts';
 import { SHADCN_DEPENDENCIES, SHADCN_VERSION } from '#src/features/stacks/configs/shadcnConfig.ts';
 import { FRONTEND_MOCKS_ENTRY } from '#src/features/stacks/configs/noUnitTestsConfig.ts';
-import { frontendI18nLocales } from '#src/features/stacks/lib/frontendI18nLocales.ts';
+import { FRONTEND_I18N_LOCALES } from '#src/features/stacks/configs/frontendI18nLocalesConfig.ts';
 import { TEMPLATE_ONLY_DOCS } from '#src/features/stacks/configs/templateDocsConfig.ts';
-import { fillText } from '#src/features/stacks/lib/fillText.ts';
-import { readText } from '#src/features/stacks/lib/readText.ts';
 
 const CHROMIUM_LINE = '      - run: npx playwright install --with-deps --only-shell chromium\n';
 
@@ -60,15 +58,15 @@ export const PRESENTER_TEST_EXAMPLE = {
 	with: ',',
 };
 
-const TAILWIND_DOC = readText('frontend/tailwind-doc.txt');
+const TAILWIND_DOC = '{{text:frontend/tailwind-doc.txt}}';
 
-const CSS_MODULES_DOC = readText('frontend/css-modules-doc.txt');
+const CSS_MODULES_DOC = '{{text:frontend/css-modules-doc.txt}}';
 
-const CSS_MODULES_TYPES = readText('frontend/css-modules-types.txt');
+const CSS_MODULES_TYPES = '{{text:frontend/css-modules-types.txt}}';
 
 const STYLELINT_SETTINGS = '\t"stylelint": {\n\t\t"extends": "@brutalway/stylelint-config"\n\t},\n';
 
-const FORMS_LINT_DOC = readText('frontend/forms-lint-doc.txt');
+const FORMS_LINT_DOC = '{{text:frontend/forms-lint-doc.txt}}';
 
 const SHADCN_THEME = `\t--shadow-hard-sm: 4px 4px 0 var(--color-ink);
 	--shadow-xs: var(--shadow-hard-sm);
@@ -118,9 +116,9 @@ const SHADCN_SLOTS = `\t[data-slot='button'] {
 
 `;
 
-const SHADCN_README = readText('frontend/shadcn-readme.txt');
+const SHADCN_README = '{{text:frontend/shadcn-readme.txt}}';
 
-const SHADCN_TYPESCRIPT_DOC = readText('frontend/shadcn-typescript-doc.txt');
+const SHADCN_TYPESCRIPT_DOC = '{{text:frontend/shadcn-typescript-doc.txt}}';
 
 const VENDORED_PRE_TOOL_USE = `\t\t"PreToolUse": [
 			{
@@ -137,13 +135,13 @@ const VENDORED_PRE_TOOL_USE = `\t\t"PreToolUse": [
 		],
 `;
 
-const SHADCN_LINT_DOC = readText('frontend/shadcn-lint-doc.txt');
+const SHADCN_LINT_DOC = '{{text:frontend/shadcn-lint-doc.txt}}';
 
-const SHADCN_VERIFICATIONS_DOC = readText('frontend/shadcn-verifications-doc.txt');
+const SHADCN_VERIFICATIONS_DOC = '{{text:frontend/shadcn-verifications-doc.txt}}';
 
-const SHADCN_DRIFT_STEP = readText('frontend/shadcn-drift-step.txt');
+const SHADCN_DRIFT_STEP = '{{text:frontend/shadcn-drift-step.txt}}';
 
-const SHADCN_DRIFT_DOC = readText('frontend/shadcn-drift-doc.txt');
+const SHADCN_DRIFT_DOC = '{{text:frontend/shadcn-drift-doc.txt}}';
 
 const THIRD_PARTY_CHECK_REPO =
 	'"check-repo": { "allowedSubfolders": { "third-party": ["shadcn"] } },';
@@ -164,7 +162,7 @@ const COVERAGE_CONFIG = `\t\t\tcoverage: {
 			},
 `;
 
-const COVERAGE_DOC = readText('frontend/coverage-doc.txt');
+const COVERAGE_DOC = '{{text:frontend/coverage-doc.txt}}';
 
 const REACT_COMPILER_LINT = `\t\t\t{
 				paths: [
@@ -177,7 +175,7 @@ const REACT_COMPILER_LINT = `\t\t\t{
 				patterns: [
 `;
 
-const ANALYTICS_MODULE_README = readText('frontend/analytics-module-readme.txt');
+const ANALYTICS_MODULE_README = '{{text:frontend/analytics-module-readme.txt}}';
 
 const ANALYTICS_LAYOUT_FUNCTION = `
 	function addTodo(title: string) {
@@ -218,14 +216,14 @@ const DARK_TAILWIND_TOKENS = `\thtml {
 		}
 	}`;
 
-const DARK_THEME_README = readText('frontend/dark-theme-readme.txt');
+const DARK_THEME_README = '{{text:frontend/dark-theme-readme.txt}}';
 
 const CHROMIUM_DOC =
 	'Component tests and e2e need headless Chromium: `npx playwright install --only-shell chromium`.';
 
-const SERVER_STATE_LINT_DOC = readText('frontend/server-state-lint-doc.txt');
+const SERVER_STATE_LINT_DOC = '{{text:frontend/server-state-lint-doc.txt}}';
 
-const SERVER_STATE_ARCHITECTURE = readText('frontend/server-state-architecture.txt');
+const SERVER_STATE_ARCHITECTURE = '{{text:frontend/server-state-architecture.txt}}';
 
 const SRC_ALIAS =
 	"{ find: /^@\\//u, replacement: fileURLToPath(new URL('./src/', import.meta.url)) }";
@@ -344,7 +342,7 @@ export const FRONTEND_SKELETON: StackChange[] = [
 		edits: [
 			{
 				file: 'README.md',
-				replace: readText('frontend/readme-md-replace.txt'),
+				replace: '{{text:frontend/readme-md-replace.txt}}',
 				with: 'The look',
 			},
 			{
@@ -358,7 +356,7 @@ export const FRONTEND_SKELETON: StackChange[] = [
 			},
 			{
 				file: 'docs/guides/translations.md',
-				replace: readText('frontend/translations-md-replace.txt'),
+				replace: '{{text:frontend/translations-md-replace.txt}}',
 				with: 'owns them, and `src/app/locales/en/app.json`',
 			},
 			{
@@ -389,7 +387,7 @@ export const FRONTEND_SKELETON: StackChange[] = [
 			},
 			{
 				file: 'docs/concepts/architecture.md',
-				replace: readText('frontend/architecture-md-replace.txt'),
+				replace: '{{text:frontend/architecture-md-replace.txt}}',
 				with: '',
 			},
 			{
@@ -398,8 +396,8 @@ export const FRONTEND_SKELETON: StackChange[] = [
 			},
 			{
 				file: 'docs/concepts/architecture.md',
-				replace: readText('frontend/architecture-md-replace-2.txt'),
-				with: readText('frontend/architecture-md-with.txt'),
+				replace: '{{text:frontend/architecture-md-replace-2.txt}}',
+				with: '{{text:frontend/architecture-md-with.txt}}',
 			},
 		],
 		overlay: 'skeleton',
@@ -409,7 +407,7 @@ export const FRONTEND_SKELETON: StackChange[] = [
 const MOCKS_ENTRY_SENTENCE =
 	'knip reads `test/support/mocks/` as entries, because the tests load a double by a string.';
 
-const MOCKS_ENTRY_ADVICE = readText('frontend/mocks-entry-advice.txt');
+const MOCKS_ENTRY_ADVICE = '{{text:frontend/mocks-entry-advice.txt}}';
 
 const DOUBLE_ROWS: FileEdit[] = [
 	{ file: 'docs/reference/verifications.md', dropLines: '| Component with a double |' },
@@ -490,7 +488,7 @@ export const FRONTEND_TAILWIND: StackChange[] = [
 			{
 				file: 'README.md',
 				replace: 'easy to swap: the tokens are at the top of `src/app/globals.css`.',
-				with: readText('frontend/readme-md-with.txt'),
+				with: '{{text:frontend/readme-md-with.txt}}',
 			},
 			{
 				file: 'docs/reference/verifications.md',
@@ -542,12 +540,12 @@ export const FRONTEND_UI_AND_STYLING: StackChange[] = [
 			{
 				file: '{{aliasFile}}',
 				replace: `alias: [${SRC_ALIAS}],`,
-				with: fillText('frontend/third-party-alias.txt', { srcAlias: SRC_ALIAS }),
+				with: '{{text:frontend/third-party-alias.txt}}',
 			},
 			{
 				file: 'tsconfig.json',
-				replace: readText('frontend/tsconfig-json-replace.txt'),
-				with: readText('frontend/tsconfig-json-with.txt'),
+				replace: '{{text:frontend/tsconfig-json-replace.txt}}',
+				with: '{{text:frontend/tsconfig-json-with.txt}}',
 			},
 			{ file: 'tsconfig.app.json', before: '\t"include": [', insert: THIRD_PARTY_REFERENCES },
 			{ file: 'tsconfig.test.json', before: '\t"include": [', insert: THIRD_PARTY_REFERENCES },
@@ -616,13 +614,13 @@ export const FRONTEND_UI_AND_STYLING: StackChange[] = [
 			},
 			{
 				file: 'docs/reference/verifications.md',
-				after: readText('frontend/verifications-md-after.txt'),
+				after: '{{text:frontend/verifications-md-after.txt}}',
 				insert: SHADCN_LINT_DOC,
 			},
 			{
 				file: 'docs/reference/verifications.md',
 				after: '- a store lives at the root or in the `stores/` folder of its level\n',
-				insert: readText('frontend/verifications-md-insert.txt'),
+				insert: '{{text:frontend/verifications-md-insert.txt}}',
 			},
 		],
 		addDependencies: SHADCN_DEPENDENCIES,
@@ -652,7 +650,7 @@ export const FRONTEND_UI_AND_STYLING: StackChange[] = [
 			{
 				file: 'docs/reference/commands.md',
 				replace: 'runs `check`, `test` and `build` in one job',
-				with: readText('frontend/commands-md-with.txt'),
+				with: '{{text:frontend/commands-md-with.txt}}',
 			},
 		],
 	},
@@ -671,8 +669,8 @@ export const FRONTEND_UI_AND_STYLING: StackChange[] = [
 			},
 			{
 				file: 'docs/guides/work-with-an-agent.md',
-				replace: readText('frontend/work-with-an-agent-md-replace.txt'),
-				with: readText('frontend/work-with-an-agent-md-with.txt'),
+				replace: '{{text:frontend/work-with-an-agent-md-replace.txt}}',
+				with: '{{text:frontend/work-with-an-agent-md-with.txt}}',
 			},
 		],
 	},
@@ -687,18 +685,18 @@ export const FRONTEND_UI_AND_STYLING: StackChange[] = [
 			},
 			{
 				file: 'package.json',
-				after: readText('frontend/package-json-after.txt'),
+				after: '{{text:frontend/package-json-after.txt}}',
 				insert: `\t\t"css-types": "${CSS_MODULES_TYPES}",\n`,
 			},
 			{
 				file: 'package.json',
 				replace: '"prepare": "git config core.hooksPath .githooks && i18next-cli types --quiet"',
-				with: readText('frontend/package-json-with.txt'),
+				with: '{{text:frontend/package-json-with.txt}}',
 			},
 			{
 				file: 'README.md',
 				replace: 'easy to swap: the tokens are at the top of `src/app/globals.css`.',
-				with: readText('frontend/readme-md-with-2.txt'),
+				with: '{{text:frontend/readme-md-with-2.txt}}',
 			},
 			{
 				file: 'docs/reference/verifications.md',
@@ -708,7 +706,7 @@ export const FRONTEND_UI_AND_STYLING: StackChange[] = [
 			{
 				file: 'docs/reference/verifications.md',
 				replace: 'It also rejects two CSS files outside a `styles/` folder.',
-				with: readText('frontend/verifications-md-with.txt'),
+				with: '{{text:frontend/verifications-md-with.txt}}',
 			},
 		],
 		addDevDependencies: { 'happy-css-modules': '5.0.2' },
@@ -774,7 +772,7 @@ export const FRONTEND_FORMS_EXAMPLE: StackChange[] = [
 			{
 				file: 'knip.json',
 				replace: '"ignoreDependencies": [\n\t\t"@swc/core",\n',
-				with: readText('frontend/knip-json-with.txt'),
+				with: '{{text:frontend/knip-json-with.txt}}',
 			},
 		],
 	},
@@ -790,7 +788,7 @@ export const FRONTEND_FORMS_EXAMPLE: StackChange[] = [
 			{
 				file: 'src/domains/todos/features/todo-list/locales/en/todoList.json',
 				replace: '"blankTitle": "The title is blank"',
-				with: readText('frontend/todo-list-json-with.txt'),
+				with: '{{text:frontend/todo-list-json-with.txt}}',
 			},
 		],
 	},
@@ -820,7 +818,7 @@ export const FRONTEND_I18N_FORMS: StackChange[] = [
 			{
 				file: 'src/domains/todos/features/todo-list/locales/fr/todoList.json',
 				replace: '"blankTitle": "Le titre est vide"',
-				with: readText('frontend/todo-list-json-with-2.txt'),
+				with: '{{text:frontend/todo-list-json-with-2.txt}}',
 			},
 		],
 	},
@@ -834,7 +832,7 @@ const FRONTEND_I18N_E2E_AND_COVERAGE: StackChange[] = [
 			{
 				file: 'docs/reference/verifications.md',
 				replace: 'and renaming.',
-				with: readText('frontend/verifications-md-with-2.txt'),
+				with: '{{text:frontend/verifications-md-with-2.txt}}',
 			},
 		],
 	},
@@ -876,7 +874,7 @@ const FRONTEND_I18N_E2E_AND_COVERAGE: StackChange[] = [
 		edits: [
 			{
 				file: 'docs/reference/verifications.md',
-				replace: readText('frontend/verifications-md-replace.txt'),
+				replace: '{{text:frontend/verifications-md-replace.txt}}',
 				with: '',
 			},
 		],
@@ -914,7 +912,7 @@ const FRONTEND_SKELETON_COMPONENT_TESTS: StackChange[] = [
 ];
 
 export const FRONTEND_I18N_AND_TESTS: StackChange[] = [
-	...frontendI18nLocales(WEB_I18N_CONFIG),
+	...FRONTEND_I18N_LOCALES,
 	...FRONTEND_I18N_STYLING,
 	...FRONTEND_I18N_FORMS,
 	...FRONTEND_I18N_E2E_AND_COVERAGE,
@@ -963,7 +961,7 @@ export const FRONTEND_TEST_SWITCHES: StackChange[] = [
 			PRESENTER_TEST_EXAMPLE,
 			{
 				file: 'docs/reference/verifications.md',
-				replace: readText('frontend/verifications-md-replace-2.txt'),
+				replace: '{{text:frontend/verifications-md-replace-2.txt}}',
 				with: '',
 			},
 		],
@@ -1034,7 +1032,7 @@ export const FRONTEND_E2E_AND_REPOSITORY: StackChange[] = [
 		edits: [
 			{
 				file: 'docs/guides/start-your-own-app.md',
-				replace: readText('frontend/start-your-own-app-md-replace.txt'),
+				replace: '{{text:frontend/start-your-own-app-md-replace.txt}}',
 				with: '.',
 			},
 		],
@@ -1056,7 +1054,7 @@ export const FRONTEND_E2E_AND_REPOSITORY: StackChange[] = [
 			{
 				file: 'docs/reference/verifications.md',
 				replace: CHROMIUM_DOC,
-				with: readText('frontend/verifications-md-with-3.txt'),
+				with: '{{text:frontend/verifications-md-with-3.txt}}',
 			},
 			{
 				file: 'docs/reference/verifications.md',
@@ -1201,8 +1199,8 @@ export const FRONTEND_ANALYTICS_AND_AGENTS: StackChange[] = [
 		edits: [
 			{
 				file: 'AGENTS.md',
-				replace: readText('frontend/agents-md-replace.txt'),
-				with: readText('frontend/agents-md-with.txt'),
+				replace: '{{text:frontend/agents-md-replace.txt}}',
+				with: '{{text:frontend/agents-md-with.txt}}',
 			},
 		],
 	},
@@ -1211,8 +1209,8 @@ export const FRONTEND_ANALYTICS_AND_AGENTS: StackChange[] = [
 		edits: [
 			{
 				file: 'AGENTS.md',
-				replace: readText('frontend/agents-md-replace.txt'),
-				with: readText('frontend/agents-md-with-2.txt'),
+				replace: '{{text:frontend/agents-md-replace.txt}}',
+				with: '{{text:frontend/agents-md-with-2.txt}}',
 			},
 		],
 	},
@@ -1222,7 +1220,7 @@ export const FRONTEND_ANALYTICS_AND_AGENTS: StackChange[] = [
 			{
 				file: 'AGENTS.md',
 				before: '- No comments,',
-				insert: readText('frontend/agents-md-insert.txt'),
+				insert: '{{text:frontend/agents-md-insert.txt}}',
 			},
 		],
 	},
@@ -1256,7 +1254,7 @@ export const FRONTEND_AGENTS: StackChange[] = [
 			{
 				file: 'AGENTS.md',
 				before: '- No comments,',
-				insert: readText('frontend/agents-md-insert-2.txt'),
+				insert: '{{text:frontend/agents-md-insert-2.txt}}',
 			},
 		],
 	},
@@ -1312,7 +1310,7 @@ const FRONTEND_THEME: StackChange[] = [
 			{
 				file: 'AGENTS.md',
 				before: '- No comments,',
-				insert: readText('frontend/agents-md-insert-3.txt'),
+				insert: '{{text:frontend/agents-md-insert-3.txt}}',
 			},
 		],
 	},
@@ -1398,12 +1396,12 @@ export const FRONTEND_FORMS_SERVER_STATE: StackChange[] = [
 				file: 'src/domains/todos/shared/features/todos/TodosSchemas.ts',
 				replace:
 					"import { TODO_FILTERS } from '@/domains/todos/shared/features/todos/TodosConfig.ts';\n",
-				with: readText('frontend/todos-schemas-ts-with.txt'),
+				with: '{{text:frontend/todos-schemas-ts-with.txt}}',
 			},
 			{
 				file: 'src/domains/todos/shared/features/todos/TodosSchemas.ts',
 				after: 'export const ClearedSchema = z.object({ deleted: z.number().int().min(0) });\n',
-				insert: readText('frontend/todos-schemas-ts-insert.txt'),
+				insert: '{{text:frontend/todos-schemas-ts-insert.txt}}',
 			},
 			{
 				file: 'src/domains/todos/shared/features/todos/TodosTypes.ts',
@@ -1428,8 +1426,8 @@ export const FRONTEND_FORMS_SERVER_STATE: StackChange[] = [
 			},
 			{
 				file: 'src/domains/todos/features/todo-list/useTodoList.ts',
-				replace: readText('frontend/use-todo-list-ts-replace.txt'),
-				with: readText('frontend/use-todo-list-ts-with.txt'),
+				replace: '{{text:frontend/use-todo-list-ts-replace.txt}}',
+				with: '{{text:frontend/use-todo-list-ts-with.txt}}',
 			},
 		],
 	},
@@ -1446,7 +1444,7 @@ export const FRONTEND_COMPILER_EXAMPLE: StackChange[] = [
 			},
 			{
 				file: 'src/domains/todos/features/todo-list/useTodoList.ts',
-				replace: readText('frontend/use-todo-list-ts-replace-2.txt'),
+				replace: '{{text:frontend/use-todo-list-ts-replace-2.txt}}',
 				with: 'const todos = selectVisibleTodos({ todos: allTodos, filter });',
 			},
 		],
@@ -1460,7 +1458,7 @@ export const FRONTEND_SERVER_STATE_AGENTS: StackChange[] = [
 			{
 				file: 'AGENTS.md',
 				before: '- No comments,',
-				insert: readText('frontend/agents-md-insert-4.txt'),
+				insert: '{{text:frontend/agents-md-insert-4.txt}}',
 			},
 		],
 	},

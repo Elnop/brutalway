@@ -1,7 +1,6 @@
 import type { FileEdit } from '#src/shared/features/stack/StackTypes.ts';
-import { readText } from '#src/features/stacks/lib/readText.ts';
 
-export const PERSISTENCE_DOC = readText('react-native/persistence-doc.txt');
+export const PERSISTENCE_DOC = '{{text:react-native/persistence-doc.txt}}';
 
 const ASYNC_STORAGE_MOCK = `jest.mock('@react-native-async-storage/async-storage', () =>
 	require('@react-native-async-storage/async-storage/jest'),
@@ -34,9 +33,9 @@ export const PLAIN_LAYOUT = `\t\t<I18nProvider>
 			<Stack screenOptions={STACK_SCREEN_OPTIONS} />
 		</I18nProvider>`;
 
-export const SERVER_STATE_README = readText('react-native/server-state-readme.txt');
+export const SERVER_STATE_README = '{{text:react-native/server-state-readme.txt}}';
 
-export const I18N_README = readText('react-native/i18-n-readme.txt');
+export const I18N_README = '{{text:react-native/i18-n-readme.txt}}';
 
 export const DARK_COLORS = `const DARK = {
 	ink: '#f4ede0',
@@ -53,13 +52,13 @@ const COLORS = Appearance.getColorScheme() === 'dark' ? DARK : LIGHT;
 
 `;
 
-export const DARK_THEME_README = readText('react-native/dark-theme-readme.txt');
+export const DARK_THEME_README = '{{text:react-native/dark-theme-readme.txt}}';
 
-export const REACT_COMPILER_DOC = readText('react-native/react-compiler-doc.txt');
+export const REACT_COMPILER_DOC = '{{text:react-native/react-compiler-doc.txt}}';
 
-export const ANALYTICS_MODULE_README = readText('react-native/analytics-module-readme.txt');
+export const ANALYTICS_MODULE_README = '{{text:react-native/analytics-module-readme.txt}}';
 
-export const ANALYTICS_POSTHOG_README = readText('react-native/analytics-posthog-readme.txt');
+export const ANALYTICS_POSTHOG_README = '{{text:react-native/analytics-posthog-readme.txt}}';
 
 export const COVERAGE_JEST = `\t\t"collectCoverageFrom": [
 			"src/**/*.{ts,tsx}",
@@ -74,14 +73,14 @@ export const COVERAGE_JEST = `\t\t"collectCoverageFrom": [
 		},
 `;
 
-export const COVERAGE_DOC = readText('react-native/coverage-doc.txt');
+export const COVERAGE_DOC = '{{text:react-native/coverage-doc.txt}}';
 
-export const TESTS_PARAGRAPH = readText('react-native/tests-paragraph.txt');
+export const TESTS_PARAGRAPH = '{{text:react-native/tests-paragraph.txt}}';
 
-export const EXPO_GO_README = readText('react-native/expo-go-readme.txt');
+export const EXPO_GO_README = '{{text:react-native/expo-go-readme.txt}}';
 
-export const DEV_BUILD_README = readText('react-native/dev-build-readme.txt');
+export const DEV_BUILD_README = '{{text:react-native/dev-build-readme.txt}}';
 
-export const EXPO_GO_COMMANDS = readText('react-native/expo-go-commands.txt');
+export const EXPO_GO_COMMANDS = '{{text:react-native/expo-go-commands.txt}}';
 
-export const DEV_BUILD_COMMANDS = readText('react-native/dev-build-commands.txt');
+export const DEV_BUILD_COMMANDS = '{{text:react-native/dev-build-commands.txt}}';
