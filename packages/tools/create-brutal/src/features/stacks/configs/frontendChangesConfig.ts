@@ -746,7 +746,7 @@ export const FRONTEND_FORMS: StackChange[] = [
 			},
 		],
 		addDependencies: {
-			'@hookform/resolvers': '7.0.22',
+			'@hookform/resolvers': '7.0.26',
 			'react-hook-form': '7.94.0',
 			zod: '4.6.7',
 		},
@@ -1147,7 +1147,7 @@ export const FRONTEND_ANALYTICS: StackChange[] = [
 				with: `"connect-src 'self' https://*.posthog.com",`,
 			},
 		],
-		addDependencies: { 'posthog-js': '1.467.2' },
+		addDependencies: { 'posthog-js': '1.467.9' },
 	},
 ];
 
