@@ -30,8 +30,8 @@
 		"@brutalway/oxlint-config-typescript": "0.18.0",
 		"@brutalway/prettier-config": "0.4.0",
 		"@types/node": "26.6.12",
-		"knip": "6.56.2",
-		"oxlint": "1.98.0",
+		"knip": "6.58.0",
+		"oxlint": "1.99.0",
 		"oxlint-tsgolint": "7.1.2000",
 		"prettier": "3.10.3",
 		"typescript": "7.1.2"
